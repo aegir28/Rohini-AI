@@ -1,0 +1,44 @@
+name: rohini-bench
+
+# Free, offline Rohini Bench checks (no model call, no network, no secret):
+#  - ratchet: emergency-warning recall, false alarms and lab-reader accuracy on the synthetic bench must not fall
+#    below the floors in ROHINI_BENCH/tools/audit.py (FLOORS);
+#  - the bench's metric and data-quality unit tests.
+
+on:
+  pull_request:
+    paths:
+      - "backend/app/casemodel/**"
+      - "ROHINI_BENCH/**"
+      - ".github/workflows/rohini-bench.yml"
+  push:
+    branches: [develop]
+    paths:
+      - "backend/app/casemodel/**"
+      - "ROHINI_BENCH/**"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    name: rohini bench ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.12.22"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked --extra dev --python 3.12
+        working-directory: backend
+      - name: Emergency warning and lab reader ratchet
+        run: backend/.venv/bin/python ROHINI_BENCH/tools/audit.py --check
+      - name: Bench metric and validator tests
+        run: backend/.venv/bin/python -m pytest -q -p no:cacheprovider ROHINI_BENCH/tools/spec/test_spec.py

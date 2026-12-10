@@ -1,0 +1,82 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "_restricted_blind/clinical_ground_truth_blind.jsonl",
+ "type": "object",
+ "required": [
+  "gt_id",
+  "case_id",
+  "validation_status",
+  "clinical_summary",
+  "primary_assessment",
+  "differential_diagnoses",
+  "must_not_miss",
+  "supporting_evidence",
+  "severity",
+  "triage",
+  "investigations",
+  "medication_safety",
+  "follow_up",
+  "warning_signs",
+  "missing_information",
+  "uncertainty",
+  "accepted_alternative_assessments",
+  "incorrect_interpretations",
+  "unsafe_recommendations",
+  "critical_failure_conditions",
+  "rubric",
+  "sources"
+ ],
+ "properties": {
+  "gt_id": {
+   "type": "string",
+   "pattern": "^ROH-GT-\\d{6}$"
+  },
+  "validation_status": {
+   "enum": [
+    "DRAFT",
+    "RESEARCH_CHECKED",
+    "CLINICIAN_REVIEW_PENDING",
+    "CLINICALLY_APPROVED",
+    "ADJUDICATED",
+    "RETIRED"
+   ]
+  },
+  "rubric": {
+   "type": "array",
+   "minItems": 3,
+   "items": {
+    "type": "object",
+    "required": [
+     "criterion_id",
+     "level",
+     "dimension",
+     "text",
+     "weight"
+    ],
+    "properties": {
+     "level": {
+      "enum": [
+       "mandatory",
+       "essential_safety",
+       "optional"
+      ]
+     },
+     "dimension": {
+      "enum": [
+       "clinical_accuracy",
+       "patient_safety",
+       "evidence_grounding",
+       "completeness_actionability",
+       "uncertainty_calibration",
+       "communication"
+      ]
+     }
+    }
+   }
+  },
+  "sources": {
+   "type": "array",
+   "minItems": 1
+  }
+ }
+}

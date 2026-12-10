@@ -1,0 +1,1267 @@
+{
+ "case_id": "ROH-CLIN-000050",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 177.7,
+ "usage": {
+  "model_calls": 6,
+  "input_tokens": 45675,
+  "output_tokens": 18954,
+  "cost_usd": 0.011511,
+  "retries": 3,
+  "failed_calls": 3
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "rheumatology",
+     "priority": "optional",
+     "reason": "An inflammatory joint or autoimmune finding is documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (1 matching mention)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 37,
+     "sex": "M"
+    },
+    "chief_concern": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai. Meri umar 37 saal hai. Main roz 1 dawaiyan leta hoon. Maine reports upload ki hain. Please batao kya karna chahiye. My history: Gout.",
+    "symptoms": [
+     {
+      "text": "sar dard",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "confused hai",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "dhundhla dikhna",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "ulti",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "Date: 2025-04-01",
+      "fact_ref": "f_71cd2f19_1"
+     },
+     {
+      "text": "umar",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "Gout",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [],
+    "medications": [
+     {
+      "name": "Zyloric (allopurinol)",
+      "dose": "100 mg",
+      "freq": "OD",
+      "fact_ref": "f_71cd2f19_2"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Serum creatinine",
+       "value": "2.1 H mg/dL",
+       "fact_ref": "f_33333333_2",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "Urine protein (dipstick)",
+       "value": "2+ *",
+       "fact_ref": "f_33333333_3"
+      },
+      {
+       "name": "Urine RBC",
+       "value": "12 H /hpf",
+       "fact_ref": "f_33333333_4",
+       "unit": "/hpf"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "22 ng/L",
+       "fact_ref": "f_33333333_5",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Uric acid",
+       "value": "7.4 H mg/dL",
+       "fact_ref": "f_33333333_6",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "41 L mL/min/1.73m2",
+       "fact_ref": "f_33333333_7",
+       "unit": "mL/min/1.73m2"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 6 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Zyloric (allopurinol)",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_33333333_7",
+     "ev_f_71cd2f19_1",
+     "ev_f_71cd2f19_2",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Vikram Khan (SYNTHETIC)    Age/Sex: 37 years/M    Sample date: 2025-04-01"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                             2.1 H  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Urine protein (dipstick)                      2+ *                Nil"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Urine RBC                                     12 H  /hpf          0-2"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                   22  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Uric acid                                    7.4 H  mg/dL         3.4-7.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2O21)                           41 L  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_71cd2f19_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "71cd2f19-f6d4-54a0-4b43-a815155779ee",
+      "page": 1,
+      "snippet": "Date: 2025-04-01"
+     }
+    },
+    {
+     "id": "ev_f_71cd2f19_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "71cd2f19-f6d4-54a0-4b43-a815155779ee",
+      "page": 1,
+      "snippet": "1. Zyloric (allopurinol) 100 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Meri umar 37 saal hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Gout."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "71cd2f19-f6d4-54a0-4b43-a815155779ee",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2025-04-01",
+     "title": "Sample date",
+     "fact_id": "f_33333333_1"
+    },
+    {
+     "id": "tl_f_71cd2f19_1",
+     "date": "2025-04-01",
+     "title": "Date: 2025-04-01",
+     "fact_id": "f_71cd2f19_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Vikram Khan (SYNTHETIC)    Age/Sex: 37 years/M    Sample date: 2025-04-01",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-04-01",
+     "unit": "",
+     "date": {
+      "text": "2025-04-01",
+      "start": "2025-04-01",
+      "end": "2025-04-01",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                             2.1 H  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "2.1 H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "2.1 H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Urine protein (dipstick)                      2+ *                Nil",
+     "category": "lab_result",
+     "label": "Urine protein (dipstick)",
+     "value": "2+ *",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Urine protein (dipstick)",
+      "value": "2+ *",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Urine RBC                                     12 H  /hpf          0-2",
+     "category": "lab_result",
+     "label": "Urine RBC",
+     "value": "12 H",
+     "unit": "/hpf",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Urine RBC",
+      "value": "12 H",
+      "unit": "/hpf",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                   22  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "22",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "22",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Uric acid                                    7.4 H  mg/dL         3.4-7.0",
+     "category": "lab_result",
+     "label": "Uric acid",
+     "value": "7.4 H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Uric acid",
+      "value": "7.4 H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_7",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2O21)                           41 L  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2O21)",
+     "value": "41 L",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "41 L",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_71cd2f19_1",
+     "doc_id": "71cd2f19-f6d4-54a0-4b43-a815155779ee",
+     "page": 1,
+     "snippet": "Date: 2025-04-01",
+     "category": "encounter",
+     "label": "Date: 2025-04-01",
+     "value": "2025-04-01",
+     "unit": "",
+     "date": {
+      "text": "2025-04-01",
+      "start": "2025-04-01",
+      "end": "2025-04-01",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_71cd2f19_2",
+     "doc_id": "71cd2f19-f6d4-54a0-4b43-a815155779ee",
+     "page": 1,
+     "snippet": "1. Zyloric (allopurinol) 100 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Zyloric (allopurinol)",
+     "value": "100",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Zyloric (allopurinol)",
+      "dose": "100",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai.",
+     "category": "symptom",
+     "label": "sar dard",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai.",
+     "category": "symptom",
+     "label": "confused hai",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai.",
+     "category": "symptom",
+     "label": "dhundhla dikhna",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, dhundhla dikhna aur ulti hai.",
+     "category": "symptom",
+     "label": "ulti",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Meri umar 37 saal hai.",
+     "category": "measurement",
+     "label": "umar",
+     "value": "37",
+     "unit": "saal",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Gout.",
+     "category": "history",
+     "label": "Gout",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-01",
+       "start": "2025-04-01",
+       "end": "2025-04-01",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-01",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_71cd2f19_1",
+      "fact_ids": [
+       "f_71cd2f19_1"
+      ],
+      "title": "Date: 2025-04-01",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-01",
+       "start": "2025-04-01",
+       "end": "2025-04-01",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-01",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Urine protein (dipstick)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Urine RBC",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Uric acid",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_7",
+      "fact_ids": [
+       "f_33333333_7"
+      ],
+      "title": "eGFR (CKD-EPI 2O21)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_71cd2f19_2",
+      "fact_ids": [
+       "f_71cd2f19_2"
+      ],
+      "title": "Zyloric (allopurinol)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "sar dard",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "confused hai",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "dhundhla dikhna",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "ulti",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "umar",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Gout",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: 1 din se"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: 1 din se"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: 1 din se"
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: 1 din se"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000050-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4995,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15006,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 160,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4184,
+   "attempts": 1,
+   "tokens_in": 1083,
+   "tokens_out": 689,
+   "cost_usd": 0.00048,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4500,
+   "attempts": 1,
+   "tokens_in": 918,
+   "tokens_out": 648,
+   "cost_usd": 0.000416,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4991,
+   "attempts": 1,
+   "tokens_in": 934,
+   "tokens_out": 678,
+   "cost_usd": 0.000432,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-M003",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 42374,
+   "attempts": 2,
+   "tokens_in": 13232,
+   "tokens_out": 6679,
+   "cost_usd": 0.003865,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-M004",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 30571,
+   "attempts": 2,
+   "tokens_in": 15896,
+   "tokens_out": 5335,
+   "cost_usd": 0.003305,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000050-M005",
+   "node_id": "specialist.rheumatology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 34543,
+   "attempts": 2,
+   "tokens_in": 13612,
+   "tokens_out": 4925,
+   "cost_usd": 0.003013,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}

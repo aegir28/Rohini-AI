@@ -1,0 +1,5796 @@
+{
+ "case_id": "ROH-CLIN-000820",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 120.7,
+ "usage": {
+  "model_calls": 14,
+  "input_tokens": 46498,
+  "output_tokens": 21711,
+  "cost_usd": 0.014856,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    },
+    {
+     "type": "child",
+     "label": {
+      "en": "A child's illness",
+      "simple": "A child's illness",
+      "hi": "बच्चे की बीमारी",
+      "hinglish": "Bachche ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection",
+     "child"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up",
+     "age_and_weight_based_dose",
+     "hydration",
+     "feeding",
+     "warning_signs"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs",
+     "dose_for_weight",
+     "hydration",
+     "feeding"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, headache, confused and not making sense, for 1 day.",
+      "simple": "Your main problems are fever, headache, confused and not making sense, for 1 day.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, सिरदर्द, Confused and not making sense, 1 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, sirdard, confused and not making sense, 1 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_05",
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "4 of your 6 results need attention: Total leucocyte count, C-reactive protein, CSF protein and 1 more.",
+      "simple": "4 of your 6 results need attention: Total leucocyte count, C-reactive protein, CSF protein and 1 more.",
+      "hi": "4 of your 6 results need attention: Total leucocyte count, C-reactive protein, CSF protein and 1 more.",
+      "hinglish": "4 of your 6 results need attention: Total leucocyte count, C-reactive protein, CSF protein and 1 more.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Pediatric emergency department.",
+      "simple": "Start with your Pediatric emergency department.",
+      "hi": "सबसे पहले अपने Pediatric emergency department से मिलें।",
+      "hinglish": "Sabse pehle apne Pediatric emergency department se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Fever, for 1 day",
+      "simple": "Fever, for 1 day",
+      "hi": "बुखार, 1 दिन से",
+      "hinglish": "Bukhar, 1 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": 1,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Confused and not making sense, for 1 day",
+      "simple": "Confused and not making sense, for 1 day",
+      "hi": "Confused and not making sense, 1 दिन से",
+      "hinglish": "Confused and not making sense, 1 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Confused and not making sense",
+      "simple": "Confused and not making sense",
+      "hi": "Confused and not making sense",
+      "hinglish": "Confused and not making sense"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": 1,
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Headache, for 1 day",
+      "simple": "Headache, for 1 day",
+      "hi": "सिरदर्द, 1 दिन से",
+      "hinglish": "Sirdard, 1 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Headache",
+      "simple": "Headache",
+      "hi": "सिरदर्द",
+      "hinglish": "Sirdard"
+     },
+     "group": "head",
+     "key": "headache",
+     "days": 1,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Light hurts eyes, for 1 day",
+      "simple": "Light hurts eyes, for 1 day",
+      "hi": "Light hurts eyes, 1 दिन से",
+      "hinglish": "Light hurts eyes, 1 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Light hurts eyes",
+      "simple": "Light hurts eyes",
+      "hi": "Light hurts eyes",
+      "hinglish": "Light hurts eyes"
+     },
+     "group": "head",
+     "key": null,
+     "days": 1,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Stiff, hard to move, for 1 day",
+      "simple": "Stiff, hard to move, for 1 day",
+      "hi": "अकड़न, हिलने में दिक्कत, 1 दिन से",
+      "hinglish": "Akdan, hilne mein dikkat, 1 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Stiff, hard to move",
+      "simple": "Stiff, hard to move",
+      "hi": "अकड़न, हिलने में दिक्कत",
+      "hinglish": "Akdan, hilne mein dikkat"
+     },
+     "group": "bones_joints",
+     "key": "stiffness",
+     "days": 1,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "head",
+     "title": {
+      "en": "Head",
+      "simple": "Head",
+      "hi": "सिर",
+      "hinglish": "Sir",
+      "translated": true
+     }
+    },
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "Fever",
+      "hinglish": "Fever",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Stiff neck",
+      "simple": "Stiff neck",
+      "hi": "Stiff neck",
+      "hinglish": "Stiff neck",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Light hurts eyes",
+      "simple": "Light hurts eyes",
+      "hi": "Light hurts eyes",
+      "hinglish": "Light hurts eyes",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Headache",
+      "simple": "Headache",
+      "hi": "Headache",
+      "hinglish": "Headache",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Confused and not making sense",
+      "simple": "Confused and not making sense",
+      "hi": "Confused and not making sense",
+      "hinglish": "Confused and not making sense",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Total leucocyte count: High (19.6 x10^3/uL). Your body's soldiers that fight germs.",
+       "simple": "Total leucocyte count: High (19.6 x10^3/uL). Your body's soldiers that fight germs.",
+       "hi": "Total leucocyte count: ज़्यादा (19.6 x10^3/uL). आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+       "hinglish": "Total leucocyte count: Zyada (19.6 x10^3/uL). Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "C-reactive protein: High (210 mg/L). Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+       "simple": "C-reactive protein: High (210 mg/L). Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+       "hi": "C-reactive protein: ज़्यादा (210 mg/L). आपके शरीर में स्मोक अलार्म की तरह: सूजन या संक्रमण होने पर यह बढ़ जाता है।",
+       "hinglish": "C-reactive protein: Zyada (210 mg/L). Aapke sharir mein smoke alarm ki tarah: sujan ya infection hone par yeh badh jata hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_02"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "CSF protein: High (220 mg/dL). The lab's range is 15-45.",
+       "simple": "CSF protein: High (220 mg/dL). The lab's range is 15-45.",
+       "hi": "CSF protein: ज़्यादा (220 mg/dL). लैब की सीमा 15-45 है।",
+       "hinglish": "CSF protein: Zyada (220 mg/dL). Lab ki seema 15-45 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "CSF glucose: Low (18 mg/dL). The sugar in your blood, which is your body's fuel.",
+       "simple": "CSF glucose: Low (18 mg/dL). The sugar in your blood, which is your body's fuel.",
+       "hi": "CSF glucose: कम (18 mg/dL). आपके खून में शर्करा, जो शरीर का ईंधन है।",
+       "hinglish": "CSF glucose: Kam (18 mg/dL). Aapke khoon mein sugar, jo sharir ka fuel hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_05"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 2 results are normal.",
+     "simple": "All your other 2 results are normal.",
+     "hi": "आपके बाक़ी सभी 2 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 2 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Total leucocyte count.",
+      "simple": "1 of 1 result needs attention: Total leucocyte count.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Total leucocyte count।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Total leucocyte count.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Total leucocyte count",
+       "value": "19.6 x10^3/uL",
+       "range": "4.5-13.5",
+       "date": "2026-02-12",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Your body's soldiers that fight germs.",
+        "simple": "Your body's soldiers that fight germs.",
+        "hi": "आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+        "hinglish": "Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (19.6 x10^3/uL) is above the lab's range (4.5-13.5). More germ fighters than usual, often when the body fights an infection.",
+        "simple": "Your result (19.6 x10^3/uL) is above the lab's range (4.5-13.5). More germ fighters than usual, often when the body fights an infection.",
+        "hi": "आपका नतीजा (19.6 x10^3/uL) लैब की सीमा (4.5-13.5) से ऊपर है। कीटाणुओं से लड़ने वाली कोशिकाएँ ज़्यादा हैं, अक्सर संक्रमण से लड़ते समय।",
+        "hinglish": "Aapka nateeja (19.6 x10^3/uL) lab ki seema (4.5-13.5) se upar hai. Keetanuon se ladne wali cells zyada hain, aksar infection se ladte samay.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "infection_marker",
+     "title": {
+      "en": "Infection marker",
+      "simple": "Infection marker",
+      "hi": "संक्रमण का संकेतक",
+      "hinglish": "Infection ka sanketak",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: C-reactive protein.",
+      "simple": "1 of 1 result needs attention: C-reactive protein.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: C-reactive protein।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: C-reactive protein.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "C-reactive protein",
+       "value": "210 mg/L",
+       "range": "0-5",
+       "date": "2026-02-12",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+        "simple": "Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+        "hi": "आपके शरीर में स्मोक अलार्म की तरह: सूजन या संक्रमण होने पर यह बढ़ जाता है।",
+        "hinglish": "Aapke sharir mein smoke alarm ki tarah: sujan ya infection hone par yeh badh jata hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (210 mg/L) is above the lab's range (0-5). The alarm is ringing, so the body is fighting inflammation or an infection.",
+        "simple": "Your result (210 mg/L) is above the lab's range (0-5). The alarm is ringing, so the body is fighting inflammation or an infection.",
+        "hi": "आपका नतीजा (210 mg/L) लैब की सीमा (0-5) से ऊपर है। अलार्म बज रहा है, यानी शरीर सूजन या संक्रमण से लड़ रहा है।",
+        "hinglish": "Aapka nateeja (210 mg/L) lab ki seema (0-5) se upar hai. Alarm baj raha hai, yaani sharir sujan ya infection se lad raha hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": {
+      "en": "The CRP is raised. The body is showing inflammation, which often happens with an infection.",
+      "simple": "The CRP is raised. The body is showing inflammation, which often happens with an infection.",
+      "hi": "सीआरपी बढ़ा हुआ है। शरीर में सूजन दिख रही है, जो अक्सर संक्रमण में होती है।",
+      "hinglish": "CRP badha hua hai. Sharir mein sujan dikh rahi hai, jo aksar infection mein hoti hai.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 2 results needs attention: CSF protein.",
+      "simple": "1 of 2 results needs attention: CSF protein.",
+      "hi": "2 में से 1 नतीजों पर ध्यान चाहिए: CSF protein।",
+      "hinglish": "2 mein se 1 nateejon par dhyan chahiye: CSF protein.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "CSF cell count",
+       "value": "1800 cells/uL",
+       "range": "0-5",
+       "date": "2026-02-12",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (1800 cells/uL) is inside the lab's normal range (0-5).",
+        "simple": "Your result (1800 cells/uL) is inside the lab's normal range (0-5).",
+        "hi": "आपका नतीजा (1800 cells/uL) लैब की सामान्य सीमा में है (0-5)।",
+        "hinglish": "Aapka nateeja (1800 cells/uL) lab ki normal seema mein hai (0-5).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      },
+      {
+       "name": "CSF protein",
+       "value": "220 mg/dL",
+       "range": "15-45",
+       "date": "2026-02-12",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (220 mg/dL) is above the lab's range (15-45).",
+        "simple": "Your result (220 mg/dL) is above the lab's range (15-45).",
+        "hi": "आपका नतीजा (220 mg/dL) लैब की सीमा (15-45) से ऊपर है।",
+        "hinglish": "Aapka nateeja (220 mg/dL) lab ki seema (15-45) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "group": "sugar",
+     "title": {
+      "en": "Blood sugar",
+      "simple": "Blood sugar",
+      "hi": "ख़ून में शर्करा",
+      "hinglish": "Khoon mein sugar",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 2 results needs attention: CSF glucose.",
+      "simple": "1 of 2 results needs attention: CSF glucose.",
+      "hi": "2 में से 1 नतीजों पर ध्यान चाहिए: CSF glucose।",
+      "hinglish": "2 mein se 1 nateejon par dhyan chahiye: CSF glucose.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "CSF glucose",
+       "value": "18 mg/dL",
+       "range": "40-70",
+       "date": "2026-02-12",
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "The sugar in your blood, which is your body's fuel.",
+        "simple": "The sugar in your blood, which is your body's fuel.",
+        "hi": "आपके खून में शर्करा, जो शरीर का ईंधन है।",
+        "hinglish": "Aapke khoon mein sugar, jo sharir ka fuel hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (18 mg/dL) is below the lab's range (40-70).",
+        "simple": "Your result (18 mg/dL) is below the lab's range (40-70).",
+        "hi": "आपका नतीजा (18 mg/dL) लैब की सीमा (40-70) से नीचे है।",
+        "hinglish": "Aapka nateeja (18 mg/dL) lab ki seema (40-70) se neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      },
+      {
+       "name": "Random plasma glucose",
+       "value": "110 mg/dL",
+       "range": "70-140",
+       "date": "2026-02-12",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "The sugar in your blood, which is your body's fuel.",
+        "simple": "The sugar in your blood, which is your body's fuel.",
+        "hi": "आपके खून में शर्करा, जो शरीर का ईंधन है।",
+        "hinglish": "Aapke khoon mein sugar, jo sharir ka fuel hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (110 mg/dL) is inside the lab's normal range (70-140).",
+        "simple": "Your result (110 mg/dL) is inside the lab's normal range (70-140).",
+        "hi": "आपका नतीजा (110 mg/dL) लैब की सामान्य सीमा में है (70-140)।",
+        "hinglish": "Aapka nateeja (110 mg/dL) lab ki normal seema mein hai (70-140).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_06"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "CSF cell count",
+     "Random plasma glucose"
+    ],
+    "attention": [
+     "Total leucocyte count",
+     "C-reactive protein",
+     "CSF protein",
+     "CSF glucose"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Pediatric emergency department.",
+      "simple": "Start with your Pediatric emergency department.",
+      "hi": "Start with your Pediatric emergency department.",
+      "hinglish": "Start with your Pediatric emergency department.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "simple": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "hi": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "hinglish": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Fever and headache",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02",
+      "sym_01"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No brain imaging report was found.",
+      "simple": "No brain imaging report was found.",
+      "hi": "No brain imaging report was found.",
+      "hinglish": "No brain imaging report was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 2 of 6 are in the normal range.",
+      "simple": "Blood values: 2 of 6 are in the normal range.",
+      "hi": "खून की जाँच: 6 में से 2 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 6 mein se 2 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null,
+     "items": [
+      "CSF cell count",
+      "Random plasma glucose"
+     ]
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count is raised: 19.6 x10^3/uL.",
+      "simple": "Total leucocyte count is raised: 19.6 x10^3/uL.",
+      "hi": "Total leucocyte count is raised: 19.6 x10^3/uL.",
+      "hinglish": "Total leucocyte count is raised: 19.6 x10^3/uL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Total leucocyte count"
+     ]
+    },
+    {
+     "text": {
+      "en": "C-reactive protein is raised: 210 mg/L.",
+      "simple": "C-reactive protein is raised: 210 mg/L.",
+      "hi": "C-reactive protein is raised: 210 mg/L.",
+      "hinglish": "C-reactive protein is raised: 210 mg/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "items": [
+      "C-reactive protein"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: confused and not making sense, light hurts eyes, stiff neck, headache, fever.",
+      "simple": "You told us about: confused and not making sense, light hurts eyes, stiff neck, headache, fever.",
+      "hi": "आपने बताया: confused and not making sense, light hurts eyes, stiff neck, headache, fever।",
+      "hinglish": "Aapne bataya: confused and not making sense, light hurts eyes, stiff neck, headache, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04",
+      "sym_05"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "confused and not making sense",
+      "light hurts eyes",
+      "stiff neck",
+      "headache",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02",
+     "sym_03",
+     "sym_04",
+     "sym_05"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "2 of 6 results are in the normal range: CSF cell count and Random plasma glucose. Total leucocyte count is raised: 19.6 x10^3/uL (the lab's range is 4.5-13.5). C-reactive protein is raised: 210 mg/L (the lab's range is 0-5). CSF protein is raised: 220 mg/dL (the lab's range is 15-45). CSF glucose is low: 18 mg/dL (the lab's range is 40-70). CSF Gram stain: Gram-positive diplococci *.",
+      "simple": "2 of 6 results are in the normal range: CSF cell count and Random plasma glucose. Total leucocyte count is raised: 19.6 x10^3/uL (the lab's range is 4.5-13.5). C-reactive protein is raised: 210 mg/L (the lab's range is 0-5). CSF protein is raised: 220 mg/dL (the lab's range is 15-45). CSF glucose is low: 18 mg/dL (the lab's range is 40-70). CSF Gram stain: Gram-positive diplococci *.",
+      "hi": "2 of 6 results are in the normal range: CSF cell count and Random plasma glucose. Total leucocyte count is raised: 19.6 x10^3/uL (the lab's range is 4.5-13.5). C-reactive protein is raised: 210 mg/L (the lab's range is 0-5). CSF protein is raised: 220 mg/dL (the lab's range is 15-45). CSF glucose is low: 18 mg/dL (the lab's range is 40-70). CSF Gram stain: Gram-positive diplococci *.",
+      "hinglish": "2 of 6 results are in the normal range: CSF cell count and Random plasma glucose. Total leucocyte count is raised: 19.6 x10^3/uL (the lab's range is 4.5-13.5). C-reactive protein is raised: 210 mg/L (the lab's range is 0-5). CSF protein is raised: 220 mg/dL (the lab's range is 15-45). CSF glucose is low: 18 mg/dL (the lab's range is 40-70). CSF Gram stain: Gram-positive diplococci *.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05",
+      "obs_06",
+      "obs_07"
+     ],
+     "badge": null,
+     "title": "What your tests show (12 Feb 2026)",
+     "items": [
+      "Total leucocyte count",
+      "C-reactive protein",
+      "CSF cell count",
+      "CSF protein",
+      "CSF glucose",
+      "Random plasma glucose",
+      "CSF Gram stain"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "No brain imaging report was found. No written treatment or follow-up plan was found.",
+      "simple": "No brain imaging report was found. No written treatment or follow-up plan was found.",
+      "hi": "No brain imaging report was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No brain imaging report was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Pediatric emergency department.",
+      "simple": "Start with your Pediatric emergency department.",
+      "hi": "Start with your Pediatric emergency department.",
+      "hinglish": "Start with your Pediatric emergency department.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "simple": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "hi": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "hinglish": "A neurologist can help: They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "specialist"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: stiff neck.",
+      "simple": "Reported symptom: stiff neck.",
+      "hi": "Reported symptom: stiff neck.",
+      "hinglish": "Reported symptom: stiff neck.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: light hurts eyes.",
+      "simple": "Reported symptom: light hurts eyes.",
+      "hi": "Reported symptom: light hurts eyes.",
+      "hinglish": "Reported symptom: light hurts eyes.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: headache.",
+      "simple": "Reported symptom: headache.",
+      "hi": "Reported symptom: headache.",
+      "hinglish": "Reported symptom: headache.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: confused and not making sense.",
+      "simple": "Reported symptom: confused and not making sense.",
+      "hi": "Reported symptom: confused and not making sense.",
+      "hinglish": "Reported symptom: confused and not making sense.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-02-12",
+     "date_label": "12 Feb 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "stiff neck",
+      "simple": "stiff neck",
+      "hi": "stiff neck",
+      "hinglish": "stiff neck",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "light hurts eyes",
+      "simple": "light hurts eyes",
+      "hi": "light hurts eyes",
+      "hinglish": "light hurts eyes",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "headache",
+      "simple": "headache",
+      "hi": "headache",
+      "hinglish": "headache",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "confused and not making sense",
+      "simple": "confused and not making sense",
+      "hi": "confused and not making sense",
+      "hinglish": "confused and not making sense",
+      "translated": false
+     },
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "stiff neck",
+        "simple": "stiff neck",
+        "hi": "stiff neck",
+        "hinglish": "stiff neck",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "light hurts eyes",
+        "simple": "light hurts eyes",
+        "hi": "light hurts eyes",
+        "hinglish": "light hurts eyes",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "headache",
+        "simple": "headache",
+        "hi": "headache",
+        "hinglish": "headache",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "confused and not making sense",
+        "simple": "confused and not making sense",
+        "hi": "confused and not making sense",
+        "hinglish": "confused and not making sense",
+        "translated": false
+       },
+       "evidence": [
+        "sym_05"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Total leucocyte count: 19.6 x10^3/uL",
+      "simple": "Total leucocyte count: 19.6 x10^3/uL",
+      "hi": "Total leucocyte count: 19.6 x10^3/uL",
+      "hinglish": "Total leucocyte count: 19.6 x10^3/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.5-13.5",
+     "date": "2026-02-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "C-reactive protein: 210 mg/L",
+      "simple": "C-reactive protein: 210 mg/L",
+      "hi": "C-reactive protein: 210 mg/L",
+      "hinglish": "C-reactive protein: 210 mg/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-5",
+     "date": "2026-02-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "CSF cell count: 1800 cells/uL",
+      "simple": "CSF cell count: 1800 cells/uL",
+      "hi": "CSF cell count: 1800 cells/uL",
+      "hinglish": "CSF cell count: 1800 cells/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0-5",
+     "date": "2026-02-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "CSF protein: 220 mg/dL",
+      "simple": "CSF protein: 220 mg/dL",
+      "hi": "CSF protein: 220 mg/dL",
+      "hinglish": "CSF protein: 220 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "15-45",
+     "date": "2026-02-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "CSF glucose: 18 mg/dL",
+      "simple": "CSF glucose: 18 mg/dL",
+      "hi": "CSF glucose: 18 mg/dL",
+      "hinglish": "CSF glucose: 18 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "40-70",
+     "date": "2026-02-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Random plasma glucose: 110 mg/dL",
+      "simple": "Random plasma glucose: 110 mg/dL",
+      "hi": "Random plasma glucose: 110 mg/dL",
+      "hinglish": "Random plasma glucose: 110 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "70-140",
+     "date": "2026-02-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "CSF Gram stain: Gram-positive diplococci *",
+      "simple": "CSF Gram stain: Gram-positive diplococci *",
+      "hi": "CSF Gram stain: Gram-positive diplococci *",
+      "hinglish": "CSF Gram stain: Gram-positive diplococci *",
+      "translated": false
+     },
+     "evidence": [
+      "obs_07"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "9 years old: 9 years old",
+      "simple": "9 years old: 9 years old",
+      "hi": "9 years old: 9 years old",
+      "hinglish": "9 years old: 9 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_08"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "Pattern and triggers. Usual practice: A symptom diary of timing, triggers and duration is usually part of the assessment.",
+      "simple": "Pattern and triggers. Usual practice: A symptom diary of timing, triggers and duration is usually part of the assessment.",
+      "hi": "Pattern and triggers. Usual practice: A symptom diary of timing, triggers and duration is usually part of the assessment.",
+      "hinglish": "Pattern and triggers. Usual practice: A symptom diary of timing, triggers and duration is usually part of the assessment.",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "topic": "Pattern and triggers",
+     "usual": "A symptom diary of timing, triggers and duration is usually part of the assessment.",
+     "records_show": "The records do not say.",
+     "question": "Which tests or imaging, if any, are advised for my symptoms, and why or why not?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "Pediatric emergency department",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     },
+     {
+      "who": "Neurologist",
+      "why": "They assess the nervous system and decide whether brain imaging or other tests are needed.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "Any brain scan films or reports",
+     "A symptom diary with dates and durations",
+     "A list of medicines",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no brain imaging report was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No brain imaging report was found.",
+      "simple": "No brain imaging report was found.",
+      "hi": "No brain imaging report was found.",
+      "hinglish": "No brain imaging report was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "Imaging is usually considered when there are warning features or a persistent change."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "My Total leucocyte count was 19.6 x10^3/uL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my stiff neck, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "My random plasma glucose was 110 mg/dL. Is that fine, and when should I repeat it?",
+      "evidence": [
+       "obs_06"
+      ],
+      "trigger": "result",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "My C-reactive protein was 210 mg/L (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_02"
+      ],
+      "trigger": "result",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Could my raised Total leucocyte count (19.6) point to something that needs treatment?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my stiff neck?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which risks should I watch for with my fever over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-02-12",
+     "takeaway": "4 of 6 results are outside the laboratory's printed range: Total leucocyte count, C-reactive protein, CSF protein, CSF glucose.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_04",
+        "obs_05",
+        "obs_03",
+        "obs_06"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Total leucocyte count 19.6 x10^3/uL (above range); C-reactive protein 210 mg/L (above range); CSF protein 220 mg/dL (above range); CSF glucose 18 mg/dL (below range); CSF cell count 1800 cells/uL (in range); Random plasma glucose 110 mg/dL (in range)",
+     "data": {
+      "date": "2026-02-12",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "Total leucocyte count",
+        "value": 19.6,
+        "unit": "x10^3/uL",
+        "low": 4.5,
+        "high": 13.5,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "C-reactive protein",
+        "value": 210.0,
+        "unit": "mg/L",
+        "low": 0.0,
+        "high": 5.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_04",
+        "name": "CSF protein",
+        "value": 220.0,
+        "unit": "mg/dL",
+        "low": 15.0,
+        "high": 45.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_05",
+        "name": "CSF glucose",
+        "value": 18.0,
+        "unit": "mg/dL",
+        "low": 40.0,
+        "high": 70.0,
+        "status": "low"
+       },
+       {
+        "id": "obs_03",
+        "name": "CSF cell count",
+        "value": 1800.0,
+        "unit": "cells/uL",
+        "low": 0.0,
+        "high": 5000.0,
+        "status": "normal"
+       },
+       {
+        "id": "obs_06",
+        "name": "Random plasma glucose",
+        "value": 110.0,
+        "unit": "mg/dL",
+        "low": 70.0,
+        "high": 140.0,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "No brain imaging report was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "R10_01",
+        "item": "No brain imaging report was found.",
+        "status": "not found",
+        "why": "Imaging is usually considered when there are warning features or a persistent change."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "2 of 7 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05",
+        "obs_06",
+        "obs_07"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 2 (28.6%); low: 1 (14.3%); high: 3 (42.9%); no range: 1 (14.3%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 2,
+        "pct": 28.6,
+        "entity_ids": [
+         "obs_03",
+         "obs_06"
+        ]
+       },
+       {
+        "label": "low",
+        "status": "low",
+        "count": 1,
+        "pct": 14.3,
+        "entity_ids": [
+         "obs_05"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 3,
+        "pct": 42.9,
+        "entity_ids": [
+         "obs_01",
+         "obs_02",
+         "obs_04"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 14.3,
+        "entity_ids": [
+         "obs_07"
+        ]
+       }
+      ],
+      "total": 7
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-02-12: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "fever"
+     },
+     {
+      "id": "sym_02",
+      "text": "stiff neck"
+     },
+     {
+      "id": "sym_03",
+      "text": "light hurts eyes"
+     },
+     {
+      "id": "sym_04",
+      "text": "headache"
+     },
+     {
+      "id": "sym_05",
+      "text": "confused and not making sense"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Total leucocyte count 19.6 x10^3/uL (high)"
+     },
+     {
+      "id": "obs_02",
+      "text": "C-reactive protein 210 mg/L (high)"
+     },
+     {
+      "id": "obs_04",
+      "text": "CSF protein 220 mg/dL (high)"
+     },
+     {
+      "id": "obs_05",
+      "text": "CSF glucose 18 mg/dL (low)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No brain imaging report was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Neurologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and headache (2 Dec)",
+   "default_words": 244,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Deepak Singh (SYNTHETIC)    Age/Sex: 9 years/M    Sample date: 2026-02-12",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Total leucocyte count  19.6 H  x10^3/uL  4.5-13.5",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "C-reactive protein  210 H  mg/L  0-5",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "CSF cell count  1800 H  cells/uL  0-5",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "CSF protein  220 H  mg/dL  15-45",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "CSF glucose  18 L  mg/dL  40-70",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Random plasma glucose  110  mg/dL  70-140",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_07": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "CSF Gram stain                        Gram-positive diplococci *                No organisms seen",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_08": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "He is 9 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_05": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "The Gram stain result is not the same as a culture result. The record names gram-positive diplococci, but does not show a culture result or sensitivities.",
+       "simple": "The Gram stain result is not the same as a culture result. The record names gram-positive diplococci, but does not show a culture result or sensitivities.",
+       "hi": "The Gram stain result is not the same as a culture result. The record names gram-positive diplococci, but does not show a culture result or sensitivities.",
+       "hinglish": "The Gram stain result is not the same as a culture result. The record names gram-positive diplococci, but does not show a culture result or sensitivities.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "high",
+      "evidence": [
+       "obs_07"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "The parent reports 1 day of fever, stiff neck, light hurting the child’s eyes, headache, and confusion.",
+       "simple": "The parent reports 1 day of fever, stiff neck, light hurting the child’s eyes, headache, and confusion.",
+       "hi": "The parent reports 1 day of fever, stiff neck, light hurting the child’s eyes, headache, and confusion.",
+       "hinglish": "The parent reports 1 day of fever, stiff neck, light hurting the child’s eyes, headache, and confusion.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04",
+       "sym_05"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The parent reports 1 day of fever, stiff neck, light sensitivity, headache, and confusion. The child is 9 years old.",
+       "simple": "The parent reports 1 day of fever, stiff neck, light sensitivity, headache, and confusion. The child is 9 years old.",
+       "hi": "The parent reports 1 day of fever, stiff neck, light sensitivity, headache, and confusion. The child is 9 years old.",
+       "hinglish": "The parent reports 1 day of fever, stiff neck, light sensitivity, headache, and confusion. The child is 9 years old.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04",
+       "sym_05",
+       "obs_08"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The parent reports one day of fever, stiff neck, light hurting the eyes, headache, and confusion. The child is 9.",
+       "simple": "The parent reports one day of fever, stiff neck, light hurting the eyes, headache, and confusion. The child is 9.",
+       "hi": "The parent reports one day of fever, stiff neck, light hurting the eyes, headache, and confusion. The child is 9.",
+       "hinglish": "The parent reports one day of fever, stiff neck, light hurting the eyes, headache, and confusion. The child is 9.",
+       "translated": false
+      },
+      "specialist": "Neurology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04",
+       "sym_05",
+       "obs_08"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_7a723ada-5d67-4999-bd80-391dddc965cb",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "7a723ada-5d67-4999-bd80-391dddc965cb",
+   "generated_at": "2026-12-02T13:35:50Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: fever (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: stiff neck (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "stiff neck"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: light hurts your eyes (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "light hurts my eyes"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: headache (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "headache"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: confused and not making sense (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "confused and not making sense"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "A visit in your records: Sample date (2026-02-12).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The parent says the 9-year-old had a fever, a stiff neck, light bothering their eyes, a headache, and confusion for one day.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_infectious_disease_id_f1",
+        "cl_neurology_neuro_f1",
+        "mx_rec_9",
+        "mx_rec_14"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "7 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6",
+        "ev_f_33333333_7",
+        "ev_f_33333333_8"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Your records do not show the diagnosis, treatment already given, or current care plan.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "The record does not show the diagnosis, treatment already given, or current care plan",
+        "short": "the record does not show the diagnosis, treatment already given, or current care plan",
+        "why": "This is needed to understand what care is underway for the serious symptoms and test findings.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: the record does not show the diagnosis, treatment already given, or current care plan?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_m1",
+       "text": "Your records do not show the culture and sensitivity test results, including whether any results are still pending.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_m1"
+       ],
+       "meta": {
+        "item": "Culture and sensitivity results, including whether any results are still pending",
+        "short": "culture and sensitivity results, including whether any results are still pending",
+        "why": "These results may help the treating team identify the cause and choose or confirm treatment.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find culture and sensitivity results, including whether any results are still pending in my records. Are they available, and what do they show?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_m2",
+       "text": "Your records do not show the details of the antimicrobial treatment or how the child responded.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_m2",
+        "miss_neurology_neuro_m2"
+       ],
+       "meta": {
+        "item": "Antimicrobial treatment details and the child's response",
+        "short": "antimicrobial treatment details and the child's response",
+        "why": "The record does not show what treatment was given, its dates or planned length, or whether symptoms improved.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find antimicrobial treatment details and the child's response in my records. Are they available, and what do they show?",
+        "raised_by": "Infectious Disease and Neurology",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_miss_neurology_neuro_m1",
+       "text": "Your records do not show the results of the neurological exam, including alertness, speech, strength, or any changes over time.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_neurology_neuro_m1"
+       ],
+       "meta": {
+        "item": "Neurological examination findings, including alertness, speech, strength, and any changes over time",
+        "short": "neurological examination findings, including alertness, speech, strength, and any changes over time",
+        "why": "These details help describe how the nervous system is affected now.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find neurological examination findings, including alertness, speech, strength, and any changes over time in my records. Are they available, and what do they show?",
+        "raised_by": "Neurology",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: fever, stiff neck, light hurts your eyes, headache and confused and not making sense.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were requested, and all 4 were completed. 3 raised an important concern, 0 raised a point for discussion, 0 needed more information, 1 found nothing to raise, and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_diabetology_7a723ada",
+        "sr_general_medicine_7a723ada",
+        "sr_infectious_disease_7a723ada",
+        "sr_neurology_7a723ada"
+       ],
+       "meta": {
+        "no_material_concern": "1",
+        "material_concern": "3",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "The reported fever, stiff neck, and confusion are warning signs. Along with the spinal-fluid results, they raise serious concern about a severe illness, but this record alone cannot confirm a diagnosis.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_e1",
+       "text": "The general medicine reference lists fever with a stiff neck or confusion as warning signs.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_e1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "The reported warning signs call for urgent medical attention. A view from pediatric and infection specialists may also be helpful.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_c1",
+       "text": "Fever with a stiff neck, light sensitivity, headache, and confusion, along with the reported spinal-fluid findings, raises urgent concern about a serious infection. This is a concern, not a diagnosis.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_c1"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_c2",
+       "text": "A Gram stain result is not the same as a culture result. The record lists gram-positive diplococci, but does not show a culture result or sensitivities.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_c2"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_neurology_neuro_f3",
+       "text": "The neurology reference lists headache with fever and a stiff neck as a warning pattern.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_neurology_neuro_f3"
+       ],
+       "meta": {
+        "by": "Neurology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_neurology_neuro_c1",
+       "text": "The reported confusion and other symptoms, along with the spinal-fluid findings, raise serious concern about sudden nervous-system involvement. These records alone do not show the cause or the child's current condition.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_neurology_neuro_c1"
+       ],
+       "meta": {
+        "by": "Neurology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 review found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_diabetology_7a723ada"
+       ],
+       "meta": {
+        "names": "Diabetology",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "His parent reports that he had fever, a stiff neck, light sensitivity, headache, and confusion for 1 day.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4",
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_age",
+       "text": "He is 9 years old.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_cbc_crp",
+       "text": "The white blood cell count is high at 19.6 x10^3/uL, and CRP is high at 210 mg/L.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_2",
+        "f_33333333_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_csf",
+       "text": "The spinal fluid has high cell and protein levels, and a low glucose level.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_4",
+        "f_33333333_5",
+        "f_33333333_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_gram_stain",
+       "text": "The Gram-stain entry lists gram-positive diplococci and also says “no organisms seen.”",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_interpretation",
+       "text": "Together, the symptoms and spinal-fluid changes raise strong concern for meningitis, but this record does not identify the germ.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_5",
+        "f_33333333_4",
+        "f_33333333_5",
+        "f_33333333_6",
+        "f_33333333_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Fever with a stiff neck, headache, light sensitivity, and confusion needs urgent assessment by a person.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4",
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews were finished. The other 47 were not finished, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 6 specialist findings with its own assessment: 4 agreed, 2 partly agreed, 0 disagreed, 0 went beyond the evidence, and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "4",
+        "partially_agrees": "2",
+        "total": "6"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "One suggested addition is that the report gives a sample date of 2026-02-12, but the blood and spinal-fluid entries do not each have their own date. The random blood sugar is 110 mg/dL, within the printed range, though the claim review marks this detail as unclear. Reason: These checked details add useful timing information and make clear that the normal blood sugar is a separate result. The missing individual dates make it harder to know how closely in time the blood and spinal-fluid results are linked.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "One suggested addition is to list more limits in the record: the missing diagnosis, the child's response, the current care plan, neurological exam findings, and whether culture results are pending. Reason: The checked findings point to gaps that were not fully listed in my original assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_2",
+       "text": "The report shows high white blood cell and CRP levels. The spinal fluid has a high number of cells and a high protein level, and a low glucose level. These results, along with the symptoms, are very concerning. They do not prove a diagnosis or its cause.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_general_medicine_gm_i1",
+        "cl_infectious_disease_id_f2",
+        "cl_infectious_disease_id_f3",
+        "cl_infectious_disease_id_c1",
+        "mx_rec_2",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5",
+        "mx_rec_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "interpretation",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The spinal-fluid Gram stain says gram-positive diplococci, but the same record also says “No organisms seen.” These statements do not agree, and the information given does not explain why. No culture or sensitivity result is shown.",
+       "kind": "patient_fact",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "cl_infectious_disease_id_f3",
+        "cl_infectious_disease_id_c2",
+        "mx_rec_7",
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "disagreement",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "The reported fever, stiff neck, and confusion are warning signs. Along with the spinal-fluid results, they raise serious concern for a severe illness, but this record alone cannot prove a diagnosis.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "General medical information lists fever with a stiff neck or confusion as warning signs.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_e1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "In light of the reported warning signs, this needs urgent medical attention. A doctor who cares for children and infections may also be helpful.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Fever with a stiff neck, light sensitivity, headache, and confusion, along with the reported spinal-fluid results, raises urgent concern for a serious infection. This is a concern, not a diagnosis.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_infectious_disease_id_c1"
+       ],
+       "meta": {
+        "why": "Raised by Infectious Disease.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "A Gram stain result is not the same as a culture result. The record names gram-positive diplococci, but does not show a culture result or sensitivity results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_infectious_disease_id_c2"
+       ],
+       "meta": {
+        "why": "Raised by Infectious Disease.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "The neurology reference lists headache with fever and a stiff neck as a warning pattern.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_neurology_neuro_f3"
+       ],
+       "meta": {
+        "why": "Raised by Neurology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "The reported confusion and other symptoms, along with the spinal-fluid results, raise serious concern about sudden nervous-system involvement. These records alone do not show the cause or the child's current condition.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_neurology_neuro_c1"
+       ],
+       "meta": {
+        "why": "Raised by Neurology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Your records do not include details about the child's antimicrobial treatment or how the child responded.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_m2"
+       ],
+       "meta": {
+        "why": "The record does not show what treatment was given, its dates or planned length, or whether symptoms improved.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_9",
+       "text": "Not in your records: The record does not show the diagnosis, treatment already given, or current care plan.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "This is needed to understand what care is underway for the serious symptoms and test findings.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_10",
+       "text": "Not in your records: Culture and sensitivity results, including whether any results are still pending.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_m1"
+       ],
+       "meta": {
+        "why": "These results may help the treating team identify the cause and choose or confirm treatment.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_11",
+       "text": "Not in your records: Neurological exam findings, including alertness, speech, strength, and any changes over time.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_neurology_neuro_m1"
+       ],
+       "meta": {
+        "why": "These details help describe how the nervous system is affected now.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_7a723ada_2",
+       "text": "I could not find antimicrobial treatment details and the child's response in my records. Are they available, and what do they show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_m2"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "missing information"
+       }
+      },
+      {
+       "id": "q_7a723ada_3",
+       "text": "Is this available, and what does it show: the record does not show the diagnosis, treatment already given, or current care plan?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Recorded symptoms: fever, stiff neck, light hurts my eyes, headache and confused and not making sense.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "fact_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_7a723ada_1",
+       "text": "My records describe fever, stiff neck, light hurts my eyes, headache and confused and not making sense. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "fact_f_own_desc_5"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6",
+        "ev_f_33333333_7",
+        "ev_f_33333333_8"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "8"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_4",
+       "text": "The report gives a sample date of 2026-02-12, but the spinal-fluid and blood test entries do not each show their own date in the timeline.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_infectious_disease_id_f2",
+        "mx_rec_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The report lists random blood sugar as 110 mg/dL, within the lab’s printed range. This detail is marked unclear in the claim review.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f4",
+        "cl_infectious_disease_id_f4",
+        "mx_rec_8"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The Gram-stain statements conflict, and the cause remains unconfirmed. What could settle it: A laboratory clarification and available spinal-fluid culture or PCR results.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not establish whether he is receiving care or what treatment and monitoring are underway. What could settle it: A current update from his caregiver or treating medical team.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The exact cause remains unclear because the Gram-stain wording conflicts, and culture or PCR results are not shown. What could settle it: Final spinal-fluid culture or PCR results and a clinician’s interpretation of the conflicting Gram-stain entry.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The child’s current condition, treatment, and care plan are unknown. What could settle it: A current assessment by the treating pediatric team, including the child’s response and neurological exam.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The dates of the individual blood and spinal-fluid entries, and their timing relative to one another, are not established. What could settle it: Dated collection details for each test and clinical review of how the results relate in time.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "4 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_infectious_disease_id_m1",
+        "j_miss_infectious_disease_id_m2",
+        "j_miss_neurology_neuro_m1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: It is not clear whether the lab results and the 1-day symptom history are from the same date or describe the child’s current condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_u1",
+       "text": "The Infectious Disease perspective was unsure: The record does not show whether a spinal fluid culture was done, whether a result is pending, or whether sensitivities were tested.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_u1"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_u2",
+       "text": "The Infectious Disease perspective was unsure: The record does not show whether antimicrobial treatment has started, how long it is planned, or how the child is responding.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_u2"
+       ]
+      },
+      {
+       "id": "j_unc_neurology_neuro_u1",
+       "text": "The Neurology perspective was unsure: The symptoms are reported as lasting one day, but their calendar date is not clear. The lab sample is dated 2026-02-12.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_neurology_neuro_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_7a723ada-5d67-4999-bd80-391dddc965cb",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The parent reports that the 9-year-old had fever, a stiff neck, light sensitivity, headache, and confusion for one day.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_infectious_disease_id_f1",
+      "cl_neurology_neuro_f1",
+      "mx_rec_9",
+      "mx_rec_14"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The report lists high white blood cells and CRP, and spinal fluid with a high cell count and protein and low glucose. These reported results, together with the symptoms, raise serious concern. They do not establish a diagnosis or the cause.",
+     "kind": "interpretation",
+     "group": "interpretation",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_general_medicine_gm_i1",
+      "cl_infectious_disease_id_f2",
+      "cl_infectious_disease_id_f3",
+      "cl_infectious_disease_id_c1",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5",
+      "mx_rec_6"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The spinal-fluid Gram stain entry reports gram-positive diplococci, but the same record entry also says “No organisms seen.” These notes conflict, and the information provided does not resolve the conflict. No culture or sensitivity result is shown.",
+     "kind": "patient_fact",
+     "group": "disagreement",
+     "confidence": "low",
+     "flag": "disagreement",
+     "derived_from": [
+      "cl_infectious_disease_id_f3",
+      "cl_infectious_disease_id_c2",
+      "mx_rec_7",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The report gives a sample date of 2026-02-12, but the spinal-fluid and blood test entries do not each show their own date in the timeline.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_infectious_disease_id_f2",
+      "mx_rec_1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The report lists random blood sugar as 110 mg/dL, within the lab’s printed range. This detail is marked unclear in the claim review.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_infectious_disease_id_f4",
+      "mx_rec_8"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record does not show the diagnosis, treatment given, the child’s response, or the current care plan. It also does not show neurological exam findings or whether culture results are pending.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2",
+      "mx_gap_3",
+      "mx_gap_4",
+      "mx_gap_5"
+     ],
+     "impact": "high"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_7a723ada_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe fever, stiff neck, light hurts my eyes, headache and confused and not making sense. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "fact_f_own_desc_5"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_7a723ada_2",
+    "audience": "current_doctor",
+    "priority": 2,
+    "category": "missing information",
+    "text": "I could not find antimicrobial treatment details and the child's response in my records. Are they available, and what do they show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_infectious_disease_id_m2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_7a723ada_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "Is this available, and what does it show: the record does not show the diagnosis, treatment already given, or current care plan?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "diabetology",
+   "general_medicine",
+   "infectious_disease",
+   "neurology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_diabetology_7a723ada",
+    "run_id": "7a723ada-5d67-4999-bd80-391dddc965cb",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "diabetology",
+    "name": "Diabetology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A diabetes-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The available record shows one random blood sugar result within the lab's range and no documented diabetes diagnosis or treatment."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. This review is limited to diabetes-related findings; it does not assess the urgent symptoms and spinal fluid results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_7a723ada",
+    "run_id": "7a723ada-5d67-4999-bd80-391dddc965cb",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The reported symptoms and test results are clear. Their dates and the care already given are not clear."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The parent reports 1 day of fever, stiff neck, light hurting the child’s eyes, headache, and confusion.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The report lists a high white blood cell count, high CRP, many cells and high protein in spinal fluid, low spinal-fluid glucose, and Gram-positive diplococci on the stain.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_i1",
+      "statement": "The reported fever, stiff neck, and confusion are warning signs. Together with the spinal-fluid results, they raise serious concern for a severe illness, but this record alone cannot establish a diagnosis.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_5",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_e1",
+      "statement": "General medicine background lists fever with a stiff neck or confusion as warning signs.",
+      "kind": "external_evidence",
+      "importance": "high",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-general_medicine-red-flags#0"
+      ]
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The lab report gives a sample date of 2026-02-12. The spinal-fluid and blood test entries do not each show a date in the timeline.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7",
+       "f_33333333_8"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The record lists random blood sugar as 110 mg/dL, within the range printed by the lab.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_33333333_8"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "It is not clear whether the lab results and the 1-day symptom history are from the same date or describe the child’s current condition.",
+      "impact": "high",
+      "resolvable_by": "The treating team can confirm the dates and the child’s current symptoms."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "The record does not show the diagnosis, treatment already given, or current care plan.",
+      "why_it_matters": "This is needed to understand what care is underway for the serious symptoms and test findings."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "This needs urgent medical attention in the setting of the reported warning signs. A pediatric and infection-focused perspective may also be helpful.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_5",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "What urgent assessment and care plan is in place for his fever, stiff neck, confusion, and spinal-fluid findings?",
+      "priority": 1,
+      "linked_to": [
+       "gm_i1",
+       "gm_m1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "When were these tests done, and do they match his current condition?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-general_medicine-red-flags#0",
+      "title": "General medicine red flags",
+      "section": "Fever with a stiff neck or confusion"
+     }
+    ],
+    "limitations": [
+     "The record does not show the child’s current condition, the dates for each test result, or the care already given.",
+     "This broad review cannot diagnose the cause or replace an urgent assessment by the treating team."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_7a723ada",
+    "run_id": "7a723ada-5d67-4999-bd80-391dddc965cb",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The symptoms and test results are clearly recorded. The cause, treatment, and current condition are not shown."
+    },
+    "findings": [
+     {
+      "id": "id_f1",
+      "statement": "The parent reports 1 day of fever, stiff neck, light sensitivity, headache, and confusion. The child is 9 years old.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f2",
+      "statement": "The lab report dated 2026-02-12 shows a high white blood cell count (19.6) and high CRP (210 mg/L).",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f3",
+      "statement": "The spinal fluid results show a high cell count (1800 cells/uL), high protein (220 mg/dL), and low glucose (18 mg/dL). The Gram stain reports gram-positive diplococci.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f4",
+      "statement": "The report also shows a random blood glucose of 110 mg/dL, within the lab's stated range.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_33333333_8"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_u1",
+      "text": "The record does not show whether a spinal fluid culture was done, whether a result is pending, or whether sensitivities were tested.",
+      "impact": "high",
+      "resolvable_by": "The treating team can confirm which culture and sensitivity tests were done and their results."
+     },
+     {
+      "id": "id_u2",
+      "text": "The record does not show whether antimicrobial treatment has started, how long it is planned, or how the child is responding.",
+      "impact": "high",
+      "resolvable_by": "The treating team can provide the treatment dates, planned length, and current response."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_m1",
+      "item": "Culture and sensitivity results, including whether any results are still pending.",
+      "why_it_matters": "These results may help the treating team identify the cause and choose or confirm treatment."
+     },
+     {
+      "id": "id_m2",
+      "item": "Antimicrobial treatment details and the child's response.",
+      "why_it_matters": "The record does not show what treatment was given, its dates or planned length, or whether symptoms improved."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "id_c1",
+      "statement": "Fever with stiff neck, light sensitivity, headache, and confusion, together with the reported spinal fluid findings, raises urgent concern for a serious infection. This is a concern, not a diagnosis.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_c2",
+      "statement": "The Gram stain result is not the same as a culture result. The record names gram-positive diplococci, but does not show a culture result or sensitivities.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "id_q1",
+      "text": "Given his fever, stiff neck, light sensitivity, and confusion, is he receiving urgent hospital assessment now?",
+      "priority": 1,
+      "linked_to": [
+       "id_c1"
+      ]
+     },
+     {
+      "id": "id_q2",
+      "text": "Was a spinal fluid culture and sensitivity test done, and are any results still pending?",
+      "priority": 1,
+      "linked_to": [
+       "id_u1",
+       "id_m1"
+      ]
+     },
+     {
+      "id": "id_q3",
+      "text": "What antimicrobial treatment has he received, how long is it planned, and how is he responding?",
+      "priority": 2,
+      "linked_to": [
+       "id_u2",
+       "id_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record does not show culture results, antimicrobial treatment, or the child's current condition."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_neurology_7a723ada",
+    "run_id": "7a723ada-5d67-4999-bd80-391dddc965cb",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "neurology",
+    "name": "Neurology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Neurological findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The reported symptoms and spinal-fluid results show a serious concern, but the record does not include a neurological exam or details about care and changes over time."
+    },
+    "findings": [
+     {
+      "id": "neuro_f1",
+      "statement": "The parent reports one day of fever, stiff neck, light hurting the eyes, headache, and confusion. The child is 9.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "neuro_f2",
+      "statement": "The lab report marks the spinal-fluid cell count and protein as high, glucose as low, and reports gram-positive diplococci on the Gram stain.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "neuro_f3",
+      "statement": "Headache with fever and a stiff neck is listed as a warning pattern in the neurology reference.",
+      "kind": "external_evidence",
+      "importance": "high",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-neurology-red-flags#1"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "neuro_u1",
+      "text": "The symptoms are reported as lasting one day, but their calendar date is not clear. The lab sample is dated 2026-02-12.",
+      "impact": "medium",
+      "resolvable_by": "Confirming when the symptoms began."
+     },
+     {
+      "id": "neuro_u2",
+      "text": "The record does not show the child's current alertness or whether the confusion has changed.",
+      "impact": "high",
+      "resolvable_by": "A current examination and updates from the treating team."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "neuro_m1",
+      "item": "Neurological examination findings, including alertness, speech, strength, and any changes over time.",
+      "why_it_matters": "These details help describe how the nervous system is affected now."
+     },
+     {
+      "id": "neuro_m2",
+      "item": "Treatment given so far and the child's response.",
+      "why_it_matters": "This would show what care has been provided and whether symptoms are changing."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "neuro_c1",
+      "statement": "The reported confusion and other symptoms, together with the spinal-fluid findings, raise a serious concern about acute nervous-system involvement. These records alone do not establish the cause or the child's current condition.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6",
+       "f_33333333_7"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "neuro_q1",
+      "text": "Given his confusion, stiff neck, light sensitivity, and spinal-fluid results, what neurologic checks and monitoring are planned now?",
+      "priority": 1,
+      "linked_to": [
+       "neuro_c1",
+       "neuro_m1"
+      ]
+     },
+     {
+      "id": "neuro_q2",
+      "text": "When did his symptoms begin, and what changes have you seen in his alertness or speech since then?",
+      "priority": 2,
+      "linked_to": [
+       "neuro_u1",
+       "neuro_u2"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-neurology-red-flags#1",
+      "title": "Neurology warning signs",
+      "section": "Headache with fever and a stiff neck"
+     }
+    ],
+    "limitations": [
+     "This review is based only on the records provided. It does not include a neurological examination, details of care so far, or updates on the child's condition."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "neurology",
+     "priority": "mandatory",
+     "reason": "Neurological findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "diabetology",
+     "priority": "mandatory",
+     "reason": "A diabetes-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The parent reports 1 day of fever, stiff neck, light hurting the child’s eyes, headache, and confusion.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The report lists a high white blood cell count, high CRP, many cells and high protein in spinal fluid, low spinal-fluid glucose, and Gram-positive diplococci on the stain.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "The reported fever, stiff neck, and confusion are warning signs. Together with the spinal-fluid results, they raise serious concern for a severe illness, but this record alone cannot establish a diagnosis.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_5",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_e1",
+    "text": "General medicine background lists fever with a stiff neck or confusion as warning signs.",
+    "kind": "external_evidence",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited reference passage overlaps with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#0"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The lab report gives a sample date of 2026-02-12. The spinal-fluid and blood test entries do not each show a date in the timeline.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7",
+     "f_33333333_8"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The record lists random blood sugar as 110 mg/dL, within the range printed by the lab.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_8"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "This needs urgent medical attention in the setting of the reported warning signs. A pediatric and infection-focused perspective may also be helpful.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_5",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f1",
+    "text": "The parent reports 1 day of fever, stiff neck, light sensitivity, headache, and confusion. The child is 9 years old.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f2",
+    "text": "The lab report dated 2026-02-12 shows a high white blood cell count (19.6) and high CRP (210 mg/L).",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f3",
+    "text": "The spinal fluid results show a high cell count (1800 cells/uL), high protein (220 mg/dL), and low glucose (18 mg/dL). The Gram stain reports gram-positive diplococci.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f4",
+    "text": "The report also shows a random blood glucose of 110 mg/dL, within the lab's stated range.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_8"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_c1",
+    "text": "Fever with stiff neck, light sensitivity, headache, and confusion, together with the reported spinal fluid findings, raises urgent concern for a serious infection. This is a concern, not a diagnosis.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_c2",
+    "text": "The Gram stain result is not the same as a culture result. The record names gram-positive diplococci, but does not show a culture result or sensitivities.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_neurology_neuro_f1",
+    "text": "The parent reports one day of fever, stiff neck, light hurting the eyes, headache, and confusion. The child is 9.",
+    "kind": "patient_fact",
+    "agent": "neurology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_neurology_neuro_f2",
+    "text": "The lab report marks the spinal-fluid cell count and protein as high, glucose as low, and reports gram-positive diplococci on the Gram stain.",
+    "kind": "patient_fact",
+    "agent": "neurology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_neurology_neuro_f3",
+    "text": "Headache with fever and a stiff neck is listed as a warning pattern in the neurology reference.",
+    "kind": "external_evidence",
+    "agent": "neurology",
+    "status": "partially_supported",
+    "rationale": "The cited reference passage overlaps with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-neurology-red-flags#1"
+    ]
+   },
+   {
+    "id": "cl_neurology_neuro_c1",
+    "text": "The reported confusion and other symptoms, together with the spinal-fluid findings, raise a serious concern about acute nervous-system involvement. These records alone do not establish the cause or the child's current condition.",
+    "kind": "interpretation",
+    "agent": "neurology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6",
+     "f_33333333_7"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 9,
+     "sex": "M"
+    },
+    "chief_concern": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day. He is 9 years old. I have uploaded my reports. No known allergies.",
+    "symptoms": [
+     {
+      "text": "fever",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "stiff neck",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "light hurts my eyes",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "headache",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "confused and not making sense",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "9 years old",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Total leucocyte count",
+       "value": "19.6 H x10^3/uL",
+       "fact_ref": "f_33333333_2",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "C-reactive protein",
+       "value": "210 H mg/L",
+       "fact_ref": "f_33333333_3",
+       "unit": "mg/L"
+      },
+      {
+       "name": "CSF cell count",
+       "value": "1800 H cells/uL",
+       "fact_ref": "f_33333333_4",
+       "unit": "cells/uL"
+      },
+      {
+       "name": "CSF protein",
+       "value": "220 H mg/dL",
+       "fact_ref": "f_33333333_5",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "CSF glucose",
+       "value": "18 L mg/dL",
+       "fact_ref": "f_33333333_6",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "CSF Gram stain",
+       "value": "Gram-positive diplococci *",
+       "fact_ref": "f_33333333_7"
+      },
+      {
+       "name": "Random plasma glucose",
+       "value": "110 mg/dL",
+       "fact_ref": "f_33333333_8",
+       "unit": "mg/dL"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 7 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_33333333_7",
+     "ev_f_33333333_8",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Deepak Singh (SYNTHETIC)    Age/Sex: 9 years/M    Sample date: 2026-02-12"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       19.6 H  x10^3/uL      4.5-13.5"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "C-reactive protein                           210 H  mg/L          0-5"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "CSF cell count                              1800 H  cells/uL      0-5"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "CSF protein                                  220 H  mg/dL         15-45"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "CSF glucose                                   18 L  mg/dL         40-70"
+     }
+    },
+    {
+     "id": "ev_f_33333333_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "CSF Gram stain                        Gram-positive diplococci *                No organisms seen"
+     }
+    },
+    {
+     "id": "ev_f_33333333_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Random plasma glucose                          110  mg/dL         70-140"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "He is 9 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2026-02-12",
+     "title": "Sample date",
+     "fact_id": "f_33333333_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Deepak Singh (SYNTHETIC)    Age/Sex: 9 years/M    Sample date: 2026-02-12",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-02-12",
+     "unit": "",
+     "date": {
+      "text": "2026-02-12",
+      "start": "2026-02-12",
+      "end": "2026-02-12",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       19.6 H  x10^3/uL      4.5-13.5",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "19.6 H",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "19.6 H",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "C-reactive protein                           210 H  mg/L          0-5",
+     "category": "lab_result",
+     "label": "C-reactive protein",
+     "value": "210 H",
+     "unit": "mg/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "C-reactive protein",
+      "value": "210 H",
+      "unit": "mg/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "CSF cell count                              1800 H  cells/uL      0-5",
+     "category": "lab_result",
+     "label": "CSF cell count",
+     "value": "1800 H",
+     "unit": "cells/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "CSF cell count",
+      "value": "1800 H",
+      "unit": "cells/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "CSF protein                                  220 H  mg/dL         15-45",
+     "category": "lab_result",
+     "label": "CSF protein",
+     "value": "220 H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "CSF protein",
+      "value": "220 H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "CSF glucose                                   18 L  mg/dL         40-70",
+     "category": "lab_result",
+     "label": "CSF glucose",
+     "value": "18 L",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "CSF glucose",
+      "value": "18 L",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_7",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "CSF Gram stain                        Gram-positive diplococci *                No organisms seen",
+     "category": "lab_result",
+     "label": "CSF Gram stain",
+     "value": "Gram-positive diplococci *",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "CSF Gram stain",
+      "value": "Gram-positive diplococci *",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_8",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Random plasma glucose                          110  mg/dL         70-140",
+     "category": "lab_result",
+     "label": "Random plasma glucose",
+     "value": "110",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Random plasma glucose",
+      "value": "110",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "category": "symptom",
+     "label": "stiff neck",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "category": "symptom",
+     "label": "light hurts my eyes",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "category": "symptom",
+     "label": "headache",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My son has had fever, stiff neck, light hurts my eyes, headache and confused and not making sense for 1 day.",
+     "category": "symptom",
+     "label": "confused and not making sense",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "He is 9 years old.",
+     "category": "measurement",
+     "label": "9 years old",
+     "value": "9",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "No known allergies",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-02-12",
+       "start": "2026-02-12",
+       "end": "2026-02-12",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "C-reactive protein",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "CSF cell count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "CSF protein",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "CSF glucose",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_7",
+      "fact_ids": [
+       "f_33333333_7"
+      ],
+      "title": "CSF Gram stain",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_8",
+      "fact_ids": [
+       "f_33333333_8"
+      ],
+      "title": "Random plasma glucose",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "stiff neck",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "light hurts my eyes",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "headache",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "confused and not making sense",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "9 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "text": "the date could not be read without guessing: for 1 day"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000820-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6042,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 20836,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 242,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7486,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 26425,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 17,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 12010,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5665,
+   "attempts": 1,
+   "tokens_in": 894,
+   "tokens_out": 753,
+   "cost_usd": 0.000466,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6037,
+   "attempts": 1,
+   "tokens_in": 1085,
+   "tokens_out": 759,
+   "cost_usd": 0.000515,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 20829,
+   "attempts": 1,
+   "tokens_in": 6099,
+   "tokens_out": 3268,
+   "cost_usd": 0.002076,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12719,
+   "attempts": 1,
+   "tokens_in": 5847,
+   "tokens_out": 2007,
+   "cost_usd": 0.001472,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M004",
+   "node_id": "specialist.neurology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18068,
+   "attempts": 1,
+   "tokens_in": 5607,
+   "tokens_out": 2606,
+   "cost_usd": 0.001741,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M005",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3324,
+   "attempts": 1,
+   "tokens_in": 5779,
+   "tokens_out": 375,
+   "cost_usd": 0.000647,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M006",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13472,
+   "attempts": 1,
+   "tokens_in": 5792,
+   "tokens_out": 2211,
+   "cost_usd": 0.001567,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M007",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7473,
+   "attempts": 1,
+   "tokens_in": 2741,
+   "tokens_out": 1030,
+   "cost_usd": 0.000858,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15785,
+   "attempts": 1,
+   "tokens_in": 5316,
+   "tokens_out": 2145,
+   "cost_usd": 0.001554,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 26409,
+   "attempts": 1,
+   "tokens_in": 5231,
+   "tokens_out": 3670,
+   "cost_usd": 0.002306,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M010",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 1758,
+   "attempts": 1,
+   "tokens_in": 218,
+   "tokens_out": 159,
+   "cost_usd": 0.000101,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M011",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2370,
+   "attempts": 1,
+   "tokens_in": 294,
+   "tokens_out": 224,
+   "cost_usd": 0.000141,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4199,
+   "attempts": 1,
+   "tokens_in": 615,
+   "tokens_out": 623,
+   "cost_usd": 0.000373,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000820-M013",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11915,
+   "attempts": 1,
+   "tokens_in": 980,
+   "tokens_out": 1881,
+   "cost_usd": 0.001039,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -47,7 +47,7 @@ _UNIT_DAYS = {
 _SLASH = re.compile(r"\bx?\s*(\d{1,3})\s*/\s*(7|52|12)\b(?!\s*/\d)", re.I)  # x 3/7 = 3 days
 _LONG = re.compile(
     r"\b(?:for|since|x|from|past|last|over|about|around|nearly|almost)?\s*(?:about|around|nearly|almost|~)?\s*"
-    r"(?:(\d{1,3})\s*[- ]?\s*(days?|d|weeks?|wks?|w|months?)|(a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s*[- ]\s*"
+    r"(?:(\d{1,3}(?:\.\d+)?)\s*[- ]?\s*(days?|d|weeks?|wks?|w|months?)|(a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s*[- ]\s*"
     r"(days?|weeks?|wks?|months?))\b",
     re.I,
 )
@@ -81,7 +81,7 @@ MAX_SYMPTOMS = 14
 class Finding:
     key: str | None
     name: str
-    days: int | None
+    days: float | None
     pattern: str | None
     current: bool
     quote: str
@@ -90,11 +90,16 @@ class Finding:
     how: str | None = None
 
 
-def days_in(text: str) -> int | None:
-    """The longest duration written in `text`, in days: "x 3/7", "for 2 weeks", "since yesterday", "5 days"."""
-    best: int | None = None
+def _whole(days: float | None) -> int | None:
+    """Entities keep whole days; `days_in` keeps the fraction (3.5 days)."""
+    return None if days is None else max(1, int(days + 0.5))
 
-    def keep(n: int) -> None:
+
+def days_in(text: str) -> float | None:
+    """The longest duration written in `text`, in days: "x 3/7", "for 2 weeks", "since yesterday", "5 days"."""
+    best: float | None = None
+
+    def keep(n: float) -> None:
         nonlocal best
         best = n if best is None else max(best, n)
 
@@ -103,7 +108,7 @@ def days_in(text: str) -> int | None:
         keep(n * {"7": 1, "52": 7, "12": 30}[unit])
     for m in _LONG.finditer(text):
         raw = (m.group(1) or m.group(3)).lower()
-        n = int(raw) if raw.isdigit() else _NUMW[raw]
+        n = (float(raw) if "." in raw else int(raw)) if raw.replace(".", "").isdigit() else _NUMW[raw]
         unit = (m.group(2) or m.group(4)).lower()
         keep(n * _UNIT_DAYS.get(unit, _UNIT_DAYS.get(unit.rstrip("s"), 1)))
     if _YESTERDAY.search(text):
@@ -253,14 +258,41 @@ def _from_segment(
     return out
 
 
+# A list of allergies or of past illnesses names reactions and old problems, not what the person has now:
+# "Allergies: aspirin - wheeze", "My history: insomnia", "पुरानी बीमारी: ...". Such a sentence gives no current symptom,
+# and in "I am allergic to sulfa, it gives me a rash" nothing after the allergy is read as a symptom.
+_NOT_CURRENT_START = re.compile(
+    r"^\s*(?:(?:known |drug |food )?allerg(?:y|ies|ic)\b|एलर्जी|(?:my |past |medical |previous |old )+(?:medical )?history\b|"
+    r"history\s*(?:of\b|[:\-])|known case of|k/?c/?o\b|(?:existing|other|previous|past|old) (?:conditions?|illness(?:es)?|problems?)\s*[:\-]|"
+    r"पुरानी (?:बीमारी|बीमारियाँ|बीमारियां)|purani bimari|pichhli bimari)",
+    re.I,
+)
+_ALLERGY_MID = re.compile(r"\b(?:allergic|allergy|allergies)\b|एलर्जी", re.I)
+
+
+def current_part(sentence: str) -> str:
+    """The part of a sentence that can describe what the person has now ("" when none)."""
+    if _NOT_CURRENT_START.search(sentence):
+        return ""
+    m = _ALLERGY_MID.search(sentence)
+    return sentence[: m.start()] if m else sentence
+
+
+_SENTENCE = re.compile(
+    r"(?<=[.!?])\s+|(?<=[।॥])\s*"
+)  # "3.5 days" stays whole; Hindi ends a sentence with "।"
+
+
 def scan_text(text: str, doc_id: str | None, asof: date | None, *, narrative: bool = False) -> list[Finding]:
     """Symptoms named in `text`. A document is read on its complaint lines ("C/O", "Complaints", "Clinical history",
     "Hx", "Symptoms"); the person's own words (`narrative`) are read sentence by sentence."""
     found: list[Finding] = []
     for line in text.splitlines():
         if narrative:
-            for sentence in re.split(r"(?<=[.!?])\s+", line):
-                found.extend(_from_segment(sentence, sentence, doc_id, asof, True))
+            for sentence in _SENTENCE.split(line):
+                part = current_part(sentence)
+                if part.strip():
+                    found.extend(_from_segment(part, sentence, doc_id, asof, True))
             continue
         m = _LINE_MARK.match(line)
         if not m:
@@ -349,7 +381,7 @@ def enrich(
         elif re.search(r"\b(?:i|i'm|i've|my|me)\b", s.name, re.I) or len(s.name.split()) > 7:
             s.name = clean_phrase_name(s.name)
         text = f"{s.name} {s.quote or ''}"
-        s.duration_days = s.duration_days or days_in(s.name) or days_in(s.quote or "")
+        s.duration_days = s.duration_days or _whole(days_in(s.name)) or _whole(days_in(s.quote or ""))
         s.pattern = s.pattern or pattern_in(text)
         s.how = s.how or how_in(text)
         s.current = s.current or s.source == "user_reported" or bool(_ONGOING.search(text))
@@ -376,7 +408,7 @@ def enrich(
                 if f.key and not any(_where(f.name))
                 else f.name,
                 key=f.key,
-                duration_days=f.days,
+                duration_days=_whole(f.days),
                 asof=f.asof.isoformat() if f.asof else None,
                 pattern=f.pattern,
                 how=f.how,
@@ -389,7 +421,7 @@ def enrich(
         else:
             have.sources = list(dict.fromkeys([*have.sources, f.doc_id or "you"]))
             if f.days is not None and (have.duration_days is None or f.days > have.duration_days):
-                have.duration_days, have.asof = f.days, (f.asof.isoformat() if f.asof else have.asof)
+                have.duration_days, have.asof = _whole(f.days), (f.asof.isoformat() if f.asof else have.asof)
             have.pattern = have.pattern or f.pattern  # type: ignore[assignment]
             have.how = merge_how(have.how, f.how)
             have.current = have.current or f.current

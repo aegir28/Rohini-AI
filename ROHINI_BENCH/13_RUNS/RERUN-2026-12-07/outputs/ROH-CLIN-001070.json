@@ -1,0 +1,5631 @@
+{
+ "case_id": "ROH-CLIN-001070",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 125.2,
+ "usage": {
+  "model_calls": 12,
+  "input_tokens": 46972,
+  "output_tokens": 23907,
+  "cost_usd": 0.01599,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "child",
+     "label": {
+      "en": "A child's illness",
+      "simple": "A child's illness",
+      "hi": "बच्चे की बीमारी",
+      "hinglish": "Bachche ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "child"
+    ],
+    "matters_most": [
+     "age_and_weight_based_dose",
+     "hydration",
+     "feeding",
+     "warning_signs"
+    ],
+    "question_focus": [
+     "dose_for_weight",
+     "hydration",
+     "feeding",
+     "warning_signs"
+    ],
+    "charts": []
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are swelling, losing weight without trying, not feeding well, for about 2 months.",
+      "simple": "Your main problems are swelling, losing weight without trying, not feeding well, for about 2 months.",
+      "hi": "आपकी मुख्य परेशानियाँ: सूजन, Losing weight without trying, Not feeding well, लगभग 2 महीने से।",
+      "hinglish": "Aapki mukhya pareshaniyan: sujan, losing weight without trying, not feeding well, lagbhag 2 mahine se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "2 of your 2 results need attention: Random plasma glucose and A1bumin.",
+      "simple": "2 of your 2 results need attention: Random plasma glucose and A1bumin.",
+      "hi": "2 of your 2 results need attention: Random plasma glucose and A1bumin.",
+      "hinglish": "2 of your 2 results need attention: Random plasma glucose and A1bumin.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Pediatrician.",
+      "simple": "Start with your Pediatrician.",
+      "hi": "सबसे पहले अपने Pediatrician से मिलें।",
+      "hinglish": "Sabse pehle apne Pediatrician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Losing weight without trying, for about 2 months",
+      "simple": "Losing weight without trying, for about 2 months",
+      "hi": "Losing weight without trying, लगभग 2 महीने से",
+      "hinglish": "Losing weight without trying, lagbhag 2 mahine se",
+      "translated": false
+     },
+     "label": {
+      "en": "Losing weight without trying",
+      "simple": "Losing weight without trying",
+      "hi": "Losing weight without trying",
+      "hinglish": "Losing weight without trying"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": 60,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Not feeding well, for about 2 months",
+      "simple": "Not feeding well, for about 2 months",
+      "hi": "Not feeding well, लगभग 2 महीने से",
+      "hinglish": "Not feeding well, lagbhag 2 mahine se",
+      "translated": false
+     },
+     "label": {
+      "en": "Not feeding well",
+      "simple": "Not feeding well",
+      "hi": "Not feeding well",
+      "hinglish": "Not feeding well"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": 60,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Swelling, for about 2 months",
+      "simple": "Swelling, for about 2 months",
+      "hi": "सूजन, लगभग 2 महीने से",
+      "hinglish": "Sujan, lagbhag 2 mahine se",
+      "translated": true
+     },
+     "label": {
+      "en": "Swelling",
+      "simple": "Swelling",
+      "hi": "सूजन",
+      "hinglish": "Sujan"
+     },
+     "group": "bones_joints",
+     "key": "swelling",
+     "days": 60,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Losing weight without trying",
+      "simple": "Losing weight without trying",
+      "hi": "Losing weight without trying",
+      "hinglish": "Losing weight without trying",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Swelling of both legs",
+      "simple": "Swelling of both legs",
+      "hi": "Swelling of both legs",
+      "hinglish": "Swelling of both legs",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Not feeding well",
+      "simple": "Not feeding well",
+      "hi": "Not feeding well",
+      "hinglish": "Not feeding well",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Potassium: 6.9 mmol/L",
+      "simple": "Potassium: 6.9 mmol/L",
+      "hi": "Potassium: 6.9 mmol/L",
+      "hinglish": "Potassium: 6.9 mmol/L",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "Poor nutrition with swelling",
+      "simple": "Poor nutrition with swelling",
+      "hi": "Poor nutrition with swelling",
+      "hinglish": "Poor nutrition with swelling",
+      "translated": false
+     },
+     "short": {
+      "en": "Poor nutrition with swelling",
+      "simple": "Poor nutrition with swelling",
+      "hi": "Poor nutrition with swelling",
+      "hinglish": "Poor nutrition with swelling",
+      "translated": false
+     },
+     "why": {
+      "en": "Because weight loss, poor feeding, leg swelling, and low albumin are recorded.",
+      "simple": "Because weight loss, poor feeding, leg swelling, and low albumin are recorded.",
+      "hi": "Because weight loss, poor feeding, leg swelling, and low albumin are recorded.",
+      "hinglish": "Because weight loss, poor feeding, leg swelling, and low albumin are recorded.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A child and nutrition assessment would help check this.",
+      "simple": "A child and nutrition assessment would help check this.",
+      "hi": "A child and nutrition assessment would help check this.",
+      "hinglish": "A child and nutrition assessment would help check this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Protein loss through the kidneys",
+      "simple": "Protein loss through the kidneys",
+      "hi": "Protein loss through the kidneys",
+      "hinglish": "Protein loss through the kidneys",
+      "translated": false
+     },
+     "short": {
+      "en": "Protein loss through the kidneys",
+      "simple": "Protein loss through the kidneys",
+      "hi": "Protein loss through the kidneys",
+      "hinglish": "Protein loss through the kidneys",
+      "translated": false
+     },
+     "why": {
+      "en": "Because leg swelling and low albumin are recorded, but no urine tests are shown.",
+      "simple": "Because leg swelling and low albumin are recorded, but no urine tests are shown.",
+      "hi": "Because leg swelling and low albumin are recorded, but no urine tests are shown.",
+      "hinglish": "Because leg swelling and low albumin are recorded, but no urine tests are shown.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Urine protein and kidney tests would help check this.",
+      "simple": "Urine protein and kidney tests would help check this.",
+      "hi": "Urine protein and kidney tests would help check this.",
+      "hinglish": "Urine protein and kidney tests would help check this.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Random plasma glucose: Low (52 mg/dL). The sugar in your blood, which is your body's fuel.",
+       "simple": "Random plasma glucose: Low (52 mg/dL). The sugar in your blood, which is your body's fuel.",
+       "hi": "Random plasma glucose: कम (52 mg/dL). आपके खून में शर्करा, जो शरीर का ईंधन है।",
+       "hinglish": "Random plasma glucose: Kam (52 mg/dL). Aapke khoon mein sugar, jo sharir ka fuel hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "A1bumin: Low (2.1 g/dL). The lab's range is 3.5-5.2.",
+       "simple": "A1bumin: Low (2.1 g/dL). The lab's range is 3.5-5.2.",
+       "hi": "A1bumin: कम (2.1 g/dL). लैब की सीमा 3.5-5.2 है।",
+       "hinglish": "A1bumin: Kam (2.1 g/dL). Lab ki seema 3.5-5.2 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 1 results are normal.",
+     "simple": "All your other 1 results are normal.",
+     "hi": "आपके बाक़ी सभी 1 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 1 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "sugar",
+     "title": {
+      "en": "Blood sugar",
+      "simple": "Blood sugar",
+      "hi": "ख़ून में शर्करा",
+      "hinglish": "Khoon mein sugar",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Random plasma glucose.",
+      "simple": "1 of 1 result needs attention: Random plasma glucose.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Random plasma glucose।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Random plasma glucose.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Random plasma glucose",
+       "value": "52 mg/dL",
+       "range": "70-140",
+       "date": "2026-04-12",
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "The sugar in your blood, which is your body's fuel.",
+        "simple": "The sugar in your blood, which is your body's fuel.",
+        "hi": "आपके खून में शर्करा, जो शरीर का ईंधन है।",
+        "hinglish": "Aapke khoon mein sugar, jo sharir ka fuel hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (52 mg/dL) is below the lab's range (70-140).",
+        "simple": "Your result (52 mg/dL) is below the lab's range (70-140).",
+        "hi": "आपका नतीजा (52 mg/dL) लैब की सीमा (70-140) से नीचे है।",
+        "hinglish": "Aapka nateeja (52 mg/dL) lab ki seema (70-140) se neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: A1bumin.",
+      "simple": "1 of 1 result needs attention: A1bumin.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: A1bumin।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: A1bumin.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "A1bumin",
+       "value": "2.1 g/dL",
+       "range": "3.5-5.2",
+       "date": "2026-04-12",
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (2.1 g/dL) is below the lab's range (3.5-5.2).",
+        "simple": "Your result (2.1 g/dL) is below the lab's range (3.5-5.2).",
+        "hi": "आपका नतीजा (2.1 g/dL) लैब की सीमा (3.5-5.2) से नीचे है।",
+        "hinglish": "Aapka nateeja (2.1 g/dL) lab ki seema (3.5-5.2) se neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": [
+     "Random plasma glucose",
+     "A1bumin"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Pediatrician.",
+      "simple": "Start with your Pediatrician.",
+      "hi": "Start with your Pediatrician.",
+      "hinglish": "Start with your Pediatrician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about blood glucose check.",
+      "simple": "Ask about blood glucose check.",
+      "hi": "Ask about blood glucose check.",
+      "hinglish": "Ask about blood glucose check.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_blood_glucose_check"
+    },
+    {
+     "text": {
+      "en": "Ask about urine protein test and kidney blood tests.",
+      "simple": "Ask about urine protein test and kidney blood tests.",
+      "hi": "Ask about urine protein test and kidney blood tests.",
+      "hinglish": "Ask about urine protein test and kidney blood tests.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_urine_protein_test_and_kidney_"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Swelling and losing weight without trying",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "3 points to check",
+      "simple": "3 points to check",
+      "hi": "3 बातें जाँचने की हैं",
+      "hinglish": "3 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R12_01",
+      "obs_04",
+      "obs_05",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Two different values"
+     ]
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "4",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R12_01",
+      "obs_04",
+      "obs_05",
+      "R10_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Two different values",
+      "Follow-up",
+      "Blood glucose check",
+      "Urine protein test and kidney blood tests"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 1 of 3 are in the normal range.",
+      "simple": "Blood values: 1 of 3 are in the normal range.",
+      "hi": "खून की जाँच: 3 में से 1 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 3 mein se 1 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_03",
+      "obs_05"
+     ],
+     "badge": null,
+     "items": [
+      "Potassium"
+     ]
+    },
+    {
+     "text": {
+      "en": "The same test has two different numbers on one day.",
+      "simple": "The same test has two different numbers on one day.",
+      "hi": "एक ही दिन एक ही जाँच के दो अलग नंबर हैं।",
+      "hinglish": "Ek hi din ek hi jaanch ke do alag number hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R12_01",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Random plasma glucose is low: 52 mg/dL.",
+      "simple": "Random plasma glucose is low: 52 mg/dL.",
+      "hi": "Random plasma glucose is low: 52 mg/dL.",
+      "hinglish": "Random plasma glucose is low: 52 mg/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Random plasma glucose"
+     ]
+    },
+    {
+     "text": {
+      "en": "A1bumin is low: 2.1 g/dL.",
+      "simple": "A1bumin is low: 2.1 g/dL.",
+      "hi": "A1bumin is low: 2.1 g/dL.",
+      "hinglish": "A1bumin is low: 2.1 g/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "items": [
+      "A1bumin"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: losing weight without trying, swelling of both legs, not feeding well.",
+      "simple": "You told us about: losing weight without trying, swelling of both legs, not feeding well.",
+      "hi": "आपने बताया: losing weight without trying, swelling of both legs, not feeding well।",
+      "hinglish": "Aapne bataya: losing weight without trying, swelling of both legs, not feeding well.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "losing weight without trying",
+      "swelling of both legs",
+      "not feeding well"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02",
+     "sym_03",
+     "obs_04"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03",
+      "auth_05"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02",
+      "auth_04",
+      "auth_06"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "1 of 3 results are in the normal range: Potassium. Random plasma glucose is low: 52 mg/dL (the lab's range is 70-140). A1bumin is low: 2.1 g/dL (the lab's range is 3.5-5.2). Haemog1obin: 7.4 g/dL.",
+      "simple": "1 of 3 results are in the normal range: Potassium. Random plasma glucose is low: 52 mg/dL (the lab's range is 70-140). A1bumin is low: 2.1 g/dL (the lab's range is 3.5-5.2). Haemog1obin: 7.4 g/dL.",
+      "hi": "1 of 3 results are in the normal range: Potassium. Random plasma glucose is low: 52 mg/dL (the lab's range is 70-140). A1bumin is low: 2.1 g/dL (the lab's range is 3.5-5.2). Haemog1obin: 7.4 g/dL.",
+      "hinglish": "1 of 3 results are in the normal range: Potassium. Random plasma glucose is low: 52 mg/dL (the lab's range is 70-140). A1bumin is low: 2.1 g/dL (the lab's range is 3.5-5.2). Haemog1obin: 7.4 g/dL.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_05"
+     ],
+     "badge": null,
+     "title": "What your tests show (12 Apr 2026)",
+     "items": [
+      "Random plasma glucose",
+      "Haemog1obin",
+      "A1bumin",
+      "Potassium"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Pediatrician.",
+      "simple": "Start with your Pediatrician.",
+      "hi": "Start with your Pediatrician.",
+      "hinglish": "Start with your Pediatrician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about blood glucose check.",
+      "simple": "Ask about blood glucose check.",
+      "hi": "Ask about blood glucose check.",
+      "hinglish": "Ask about blood glucose check.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_blood_glucose_check"
+    },
+    {
+     "text": {
+      "en": "Ask about urine protein test and kidney blood tests.",
+      "simple": "Ask about urine protein test and kidney blood tests.",
+      "hi": "Ask about urine protein test and kidney blood tests.",
+      "hinglish": "Ask about urine protein test and kidney blood tests.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_urine_protein_test_and_kidney_"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: losing weight without trying.",
+      "simple": "Reported symptom: losing weight without trying.",
+      "hi": "Reported symptom: losing weight without trying.",
+      "hinglish": "Reported symptom: losing weight without trying.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: swelling of both legs.",
+      "simple": "Reported symptom: swelling of both legs.",
+      "hi": "Reported symptom: swelling of both legs.",
+      "hinglish": "Reported symptom: swelling of both legs.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: not feeding well.",
+      "simple": "Reported symptom: not feeding well.",
+      "hi": "Reported symptom: not feeding well.",
+      "hinglish": "Reported symptom: not feeding well.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R12_01",
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [
+    {
+     "text": {
+      "en": "Potassium appears more than once on 2026-04-12 with different values (6.9 mmol/L; 4.3 mmol/L).",
+      "simple": "Potassium appears twice on 2026-04-12 with different numbers (6.9 mmol/L; 4.3 mmol/L).",
+      "hi": "Potassium 2026-04-12 को एक से ज़्यादा बार अलग-अलग मान (6.9 mmol/L; 4.3 mmol/L) के साथ आया है।",
+      "hinglish": "Potassium 2026-04-12 ko ek se zyada baar alag-alag value (6.9 mmol/L; 4.3 mmol/L) ke saath aaya hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R12_01",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "severity": "high",
+     "rule": "R12"
+    }
+   ],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-04-12",
+     "date_label": "12 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-04-12",
+     "date_label": "12 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2026-04-12",
+     "date_label": "12 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "losing weight without trying",
+      "simple": "losing weight without trying",
+      "hi": "losing weight without trying",
+      "hinglish": "losing weight without trying",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "swelling of both legs",
+      "simple": "swelling of both legs",
+      "hi": "swelling of both legs",
+      "hinglish": "swelling of both legs",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "not feeding well",
+      "simple": "not feeding well",
+      "hi": "not feeding well",
+      "hinglish": "not feeding well",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "losing weight without trying",
+        "simple": "losing weight without trying",
+        "hi": "losing weight without trying",
+        "hinglish": "losing weight without trying",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "swelling of both legs",
+        "simple": "swelling of both legs",
+        "hi": "swelling of both legs",
+        "hinglish": "swelling of both legs",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "not feeding well",
+        "simple": "not feeding well",
+        "hi": "not feeding well",
+        "hinglish": "not feeding well",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Random plasma glucose: 52 mg/dL",
+      "simple": "Random plasma glucose: 52 mg/dL",
+      "hi": "Random plasma glucose: 52 mg/dL",
+      "hinglish": "Random plasma glucose: 52 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "70-140",
+     "date": "2026-04-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Haemog1obin: 7.4 g/dL",
+      "simple": "Haemog1obin: 7.4 g/dL",
+      "hi": "Haemog1obin: 7.4 g/dL",
+      "hinglish": "Haemog1obin: 7.4 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-04-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "A1bumin: 2.1 g/dL",
+      "simple": "A1bumin: 2.1 g/dL",
+      "hi": "A1bumin: 2.1 g/dL",
+      "hinglish": "A1bumin: 2.1 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "3.5-5.2",
+     "date": "2026-04-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Potassium: 6.9 mmol/L",
+      "simple": "Potassium: 6.9 mmol/L",
+      "hi": "Potassium: 6.9 mmol/L",
+      "hinglish": "Potassium: 6.9 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "3.5-5.1",
+     "date": "2026-04-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Potassium: 4.3 mmol/L",
+      "simple": "Potassium: 4.3 mmol/L",
+      "hi": "Potassium: 4.3 mmol/L",
+      "hinglish": "Potassium: 4.3 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "3.5-5.1",
+     "date": "2026-04-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "2 years old: 2 years",
+      "simple": "2 years old: 2 years",
+      "hi": "2 years old: 2 years",
+      "hinglish": "2 years old: 2 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Pediatrician",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have a blood glucose check?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 25.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have an urine protein test and kidney blood tests?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 21.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "My Random plasma glucose was 52 mg/dL (low). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my losing weight without trying, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "My Potassium result from 12 Apr 2026 appears with two different values. Should the test be repeated?",
+      "evidence": [
+       "R12_01",
+       "obs_04",
+       "obs_05"
+      ],
+      "trigger": "discrepancy",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my losing weight without trying settles, and which signs should worry me?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my low Random plasma glucose (52) point to something that needs treatment?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my losing weight without trying over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my losing weight without trying, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do to find the cause of my swelling of both legs?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: trouble breathing or fast breathing; not drinking or feeding, or very sleepy; fever in a baby under 3 months; a fit (seizure); fever that lasts more than 3 days; no urine for 8 hours. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: trouble breathing or fast breathing; not drinking or feeding, or very sleepy; fever in a baby under 3 months; a fit (seizure); fever that lasts more than 3 days; no urine for 8 hours. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: trouble breathing or fast breathing; not drinking or feeding, or very sleepy; fever in a baby under 3 months; a fit (seizure); fever that lasts more than 3 days; no urine for 8 hours. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: trouble breathing or fast breathing; not drinking or feeding, or very sleepy; fever in a baby under 3 months; a fit (seizure); fever that lasts more than 3 days; no urine for 8 hours. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "conflict_cards",
+     "title": "Where the records do not agree",
+     "takeaway": "1 point(s) where documents differ. Each is a question for a clinician, not a conclusion.",
+     "series": [
+      {
+       "entity_ids": [
+        "R12_01"
+       ],
+       "label": "Differences"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 1,
+     "alt_text": "Potassium appears more than once on 2026-04-12 with different values (6.9 mmol/L; 4.3 mmol/L)",
+     "data": {
+      "cards": [
+       {
+        "id": "R12_01",
+        "rule_id": "R12",
+        "severity": "high",
+        "text": "Potassium appears more than once on 2026-04-12 with different values (6.9 mmol/L; 4.3 mmol/L)."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-04-12",
+     "takeaway": "3 of 5 results are outside the laboratory's printed range: Random plasma glucose, A1bumin, Potassium.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_03",
+        "obs_04",
+        "obs_02",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Random plasma glucose 52 mg/dL (below range); A1bumin 2.1 g/dL (below range); Potassium 6.9 mmol/L (above range); Haemog1obin 7.4 g/dL (not classifiable); Potassium 4.3 mmol/L (in range)",
+     "data": {
+      "date": "2026-04-12",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "Random plasma glucose",
+        "value": 52.0,
+        "unit": "mg/dL",
+        "low": 70.0,
+        "high": 140.0,
+        "status": "low"
+       },
+       {
+        "id": "obs_03",
+        "name": "A1bumin",
+        "value": 2.1,
+        "unit": "g/dL",
+        "low": 3.5,
+        "high": 5.2,
+        "status": "low"
+       },
+       {
+        "id": "obs_04",
+        "name": "Potassium",
+        "value": 6.9,
+        "unit": "mmol/L",
+        "low": 3.5,
+        "high": 5.1,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "Haemog1obin",
+        "value": 7.4,
+        "unit": "g/dL",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       },
+       {
+        "id": "obs_05",
+        "name": "Potassium",
+        "value": 4.3,
+        "unit": "mmol/L",
+        "low": 3.5,
+        "high": 5.1,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v4",
+     "type": "bar_compare",
+     "title": "Potassium: two results on one day",
+     "takeaway": "Potassium has different numbers on 2026-04-12.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Potassium"
+      }
+     ],
+     "reference_band": null,
+     "unit": "mmol/L",
+     "priority": 2,
+     "alt_text": "6.9 mmol/L; 4.3 mmol/L",
+     "data": {
+      "bars": [
+       {
+        "id": "obs_04",
+        "label": "blood test report",
+        "value": 6.9,
+        "entity_ids": [
+         "obs_04",
+         "R12_01"
+        ]
+       },
+       {
+        "id": "obs_05",
+        "label": "blood test report",
+        "value": 4.3,
+        "entity_ids": [
+         "obs_05",
+         "R12_01"
+        ]
+       }
+      ],
+      "unit": "mmol/L"
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "1 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 1 (20.0%); low: 2 (40.0%); high: 1 (20.0%); no range: 1 (20.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_05"
+        ]
+       },
+       {
+        "label": "low",
+        "status": "low",
+        "count": 2,
+        "pct": 40.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_03"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_04"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_02"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-04-12: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-04-12: Sample date"
+     },
+     {
+      "id": "evt_03",
+      "text": "2026-04-12: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "losing weight without trying"
+     },
+     {
+      "id": "sym_02",
+      "text": "swelling of both legs"
+     },
+     {
+      "id": "sym_03",
+      "text": "not feeding well"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Random plasma glucose 52 mg/dL (low)"
+     },
+     {
+      "id": "obs_03",
+      "text": "A1bumin 2.1 g/dL (low)"
+     },
+     {
+      "id": "obs_04",
+      "text": "Potassium 6.9 mmol/L (high)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [
+     {
+      "id": "R12_01",
+      "text": "Potassium appears more than once on 2026-04-12 with different values (6.9 mmol/L; 4.3 mmol/L)."
+     }
+    ],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Swelling and losing weight without trying (7 Dec)",
+   "default_words": 224,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R12_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  6.9 H  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "rule_R12"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_05": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_06": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Random plasma glucose  52 L  mg/dL  70-140",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Haemog1obin  7.4 L  g/dL  11.O-14.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "A1bumin  2.1 L  g/dL  3.5-5.2",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  6.9 H  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  4.3  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "She is 2 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "The family reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for two months.",
+       "simple": "The family reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for two months.",
+       "hi": "The family reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for two months.",
+       "hinglish": "The family reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for two months.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "obs_06"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "Her parent reports poor feeding for 2 months, along with weight loss and swelling in both legs.",
+       "simple": "Her parent reports poor feeding for 2 months, along with weight loss and swelling in both legs.",
+       "hi": "Her parent reports poor feeding for 2 months, along with weight loss and swelling in both legs.",
+       "hinglish": "Her parent reports poor feeding for 2 months, along with weight loss and swelling in both legs.",
+       "translated": false
+      },
+      "specialist": "Diabetology",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The family reports two months of weight loss, swelling in both legs, and poor feeding.",
+       "simple": "The family reports two months of weight loss, swelling in both legs, and poor feeding.",
+       "hi": "The family reports two months of weight loss, swelling in both legs, and poor feeding.",
+       "hinglish": "The family reports two months of weight loss, swelling in both legs, and poor feeding.",
+       "translated": false
+      },
+      "specialist": "Endocrinology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The child is 2 years old. Her caregiver reports weight loss, swelling in both legs, and poor feeding for about 2 months.",
+       "simple": "The child is 2 years old. Her caregiver reports weight loss, swelling in both legs, and poor feeding for about 2 months.",
+       "hi": "The child is 2 years old. Her caregiver reports weight loss, swelling in both legs, and poor feeding for about 2 months.",
+       "hinglish": "The child is 2 years old. Her caregiver reports weight loss, swelling in both legs, and poor feeding for about 2 months.",
+       "translated": false
+      },
+      "specialist": "Pediatrics",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "obs_06"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_9606f9ad-2d77-43e3-9725-21ab14bd9eb1",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "9606f9ad-2d77-43e3-9725-21ab14bd9eb1",
+   "generated_at": "2026-12-07T09:37:00Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: losing weight without trying (for 2 months).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "losing weight without trying"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: swelling of both legs (for 2 months).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "swelling of both legs"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: not feeding well (for 2 months).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "not feeding well"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_4",
+       "text": "A visit in your records: Sample date (2026-04-12).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_46b1a8bd_2",
+       "text": "A visit in your records: Sample date (2026-04-12).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_46b1a8bd_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_723ead9c_2",
+       "text": "A visit in your records: Sample date (2026-04-12).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_723ead9c_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "conf_cf_1",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 6.9 mmol/L and 4.3 mmol/L. Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_46b1a8bd_1",
+        "ev_f_723ead9c_1"
+       ],
+       "meta": {
+        "priority": "high"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The caregiver reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for about two months. The symptom report has no calendar date, and it is not clear if these problems are still present.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_pediatrics_peds_f1",
+        "mx_rec_9",
+        "mx_rec_12",
+        "mx_gap_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The same report lists haemoglobin as 7.4 g/dL and albumin as 2.1 g/dL, both marked low against the ranges printed on the report. The report findings are not fully verified in the provided records.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_endocrinology_end_f3",
+        "cl_pediatrics_peds_f2",
+        "mx_rec_2",
+        "mx_rec_3",
+        "mx_rec_4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "5 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_46b1a8bd_1",
+        "ev_f_723ead9c_1"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_diabetology_D-M1",
+       "text": "No diabetes diagnosis, diabetes medicine, or treatment history is documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_diabetology_D-M1"
+       ],
+       "meta": {
+        "item": "No diabetes diagnosis, diabetes medicine, or treatment history is documented",
+        "short": "no diabetes diagnosis, diabetes medicine, or treatment history is documented",
+        "why": "This makes it hard to tell whether the glucose test was part of diabetes care or another assessment.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no diabetes diagnosis, diabetes medicine, or treatment history is documented?",
+        "raised_by": "Diabetology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "The examination findings and the health centre’s assessment and follow-up plan are not recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "The examination findings and the health centre’s assessment and follow-up plan are not recorded",
+        "short": "the examination findings and the health centre’s assessment and follow-up plan are not recorded",
+        "why": "These details would help show how the symptoms and lab results were understood and what care followed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: the examination findings and the health centre’s assessment and follow-up plan are not recorded?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "The calendar date when the symptoms began, whether they are still present, and measured weights over time are not provided: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "The calendar date when the symptoms began, whether they are still present, and measured weights over time are not provided",
+        "short": "the calendar date when the symptoms began, whether they are still present, and measured weights over time are not provided",
+        "why": "This would help compare the symptom course with the April lab results and check the reported weight loss.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: the calendar date when the symptoms began, whether they are still present, and measured weights over time are not provided?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_pediatrics_peds_m1",
+       "text": "Height, weight and BMI: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_pediatrics_peds_m1"
+       ],
+       "meta": {
+        "item": "Height, weight and BMI",
+        "short": "height, weight and BMI",
+        "why": "They would help show how much growth has changed over time.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my height, weight and BMI been checked recently, and what did it show?",
+        "raised_by": "Pediatrics",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_pediatrics_peds_m2",
+       "text": "Any assessment, treatment, or medicines given for these problems: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_pediatrics_peds_m2"
+       ],
+       "meta": {
+        "item": "Any assessment, treatment, or medicines given for these problems",
+        "short": "any assessment, treatment, or medicines given for these problems",
+        "why": "This would show what has already been checked or tried.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find any assessment, treatment, or medicines given for these problems in my records. Is it available, and what does it show?",
+        "raised_by": "Pediatrics",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The records do not give the symptom start date, measured weights over time, or weight and height measurements with dates. They also do not say whether the symptoms continue now.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "mx_gap_5",
+        "mx_gap_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The records do not give the symptom start date, measured weights over time, or weight and height measurements with dates. They also do not say whether the symptoms continue now",
+        "short": "the records do not give the symptom start date, measured weights over time, or weight and height measurements with dates. They also do not say whether the symptoms continue now",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: the records do not give the symptom start date, measured weights over time, or weight and height measurements with dates. They also do not say whether the symptoms continue now?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_6",
+       "text": "The records do not document an examination, a health centre assessment or follow-up plan, or any treatment or medicines given.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f4",
+        "mx_gap_4",
+        "mx_gap_7",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The records do not document an examination, a health centre assessment or follow-up plan, or any treatment or medicines given",
+        "short": "the records do not document an examination, a health centre assessment or follow-up plan, or any treatment or medicines given",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: the records do not document an examination, a health centre assessment or follow-up plan, or any treatment or medicines given?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_7",
+       "text": "No further glucose or HbA1c results, or thyroid, adrenal, pituitary, calcium, or other hormone test results, are included. The records therefore do not show the cause of the reported symptoms or lab findings.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_i1",
+        "cl_endocrinology_end_i1",
+        "cl_pediatrics_peds_i1",
+        "mx_gap_2",
+        "mx_gap_3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "No further glucose or HbA1c results, or thyroid, adrenal, pituitary, calcium, or other hormone test results, are included. The records therefore do not show the cause of the reported symptoms or lab findings",
+        "short": "no further glucose or HbA1c results, or thyroid, adrenal, pituitary, calcium, or other hormone test results, are included. The records therefore do not show the cause of the reported symptoms or lab findings",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no further glucose or HbA1c results, or thyroid, adrenal, pituitary, calcium, or other hormone test results, are included. The records therefore do not show the cause of the reported symptoms or lab findings?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: losing weight without trying, swelling of both legs and not feeding well.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 4 raised a material concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_diabetology_9606f9ad",
+        "sr_endocrinology_9606f9ad",
+        "sr_general_medicine_9606f9ad",
+        "sr_pediatrics_9606f9ad"
+       ],
+       "meta": {
+        "material_concern": "4",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_diabetology_D-F3",
+       "text": "This single low glucose result is important to discuss with her care team, especially alongside the reported poor feeding. It does not by itself show a pattern over time.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_diabetology_D-F3"
+       ],
+       "meta": {
+        "by": "Diabetology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_endocrinology_end_i1",
+       "text": "The low glucose result, together with poor feeding and weight loss, is a reason to ask whether any hormone testing is needed. These records do not show the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_endocrinology_end_i1"
+       ],
+       "meta": {
+        "by": "Endocrinology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f3",
+       "text": "The lab reports are dated April 12, 2026, but the symptom report has no calendar date. It is unclear whether the lab results describe the same period as the symptoms or her condition now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "The reported symptoms and several lab results marked abnormal make this a substantial concern for a broad pediatric review. The records do not show one confirmed cause or whether the results were followed up.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_pediatrics_peds_i1",
+       "text": "The reported symptoms and lab flags are concerning together, but these records do not show the cause or the child's current clinical state.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_pediatrics_peds_i1"
+       ],
+       "meta": {
+        "by": "Pediatrics",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_mx_con_endocrinology_end_c1",
+       "text": "A review found a conflict in your records: two results on the same date give different potassium levels: 6.9 mmol/L and 4.3 mmol/L. The records do not show which result should be used. Both views are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_endocrinology_end_c1"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "Two results on the same date give different potassium levels: 6.9 mmol/L and 4.3 mmol/L. The records do not show which result should be used",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_mx_con_general_medicine_gm_c1",
+       "text": "A review found a conflict in your records: two reports dated April 12, 2026 give different potassium values: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range. Both views are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "Two reports dated April 12, 2026 give different potassium values: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_mx_con_pediatrics_peds_c1",
+       "text": "A review found a conflict in your records: the records give two different potassium values for the same date: 6.9 mmol/L and 4.3 mmol/L. Neither result can be chosen from these records alone. Both views are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_pediatrics_peds_c1"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "The records give two different potassium values for the same date: 6.9 mmol/L and 4.3 mmol/L. Neither result can be chosen from these records alone",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "The family reports weight loss, swelling of both legs, and poor feeding for 2 months.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_age",
+       "text": "She is 2 years old and was seen at a village health centre.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_4",
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_glucose",
+       "text": "Random glucose was 52 mg/dL, below the lab range of 70–140.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_haemoglobin",
+       "text": "Haemoglobin was 7.4 g/dL, below the lab range of 11.0–14.0.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_2",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_albumin",
+       "text": "Albumin was 2.1 g/dL, below the lab range of 3.5–5.2.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_3",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_potassium",
+       "text": "Potassium was 6.9 mmol/L on one report and 4.3 mmol/L on another; both reports give the same sample date.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_46b1a8bd_1",
+        "f_46b1a8bd_2",
+        "f_723ead9c_1",
+        "f_723ead9c_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "If the poor feeding, leg swelling, or low blood sugar is current, these findings in a young child need urgent human assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_33333333_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_warn_2",
+       "text": "One report showed high potassium, although another same-day result was within range; a clinician should interpret the difference.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_46b1a8bd_1",
+        "f_46b1a8bd_2",
+        "f_723ead9c_1",
+        "f_723ead9c_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "soon",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 7 specialist findings with its own assessment: 5 agreed, 2 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "5",
+        "partially_agrees": "2",
+        "total": "7"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Describe the haemoglobin and albumin as low values listed on the report, but note that the findings are not fully verified in the provided records. Reason: The specialist findings identify a verification limitation that my assessment did not state.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add that the records do not provide measured weights over time or dated weight and height measurements. Reason: The specialist findings identify these as additional gaps relevant to assessing the reported weight loss.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that no health-centre assessment, follow-up plan, or treatment or medicine details are documented. Reason: My assessment mentioned no current examination but did not spell out these related record gaps.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that the records include no further glucose or HbA1c results and no thyroid, adrenal, pituitary, calcium, or other hormone test results. Reason: The specialist findings identify these missing results; they do not establish the cause of the reported symptoms or lab findings.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "This single low glucose result is important to discuss with her care team, especially alongside the reported poor feeding. It does not by itself show a pattern over time.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_diabetology_D-F3"
+       ],
+       "meta": {
+        "why": "Raised by Diabetology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The low glucose result, together with poor feeding and weight loss, is a reason to ask whether any hormone testing is needed. These records do not show the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_endocrinology_end_i1"
+       ],
+       "meta": {
+        "why": "Raised by Endocrinology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The lab reports are dated April 12, 2026, but the symptom report has no calendar date. It is unclear whether the lab results describe the same period as the symptoms or her condition now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "The reported symptoms and several lab results marked abnormal make this a substantial concern for a broad pediatric review. The records do not show one confirmed cause or whether the results were followed up.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "The reported symptoms and lab flags are concerning together, but these records do not show the cause or the child's current clinical state.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_pediatrics_peds_i1"
+       ],
+       "meta": {
+        "why": "Raised by Pediatrics.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 6.9 mmol/L and 4.3 mmol/L. Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "why": "When records disagree, a doctor needs to say which one is right.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: no diabetes diagnosis, diabetes medicine, or treatment history is documented.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_diabetology_D-M1"
+       ],
+       "meta": {
+        "why": "This makes it hard to tell whether the glucose test was part of diabetes care or another assessment.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "The examination findings and the health centre’s assessment and follow-up plan are not recorded are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details would help show how the symptoms and lab results were understood and what care followed.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_9",
+       "text": "Not in your records: the calendar date when the symptoms began, whether they are still present, and measured weights over time are not provided.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "This would help compare the symptom course with the April lab results and check the reported weight loss.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_10",
+       "text": "Not in your records: height, weight and BMI.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_pediatrics_peds_m1"
+       ],
+       "meta": {
+        "why": "They would help show how much growth has changed over time.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_11",
+       "text": "Not in your records: any assessment, treatment, or medicines given for these problems.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_pediatrics_peds_m2"
+       ],
+       "meta": {
+        "why": "This would show what has already been checked or tried.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_9606f9ad_1",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 6.9 mmol/L and 4.3 mmol/L. Which one is correct for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "differing records"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Recorded symptoms: losing weight without trying, swelling of both legs and not feeding well.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_9606f9ad_2",
+       "text": "My records describe losing weight without trying, swelling of both legs and not feeding well. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_9606f9ad_3",
+       "text": "Different reviews of my records differ: two results on the same date give different potassium levels: 6.9 mmol/L and 4.3 mmol/L. The records do not show which result should be used. How would you weigh this for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_mx_con_endocrinology_end_c1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "specialist"
+       }
+      },
+      {
+       "id": "q_9606f9ad_4",
+       "text": "Different reviews of my records differ: two reports dated April 12, 2026 give different potassium values: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range. How would you weigh this for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_mx_con_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "specialist"
+       }
+      },
+      {
+       "id": "q_9606f9ad_5",
+       "text": "Different reviews of my records differ: the records give two different potassium values for the same date: 6.9 mmol/L and 4.3 mmol/L. Neither result can be chosen from these records alone. How would you weigh this for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_mx_con_pediatrics_peds_c1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "specialist"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_46b1a8bd_1",
+        "ev_f_46b1a8bd_2"
+       ],
+       "meta": {
+        "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_723ead9c_1",
+        "ev_f_723ead9c_2"
+       ],
+       "meta": {
+        "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_2",
+       "text": "A lab report dated April 12, 2026, lists glucose as 52 mg/dL, below the printed range. This is one result; the records do not show a pattern over time or whether it matches the current symptoms.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_endocrinology_end_f1",
+        "cl_diabetology_D-F1",
+        "cl_diabetology_D-F3",
+        "cl_general_medicine_gm_f3",
+        "mx_rec_1",
+        "mx_rec_4",
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "It remains unclear whether the reported haemoglobin and albumin values are fully verified. What could settle it: A clinician could check the original laboratory results and decide whether repeat blood tests are needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The potassium reports conflict, and the record does not show which result is reliable. What could settle it: A clinician should review both results and decide whether a new potassium test is needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The record does not say whether the child still has poor feeding, weight loss, or leg swelling. What could settle it: A current examination and update from her caregiver would clarify her condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "Her current symptoms and growth pattern remain unknown, so the present level of concern cannot be judged from the dated reports alone. What could settle it: A caregiver update and a pediatric assessment with dated weight and height measurements.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The same-day potassium results differ, and the records do not settle which result reflects her condition. What could settle it: A clinician should interpret both results and decide whether a current repeat test is needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "8 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_diabetology_D-M1",
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_pediatrics_peds_m1",
+        "j_miss_pediatrics_peds_m2",
+        "syn_5",
+        "syn_6",
+        "syn_7"
+       ]
+      },
+      {
+       "id": "j_unc_diabetology_D-U1",
+       "text": "The Diabetology perspective was unsure: It is not clear whether the low glucose was checked again or whether she had symptoms at the time of the test.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_diabetology_D-U1"
+       ]
+      },
+      {
+       "id": "j_unc_endocrinology_end_u1",
+       "text": "The Endocrinology perspective was unsure: The record does not say whether she was eating, unwell, or showing symptoms when the low glucose sample was taken.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_endocrinology_end_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The two potassium reports from April 12, 2026 show different values, so the record does not establish which result reflects the child’s potassium level.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_pediatrics_peds_u1",
+       "text": "The Pediatrics perspective was unsure: The reports give printed ranges, but do not say whether those ranges are appropriate for a 2-year-old.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_pediatrics_peds_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_9606f9ad-2d77-43e3-9725-21ab14bd9eb1",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The caregiver reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for about two months. The symptom report has no calendar date, and it is not clear if these problems are still present.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_pediatrics_peds_f1",
+      "mx_rec_9",
+      "mx_rec_12",
+      "mx_gap_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "A lab report dated April 12, 2026, lists glucose as 52 mg/dL, below the printed range. This is one result; the records do not show a pattern over time or whether it matches the current symptoms.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_endocrinology_end_f1",
+      "cl_diabetology_D-F1",
+      "cl_diabetology_D-F3",
+      "cl_general_medicine_gm_f3",
+      "mx_rec_1",
+      "mx_rec_4",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The same report lists haemoglobin as 7.4 g/dL and albumin as 2.1 g/dL, both marked low against the ranges printed on the report. The report findings are not fully verified in the provided records.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_endocrinology_end_f3",
+      "cl_pediatrics_peds_f2",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_4"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "Two reports dated April 12, 2026, give different potassium results: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range. The records do not show which result to use.",
+     "kind": "patient_fact",
+     "group": "disagreement",
+     "confidence": "moderate",
+     "flag": "disagreement",
+     "derived_from": [
+      "cl_pediatrics_peds_f3",
+      "mx_con_endocrinology_end_c1",
+      "mx_con_general_medicine_gm_c1",
+      "mx_con_pediatrics_peds_c1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The records do not give the symptom start date, measured weights over time, or weight and height measurements with dates. They also do not say whether the symptoms continue now.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "mx_gap_5",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "The records do not document an examination, a health centre assessment or follow-up plan, or any treatment or medicines given.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "mx_gap_4",
+      "mx_gap_7",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_7",
+     "text": "No further glucose or HbA1c results, or thyroid, adrenal, pituitary, calcium, or other hormone test results, are included. The records therefore do not show the cause of the reported symptoms or lab findings.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_i1",
+      "cl_endocrinology_end_i1",
+      "cl_pediatrics_peds_i1",
+      "mx_gap_2",
+      "mx_gap_3"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_9606f9ad_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "differing records",
+    "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 6.9 mmol/L and 4.3 mmol/L. Which one is correct for me?",
+    "trigger": "Your records or lists differ",
+    "linked_item_ids": [
+     "conf_cf_1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_9606f9ad_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe losing weight without trying, swelling of both legs and not feeding well. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_9606f9ad_3",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "specialist",
+    "text": "Different reviews of my records differ: two results on the same date give different potassium levels: 6.9 mmol/L and 4.3 mmol/L. The records do not show which result should be used. How would you weigh this for me?",
+    "trigger": "A review of your records raised this",
+    "linked_item_ids": [
+     "j_mx_con_endocrinology_end_c1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_9606f9ad_4",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "specialist",
+    "text": "Different reviews of my records differ: two reports dated April 12, 2026 give different potassium values: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range. How would you weigh this for me?",
+    "trigger": "A review of your records raised this",
+    "linked_item_ids": [
+     "j_mx_con_general_medicine_gm_c1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_9606f9ad_5",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "specialist",
+    "text": "Different reviews of my records differ: the records give two different potassium values for the same date: 6.9 mmol/L and 4.3 mmol/L. Neither result can be chosen from these records alone. How would you weigh this for me?",
+    "trigger": "A review of your records raised this",
+    "linked_item_ids": [
+     "j_mx_con_pediatrics_peds_c1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "diabetology",
+   "endocrinology",
+   "general_medicine",
+   "pediatrics"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_diabetology_9606f9ad",
+    "run_id": "9606f9ad-2d77-43e3-9725-21ab14bd9eb1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "diabetology",
+    "name": "Diabetology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A diabetes-related finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "low",
+     "reason": "The record has one glucose result, but no documented diabetes history, follow-up glucose results, or treatment details."
+    },
+    "findings": [
+     {
+      "id": "D-F1",
+      "statement": "The random plasma glucose was 52 mg/dL, below the lab's printed range of 70–140 mg/dL. The sample date was 12 April 2026.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "D-F2",
+      "statement": "Her parent reports poor feeding for 2 months, along with weight loss and swelling in both legs.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "D-F3",
+      "statement": "This single low glucose result is important to discuss with her care team, especially alongside the reported poor feeding. It does not by itself show a pattern over time.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "D-U1",
+      "text": "It is not clear whether the low glucose was checked again or whether she had symptoms at the time of the test.",
+      "impact": "high",
+      "resolvable_by": "Her care team can review any repeat glucose results and ask about symptoms around the sample date."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "D-M1",
+      "item": "No diabetes diagnosis, diabetes medicine, or treatment history is documented.",
+      "why_it_matters": "This makes it hard to tell whether the glucose test was part of diabetes care or another assessment."
+     },
+     {
+      "id": "D-M2",
+      "item": "No further glucose results or HbA1c results are documented.",
+      "why_it_matters": "More results would help show whether the low value was isolated or part of a pattern."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "D-Q1",
+      "text": "What follow-up is needed for the glucose result of 52 mg/dL, given her poor feeding?",
+      "priority": 1,
+      "linked_to": [
+       "D-F1",
+       "D-F2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to diabetes-related findings. Her weight loss, leg swelling, and poor feeding may need review from a broader pediatric perspective.",
+     "Only one glucose result is available here, so this review cannot show a trend or explain why the result was low."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_endocrinology_9606f9ad",
+    "run_id": "9606f9ad-2d77-43e3-9725-21ab14bd9eb1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "endocrinology",
+    "name": "Endocrinology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "A diabetes-related finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The reported glucose result and symptoms are clear, but the record has no hormone test results and gives two different potassium values."
+    },
+    "findings": [
+     {
+      "id": "end_f1",
+      "statement": "The blood glucose was 52 mg/dL, below the lab's stated range of 70–140 mg/dL. The sample date was 12 April 2026.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "end_f2",
+      "statement": "The family reports two months of weight loss, swelling in both legs, and poor feeding.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "end_f3",
+      "statement": "The albumin level was 2.1 g/dL, below the lab's stated range of 3.5–5.2 g/dL. This is important context for the reported leg swelling, but it is not a hormone test.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "end_u1",
+      "text": "The record does not say whether she was eating, unwell, or showing symptoms when the low glucose sample was taken.",
+      "impact": "high",
+      "resolvable_by": "Her clinician can ask about her condition and feeding around the blood test."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "end_m1",
+      "item": "No thyroid, adrenal, pituitary, calcium, or other hormone test results are included in the provided records.",
+      "why_it_matters": "Without these results, this review cannot assess whether a hormone problem may be linked to the low glucose or symptoms."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "end_c1",
+      "description": "Two results on the same date give different potassium levels: 6.9 mmol/L and 4.3 mmol/L. The records do not show which result should be used.",
+      "between": [
+       "f_46b1a8bd_1",
+       "f_723ead9c_1"
+      ]
+     }
+    ],
+    "considerations": [
+     {
+      "id": "end_i1",
+      "statement": "The low glucose result, together with poor feeding and weight loss, is a reason to ask whether any hormone testing is needed. These records do not show the cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_own_desc_1",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "end_q1",
+      "text": "Could the low glucose, poor feeding, and weight loss make hormone testing helpful?",
+      "priority": 1,
+      "linked_to": [
+       "end_f1",
+       "end_f2",
+       "end_i1"
+      ]
+     },
+     {
+      "id": "end_q2",
+      "text": "How should the two different potassium results from the same date affect her assessment?",
+      "priority": 2,
+      "linked_to": [
+       "end_c1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to hormone and metabolic findings in the records provided. It cannot identify the cause of the symptoms.",
+     "The potassium results conflict, and the record does not give the child's condition or feeding around the glucose test."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_9606f9ad",
+    "run_id": "9606f9ad-2d77-43e3-9725-21ab14bd9eb1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "Several symptoms and abnormal lab results are documented, but there is no examination, clear timeline, or recorded care plan to show what is happening now."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The family reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for two months.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "A lab report dated April 12, 2026, marks the blood sugar as low at 52 mg/dL, hemoglobin as low at 7.4 g/dL, and albumin as low at 2.1 g/dL.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The lab reports are dated April 12, 2026, but the symptom report has no calendar date. It is unclear whether the lab results describe the same period as the symptoms or her condition now.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_4",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The records do not document a diagnosis, medicines, treatment history, or recommendations from the village health centre. This leaves the assessment and follow-up plan unclear.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The two potassium reports from April 12, 2026 show different values, so the record does not establish which result reflects the child’s potassium level.",
+      "impact": "high",
+      "resolvable_by": "The treating clinician can compare the reports with any repeat test and the clinical record."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "The examination findings and the health centre’s assessment and follow-up plan are not recorded.",
+      "why_it_matters": "These details would help show how the symptoms and lab results were understood and what care followed."
+     },
+     {
+      "id": "gm_m2",
+      "item": "The calendar date when the symptoms began, whether they are still present, and measured weights over time are not provided.",
+      "why_it_matters": "This would help compare the symptom course with the April lab results and check the reported weight loss."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "gm_c1",
+      "description": "Two reports dated April 12, 2026 give different potassium values: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range.",
+      "between": [
+       "f_46b1a8bd_1",
+       "f_723ead9c_1"
+      ]
+     }
+    ],
+    "considerations": [
+     {
+      "id": "gm_i1",
+      "statement": "The reported symptoms and several lab results marked abnormal make this a substantial concern for a broad pediatric review. The records do not show one confirmed cause or whether the results were followed up.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Given her weight loss, leg swelling, poor feeding, and low glucose, hemoglobin, and albumin, what should be checked next, and when?",
+      "priority": 1,
+      "linked_to": [
+       "gm_i1",
+       "gm_m1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "Which potassium result should guide care—the 6.9 or 4.3 mmol/L result—and was it checked again?",
+      "priority": 1,
+      "linked_to": [
+       "gm_c1",
+       "gm_u1"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "What was found at the health centre, and what follow-up was planned for her?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f4",
+       "gm_m1"
+      ]
+     },
+     {
+      "id": "gm_q4",
+      "text": "Are these April results still relevant to her symptoms now, and how should her weight change be tracked?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f3",
+       "gm_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based on the supplied records only. It does not include an examination or the health centre’s assessment.",
+     "The lab reports are from April 12, 2026, while the symptom report has no calendar date. Her current condition is not clear."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_pediatrics_9606f9ad",
+    "run_id": "9606f9ad-2d77-43e3-9725-21ab14bd9eb1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "pediatrics",
+    "name": "Pediatrics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "The person is a child. (1 matching mention); A child-health finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record documents important symptoms and several flagged lab results, but does not include growth measurements, clinical context, or a clear potassium result."
+    },
+    "findings": [
+     {
+      "id": "peds_f1",
+      "statement": "The child is 2 years old. Her caregiver reports weight loss, swelling in both legs, and poor feeding for about 2 months.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "peds_f2",
+      "statement": "On the report dated 2026-04-12, glucose was 52 mg/dL, haemoglobin was 7.4 g/dL, and albumin was 2.1 g/dL. Each is marked low against the range printed on that report.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "peds_f3",
+      "statement": "The two reports dated 2026-04-12 show different potassium results: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_46b1a8bd_1",
+       "f_46b1a8bd_2",
+       "f_723ead9c_1",
+       "f_723ead9c_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "peds_i1",
+      "statement": "The reported symptoms and lab flags are concerning together, but these records do not show the cause or the child's current clinical state.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "peds_u1",
+      "text": "The reports give printed ranges, but do not say whether those ranges are appropriate for a 2-year-old.",
+      "impact": "high",
+      "resolvable_by": "The child's doctor can interpret the results using age-appropriate ranges and her clinical findings."
+     },
+     {
+      "id": "peds_u2",
+      "text": "The records do not explain why the potassium results differ on the same date.",
+      "impact": "high",
+      "resolvable_by": "The treating clinician can clarify which result was used and how it was interpreted."
+     },
+     {
+      "id": "peds_u3",
+      "text": "The symptoms are reported as lasting about 2 months, but their exact start date is not recorded.",
+      "impact": "medium",
+      "resolvable_by": "The caregiver can give the doctor the best known start date or timeline."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "peds_m1",
+      "item": "Weight and height measurements with dates.",
+      "why_it_matters": "They would help show how much growth has changed over time."
+     },
+     {
+      "id": "peds_m2",
+      "item": "Any assessment, treatment, or medicines given for these problems.",
+      "why_it_matters": "This would show what has already been checked or tried."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "peds_c1",
+      "description": "The records give two different potassium values for the same date: 6.9 mmol/L and 4.3 mmol/L. Neither result can be chosen from these records alone.",
+      "between": [
+       "f_46b1a8bd_1",
+       "f_723ead9c_1"
+      ]
+     }
+    ],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "peds_q1",
+      "text": "Given her weight loss, leg swelling, poor feeding, and flagged results, how soon should she be assessed?",
+      "priority": 1,
+      "linked_to": [
+       "peds_i1"
+      ]
+     },
+     {
+      "id": "peds_q2",
+      "text": "Which potassium result should guide her care, and how should the difference be understood?",
+      "priority": 1,
+      "linked_to": [
+       "peds_c1",
+       "peds_u2"
+      ]
+     },
+     {
+      "id": "peds_q3",
+      "text": "Are the printed lab ranges suitable for a 2-year-old, and how will her growth be followed?",
+      "priority": 2,
+      "linked_to": [
+       "peds_u1",
+       "peds_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the records provided and cannot determine the cause of the symptoms or lab findings.",
+     "No weight or height trend, examination findings, or care history is documented."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "endocrinology",
+     "priority": "optional",
+     "reason": "A diabetes-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "diabetology",
+     "priority": "mandatory",
+     "reason": "A diabetes-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "pediatrics",
+     "priority": "mandatory",
+     "reason": "The person is a child. (1 matching mention); A child-health finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_diabetology_D-F1",
+    "text": "The random plasma glucose was 52 mg/dL, below the lab's printed range of 70–140 mg/dL. The sample date was 12 April 2026.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_D-F2",
+    "text": "Her parent reports poor feeding for 2 months, along with weight loss and swelling in both legs.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_D-F3",
+    "text": "This single low glucose result is important to discuss with her care team, especially alongside the reported poor feeding. It does not by itself show a pattern over time.",
+    "kind": "interpretation",
+    "agent": "diabetology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_end_f1",
+    "text": "The blood glucose was 52 mg/dL, below the lab's stated range of 70–140 mg/dL. The sample date was 12 April 2026.",
+    "kind": "patient_fact",
+    "agent": "endocrinology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_end_f2",
+    "text": "The family reports two months of weight loss, swelling in both legs, and poor feeding.",
+    "kind": "patient_fact",
+    "agent": "endocrinology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_end_f3",
+    "text": "The albumin level was 2.1 g/dL, below the lab's stated range of 3.5–5.2 g/dL. This is important context for the reported leg swelling, but it is not a hormone test.",
+    "kind": "patient_fact",
+    "agent": "endocrinology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_end_i1",
+    "text": "The low glucose result, together with poor feeding and weight loss, is a reason to ask whether any hormone testing is needed. These records do not show the cause.",
+    "kind": "interpretation",
+    "agent": "endocrinology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_own_desc_1",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The family reports that the 2-year-old has had weight loss, swelling in both legs, and poor feeding for two months.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "A lab report dated April 12, 2026, marks the blood sugar as low at 52 mg/dL, hemoglobin as low at 7.4 g/dL, and albumin as low at 2.1 g/dL.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The lab reports are dated April 12, 2026, but the symptom report has no calendar date. It is unclear whether the lab results describe the same period as the symptoms or her condition now.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The records do not document a diagnosis, medicines, treatment history, or recommendations from the village health centre. This leaves the assessment and follow-up plan unclear.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "The reported symptoms and several lab results marked abnormal make this a substantial concern for a broad pediatric review. The records do not show one confirmed cause or whether the results were followed up.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_peds_f1",
+    "text": "The child is 2 years old. Her caregiver reports weight loss, swelling in both legs, and poor feeding for about 2 months.",
+    "kind": "patient_fact",
+    "agent": "pediatrics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_peds_f2",
+    "text": "On the report dated 2026-04-12, glucose was 52 mg/dL, haemoglobin was 7.4 g/dL, and albumin was 2.1 g/dL. Each is marked low against the range printed on that report.",
+    "kind": "patient_fact",
+    "agent": "pediatrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_peds_f3",
+    "text": "The two reports dated 2026-04-12 show different potassium results: 6.9 mmol/L, marked high, and 4.3 mmol/L, within the printed range.",
+    "kind": "patient_fact",
+    "agent": "pediatrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_46b1a8bd_1",
+     "f_46b1a8bd_2",
+     "f_723ead9c_1",
+     "f_723ead9c_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_peds_i1",
+    "text": "The reported symptoms and lab flags are concerning together, but these records do not show the cause or the child's current clinical state.",
+    "kind": "interpretation",
+    "agent": "pediatrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 2,
+     "sex": "F"
+    },
+    "chief_concern": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months. She is 2 years old. I was seen at our village health centre. I have uploaded my reports. No known allergies.",
+    "symptoms": [
+     {
+      "text": "losing weight without trying",
+      "onset": "for 2 months",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "swelling of both legs",
+      "onset": "for 2 months",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "not feeding well",
+      "onset": "for 2 months",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_4"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_46b1a8bd_2"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_723ead9c_2"
+     },
+     {
+      "text": "2 years old",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "Seen at our village health centre",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Random plasma glucose",
+       "value": "52 L mg/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "Haemog1obin",
+       "value": "7.4 L g/dL",
+       "fact_ref": "f_33333333_2",
+       "unit": "g/dL"
+      },
+      {
+       "name": "A1bumin",
+       "value": "2.1 L g/dL",
+       "fact_ref": "f_33333333_3",
+       "unit": "g/dL"
+      },
+      {
+       "name": "Potassium",
+       "value": "6.9 mmol/L",
+       "fact_ref": "f_46b1a8bd_1",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Potassium",
+       "value": "4.3 mmol/L",
+       "fact_ref": "f_723ead9c_1",
+       "unit": "mmol/L"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 5 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_46b1a8bd_1",
+     "ev_f_46b1a8bd_2",
+     "ev_f_723ead9c_1",
+     "ev_f_723ead9c_2",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Random plasma glucose                         52 L  mg/dL         70-140"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemog1obin                                  7.4 L  g/dL          11.O-14.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "A1bumin                                      2.1 L  g/dL          3.5-5.2"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12"
+     }
+    },
+    {
+     "id": "ev_f_46b1a8bd_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+      "page": 1,
+      "snippet": "Potassium                                    6.9 H  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_46b1a8bd_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+      "page": 1,
+      "snippet": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12"
+     }
+    },
+    {
+     "id": "ev_f_723ead9c_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+      "page": 1,
+      "snippet": "Potassium                                      4.3  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_723ead9c_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+      "page": 1,
+      "snippet": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "She is 2 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I was seen at our village health centre."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_4",
+     "date": "2026-04-12",
+     "title": "Sample date",
+     "fact_id": "f_33333333_4"
+    },
+    {
+     "id": "tl_f_46b1a8bd_2",
+     "date": "2026-04-12",
+     "title": "Sample date",
+     "fact_id": "f_46b1a8bd_2"
+    },
+    {
+     "id": "tl_f_723ead9c_2",
+     "date": "2026-04-12",
+     "title": "Sample date",
+     "fact_id": "f_723ead9c_2"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Random plasma glucose                         52 L  mg/dL         70-140",
+     "category": "lab_result",
+     "label": "Random plasma glucose",
+     "value": "52 L",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Random plasma glucose",
+      "value": "52 L",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemog1obin                                  7.4 L  g/dL          11.O-14.0",
+     "category": "lab_result",
+     "label": "Haemog1obin",
+     "value": "7.4 L",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemog1obin",
+      "value": "7.4 L",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "A1bumin                                      2.1 L  g/dL          3.5-5.2",
+     "category": "lab_result",
+     "label": "A1bumin",
+     "value": "2.1 L",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "A1bumin",
+      "value": "2.1 L",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-04-12",
+     "unit": "",
+     "date": {
+      "text": "2026-04-12",
+      "start": "2026-04-12",
+      "end": "2026-04-12",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_46b1a8bd_1",
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "page": 1,
+     "snippet": "Potassium                                    6.9 H  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "6.9",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "6.9",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_46b1a8bd_2",
+     "doc_id": "46b1a8bd-55c9-9d01-5068-cac33601f0ea",
+     "page": 1,
+     "snippet": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-04-12",
+     "unit": "",
+     "date": {
+      "text": "2026-04-12",
+      "start": "2026-04-12",
+      "end": "2026-04-12",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_723ead9c_1",
+     "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+     "page": 1,
+     "snippet": "Potassium                                      4.3  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "4.3",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "4.3",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_723ead9c_2",
+     "doc_id": "723ead9c-0d23-7820-41eb-f3d9d4fa3334",
+     "page": 1,
+     "snippet": "Patient: Priya Mehta (SYNTHETIC)    Age/Sex: 2 years/F    Sample date: 2026-04-12",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-04-12",
+     "unit": "",
+     "date": {
+      "text": "2026-04-12",
+      "start": "2026-04-12",
+      "end": "2026-04-12",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months.",
+     "category": "symptom",
+     "label": "losing weight without trying",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 2 months",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 months"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months.",
+     "category": "symptom",
+     "label": "swelling of both legs",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 2 months",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 months"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My daughter has had losing weight without trying, swelling of both legs and not feeding well for 2 months.",
+     "category": "symptom",
+     "label": "not feeding well",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 2 months",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 months"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "She is 2 years old.",
+     "category": "measurement",
+     "label": "2 years old",
+     "value": "2",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I was seen at our village health centre.",
+     "category": "encounter",
+     "label": "Seen at our village health centre",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-12",
+       "start": "2026-04-12",
+       "end": "2026-04-12",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-04-12",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_46b1a8bd_2",
+      "fact_ids": [
+       "f_46b1a8bd_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-12",
+       "start": "2026-04-12",
+       "end": "2026-04-12",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-04-12",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_723ead9c_2",
+      "fact_ids": [
+       "f_723ead9c_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-12",
+       "start": "2026-04-12",
+       "end": "2026-04-12",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-04-12",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Random plasma glucose",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Haemog1obin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "A1bumin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_46b1a8bd_1",
+      "fact_ids": [
+       "f_46b1a8bd_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_723ead9c_1",
+      "fact_ids": [
+       "f_723ead9c_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "losing weight without trying",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 months",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "swelling of both legs",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 months",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "not feeding well",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 months",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "2 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Seen at our village health centre",
+      "category": "encounter",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [
+    {
+     "id": "cf_1",
+     "kind": "lab",
+     "subject": "potassium",
+     "fact_ids": [
+      "f_46b1a8bd_1",
+      "f_723ead9c_1"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (potassium). The records say: value: 6.9 mmol/L and 4.3 mmol/L. Both are kept; neither has been chosen."
+    }
+   ],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 2 months"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 2 months"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 2 months"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-001070-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9048,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 20542,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 146,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7146,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 18227,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 18,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 76,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3923,
+   "attempts": 1,
+   "tokens_in": 976,
+   "tokens_out": 413,
+   "cost_usd": 0.000304,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5318,
+   "attempts": 1,
+   "tokens_in": 977,
+   "tokens_out": 635,
+   "cost_usd": 0.000415,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5500,
+   "attempts": 1,
+   "tokens_in": 1024,
+   "tokens_out": 779,
+   "cost_usd": 0.000492,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5114,
+   "attempts": 1,
+   "tokens_in": 899,
+   "tokens_out": 713,
+   "cost_usd": 0.000446,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M004",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 20536,
+   "attempts": 1,
+   "tokens_in": 6033,
+   "tokens_out": 3312,
+   "cost_usd": 0.00209,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M005",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 26517,
+   "attempts": 1,
+   "tokens_in": 5812,
+   "tokens_out": 4290,
+   "cost_usd": 0.002609,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M006",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10660,
+   "attempts": 1,
+   "tokens_in": 5744,
+   "tokens_out": 1773,
+   "cost_usd": 0.001342,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M007",
+   "node_id": "specialist.pediatrics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16170,
+   "attempts": 1,
+   "tokens_in": 5723,
+   "tokens_out": 2743,
+   "cost_usd": 0.001824,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M008",
+   "node_id": "specialist.endocrinology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16568,
+   "attempts": 1,
+   "tokens_in": 5724,
+   "tokens_out": 2727,
+   "cost_usd": 0.001816,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M009",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7134,
+   "attempts": 1,
+   "tokens_in": 2693,
+   "tokens_out": 1144,
+   "cost_usd": 0.000909,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17509,
+   "attempts": 1,
+   "tokens_in": 5793,
+   "tokens_out": 2607,
+   "cost_usd": 0.001844,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001070-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18210,
+   "attempts": 1,
+   "tokens_in": 5574,
+   "tokens_out": 2771,
+   "cost_usd": 0.001899,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -8,6 +8,7 @@ the administrator only. The same rules apply on screen, in the PDF, in every lan
 
 Pure code. Each rule is a lesson in registry/lessons.yaml with a regression check."""
 
+import logging
 import re
 from datetime import date
 from typing import Any
@@ -24,6 +25,7 @@ MAX_QUESTION_WORDS = 20
 MAX_RX_LINE_WORDS = 30
 MAX_ATTENTION_LINES = 6
 MAX_DEFAULT_WORDS = 450  # about three phone screens; a typical case is about two (300 words)
+log = logging.getLogger("advisorai.casemodel.brief")
 TOLERANCE = 1  # a line may run this many words over its limit before it is a hit
 
 # Labels that say "nothing to see": never shown in the default view. If it matters, it is a question for the doctor.
@@ -235,6 +237,37 @@ def _strip_banned(t: Any) -> bool:
     return changed
 
 
+# Trim order: lower tier goes first; inside a tier the last line goes first. `floor` lines always stay.
+TRIM_TIER = {"symptoms": 0, "next_steps_short": 1, "conditions": 2, "in_short": 3}
+TRIM_FLOOR = {"symptoms": 3, "next_steps_short": 1, "conditions": 1, "in_short": 3}
+_PROTECT_FLAGS = ("must_not_miss", "urgent", "emergency", "medicine_safety")
+
+
+def is_protected(line: Any) -> bool:
+    """A line that is never trimmed: an emergency, a must-not-miss possibility or a medicine-safety line."""
+    if not isinstance(line, dict):
+        return False
+    if any(line.get(k) for k in _PROTECT_FLAGS):
+        return True
+    if "medicine_safety" in (line.get("kind"), line.get("section"), line.get("group")):
+        return True
+    from app.casemodel.guard import red_flag_text  # late: guard imports this module's package
+
+    return red_flag_text(say(line.get("text", "")))
+
+
+def trim_candidate(report: dict[str, Any]) -> tuple[str, int] | None:
+    """The (section, index) of the lowest-priority line that may go, or None when only protected or floor lines are left."""
+    for key in sorted(TRIM_TIER, key=TRIM_TIER.__getitem__):
+        seq = report.get(key)
+        if not isinstance(seq, list):
+            continue
+        for idx in range(len(seq) - 1, -1, -1):
+            if len(seq) > TRIM_FLOOR[key] and not is_protected(seq[idx]):
+                return key, idx
+    return None
+
+
 def enforce(report: dict[str, Any], case: CaseModel | None, source_text: str = "") -> list[quality.Fix]:
     """Fix what the rules found: cut lists to their limits, shorten lines at a clause, drop banned labels and frequency
     words the sources did not use, remove duplicates, rewrite a wrong count, and trim the default view to its length.
@@ -311,21 +344,28 @@ def enforce(report: dict[str, Any], case: CaseModel | None, source_text: str = "
                         f"{len(g['attention'])} of your {total} results {verb} attention", item["text"][k]
                     )
                     note("wrong_attention_count", "in_short")
-    # the length of the default view: drop the least useful things, in a fixed order, until it fits
+    # the length of the default view: trim by PRIORITY, lowest first, until it fits. Never an emergency,
+    # must-not-miss or medicine-safety line; each trimmed line is logged (position and size only, never its text).
     view = default_view(report)
-    order = ("symptoms", "next_steps_short", "conditions", "in_short")
-    guard = 0
-    while length_words(view) > MAX_DEFAULT_WORDS and guard < 10:
-        guard += 1
-        for key in order:
-            seq = report.get(key)
-            floor = {"symptoms": 3, "next_steps_short": 1, "conditions": 1, "in_short": 3}[key]
-            if isinstance(seq, list) and len(seq) > floor:
-                seq.pop()
-                note("default_view_too_long", key)
-                break
-        else:
+    while length_words(view) > MAX_DEFAULT_WORDS:
+        cand = trim_candidate(report)
+        if cand is None:  # only protected or floor lines are left: stated, never silent
+            fixes.append(quality.Fix("default_view_untrimmable", "report", "only protected lines are left"))
+            log.warning("default_view_untrimmable words=%d", length_words(view))
             break
+        key, idx = cand
+        line = report[key].pop(idx)
+        size = n_words(say(line.get("text", ""))) if isinstance(line, dict) else 0
+        fixes.append(
+            quality.Fix(
+                "default_view_too_long",
+                key,
+                f"line {idx + 1} removed (priority {TRIM_TIER[key]}, {size} words)",
+            )
+        )
+        log.info(
+            "default_view_trimmed section=%s line=%d priority=%d words=%d", key, idx + 1, TRIM_TIER[key], size
+        )
         view = default_view(report)
     return fixes
 

@@ -1,0 +1,4984 @@
+{
+ "case_id": "ROH-CLIN-000094",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "skipped",
+  "interim_review": "unavailable",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 228.8,
+ "usage": {
+  "model_calls": 9,
+  "input_tokens": 68444,
+  "output_tokens": 25989,
+  "cost_usd": 0.016255,
+  "retries": 4,
+  "failed_calls": 3
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "test_cards",
+    "prescription",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are heart beating fast, like will faint.",
+      "simple": "Your main problems are heart beating fast, like will faint.",
+      "hi": "आपकी मुख्य परेशानियाँ: दिल तेज़ धड़कना, Like will faint।",
+      "hinglish": "Aapki mukhya pareshaniyan: dil tez dhadakna, like will faint.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "1 of your 5 results needs attention: NT-proBNP.",
+      "simple": "1 of your 5 results needs attention: NT-proBNP.",
+      "hi": "आपके 5 में से 1 नतीजों पर ध्यान चाहिए: NT-proBNP।",
+      "hinglish": "Aapke 5 mein se 1 nateejon par dhyan chahiye: NT-proBNP.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Your prescription has 5 medicines: Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone) and 2 more.",
+      "simple": "Your prescription has 5 medicines: Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone) and 2 more.",
+      "hi": "आपकी पर्ची में 5 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 5 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05"
+     ],
+     "badge": null
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Heart beating fast",
+      "simple": "Heart beating fast",
+      "hi": "दिल तेज़ धड़कना",
+      "hinglish": "Dil tez dhadakna",
+      "translated": true
+     },
+     "label": {
+      "en": "Heart beating fast",
+      "simple": "Heart beating fast",
+      "hi": "दिल तेज़ धड़कना",
+      "hinglish": "Dil tez dhadakna"
+     },
+     "group": "chest",
+     "key": "palpitations",
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Like will faint",
+      "simple": "Like will faint",
+      "hi": "Like will faint",
+      "hinglish": "Like will faint",
+      "translated": false
+     },
+     "label": {
+      "en": "Like will faint",
+      "simple": "Like will faint",
+      "hi": "Like will faint",
+      "hinglish": "Like will faint"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": "2026-10-15",
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Furosemide (furosemide) 40 mg: a water tablet that removes extra fluid; once a day.",
+      "simple": "Furosemide (furosemide) 40 mg: a water tablet that removes extra fluid; once a day.",
+      "hi": "Furosemide (furosemide) 40 mg: A water tablet that removes extra fluid; दिन में 1 बार.",
+      "hinglish": "Furosemide (furosemide) 40 mg: A water tablet that removes extra fluid; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Furosemide (furosemide)"
+    },
+    {
+     "text": {
+      "en": "Ramipril (ramipril) 5 mg: lowers high blood pressure and protects the heart; once a day.",
+      "simple": "Ramipril (ramipril) 5 mg: lowers high blood pressure and protects the heart; once a day.",
+      "hi": "Ramipril (ramipril) 5 mg: Lowers high blood pressure and protects the heart; दिन में 1 बार.",
+      "hinglish": "Ramipril (ramipril) 5 mg: Lowers high blood pressure and protects the heart; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "name": "Ramipril (ramipril)"
+    },
+    {
+     "text": {
+      "en": "Aldactone (spironolactone) 25 mg: a water tablet that removes extra fluid and protects the heart; once a day.",
+      "simple": "Aldactone (spironolactone) 25 mg: a water tablet that removes extra fluid and protects the heart; once a day.",
+      "hi": "Aldactone (spironolactone) 25 mg: A water tablet that removes extra fluid and protects the heart; दिन में 1 बार.",
+      "hinglish": "Aldactone (spironolactone) 25 mg: A water tablet that removes extra fluid and protects the heart; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "name": "Aldactone (spironolactone)"
+    },
+    {
+     "text": {
+      "en": "Concor (bisoprolol) 5 mg: slows the heartbeat and lowers blood pressure; once a day.",
+      "simple": "Concor (bisoprolol) 5 mg: slows the heartbeat and lowers blood pressure; once a day.",
+      "hi": "Concor (bisoprolol) 5 mg: Slows the heartbeat and lowers blood pressure; दिन में 1 बार.",
+      "hinglish": "Concor (bisoprolol) 5 mg: Slows the heartbeat and lowers blood pressure; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "badge": null,
+     "name": "Concor (bisoprolol)"
+    },
+    {
+     "text": {
+      "en": "Forxiga (dapagliflozin) 10 mg: helps the body pass extra sugar in urine, for diabetes; once a day.",
+      "simple": "Forxiga (dapagliflozin) 10 mg: helps the body pass extra sugar in urine, for diabetes; once a day.",
+      "hi": "Forxiga (dapagliflozin) 10 mg: Helps the body pass extra sugar in urine, for diabetes; दिन में 1 बार.",
+      "hinglish": "Forxiga (dapagliflozin) 10 mg: Helps the body pass extra sugar in urine, for diabetes; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "badge": null,
+     "name": "Forxiga (dapagliflozin)"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Furosemide (furosemide) 40 mg",
+      "simple": "Furosemide (furosemide) 40 mg",
+      "hi": "Furosemide (furosemide) 40 mg",
+      "hinglish": "Furosemide (furosemide) 40 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Furosemide (furosemide)",
+     "dose": "40 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "A water tablet that removes extra fluid.",
+      "simple": "A water tablet that removes extra fluid.",
+      "hi": "A water tablet that removes extra fluid.",
+      "hinglish": "A water tablet that removes extra fluid.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 40 mg, once a day",
+      "simple": "Tablet 40 mg, once a day",
+      "hi": "गोली 40 mg, दिन में 1 बार",
+      "hinglish": "Goli 40 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can make you pass urine often; may need potassium checks.",
+      "simple": "Can make you pass urine often; may need potassium checks.",
+      "hi": "Can make you pass urine often; may need potassium checks.",
+      "hinglish": "Can make you pass urine often; may need potassium checks.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Ramipril (ramipril) 5 mg",
+      "simple": "Ramipril (ramipril) 5 mg",
+      "hi": "Ramipril (ramipril) 5 mg",
+      "hinglish": "Ramipril (ramipril) 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Ramipril (ramipril)",
+     "dose": "5 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Capsule",
+     "purpose": {
+      "en": "Lowers high blood pressure and protects the heart.",
+      "simple": "Lowers high blood pressure and protects the heart.",
+      "hi": "Lowers high blood pressure and protects the heart.",
+      "hinglish": "Lowers high blood pressure and protects the heart.",
+      "translated": true
+     },
+     "how": {
+      "en": "Capsule 5 mg, once a day",
+      "simple": "Capsule 5 mg, once a day",
+      "hi": "कैप्सूल 5 mg, दिन में 1 बार",
+      "hinglish": "Capsule 5 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause a dry cough; stand up slowly.",
+      "simple": "Can cause a dry cough; stand up slowly.",
+      "hi": "Can cause a dry cough; stand up slowly.",
+      "hinglish": "Can cause a dry cough; stand up slowly.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Aldactone (spironolactone) 25 mg",
+      "simple": "Aldactone (spironolactone) 25 mg",
+      "hi": "Aldactone (spironolactone) 25 mg",
+      "hinglish": "Aldactone (spironolactone) 25 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Aldactone (spironolactone)",
+     "dose": "25 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "A water tablet that removes extra fluid and protects the heart.",
+      "simple": "A water tablet that removes extra fluid and protects the heart.",
+      "hi": "A water tablet that removes extra fluid and protects the heart.",
+      "hinglish": "A water tablet that removes extra fluid and protects the heart.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 25 mg, once a day",
+      "simple": "Tablet 25 mg, once a day",
+      "hi": "गोली 25 mg, दिन में 1 बार",
+      "hinglish": "Goli 25 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Needs potassium checks.",
+      "simple": "Needs potassium checks.",
+      "hi": "Needs potassium checks.",
+      "hinglish": "Needs potassium checks.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Concor (bisoprolol) 5 mg",
+      "simple": "Concor (bisoprolol) 5 mg",
+      "hi": "Concor (bisoprolol) 5 mg",
+      "hinglish": "Concor (bisoprolol) 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Concor (bisoprolol)",
+     "dose": "5 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Slows the heartbeat and lowers blood pressure.",
+      "simple": "Slows the heartbeat and lowers blood pressure.",
+      "hi": "Slows the heartbeat and lowers blood pressure.",
+      "hinglish": "Slows the heartbeat and lowers blood pressure.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 5 mg, once a day",
+      "simple": "Tablet 5 mg, once a day",
+      "hi": "गोली 5 mg, दिन में 1 बार",
+      "hinglish": "Goli 5 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Do not stop suddenly; can cause tiredness.",
+      "simple": "Do not stop suddenly; can cause tiredness.",
+      "hi": "Do not stop suddenly; can cause tiredness.",
+      "hinglish": "Do not stop suddenly; can cause tiredness.",
+      "translated": true
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Forxiga (dapagliflozin) 10 mg",
+      "simple": "Forxiga (dapagliflozin) 10 mg",
+      "hi": "Forxiga (dapagliflozin) 10 mg",
+      "hinglish": "Forxiga (dapagliflozin) 10 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Forxiga (dapagliflozin)",
+     "dose": "10 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Helps the body pass extra sugar in urine, for diabetes.",
+      "simple": "Helps the body pass extra sugar in urine, for diabetes.",
+      "hi": "Helps the body pass extra sugar in urine, for diabetes.",
+      "hinglish": "Helps the body pass extra sugar in urine, for diabetes.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 10 mg, once a day",
+      "simple": "Tablet 10 mg, once a day",
+      "hi": "गोली 10 mg, दिन में 1 बार",
+      "hinglish": "Goli 10 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Drink enough water; keep the private area clean.",
+      "simple": "Drink enough water; keep the private area clean.",
+      "hi": "Drink enough water; keep the private area clean.",
+      "hinglish": "Drink enough water; keep the private area clean.",
+      "translated": true
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "NT-proBNP: High (1450 pg/mL). The lab's range is 0-125.",
+       "simple": "NT-proBNP: High (1450 pg/mL). The lab's range is 0-125.",
+       "hi": "NT-proBNP: ज़्यादा (1450 pg/mL). लैब की सीमा 0-125 है।",
+       "hinglish": "NT-proBNP: Zyada (1450 pg/mL). Lab ki seema 0-125 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 4 results are normal.",
+     "simple": "All your other 4 results are normal.",
+     "hi": "आपके बाक़ी सभी 4 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 4 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "salts",
+     "title": {
+      "en": "Body salts",
+      "simple": "Body salts",
+      "hi": "शरीर के नमक",
+      "hinglish": "Sharir ke namak",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Potassium",
+       "value": "5.0 mmol/L",
+       "range": "3.5-5.1",
+       "date": "2026-10-15",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Body salts that keep your muscles and heart working properly.",
+        "simple": "Body salts that keep your muscles and heart working properly.",
+        "hi": "शरीर के नमक जो मांसपेशियों और दिल को ठीक से चलाते हैं।",
+        "hinglish": "Sharir ke namak jo muscles aur dil ko theek se chalate hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (5.0 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "simple": "Your result (5.0 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "hi": "आपका नतीजा (5.0 mmol/L) लैब की सामान्य सीमा में है (3.5-5.1)।",
+        "hinglish": "Aapka nateeja (5.0 mmol/L) lab ki normal seema mein hai (3.5-5.1).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "kidney",
+     "title": {
+      "en": "Kidney tests",
+      "simple": "Kidney tests",
+      "hi": "किडनी की जाँच",
+      "hinglish": "Kidney ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum creatinine",
+       "value": "1.3 mg/dL",
+       "range": "0.7-1.3",
+       "date": "2026-10-15",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Shows how well your kidneys, your body's filters, are working.",
+        "simple": "Shows how well your kidneys, your body's filters, are working.",
+        "hi": "दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+        "hinglish": "Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (1.3 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "simple": "Your result (1.3 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "hi": "आपका नतीजा (1.3 mg/dL) लैब की सामान्य सीमा में है (0.7-1.3)।",
+        "hinglish": "Aapka nateeja (1.3 mg/dL) lab ki normal seema mein hai (0.7-1.3).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 3 results needs attention: NT-proBNP.",
+      "simple": "1 of 3 results needs attention: NT-proBNP.",
+      "hi": "3 में से 1 नतीजों पर ध्यान चाहिए: NT-proBNP।",
+      "hinglish": "3 mein se 1 nateejon par dhyan chahiye: NT-proBNP.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "eGFR (CKD-EPI 2021)",
+       "value": "70 mL/min/1.73m2",
+       "range": "60-200",
+       "date": "2026-10-15",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "simple": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "hi": "आपका नतीजा (70 mL/min/1.73m2) लैब की सामान्य सीमा में है (60-200)।",
+        "hinglish": "Aapka nateeja (70 mL/min/1.73m2) lab ki normal seema mein hai (60-200).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "1450 pg/mL",
+       "range": "0-125",
+       "date": "2026-10-15",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (1450 pg/mL) is above the lab's range (0-125).",
+        "simple": "Your result (1450 pg/mL) is above the lab's range (0-125).",
+        "hi": "आपका नतीजा (1450 pg/mL) लैब की सीमा (0-125) से ऊपर है।",
+        "hinglish": "Aapka nateeja (1450 pg/mL) lab ki seema (0-125) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "70 mL/min/1.73m2",
+       "range": "60-200",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "simple": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "hi": "आपका नतीजा (70 mL/min/1.73m2) लैब की सामान्य सीमा में है (60-200)।",
+        "hinglish": "Aapka nateeja (70 mL/min/1.73m2) lab ki normal seema mein hai (60-200).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "Potassium",
+     "Serum creatinine",
+     "eGFR (CKD-EPI 2021)",
+     "eGFR (CKD-EPI"
+    ],
+    "attention": [
+     "NT-proBNP"
+    ]
+   },
+   "next_steps_short": [],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Probable AVNRT.",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "1",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01"
+     ],
+     "items": [
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 4 of 5 are in the normal range.",
+      "simple": "Blood values: 4 of 5 are in the normal range.",
+      "hi": "खून की जाँच: 5 में से 4 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 5 mein se 4 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "items": [
+      "Potassium",
+      "Serum creatinine",
+      "eGFR (CKD-EPI 2021)",
+      "eGFR (CKD-EPI"
+     ]
+    },
+    {
+     "text": {
+      "en": "The prescription lists 5 medicines: Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin).",
+      "simple": "The prescription lists 5 medicines: Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin).",
+      "hi": "The prescription lists 5 medicines: Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin).",
+      "hinglish": "The prescription lists 5 medicines: Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin).",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05"
+     ],
+     "badge": null,
+     "items": [
+      "Furosemide (furosemide)",
+      "Ramipril (ramipril)",
+      "Aldactone (spironolactone)",
+      "Concor (bisoprolol)",
+      "Forxiga (dapagliflozin)"
+     ]
+    },
+    {
+     "text": {
+      "en": "NT-proBNP is raised: 1450 pg/mL.",
+      "simple": "NT-proBNP is raised: 1450 pg/mL.",
+      "hi": "NT-proBNP is raised: 1450 pg/mL.",
+      "hinglish": "NT-proBNP is raised: 1450 pg/mL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "items": [
+      "NT-proBNP"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: heart racing or fluttering, like will faint.",
+      "simple": "You told us about: heart racing or fluttering, like will faint.",
+      "hi": "आपने बताया: heart racing or fluttering, like will faint।",
+      "hinglish": "Aapne bataya: heart racing or fluttering, like will faint.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "heart racing or fluttering",
+      "like will faint"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_02",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_04"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "simple": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "hi": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "hinglish": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "title": "What your tests show (15 Oct 2026)",
+     "items": [
+      "Potassium",
+      "Serum creatinine",
+      "eGFR (CKD-EPI 2021)",
+      "NT-proBNP",
+      "eGFR (CKD-EPI"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription dated 15 Oct 2026 lists 5 medicines: Furosemide (furosemide) 40 mg (OD); Ramipril (ramipril) 5 mg (OD); Aldactone (spironolactone) 25 mg (OD); Concor (bisoprolol) 5 mg (OD); Forxiga (dapagliflozin) 10 mg (OD).",
+      "simple": "The prescription dated 15 Oct 2026 lists 5 medicines: Furosemide (furosemide) 40 mg (OD); Ramipril (ramipril) 5 mg (OD); Aldactone (spironolactone) 25 mg (OD); Concor (bisoprolol) 5 mg (OD); Forxiga (dapagliflozin) 10 mg (OD).",
+      "hi": "The prescription dated 15 Oct 2026 lists 5 medicines: Furosemide (furosemide) 40 mg (OD); Ramipril (ramipril) 5 mg (OD); Aldactone (spironolactone) 25 mg (OD); Concor (bisoprolol) 5 mg (OD); Forxiga (dapagliflozin) 10 mg (OD).",
+      "hinglish": "The prescription dated 15 Oct 2026 lists 5 medicines: Furosemide (furosemide) 40 mg (OD); Ramipril (ramipril) 5 mg (OD); Aldactone (spironolactone) 25 mg (OD); Concor (bisoprolol) 5 mg (OD); Forxiga (dapagliflozin) 10 mg (OD).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Furosemide (furosemide)",
+      "Ramipril (ramipril)",
+      "Aldactone (spironolactone)",
+      "Concor (bisoprolol)",
+      "Forxiga (dapagliflozin)"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "Your ECG report (15 Oct 2026) is in your records.",
+      "simple": "Your ECG report (15 Oct 2026) is in your records.",
+      "hi": "Your ECG report (15 Oct 2026) is in your records.",
+      "hinglish": "Your ECG report (15 Oct 2026) is in your records.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "ECG report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Probable AVNRT..",
+      "simple": "Records mention: Probable AVNRT..",
+      "hi": "Records mention: Probable AVNRT..",
+      "hinglish": "Records mention: Probable AVNRT..",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Records mention: Ischaemic heart disease.",
+      "simple": "Records mention: Ischaemic heart disease.",
+      "hi": "Records mention: Ischaemic heart disease.",
+      "hinglish": "Records mention: Ischaemic heart disease.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: heart racing or fluttering.",
+      "simple": "Reported symptom: heart racing or fluttering.",
+      "hi": "Reported symptom: heart racing or fluttering.",
+      "hinglish": "Reported symptom: heart racing or fluttering.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: like will faint.",
+      "simple": "Reported symptom: like will faint.",
+      "hi": "Reported symptom: like will faint.",
+      "hinglish": "Reported symptom: like will faint.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-10-15",
+     "date_label": "15 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-10-15",
+     "date_label": "15 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2026-10-15",
+     "date_label": "15 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Probable AVNRT.",
+      "simple": "Probable AVNRT.",
+      "hi": "Probable AVNRT.",
+      "hinglish": "Probable AVNRT.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "suspected",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "Ischaemic heart disease",
+      "simple": "Ischaemic heart disease",
+      "hi": "Ischaemic heart disease",
+      "hinglish": "Ischaemic heart disease",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "heart racing or fluttering",
+      "simple": "heart racing or fluttering",
+      "hi": "heart racing or fluttering",
+      "hinglish": "heart racing or fluttering",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "like will faint",
+      "simple": "like will faint",
+      "hi": "like will faint",
+      "hinglish": "like will faint",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Probable AVNRT.",
+        "simple": "Probable AVNRT.",
+        "hi": "Probable AVNRT.",
+        "hinglish": "Probable AVNRT.",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "suspected",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "Ischaemic heart disease",
+        "simple": "Ischaemic heart disease",
+        "hi": "Ischaemic heart disease",
+        "hinglish": "Ischaemic heart disease",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "heart racing or fluttering",
+        "simple": "heart racing or fluttering",
+        "hi": "heart racing or fluttering",
+        "hinglish": "heart racing or fluttering",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "like will faint",
+        "simple": "like will faint",
+        "hi": "like will faint",
+        "hinglish": "like will faint",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "ECG report",
+      "simple": "ECG report",
+      "hi": "ECG report",
+      "hinglish": "ECG report",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "ECG",
+     "date": "2026-10-15"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "Potassium: 5.0 mmol/L",
+      "simple": "Potassium: 5.0 mmol/L",
+      "hi": "Potassium: 5.0 mmol/L",
+      "hinglish": "Potassium: 5.0 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "3.5-5.1",
+     "date": "2026-10-15",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Serum creatinine: 1.3 mg/dL",
+      "simple": "Serum creatinine: 1.3 mg/dL",
+      "hi": "Serum creatinine: 1.3 mg/dL",
+      "hinglish": "Serum creatinine: 1.3 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0.7-1.3",
+     "date": "2026-10-15",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "60-200",
+     "date": "2026-10-15",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "NT-proBNP: 1450 pg/mL",
+      "simple": "NT-proBNP: 1450 pg/mL",
+      "hi": "NT-proBNP: 1450 pg/mL",
+      "hinglish": "NT-proBNP: 1450 pg/mL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-125",
+     "date": "2026-10-15",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "60-200",
+     "date": null,
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "I am 42 years old: 42 years old",
+      "simple": "I am 42 years old: 42 years old",
+      "hi": "I am 42 years old: 42 years old",
+      "hinglish": "I am 42 years old: 42 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [
+    {
+     "text": {
+      "en": "Ramipril (ramipril) with Aldactone (spironolactone): risk of high potassium. Check potassium and kidney function.",
+      "simple": "Ramipril (ramipril) with Aldactone (spironolactone): risk of high potassium. Check potassium and kidney function.",
+      "hi": "Ramipril (ramipril) with Aldactone (spironolactone): risk of high potassium. Check potassium and kidney function.",
+      "hinglish": "Ramipril (ramipril) with Aldactone (spironolactone): risk of high potassium. Check potassium and kidney function.",
+      "translated": false
+     },
+     "evidence": [
+      "med_02",
+      "med_03"
+     ],
+     "badge": null,
+     "severity": "high",
+     "rule": "MED-INT-002",
+     "medicines": [
+      "Ramipril (ramipril)",
+      "Aldactone (spironolactone)"
+     ],
+     "ingredients": [
+      "ramipril",
+      "spironolactone"
+     ],
+     "reviewed": false,
+     "source": "report"
+    }
+   ],
+   "tests_to_discuss": [],
+   "medicines": [
+    {
+     "text": {
+      "en": "Furosemide (furosemide) 40 mg",
+      "simple": "Furosemide (furosemide) 40 mg",
+      "hi": "Furosemide (furosemide) 40 mg",
+      "hinglish": "Furosemide (furosemide) 40 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "40 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Ramipril (ramipril) 5 mg",
+      "simple": "Ramipril (ramipril) 5 mg",
+      "hi": "Ramipril (ramipril) 5 mg",
+      "hinglish": "Ramipril (ramipril) 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Aldactone (spironolactone) 25 mg",
+      "simple": "Aldactone (spironolactone) 25 mg",
+      "hi": "Aldactone (spironolactone) 25 mg",
+      "hinglish": "Aldactone (spironolactone) 25 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "dose": "25 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Concor (bisoprolol) 5 mg",
+      "simple": "Concor (bisoprolol) 5 mg",
+      "hi": "Concor (bisoprolol) 5 mg",
+      "hinglish": "Concor (bisoprolol) 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Forxiga (dapagliflozin) 10 mg",
+      "simple": "Forxiga (dapagliflozin) 10 mg",
+      "hi": "Forxiga (dapagliflozin) 10 mg",
+      "hinglish": "Forxiga (dapagliflozin) 10 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "badge": null,
+     "dose": "10 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    }
+   ],
+   "tests": [
+    {
+     "text": {
+      "en": "ECG report present",
+      "simple": "ECG report present",
+      "hi": "ECG report present",
+      "hinglish": "ECG report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "A specialist in the main condition named in your records",
+      "why": "A second opinion is usually most useful from a clinician who treats that condition every day.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the ECG (film, CD or digital copy)",
+      "simple": "The pictures of the ECG (film, CD or a digital copy)",
+      "hi": "ECG की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "ECG ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Is it safe to take Ramipril with Spironolactone, as potassium in the blood can become too high?",
+      "evidence": [
+       "med_02",
+       "med_03"
+      ],
+      "trigger": "medicine",
+      "score": 26.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Is Spironolactone suitable with my kidneys?",
+      "evidence": [
+       "med_03"
+      ],
+      "trigger": "medicine",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Should I continue Furosemide (furosemide), change it, or stop it?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "My NT-proBNP was 1450 pg/mL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_04"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "How long should I take Concor (bisoprolol), and which side effects should I watch for?",
+      "evidence": [
+       "med_04"
+      ],
+      "trigger": "medicine",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my probable avnrt. settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my raised NT-proBNP (1450) point to something that needs treatment?",
+      "evidence": [
+       "obs_04"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which tests would you do to find the cause of my heart racing or fluttering?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Would you change Aldactone (spironolactone), or keep it as it is?",
+      "evidence": [
+       "med_03"
+      ],
+      "trigger": "medicine",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which risks should I watch for with my probable avnrt. over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-10-15",
+     "takeaway": "1 of 4 results are outside the laboratory's printed range: NT-proBNP.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_04",
+        "obs_01",
+        "obs_02",
+        "obs_03"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "NT-proBNP 1450 pg/mL (above range); Potassium 5.0 mmol/L (in range); Serum creatinine 1.3 mg/dL (in range); eGFR (CKD-EPI 2021) 70 mL/min/1.73m2 (in range)",
+     "data": {
+      "date": "2026-10-15",
+      "rows": [
+       {
+        "id": "obs_04",
+        "name": "NT-proBNP",
+        "value": 1450.0,
+        "unit": "pg/mL",
+        "low": 0.0,
+        "high": 125.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_01",
+        "name": "Potassium",
+        "value": 5.0,
+        "unit": "mmol/L",
+        "low": 3.5,
+        "high": 5.1,
+        "status": "normal"
+       },
+       {
+        "id": "obs_02",
+        "name": "Serum creatinine",
+        "value": 1.3,
+        "unit": "mg/dL",
+        "low": 0.7,
+        "high": 1.3,
+        "status": "normal"
+       },
+       {
+        "id": "obs_03",
+        "name": "eGFR (CKD-EPI 2021)",
+        "value": 70.0,
+        "unit": "mL/min/1.73m2",
+        "low": 60.0,
+        "high": 200.0,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "1 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_01",
+        "R10_01"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "ECG report (2026-10-15): in records; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_01",
+        "item": "ECG report (2026-10-15)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "med_gantt",
+     "title": "Medicine courses",
+     "takeaway": "5 medicine(s) with a stated start date.",
+     "series": [
+      {
+       "entity_ids": [
+        "med_01",
+        "med_02",
+        "med_03",
+        "med_04",
+        "med_05"
+       ],
+       "label": "Medicines"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Furosemide (furosemide): from 2026-10-15 (no end stated); Ramipril (ramipril): from 2026-10-15 (no end stated); Aldactone (spironolactone): from 2026-10-15 (no end stated); Concor (bisoprolol): from 2026-10-15 (no end stated); Forxiga (dapagliflozin): from 2026-10-15 (no end stated)",
+     "data": {
+      "rows": [
+       {
+        "id": "med_01",
+        "name": "Furosemide (furosemide)",
+        "start": "2026-10-15",
+        "end": null,
+        "dose": "40 mg"
+       },
+       {
+        "id": "med_02",
+        "name": "Ramipril (ramipril)",
+        "start": "2026-10-15",
+        "end": null,
+        "dose": "5 mg"
+       },
+       {
+        "id": "med_03",
+        "name": "Aldactone (spironolactone)",
+        "start": "2026-10-15",
+        "end": null,
+        "dose": "25 mg"
+       },
+       {
+        "id": "med_04",
+        "name": "Concor (bisoprolol)",
+        "start": "2026-10-15",
+        "end": null,
+        "dose": "5 mg"
+       },
+       {
+        "id": "med_05",
+        "name": "Forxiga (dapagliflozin)",
+        "start": "2026-10-15",
+        "end": null,
+        "dose": "10 mg"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v4",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "4 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 4 (80.0%); high: 1 (20.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 4,
+        "pct": 80.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_02",
+         "obs_03",
+         "obs_05"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_04"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Probable AVNRT."
+     },
+     {
+      "id": "cond_02",
+      "text": "Ischaemic heart disease"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-10-15: Date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-10-15: Date"
+     },
+     {
+      "id": "evt_03",
+      "text": "2026-10-15: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "heart racing or fluttering"
+     },
+     {
+      "id": "sym_02",
+      "text": "like will faint"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_04",
+      "text": "NT-proBNP 1450 pg/mL (high)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "ECG report 2026-10-15: "
+     }
+    ],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Furosemide (furosemide) 40 mg"
+     },
+     {
+      "id": "med_02",
+      "text": "Ramipril (ramipril) 5 mg"
+     },
+     {
+      "id": "med_03",
+      "text": "Aldactone (spironolactone) 25 mg"
+     },
+     {
+      "id": "med_04",
+      "text": "Concor (bisoprolol) 5 mg"
+     },
+     {
+      "id": "med_05",
+      "text": "Forxiga (dapagliflozin) 10 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Heart beating fast and like will faint (10 Dec)",
+   "default_words": 196,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Probable AVNRT.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Ischaemic heart disease.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Rahul Das (SYNTHETIC)   Age/Sex: 42 years/M   Date: 2026-10-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-10-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Rahul Das (SYNTHETIC)    Age/Sex: 42 years/M    Sample date: 2026-10-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "1. Furosemide (furosemide) 40 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_02": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "2. Ramipril (ramipril) 5 mg - capsule - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_03": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "3. Aldactone (spironolactone) 25 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_04": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "4. Concor (bisoprolol) 5 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_05": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "5. Forxiga (dapagliflozin) 10 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  5.0  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum creatinine  1.3  mg/dL  0.7-1.3",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)  70  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "NT-proBNP  1450 H  pg/mL  0-125",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 42 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_59aa1447-2e65-4cc2-ab3a-29ea3c2a21af",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "59aa1447-2e65-4cc2-ab3a-29ea3c2a21af",
+   "generated_at": "2026-12-10T17:00:18Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: heart racing or fluttering (for 1 hour).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "heart racing or fluttering"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: feeling like you will faint (for 1 hour).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "feeling like I will faint"
+       }
+      },
+      {
+       "id": "fact_f_04e60cfe_3",
+       "text": "Your records mention probable AVNRT. as a possibility.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_04e60cfe_3"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "probable AVNRT."
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: ischaemic heart disease.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "ischaemic heart disease"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol) and Forxiga (dapagliflozin).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_04e60cfe_1",
+       "text": "A visit in your records: Date (2026-10-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_04e60cfe_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_1951f4ba_1",
+       "text": "A visit in your records: Date (2026-10-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_33333333_5",
+       "text": "A visit in your records: Sample date (2026-10-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_1951f4ba_3",
+       "text": "Furosemide (furosemide) 40 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_3"
+       ],
+       "meta": {
+        "medicine": "Furosemide (furosemide)",
+        "dose": "40 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1. Furosemide (furosemide) 40 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "Kidney function: 1.3 mg/dL",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_1951f4ba_4",
+       "text": "Ramipril (ramipril) 5 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_4"
+       ],
+       "meta": {
+        "medicine": "Ramipril (ramipril)",
+        "dose": "5 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "2. Ramipril (ramipril) 5 mg - capsule - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "Blood pressure: not in your records; Kidney function: 1.3 mg/dL",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_1951f4ba_5",
+       "text": "Aldactone (spironolactone) 25 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_5"
+       ],
+       "meta": {
+        "medicine": "Aldactone (spironolactone)",
+        "dose": "25 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "3. Aldactone (spironolactone) 25 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "Kidney function: 1.3 mg/dL",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_1951f4ba_6",
+       "text": "Concor (bisoprolol) 5 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_6"
+       ],
+       "meta": {
+        "medicine": "Concor (bisoprolol)",
+        "dose": "5 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "4. Concor (bisoprolol) 5 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "Blood pressure: not in your records",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_1951f4ba_7",
+       "text": "Forxiga (dapagliflozin) 10 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_7"
+       ],
+       "meta": {
+        "medicine": "Forxiga (dapagliflozin)",
+        "dose": "10 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "5. Forxiga (dapagliflozin) 10 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "HbA1c: not in your records",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "test_f_33333333_2",
+       "text": "Serum creatinine: 1.3 mg/dL.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "test": "Serum creatinine",
+        "result": "1.3 mg/dL",
+        "date": "2026-10-15 (the sample date written in the same document)",
+        "why": "It shows how well the kidneys clear waste from the blood.",
+        "quote": "Serum creatinine                               1.3  mg/dL         0.7-1.3",
+        "kind": "lab",
+        "relation": "Doctors look at it when they review Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone) and Forxiga (dapagliflozin). Doctors look at it when they decide whether some medicines, including metformin, still suit a person.",
+        "value": "1.3 mg/dL",
+        "unit": "mg/dL"
+       }
+      },
+      {
+       "id": "test_f_33333333_3",
+       "text": "eGFR (CKD-EPI: 70 mL/min/1.73m2.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "test": "eGFR (CKD-EPI",
+        "result": "70 mL/min/1.73m2",
+        "date": "2026-10-15 (the sample date written in the same document)",
+        "why": "It shows how well the kidneys clear waste from the blood.",
+        "quote": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200",
+        "kind": "lab",
+        "relation": "Doctors look at it when they review Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone) and Forxiga (dapagliflozin). Doctors look at it when they decide whether some medicines, including metformin, still suit a person.",
+        "value": "70 mL/min/1.73m2",
+        "unit": "mL/min/1.73m2"
+       }
+      },
+      {
+       "id": "tests_not_shown",
+       "text": "2 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "3 details read from your documents could not be matched word for word to the page, so they were left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "gap_blood_pressure",
+       "text": "Blood pressure: not found in your records. Doctors usually look at it when they review Ramipril (ramipril) and Concor (bisoprolol).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "med_f_1951f4ba_4",
+        "med_f_1951f4ba_6"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "Doctors use it to see how well a blood-pressure treatment is working.",
+        "decision": "Your doctor's review of Ramipril (ramipril) and Concor (bisoprolol): whether it still suits you.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "A review of your medicines",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "gap_hba1c",
+       "text": "HbA1c: not found in your records. Doctors usually look at it when they review Forxiga (dapagliflozin).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "med_f_1951f4ba_7"
+       ],
+       "meta": {
+        "item": "HbA1c",
+        "short": "HbA1c",
+        "why": "Doctors use it to see how well a diabetes treatment is working.",
+        "decision": "Your doctor's review of Forxiga (dapagliflozin): whether it still suits you.",
+        "question": "Has my HbA1c been checked recently, and what did it show?",
+        "raised_by": "A review of your medicines",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "cmiss_1",
+       "text": "The reason for using Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin) and Furosemide (furosemide) is not written in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cmiss_1"
+       ],
+       "meta": {
+        "item": "The documented purpose of: Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin), Furosemide (furosemide)",
+        "short": "the reason for using Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin) and Furosemide (furosemide) is not written in your records",
+        "why": "The record does not state it, and it is not assumed.",
+        "decision": "Whether each medicine is still the right one for your documented condition.",
+        "question": "What is each of my medicines for, and where is that written in my records?",
+        "raised_by": "A check of your records",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: heart racing or fluttering and feeling like you will faint.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "You describe probable AVNRT. and ischaemic heart disease. Your records list Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol) and Forxiga (dapagliflozin). They do not say what each one is for. So they do not show which medicine is for which condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7",
+        "ev_f_04e60cfe_3",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list 5 medicines: Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol) and Forxiga (dapagliflozin). For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were asked and 1 completed. 0 raised a material concern, 0 raised a point to discuss, 0 needed more information, 1 found nothing to raise and 4 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_dermatology_59aa1447"
+       ],
+       "meta": {
+        "no_material_concern": "1",
+        "unable_to_complete": "4",
+        "asked": "5",
+        "completed": "1"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 reviews found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_dermatology_59aa1447"
+       ],
+       "meta": {
+        "names": "Dermatology",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "1 of 51 specialist reviews finished. The other 50 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "General Medicine; Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, General Medicine, Medication Safety, Nephrology. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "No reason is written in your records for Furosemide (furosemide), Ramipril (ramipril), Aldactone (spironolactone), Concor (bisoprolol) and Forxiga (dapagliflozin).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Your blood pressure is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "gap_blood_pressure"
+       ],
+       "meta": {
+        "why": "Doctors use it to see how well a blood-pressure treatment is working.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_59aa1447_1",
+       "text": "For 1 hour, I have had heart racing or fluttering and feeling like I will faint. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_59aa1447_2",
+       "text": "I am taking Furosemide (furosemide) 40 mg od, Ramipril (ramipril) 5 mg od, Aldactone (spironolactone) 25 mg od, Concor (bisoprolol) 5 mg od and Forxiga (dapagliflozin) 10 mg od. My conditions include probable AVNRT. and ischaemic heart disease. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, tell me which recent results (blood pressure) support continuing them, and explain how we will know they are working for my probable AVNRT. and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_1951f4ba_3",
+        "med_f_1951f4ba_4",
+        "med_f_1951f4ba_5",
+        "med_f_1951f4ba_6",
+        "med_f_1951f4ba_7"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: heart racing or fluttering and feeling like I will faint. Background conditions in the records: probable AVNRT. and ischaemic heart disease. Recorded symptoms: heart racing or fluttering and feeling like I will faint. Medicines identified in the records: Furosemide (furosemide) 40 mg od, Ramipril (ramipril) 5 mg od, Aldactone (spironolactone) 25 mg od, Concor (bisoprolol) 5 mg od and Forxiga (dapagliflozin) 10 mg od.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_59aa1447_3",
+       "text": "My conditions include probable AVNRT. and ischaemic heart disease. I take Furosemide (furosemide) 40 mg od, Ramipril (ramipril) 5 mg od, Aldactone (spironolactone) 25 mg od, Concor (bisoprolol) 5 mg od and Forxiga (dapagliflozin) 10 mg od. I also have heart racing or fluttering and feeling like I will faint. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_1951f4ba_3",
+        "med_f_1951f4ba_4",
+        "med_f_1951f4ba_5",
+        "med_f_1951f4ba_6",
+        "med_f_1951f4ba_7",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_59aa1447_4",
+       "text": "I could not find blood pressure and HbA1c in my records. Which of these would you need to see to give a reliable second opinion?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "gap_blood_pressure",
+        "gap_hba1c"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "records needed"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_04e60cfe_1",
+        "ev_f_04e60cfe_3"
+       ],
+       "meta": {
+        "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_1951f4ba_1",
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7"
+       ],
+       "meta": {
+        "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "No independent assessment or verified synthesis findings were provided, so there is nothing to compare. What could settle it: Provide the independent assessment and any verified synthesis items with their supporting fact ids.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_1951f4ba_3",
+        "ev_f_1951f4ba_4",
+        "ev_f_1951f4ba_5",
+        "ev_f_1951f4ba_6",
+        "ev_f_1951f4ba_7",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "3 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "gap_blood_pressure",
+        "gap_hba1c",
+        "cmiss_1"
+       ]
+      },
+      {
+       "id": "func_f_04e60cfe_3",
+       "text": "A detail in your records is uncertain: worded as suspected or possible, not as established.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_04e60cfe_3"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, General Medicine, Medication Safety, Nephrology. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "3 details read from your documents could not be matched word for word to the page, so they were left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_59aa1447-2e65-4cc2-ab3a-29ea3c2a21af",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_59aa1447_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "For 1 hour, I have had heart racing or fluttering and feeling like I will faint. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_59aa1447_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Furosemide (furosemide) 40 mg od, Ramipril (ramipril) 5 mg od, Aldactone (spironolactone) 25 mg od, Concor (bisoprolol) 5 mg od and Forxiga (dapagliflozin) 10 mg od. My conditions include probable AVNRT. and ischaemic heart disease. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, tell me which recent results (blood pressure) support continuing them, and explain how we will know they are working for my probable AVNRT. and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_1951f4ba_3",
+     "med_f_1951f4ba_4",
+     "med_f_1951f4ba_5",
+     "med_f_1951f4ba_6",
+     "med_f_1951f4ba_7"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_59aa1447_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My conditions include probable AVNRT. and ischaemic heart disease. I take Furosemide (furosemide) 40 mg od, Ramipril (ramipril) 5 mg od, Aldactone (spironolactone) 25 mg od, Concor (bisoprolol) 5 mg od and Forxiga (dapagliflozin) 10 mg od. I also have heart racing or fluttering and feeling like I will faint. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_1951f4ba_3",
+     "med_f_1951f4ba_4",
+     "med_f_1951f4ba_5",
+     "med_f_1951f4ba_6",
+     "med_f_1951f4ba_7",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_59aa1447_4",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "records needed",
+    "text": "I could not find blood pressure and HbA1c in my records. Which of these would you need to see to give a reliable second opinion?",
+    "trigger": "A doctor will need more records",
+    "linked_item_ids": [
+     "gap_blood_pressure",
+     "gap_hba1c"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "dermatology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_dermatology_59aa1447",
+    "run_id": "59aa1447-2e65-4cc2-ab3a-29ea3c2a21af",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "dermatology",
+    "name": "Dermatology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A skin finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The available record describes a heart concern, not an active skin problem."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information; no active rash, skin lesion, biopsy, or skin treatment is documented."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "No active skin problem is documented.",
+       "suggested_tests": "No skin finding is documented that would prompt a test from this perspective.",
+       "med_risks": "No skin-related medicine risk is apparent from the available information."
+      },
+      "uncertainty": {
+       "confidence": "high",
+       "would_change": "A current rash, skin lesion, or skin treatment history would change this view."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (4 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "dermatology",
+     "priority": "mandatory",
+     "reason": "A skin finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (5 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 42,
+     "sex": "M"
+    },
+    "chief_concern": "I have had heart racing or fluttering and feeling like I will faint for 1 hour. I am 42 years old. I take 5 regular medicines. I have uploaded my reports. My history: Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease. Allergies: Sulfonamide antibiotics (cotrimoxazole) - severe rash.",
+    "symptoms": [
+     {
+      "text": "heart racing or fluttering",
+      "onset": "for 1 hour",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "feeling like I will faint",
+      "onset": "for 1 hour",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Probable AVNRT.",
+      "status": "suspected",
+      "fact_ref": "f_04e60cfe_3"
+     },
+     {
+      "name": "Ischaemic heart disease",
+      "status": "documented",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "history": [
+     {
+      "text": "Date",
+      "fact_ref": "f_04e60cfe_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_1951f4ba_1"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_5"
+     },
+     {
+      "text": "I am 42 years old",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "Sulfonamide antibiotics (cotrimoxazole) - severe rash",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Furosemide (furosemide)",
+      "dose": "40 mg",
+      "freq": "OD",
+      "fact_ref": "f_1951f4ba_3"
+     },
+     {
+      "name": "Ramipril (ramipril)",
+      "dose": "5 mg",
+      "freq": "OD",
+      "fact_ref": "f_1951f4ba_4"
+     },
+     {
+      "name": "Aldactone (spironolactone)",
+      "dose": "25 mg",
+      "freq": "OD",
+      "fact_ref": "f_1951f4ba_5"
+     },
+     {
+      "name": "Concor (bisoprolol)",
+      "dose": "5 mg",
+      "freq": "OD",
+      "fact_ref": "f_1951f4ba_6"
+     },
+     {
+      "name": "Forxiga (dapagliflozin)",
+      "dose": "10 mg",
+      "freq": "OD",
+      "fact_ref": "f_1951f4ba_7"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Potassium",
+       "value": "5.0 mmol/L",
+       "fact_ref": "f_33333333_1",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.3 mg/dL",
+       "fact_ref": "f_33333333_2",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "70 mL/min/1.73m2",
+       "fact_ref": "f_33333333_3",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "1450 pg/mL",
+       "fact_ref": "f_33333333_4",
+       "unit": "pg/mL"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 5 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Aldactone (spironolactone), Concor (bisoprolol), Forxiga (dapagliflozin), Furosemide (furosemide)",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_04e60cfe_1",
+     "ev_f_04e60cfe_3",
+     "ev_f_1951f4ba_1",
+     "ev_f_1951f4ba_3",
+     "ev_f_1951f4ba_4",
+     "ev_f_1951f4ba_5",
+     "ev_f_1951f4ba_6",
+     "ev_f_1951f4ba_7",
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_04e60cfe_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+      "page": 1,
+      "snippet": "Patient: Rahul Das (SYNTHETIC)   Age/Sex: 42 years/M   Date: 2026-10-15"
+     }
+    },
+    {
+     "id": "ev_f_04e60cfe_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+      "page": 1,
+      "snippet": "IMPRESSION: Probable AVNRT."
+     }
+    },
+    {
+     "id": "ev_f_1951f4ba_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+      "page": 1,
+      "snippet": "Date: 2026-10-15"
+     }
+    },
+    {
+     "id": "ev_f_1951f4ba_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+      "page": 1,
+      "snippet": "1. Furosemide (furosemide) 40 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_1951f4ba_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+      "page": 1,
+      "snippet": "2. Ramipril (ramipril) 5 mg - capsule - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_1951f4ba_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+      "page": 1,
+      "snippet": "3. Aldactone (spironolactone) 25 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_1951f4ba_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+      "page": 1,
+      "snippet": "4. Concor (bisoprolol) 5 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_1951f4ba_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+      "page": 1,
+      "snippet": "5. Forxiga (dapagliflozin) 10 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Rahul Das (SYNTHETIC)    Age/Sex: 42 years/M    Sample date: 2026-10-15"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 42 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Ischaemic heart disease."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Sulfonamide antibiotics (cotrimoxazole) - severe rash."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_04e60cfe_1",
+     "date": "2026-10-15",
+     "title": "Date",
+     "fact_id": "f_04e60cfe_1"
+    },
+    {
+     "id": "tl_f_1951f4ba_1",
+     "date": "2026-10-15",
+     "title": "Date",
+     "fact_id": "f_1951f4ba_1"
+    },
+    {
+     "id": "tl_f_33333333_5",
+     "date": "2026-10-15",
+     "title": "Sample date",
+     "fact_id": "f_33333333_5"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_04e60cfe_1",
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "page": 1,
+     "snippet": "Patient: Rahul Das (SYNTHETIC)   Age/Sex: 42 years/M   Date: 2026-10-15",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-10-15",
+     "unit": "",
+     "date": {
+      "text": "2026-10-15",
+      "start": "2026-10-15",
+      "end": "2026-10-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_04e60cfe_3",
+     "doc_id": "04e60cfe-b95c-da8b-a7fc-dff3b53c77b6",
+     "page": 1,
+     "snippet": "IMPRESSION: Probable AVNRT.",
+     "category": "diagnosis",
+     "label": "Probable AVNRT.",
+     "value": "Probable AVNRT",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "suspected",
+     "uncertainty": [
+      "worded as suspected or possible, not as established"
+     ],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1951f4ba_1",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "page": 1,
+     "snippet": "Date: 2026-10-15",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-10-15",
+     "unit": "",
+     "date": {
+      "text": "2026-10-15",
+      "start": "2026-10-15",
+      "end": "2026-10-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1951f4ba_3",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "page": 1,
+     "snippet": "1. Furosemide (furosemide) 40 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Furosemide (furosemide)",
+     "value": "40",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Furosemide (furosemide)",
+      "dose": "40",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1951f4ba_4",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "page": 1,
+     "snippet": "2. Ramipril (ramipril) 5 mg - capsule - oral - OD",
+     "category": "medication",
+     "label": "Ramipril (ramipril)",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Ramipril (ramipril)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1951f4ba_5",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "page": 1,
+     "snippet": "3. Aldactone (spironolactone) 25 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Aldactone (spironolactone)",
+     "value": "25",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Aldactone (spironolactone)",
+      "dose": "25",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1951f4ba_6",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "page": 1,
+     "snippet": "4. Concor (bisoprolol) 5 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Concor (bisoprolol)",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Concor (bisoprolol)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1951f4ba_7",
+     "doc_id": "1951f4ba-3e47-ef4a-bf1b-b759f289fb06",
+     "page": 1,
+     "snippet": "5. Forxiga (dapagliflozin) 10 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Forxiga (dapagliflozin)",
+     "value": "10",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Forxiga (dapagliflozin)",
+      "dose": "10",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "5.0",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "5.0",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.3",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.3",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "70",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "70",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "1450",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "1450",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Rahul Das (SYNTHETIC)    Age/Sex: 42 years/M    Sample date: 2026-10-15",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-10-15",
+     "unit": "",
+     "date": {
+      "text": "2026-10-15",
+      "start": "2026-10-15",
+      "end": "2026-10-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "category": "symptom",
+     "label": "heart racing or fluttering",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 hour",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 hour"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "category": "symptom",
+     "label": "feeling like I will faint",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 hour",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 hour"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 42 years old.",
+     "category": "measurement",
+     "label": "I am 42 years old",
+     "value": "42",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Ischaemic heart disease.",
+     "category": "diagnosis",
+     "label": "Ischaemic heart disease",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Sulfonamide antibiotics (cotrimoxazole) - severe rash.",
+     "category": "allergy",
+     "label": "Sulfonamide antibiotics (cotrimoxazole) - severe rash",
+     "value": "severe rash",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_04e60cfe_1",
+      "fact_ids": [
+       "f_04e60cfe_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-15",
+       "start": "2026-10-15",
+       "end": "2026-10-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-15",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_1951f4ba_1",
+      "fact_ids": [
+       "f_1951f4ba_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-15",
+       "start": "2026-10-15",
+       "end": "2026-10-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-15",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-15",
+       "start": "2026-10-15",
+       "end": "2026-10-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-15",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_04e60cfe_3",
+      "fact_ids": [
+       "f_04e60cfe_3"
+      ],
+      "title": "Probable AVNRT.",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_1951f4ba_3",
+      "fact_ids": [
+       "f_1951f4ba_3"
+      ],
+      "title": "Furosemide (furosemide)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_1951f4ba_4",
+      "fact_ids": [
+       "f_1951f4ba_4"
+      ],
+      "title": "Ramipril (ramipril)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_1951f4ba_5",
+      "fact_ids": [
+       "f_1951f4ba_5"
+      ],
+      "title": "Aldactone (spironolactone)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_1951f4ba_6",
+      "fact_ids": [
+       "f_1951f4ba_6"
+      ],
+      "title": "Concor (bisoprolol)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_1951f4ba_7",
+      "fact_ids": [
+       "f_1951f4ba_7"
+      ],
+      "title": "Forxiga (dapagliflozin)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "heart racing or fluttering",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 hour",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "feeling like I will faint",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 hour",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "I am 42 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Ischaemic heart disease",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Sulfonamide antibiotics (cotrimoxazole) - severe rash",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_04e60cfe_3",
+     "text": "worded as suspected or possible, not as established"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 1 hour"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 1 hour"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000094-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 13289,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15010,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 303,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E012",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E013",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2789,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E014",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E015",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 26,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-E016",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4684,
+   "attempts": 1,
+   "tokens_in": 947,
+   "tokens_out": 603,
+   "cost_usd": 0.000396,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5996,
+   "attempts": 1,
+   "tokens_in": 1019,
+   "tokens_out": 795,
+   "cost_usd": 0.000499,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7359,
+   "attempts": 1,
+   "tokens_in": 1046,
+   "tokens_out": 813,
+   "cost_usd": 0.000537,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8601,
+   "attempts": 1,
+   "tokens_in": 930,
+   "tokens_out": 1049,
+   "cost_usd": 0.000618,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M004",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 40197,
+   "attempts": 2,
+   "tokens_in": 14802,
+   "tokens_out": 5945,
+   "cost_usd": 0.003603,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M005",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 34881,
+   "attempts": 2,
+   "tokens_in": 14432,
+   "tokens_out": 5065,
+   "cost_usd": 0.003139,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M006",
+   "node_id": "specialist.dermatology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11750,
+   "attempts": 2,
+   "tokens_in": 14332,
+   "tokens_out": 1337,
+   "cost_usd": 0.001268,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M007",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 60405,
+   "attempts": 2,
+   "tokens_in": 17298,
+   "tokens_out": 10225,
+   "cost_usd": 0.005845,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000094-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2785,
+   "attempts": 1,
+   "tokens_in": 3638,
+   "tokens_out": 157,
+   "cost_usd": 0.00035,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -1,0 +1,5770 @@
+{
+ "case_id": "ROH-CLIN-000062",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 171.5,
+ "usage": {
+  "model_calls": 14,
+  "input_tokens": 66143,
+  "output_tokens": 26293,
+  "cost_usd": 0.017362,
+  "retries": 2,
+  "failed_calls": 2
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    },
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "long_term",
+     "heart"
+    ],
+    "matters_most": [
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up",
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors"
+    ],
+    "question_focus": [
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets",
+     "warning_signs",
+     "ecg_followup",
+     "risk_factors"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are trouble breathing, cold and runny nose, heavy pressure in the middle.",
+      "simple": "Your main problems are trouble breathing, cold and runny nose, heavy pressure in the middle.",
+      "hi": "आपकी मुख्य परेशानियाँ: साँस लेने में तकलीफ़, जुकाम, बहती नाक, Heavy pressure in the middle।",
+      "hinglish": "Aapki mukhya pareshaniyan: saans lene mein takleef, zukam, behti naak, heavy pressure in the middle.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_03",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "2 of your 6 results need attention: hs-Troponin I and Random p1asma glucose.",
+      "simple": "2 of your 6 results need attention: hs-Troponin I and Random p1asma glucose.",
+      "hi": "आपके 6 में से 2 नतीजों पर ध्यान चाहिए: hs-Troponin I and Random p1asma glucose।",
+      "hinglish": "Aapke 6 mein se 2 nateejon par dhyan chahiye: hs-Troponin I and Random p1asma glucose.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_05",
+      "obs_07",
+      "obs_03",
+      "obs_04",
+      "obs_06"
+     ],
+     "badge": null
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Cold and runny nose",
+      "simple": "Cold and runny nose",
+      "hi": "जुकाम, बहती नाक",
+      "hinglish": "Zukam, behti naak",
+      "translated": true
+     },
+     "label": {
+      "en": "Cold and runny nose",
+      "simple": "Cold and runny nose",
+      "hi": "जुकाम, बहती नाक",
+      "hinglish": "Zukam, behti naak"
+     },
+     "group": "nose_throat",
+     "key": "cold",
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Heavy pressure in the middle",
+      "simple": "Heavy pressure in the middle",
+      "hi": "Heavy pressure in the middle",
+      "hinglish": "Heavy pressure in the middle",
+      "translated": false
+     },
+     "label": {
+      "en": "Heavy pressure in the middle",
+      "simple": "Heavy pressure in the middle",
+      "hi": "Heavy pressure in the middle",
+      "hinglish": "Heavy pressure in the middle"
+     },
+     "group": "chest",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "nose_throat",
+     "title": {
+      "en": "Nose and throat",
+      "simple": "Nose and throat",
+      "hi": "नाक और गला",
+      "hinglish": "Naak aur gala",
+      "translated": true
+     }
+    },
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Heavy pressure in the middle",
+      "simple": "Heavy pressure in the middle",
+      "hi": "Heavy pressure in the middle",
+      "hinglish": "Heavy pressure in the middle",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Breaking into a cold sweat",
+      "simple": "Breaking into a cold sweat",
+      "hi": "Breaking into a cold sweat",
+      "hinglish": "Breaking into a cold sweat",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Short of breath",
+      "simple": "Short of breath",
+      "hi": "Short of breath",
+      "hinglish": "Short of breath",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "simple": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "hi": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "hinglish": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "General Medicine"
+     ],
+     "confidence": "low",
+     "would_change": "A clinical exam and details about how the pain began and whether it spread would most change this view.",
+     "urgent": true,
+     "reviewed": false,
+     "short": {
+      "en": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "simple": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "hi": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "hinglish": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "translated": false
+     },
+     "why": {
+      "en": "Raised by the review team (General Medicine).",
+      "simple": "Raised by the review team (General Medicine).",
+      "hi": "Raised by the review team (General Medicine).",
+      "hinglish": "Raised by the review team (General Medicine).",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinical exam and details about how the pain began and whether it spread would most change this view.",
+      "simple": "A clinical exam and details about how the pain began and whether it spread would most change this view.",
+      "hi": "A clinical exam and details about how the pain began and whether it spread would most change this view.",
+      "hinglish": "A clinical exam and details about how the pain began and whether it spread would most change this view.",
+      "translated": false
+     },
+     "must_not_miss": true,
+     "rank": 1
+    },
+    {
+     "text": {
+      "en": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "simple": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "hi": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "hinglish": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "General Medicine"
+     ],
+     "confidence": "low",
+     "would_change": "A clinical exam and further details about breathing symptoms and clot risk would most change this view.",
+     "urgent": true,
+     "reviewed": false,
+     "short": {
+      "en": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "simple": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "hi": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "hinglish": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "translated": false
+     },
+     "why": {
+      "en": "Raised by the review team (General Medicine).",
+      "simple": "Raised by the review team (General Medicine).",
+      "hi": "Raised by the review team (General Medicine).",
+      "hinglish": "Raised by the review team (General Medicine).",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinical exam and further details about breathing symptoms and clot risk would most change this view.",
+      "simple": "A clinical exam and further details about breathing symptoms and clot risk would most change this view.",
+      "hi": "A clinical exam and further details about breathing symptoms and clot risk would most change this view.",
+      "hinglish": "A clinical exam and further details about breathing symptoms and clot risk would most change this view.",
+      "translated": false
+     },
+     "must_not_miss": true,
+     "rank": 2
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "hs-Troponin I: High (92 ng/L). The lab's range is 0-26.",
+       "simple": "hs-Troponin I: High (92 ng/L). The lab's range is 0-26.",
+       "hi": "hs-Troponin I: ज़्यादा (92 ng/L). लैब की सीमा 0-26 है।",
+       "hinglish": "hs-Troponin I: Zyada (92 ng/L). Lab ki seema 0-26 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Random p1asma glucose: Low (21O H mg/dL). The sugar in your blood, which is your body's fuel.",
+       "simple": "Random p1asma glucose: Low (21O H mg/dL). The sugar in your blood, which is your body's fuel.",
+       "hi": "Random p1asma glucose: कम (21O H mg/dL). आपके खून में शर्करा, जो शरीर का ईंधन है।",
+       "hinglish": "Random p1asma glucose: Kam (21O H mg/dL). Aapke khoon mein sugar, jo sharir ka fuel hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_06"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 4 results are normal.",
+     "simple": "All your other 4 results are normal.",
+     "hi": "आपके बाक़ी सभी 4 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 4 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": [
+     {
+      "text": {
+       "en": "ECG (23 Jul): Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+       "simple": "ECG (23 Jul): Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+       "hi": "ECG (23 Jul): Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+       "hinglish": "ECG (23 Jul): Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 3 results needs attention: hs-Troponin I.",
+      "simple": "1 of 3 results needs attention: hs-Troponin I.",
+      "hi": "3 में से 1 नतीजों पर ध्यान चाहिए: hs-Troponin I।",
+      "hinglish": "3 mein se 1 nateejon par dhyan chahiye: hs-Troponin I.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "hs-Troponin I",
+       "value": "92 ng/L",
+       "range": "0-26",
+       "date": "2026-07-23",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (92 ng/L) is above the lab's range (0-26).",
+        "simple": "Your result (92 ng/L) is above the lab's range (0-26).",
+        "hi": "आपका नतीजा (92 ng/L) लैब की सीमा (0-26) से ऊपर है।",
+        "hinglish": "Aapka nateeja (92 ng/L) lab ki seema (0-26) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "eGFR (CKD-EPI 2021)",
+       "value": "69 mL/min/1.73m2",
+       "range": "60-200",
+       "date": "2026-07-23",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (69 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "simple": "Your result (69 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "hi": "आपका नतीजा (69 mL/min/1.73m2) लैब की सामान्य सीमा में है (60-200)।",
+        "hinglish": "Aapka nateeja (69 mL/min/1.73m2) lab ki normal seema mein hai (60-200).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "69 mL/min/1.73m2",
+       "range": "60-200",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (69 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "simple": "Your result (69 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "hi": "आपका नतीजा (69 mL/min/1.73m2) लैब की सामान्य सीमा में है (60-200)।",
+        "hinglish": "Aapka nateeja (69 mL/min/1.73m2) lab ki normal seema mein hai (60-200).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_07"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_05",
+      "obs_07"
+     ],
+     "badge": null
+    },
+    {
+     "group": "kidney",
+     "title": {
+      "en": "Kidney tests",
+      "simple": "Kidney tests",
+      "hi": "किडनी की जाँच",
+      "hinglish": "Kidney ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum creatinine",
+       "value": "1.1 mg/dL",
+       "range": "0.7-1.3",
+       "date": "2026-07-23",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Shows how well your kidneys, your body's filters, are working.",
+        "simple": "Shows how well your kidneys, your body's filters, are working.",
+        "hi": "दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+        "hinglish": "Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (1.1 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "simple": "Your result (1.1 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "hi": "आपका नतीजा (1.1 mg/dL) लैब की सामान्य सीमा में है (0.7-1.3)।",
+        "hinglish": "Aapka nateeja (1.1 mg/dL) lab ki normal seema mein hai (0.7-1.3).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "group": "salts",
+     "title": {
+      "en": "Body salts",
+      "simple": "Body salts",
+      "hi": "शरीर के नमक",
+      "hinglish": "Sharir ke namak",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Potassium",
+       "value": "4.4 mmol/L",
+       "range": "3.5-5.1",
+       "date": "2026-07-23",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Body salts that keep your muscles and heart working properly.",
+        "simple": "Body salts that keep your muscles and heart working properly.",
+        "hi": "शरीर के नमक जो मांसपेशियों और दिल को ठीक से चलाते हैं।",
+        "hinglish": "Sharir ke namak jo muscles aur dil ko theek se chalate hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (4.4 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "simple": "Your result (4.4 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "hi": "आपका नतीजा (4.4 mmol/L) लैब की सामान्य सीमा में है (3.5-5.1)।",
+        "hinglish": "Aapka nateeja (4.4 mmol/L) lab ki normal seema mein hai (3.5-5.1).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "group": "sugar",
+     "title": {
+      "en": "Blood sugar",
+      "simple": "Blood sugar",
+      "hi": "ख़ून में शर्करा",
+      "hinglish": "Khoon mein sugar",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Random p1asma glucose.",
+      "simple": "1 of 1 result needs attention: Random p1asma glucose.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Random p1asma glucose।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Random p1asma glucose.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Random p1asma glucose",
+       "value": "21O H mg/dL",
+       "range": "70-140",
+       "date": null,
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "The sugar in your blood, which is your body's fuel.",
+        "simple": "The sugar in your blood, which is your body's fuel.",
+        "hi": "आपके खून में शर्करा, जो शरीर का ईंधन है।",
+        "hinglish": "Aapke khoon mein sugar, jo sharir ka fuel hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (21O H mg/dL) is below the lab's range (70-140).",
+        "simple": "Your result (21O H mg/dL) is below the lab's range (70-140).",
+        "hi": "आपका नतीजा (21O H mg/dL) लैब की सीमा (70-140) से नीचे है।",
+        "hinglish": "Aapka nateeja (21O H mg/dL) lab ki seema (70-140) se neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_06"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "eGFR (CKD-EPI 2021)",
+     "eGFR (CKD-EPI",
+     "Serum creatinine",
+     "Potassium"
+    ],
+    "attention": [
+     "hs-Troponin I",
+     "Random p1asma glucose"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "simple": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "hi": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "hinglish": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Ischaemic ST depression",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No recent HbA1c result was found.",
+      "simple": "No recent HbA1c result was found.",
+      "hi": "No recent HbA1c result was found.",
+      "hinglish": "No recent HbA1c result was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 4 of 6 are in the normal range.",
+      "simple": "Blood values: 4 of 6 are in the normal range.",
+      "hi": "खून की जाँच: 6 में से 4 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 6 mein se 4 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_03",
+      "obs_04",
+      "obs_05",
+      "obs_06",
+      "obs_07"
+     ],
+     "badge": null,
+     "items": [
+      "Serum creatinine",
+      "Potassium",
+      "eGFR (CKD-EPI 2021)",
+      "eGFR (CKD-EPI"
+     ]
+    },
+    {
+     "text": {
+      "en": "hs-Troponin I is raised: 92 ng/L.",
+      "simple": "hs-Troponin I is raised: 92 ng/L.",
+      "hi": "hs-Troponin I is raised: 92 ng/L.",
+      "hinglish": "hs-Troponin I is raised: 92 ng/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "hs-Troponin I"
+     ]
+    },
+    {
+     "text": {
+      "en": "Random p1asma glucose is low: 21O H mg/dL.",
+      "simple": "Random p1asma glucose is low: 21O H mg/dL.",
+      "hi": "Random p1asma glucose is low: 21O H mg/dL.",
+      "hinglish": "Random p1asma glucose is low: 21O H mg/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "items": [
+      "Random p1asma glucose"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: heavy pressure in the middle of chest, breaking into a cold sweat, short of breath.",
+      "simple": "You told us about: heavy pressure in the middle of chest, breaking into a cold sweat, short of breath.",
+      "hi": "आपने बताया: heavy pressure in the middle of chest, breaking into a cold sweat, short of breath।",
+      "hinglish": "Aapne bataya: heavy pressure in the middle of chest, breaking into a cold sweat, short of breath.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "heavy pressure in the middle of chest",
+      "breaking into a cold sweat",
+      "short of breath"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02",
+     "sym_03"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "4 of 6 results are in the normal range: Serum creatinine, Potassium, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. hs-Troponin I is raised: 92 ng/L (the lab's range is 0-26). Random p1asma glucose is low: 21O H mg/dL (the lab's range is 70-140). Haemog1obin: 13.1 g/dL.",
+      "simple": "4 of 6 results are in the normal range: Serum creatinine, Potassium, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. hs-Troponin I is raised: 92 ng/L (the lab's range is 0-26). Random p1asma glucose is low: 21O H mg/dL (the lab's range is 70-140). Haemog1obin: 13.1 g/dL.",
+      "hi": "4 of 6 results are in the normal range: Serum creatinine, Potassium, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. hs-Troponin I is raised: 92 ng/L (the lab's range is 0-26). Random p1asma glucose is low: 21O H mg/dL (the lab's range is 70-140). Haemog1obin: 13.1 g/dL.",
+      "hinglish": "4 of 6 results are in the normal range: Serum creatinine, Potassium, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. hs-Troponin I is raised: 92 ng/L (the lab's range is 0-26). Random p1asma glucose is low: 21O H mg/dL (the lab's range is 70-140). Haemog1obin: 13.1 g/dL.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05",
+      "obs_06",
+      "obs_07"
+     ],
+     "badge": null,
+     "title": "What your tests show (23 Jul 2026)",
+     "items": [
+      "hs-Troponin I",
+      "Haemog1obin",
+      "Serum creatinine",
+      "Potassium",
+      "eGFR (CKD-EPI 2021)",
+      "Random p1asma glucose",
+      "eGFR (CKD-EPI"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "Your ECG report (23 Jul 2026): FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+      "simple": "Your ECG report (23 Jul 2026): FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+      "hi": "Your ECG report (23 Jul 2026): FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+      "hinglish": "Your ECG report (23 Jul 2026): FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "ECG report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No recent HbA1c result was found. No written treatment or follow-up plan was found.",
+      "simple": "No recent HbA1c result was found. No written treatment or follow-up plan was found.",
+      "hi": "No recent HbA1c result was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No recent HbA1c result was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "simple": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "hi": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "hinglish": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Ischaemic ST depression.",
+      "simple": "Records mention: Ischaemic ST depression.",
+      "hi": "Records mention: Ischaemic ST depression.",
+      "hinglish": "Records mention: Ischaemic ST depression.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Records mention: Type 2 diabetes.",
+      "simple": "Records mention: Type 2 diabetes.",
+      "hi": "Records mention: Type 2 diabetes.",
+      "hinglish": "Records mention: Type 2 diabetes.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Records mention: Dyslipidaemia.",
+      "simple": "Records mention: Dyslipidaemia.",
+      "hi": "Records mention: Dyslipidaemia.",
+      "hinglish": "Records mention: Dyslipidaemia.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: heavy pressure in the middle of chest.",
+      "simple": "Reported symptom: heavy pressure in the middle of chest.",
+      "hi": "Reported symptom: heavy pressure in the middle of chest.",
+      "hinglish": "Reported symptom: heavy pressure in the middle of chest.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: breaking into a cold sweat.",
+      "simple": "Reported symptom: breaking into a cold sweat.",
+      "hi": "Reported symptom: breaking into a cold sweat.",
+      "hinglish": "Reported symptom: breaking into a cold sweat.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: short of breath.",
+      "simple": "Reported symptom: short of breath.",
+      "hi": "Reported symptom: short of breath.",
+      "hinglish": "Reported symptom: short of breath.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-07-23",
+     "date_label": "23 Jul 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-07-23",
+     "date_label": "23 Jul 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Ischaemic ST depression",
+      "simple": "Ischaemic ST depression",
+      "hi": "Ischaemic ST depression",
+      "hinglish": "Ischaemic ST depression",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "Type 2 diabetes",
+      "simple": "Type 2 diabetes",
+      "hi": "Type 2 diabetes",
+      "hinglish": "Type 2 diabetes",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "Dyslipidaemia",
+      "simple": "Dyslipidaemia",
+      "hi": "Dyslipidaemia",
+      "hinglish": "Dyslipidaemia",
+      "translated": false
+     },
+     "evidence": [
+      "cond_03"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "heavy pressure in the middle of chest",
+      "simple": "heavy pressure in the middle of chest",
+      "hi": "heavy pressure in the middle of chest",
+      "hinglish": "heavy pressure in the middle of chest",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "breaking into a cold sweat",
+      "simple": "breaking into a cold sweat",
+      "hi": "breaking into a cold sweat",
+      "hinglish": "breaking into a cold sweat",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "short of breath",
+      "simple": "short of breath",
+      "hi": "short of breath",
+      "hinglish": "short of breath",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Ischaemic ST depression",
+        "simple": "Ischaemic ST depression",
+        "hi": "Ischaemic ST depression",
+        "hinglish": "Ischaemic ST depression",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "Type 2 diabetes",
+        "simple": "Type 2 diabetes",
+        "hi": "Type 2 diabetes",
+        "hinglish": "Type 2 diabetes",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "Dyslipidaemia",
+        "simple": "Dyslipidaemia",
+        "hi": "Dyslipidaemia",
+        "hinglish": "Dyslipidaemia",
+        "translated": false
+       },
+       "evidence": [
+        "cond_03"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "heavy pressure in the middle of chest",
+        "simple": "heavy pressure in the middle of chest",
+        "hi": "heavy pressure in the middle of chest",
+        "hinglish": "heavy pressure in the middle of chest",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "breaking into a cold sweat",
+        "simple": "breaking into a cold sweat",
+        "hi": "breaking into a cold sweat",
+        "hinglish": "breaking into a cold sweat",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "short of breath",
+        "simple": "short of breath",
+        "hi": "short of breath",
+        "hinglish": "short of breath",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation; FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation",
+      "simple": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation; FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation",
+      "hi": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation; FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation",
+      "hinglish": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation; FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "ECG",
+     "date": "2026-07-23"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "hs-Troponin I: 92 ng/L",
+      "simple": "hs-Troponin I: 92 ng/L",
+      "hi": "hs-Troponin I: 92 ng/L",
+      "hinglish": "hs-Troponin I: 92 ng/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-26",
+     "date": "2026-07-23",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Haemog1obin: 13.1 g/dL",
+      "simple": "Haemog1obin: 13.1 g/dL",
+      "hi": "Haemog1obin: 13.1 g/dL",
+      "hinglish": "Haemog1obin: 13.1 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-07-23",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Serum creatinine: 1.1 mg/dL",
+      "simple": "Serum creatinine: 1.1 mg/dL",
+      "hi": "Serum creatinine: 1.1 mg/dL",
+      "hinglish": "Serum creatinine: 1.1 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0.7-1.3",
+     "date": "2026-07-23",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Potassium: 4.4 mmol/L",
+      "simple": "Potassium: 4.4 mmol/L",
+      "hi": "Potassium: 4.4 mmol/L",
+      "hinglish": "Potassium: 4.4 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "3.5-5.1",
+     "date": "2026-07-23",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI 2021): 69 mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI 2021): 69 mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI 2021): 69 mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI 2021): 69 mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "60-200",
+     "date": "2026-07-23",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Random p1asma glucose: 21O H mg/dL",
+      "simple": "Random p1asma glucose: 21O H mg/dL",
+      "hi": "Random p1asma glucose: 21O H mg/dL",
+      "hinglish": "Random p1asma glucose: 21O H mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "70-140",
+     "date": null,
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI: 69 mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI: 69 mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI: 69 mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI: 69 mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_07"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "60-200",
+     "date": null,
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "77 years old: 77 years",
+      "simple": "77 years old: 77 years",
+      "hi": "77 years old: 77 years",
+      "hinglish": "77 years old: 77 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_08"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [],
+   "tests_to_discuss": [],
+   "medicines": [],
+   "tests": [
+    {
+     "text": {
+      "en": "ECG report present",
+      "simple": "ECG report present",
+      "hi": "ECG report present",
+      "hinglish": "ECG report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "simple": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "hi": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "hinglish": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "topic": "Monitoring",
+     "usual": "HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+     "records_show": "The records do not say.",
+     "question": "When were my HbA1c, kidney function, eyes and feet last checked, and when are they due next?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "Endocrinologist or diabetologist",
+      "why": "They review long-term sugar control, medicines and complication checks together.",
+      "reviewed": false
+     },
+     {
+      "who": "A specialist in the main condition named in your records",
+      "why": "A second opinion is usually most useful from a clinician who treats that condition every day.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "Recent HbA1c, kidney function and cholesterol reports",
+     "A list of all medicines with doses",
+     "Your home sugar readings if you keep them",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no recent HbA1c result was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No recent HbA1c result was found.",
+      "simple": "No recent HbA1c result was found.",
+      "hi": "No recent HbA1c result was found.",
+      "hinglish": "No recent HbA1c result was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "HbA1c is the usual way to judge sugar control over the past three months."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the ECG (film, CD or digital copy)",
+      "simple": "The pictures of the ECG (film, CD or a digital copy)",
+      "hi": "ECG की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "ECG ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "33333333-3333-4333-8333-333333333333"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my heavy pressure in the middle of chest, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "My Random p1asma glucose was 21O H mg/dL (low). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_06"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my breaking into a cold sweat, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "My eGFR (CKD-EPI 2021) was 69 mL/min/1.73m2. Is that fine, and when should I repeat it?",
+      "evidence": [
+       "obs_05"
+      ],
+      "trigger": "result",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "33333333-3333-4333-8333-333333333333"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which risks should I watch for with my ischaemic st depression over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Could my low Random p1asma glucose (21O H) point to something that needs treatment?",
+      "evidence": [
+       "obs_06"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my short of breath?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Do you agree with the treatment for my ischaemic st depression, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; chest pain or pressure lasting more than a few minutes. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; chest pain or pressure lasting more than a few minutes. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; chest pain or pressure lasting more than a few minutes. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; chest pain or pressure lasting more than a few minutes. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-07-23",
+     "takeaway": "1 of 5 results are outside the laboratory's printed range: hs-Troponin I.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "hs-Troponin I 92 ng/L (above range); Haemog1obin 13.1 g/dL (not classifiable); Serum creatinine 1.1 mg/dL (in range); Potassium 4.4 mmol/L (in range); eGFR (CKD-EPI 2021) 69 mL/min/1.73m2 (in range)",
+     "data": {
+      "date": "2026-07-23",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "hs-Troponin I",
+        "value": 92.0,
+        "unit": "ng/L",
+        "low": 0.0,
+        "high": 26.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "Haemog1obin",
+        "value": 13.1,
+        "unit": "g/dL",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       },
+       {
+        "id": "obs_03",
+        "name": "Serum creatinine",
+        "value": 1.1,
+        "unit": "mg/dL",
+        "low": 0.7,
+        "high": 1.3,
+        "status": "normal"
+       },
+       {
+        "id": "obs_04",
+        "name": "Potassium",
+        "value": 4.4,
+        "unit": "mmol/L",
+        "low": 3.5,
+        "high": 5.1,
+        "status": "normal"
+       },
+       {
+        "id": "obs_05",
+        "name": "eGFR (CKD-EPI 2021)",
+        "value": 69.0,
+        "unit": "mL/min/1.73m2",
+        "low": 60.0,
+        "high": 200.0,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_01",
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "ECG report (2026-07-23): in records; No recent HbA1c result was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_01",
+        "item": "ECG report (2026-07-23)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No recent HbA1c result was found.",
+        "status": "not found",
+        "why": "HbA1c is the usual way to judge sugar control over the past three months."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "4 of 7 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05",
+        "obs_06",
+        "obs_07"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 4 (57.1%); low: 1 (14.3%); high: 1 (14.3%); no range: 1 (14.3%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 4,
+        "pct": 57.1,
+        "entity_ids": [
+         "obs_03",
+         "obs_04",
+         "obs_05",
+         "obs_07"
+        ]
+       },
+       {
+        "label": "low",
+        "status": "low",
+        "count": 1,
+        "pct": 14.3,
+        "entity_ids": [
+         "obs_06"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 1,
+        "pct": 14.3,
+        "entity_ids": [
+         "obs_01"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 14.3,
+        "entity_ids": [
+         "obs_02"
+        ]
+       }
+      ],
+      "total": 7
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Ischaemic ST depression"
+     },
+     {
+      "id": "cond_02",
+      "text": "Type 2 diabetes"
+     },
+     {
+      "id": "cond_03",
+      "text": "Dyslipidaemia"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-07-23: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-07-23: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "heavy pressure in the middle of chest"
+     },
+     {
+      "id": "sym_02",
+      "text": "breaking into a cold sweat"
+     },
+     {
+      "id": "sym_03",
+      "text": "short of breath"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "hs-Troponin I 92 ng/L (high)"
+     },
+     {
+      "id": "obs_06",
+      "text": "Random p1asma glucose 21O H mg/dL (low)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "ECG report 2026-07-23: FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation; FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation"
+     }
+    ],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No recent HbA1c result was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Endocrinologist or diabetologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Trouble breathing and cold and runny nose (10 Dec)",
+   "default_words": 194,
+   "evidence_map": {
+    "33333333-3333-4333-8333-333333333333": {
+     "kind": "Document",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "date: 2026-07-23",
+     "confidence": 0.9,
+     "extractor": "docmeta_v1"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Ischaemic ST depression.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Type 2 diabetes; Dyslipidaemia.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_03": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Type 2 diabetes; Dyslipidaemia.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Mohan Gupta (SYNTHETIC)    Age/Sex: 77 years/M    Sample date: 2026-07-23",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Mohan Gupta (SYNTHETIC)   Age/Sex: 77 years/M   Date: 2026-07-23",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "hs-Troponin I  92 H  ng/L  0-26",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Haemog1obin  13.1  g/dL  13.O-17.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum creatinine  1.1  mg/dL  0.7-1.3",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  4.4  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)  69  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Random p1asma glucose                        21O H  mg/dL         70-140",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_07": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)                             69  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_08": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 77 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+       "simple": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+       "hi": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+       "hinglish": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath for six hours.",
+       "simple": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath for six hours.",
+       "hi": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath for six hours.",
+       "hinglish": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath for six hours.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record lists type 2 diabetes and dyslipidaemia. It also shows a random glucose result marked high, but the printed value is unclear as “21O”.",
+       "simple": "The record lists type 2 diabetes and dyslipidaemia. It also shows a random glucose result marked high, but the printed value is unclear as “21O”.",
+       "hi": "The record lists type 2 diabetes and dyslipidaemia. It also shows a random glucose result marked high, but the printed value is unclear as “21O”.",
+       "hinglish": "The record lists type 2 diabetes and dyslipidaemia. It also shows a random glucose result marked high, but the printed value is unclear as “21O”.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "medium",
+      "evidence": [
+       "cond_02",
+       "cond_03",
+       "obs_06"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+       "simple": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+       "hi": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+       "hinglish": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_03"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_49a79e50-2084-4767-bd56-bde082fa4fdb",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "49a79e50-2084-4767-bd56-bde082fa4fdb",
+   "generated_at": "2026-12-10T18:21:12Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: heavy pressure in the middle of your chest (for 6 hours).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "syn_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "heavy pressure in the middle of my chest"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: breaking into a cold sweat (for 6 hours).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "breaking into a cold sweat"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: short of breath (for 6 hours).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "short of breath"
+       }
+      },
+      {
+       "id": "fact_f_869b8f67_4",
+       "text": "Your records document ischaemic ST depression.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_869b8f67_4"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "ischaemic ST depression"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: type 2 diabetes.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "type 2 diabetes"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_6",
+       "text": "You describe: dyslipidaemia.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "dyslipidaemia"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "A visit in your records: Sample date (2026-07-23).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_869b8f67_2",
+       "text": "Your imaging report states: horizontal ST depression V4-V6.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_869b8f67_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_869b8f67_3",
+       "text": "Your imaging report states: no ST elevation.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_869b8f67_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_869b8f67_5",
+       "text": "A visit in your records: Date (2026-07-23).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_869b8f67_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The ECG report dated 2026-07-23 describes 1.5 mm ST depression in leads V4–V6 and no ST elevation. The report calls this ischaemic ST depression. The ECG details were only partly verified in the review.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_F2",
+        "cl_radiology_rad_f1",
+        "mx_rec_4",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "A blood report dated 2026-07-23 marks hs-troponin I as high at 92 ng/L, with a printed range of 0–26 ng/L. This result was only partly verified.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_F3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The record lists type 2 diabetes and dyslipidaemia. It also marks a random glucose result as high, but the printed value is unclear as “21O”.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_F4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "6 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6",
+        "ev_f_33333333_7"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "j_miss_general_medicine_M1",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_M1"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "This would show whether the reported symptoms and test results belong to the same episode.",
+        "decision": "How your doctor understands breathlessness.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_M2",
+       "text": "No medicines or treatment history are documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_M2",
+        "syn_8"
+       ],
+       "meta": {
+        "item": "No medicines or treatment history are documented",
+        "short": "no medicines or treatment history are documented",
+        "why": "This leaves unclear what care or medicines were already given for this episode.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no medicines or treatment history are documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_radiology_rad_m1",
+       "text": "No radiology imaging report or scan details are included in the available records: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_radiology_rad_m1",
+        "syn_9"
+       ],
+       "meta": {
+        "item": "No radiology imaging report or scan details are included in the available records",
+        "short": "no radiology imaging report or scan details are included in the available records",
+        "why": "Without them, I cannot review imaging findings, technique, dates, or comparisons with earlier scans.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no radiology imaging report or scan details are included in the available records. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Radiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_7",
+       "text": "The current symptom date and the times of the ECG and troponin test, in relation to when symptoms began, are not in the record.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_1",
+        "cl_general_medicine_F5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The current symptom date and the times of the ECG and troponin test, in relation to when symptoms began, are not in the record",
+        "short": "the current symptom date and the times of the ECG and troponin test, in relation to when symptoms began, are not in the record",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the current symptom date and the times of the ECG and troponin test, in relation to when symptoms began, are not in the record. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: heavy pressure in the middle of your chest, breaking into a cold sweat and short of breath.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were requested, and 3 were completed. 1 raised a serious concern, 1 raised a point to discuss, 0 needed more information, 1 found nothing to raise, and 2 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_general_medicine_49a79e50",
+        "sr_psychiatry_49a79e50",
+        "sr_radiology_49a79e50"
+       ],
+       "meta": {
+        "material_concern": "1",
+        "no_material_concern": "1",
+        "discussion_point": "1",
+        "unable_to_complete": "2",
+        "asked": "5",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_F5",
+       "text": "Together, the symptoms, ECG, and troponin results raise concern about a serious heart problem. The record does not say whether the results were taken during these six hours of symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_F5"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_C1",
+       "text": "Ask a doctor urgently whether a heart attack (acute myocardial infarction) needs to be ruled out, because you report chest pressure for six hours, cold sweats, and shortness of breath, and the record shows high troponin and ST depression.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_C1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_C2",
+       "text": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure that lasted six hours.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_C2"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_C3",
+       "text": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath that lasted six hours.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_C3"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 review found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_psychiatry_49a79e50"
+       ],
+       "meta": {
+        "names": "Psychiatry",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews were finished. The other 48 did not finish, so they do not count as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 9 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "9",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath lasting six hours. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot compare this finding with it. The completed General Medicine review records these symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "The ECG report dated 2026-07-23 describes 1.5 mm ST depression in leads V4–V6 and no ST elevation. The report calls this ischaemic ST depression. The ECG details were only partly checked in the review. The AI summary reviewer's view: The independent assessment is not available, so I cannot compare this finding with it. The ECG details were only partly checked in the review.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "A blood report dated 2026-07-23 marks hs-troponin I as high at 92 ng/L, with a printed range of 0–26 ng/L. This result was only partly verified. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot compare this finding with it. The troponin result was only partly verified in the review.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_4",
+       "text": "The record lists type 2 diabetes and dyslipidaemia. It also marks a random glucose result as high, but the printed value is unclear as “21O”. The AI summary reviewer's view: The independent assessment is not available, so I cannot tell whether this finding agrees with it. The summary cites a General Medicine finding, but that does not show what my assessment said.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "The reported symptoms and the ECG and troponin results together raise concern about a serious heart problem. The record does not say whether the tests were done during the six hours of symptoms. The AI summary reviewer's view: The independent assessment is not available, so I cannot compare this concern with it. The cited findings also do not make clear whether the tests were done during the six hours of symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_6",
+       "text": "The supplied interpretations raise questions about whether a heart attack, a tear in the main blood vessel from the heart, or a blood clot in the lung should be considered. The supplied record does not confirm any of these. The AI summary reviewer's view: The independent assessment is not available, so I cannot compare this uncertainty with it. The summary says these possibilities are not confirmed by the supplied record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_7",
+       "text": "The record does not show the current symptom date or the times of the ECG and troponin tests compared with when the symptoms began. The AI summary reviewer's view: The independent assessment is not available, so I cannot tell whether this matches it. The summary says the symptom date and test times are not recorded.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_8",
+       "text": "The records reviewed do not document any medicines or treatment history. The AI summary reviewer's view: The independent assessment is not available, so I cannot compare this finding with it. The summary says the records reviewed do not document any medicines or treatment history.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_8"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_9",
+       "text": "No radiology imaging report or scan details are included. The ECG report is an ECG report, not a radiology imaging report. The AI summary reviewer's view: The independent assessment is not available, so I cannot tell whether this matches it. The summary says the ECG report is different from radiology imaging details.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_9"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Diabetology, Nephrology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "Your symptoms, ECG, and troponin results together raise concern about a serious heart problem. The record does not show whether the results were taken during these six hours of symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_F5"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Ask a doctor urgently whether a heart attack (acute myocardial infarction) needs to be ruled out. You report six hours of chest pressure, cold sweats, and shortness of breath, and the record shows a high troponin level and ST depression on your ECG.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_C1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out. You report chest pressure lasting six hours.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_C2"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out. You report chest pressure and shortness of breath lasting six hours.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_C3"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your records do not include your ECG.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_M1"
+       ],
+       "meta": {
+        "why": "This would show whether the reported symptoms and test results belong to the same episode.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your records do not include any information about medicines or treatment.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_M2"
+       ],
+       "meta": {
+        "why": "This leaves unclear what care or medicines were already given for this episode.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_49a79e50_1",
+       "text": "For 6 hours, I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_49a79e50_3",
+       "text": "Has my ECG been checked recently, and what did it show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_M1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: heavy pressure in the middle of my chest and breaking into a cold sweat. Background conditions in the records: ischaemic ST depression, type 2 diabetes and dyslipidaemia. Recorded symptoms: heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_49a79e50_2",
+       "text": "My records describe heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6",
+        "ev_f_33333333_7"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "id": "src_869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_869b8f67_2",
+        "ev_f_869b8f67_3",
+        "ev_f_869b8f67_4",
+        "ev_f_869b8f67_5"
+       ],
+       "meta": {
+        "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_6",
+       "text": "The supplied interpretations raise questions about whether a heart attack, a tear in the main blood vessel from the heart, or a blood clot in the lung should be considered. None is confirmed by the supplied record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_C1",
+        "cl_general_medicine_C2",
+        "cl_general_medicine_C3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "I cannot establish whether any of the specialist findings agree with or change my assessment because that assessment is unavailable. What could settle it: Provide the completed independent assessment for comparison.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The ECG details and troponin result were only partly verified. What could settle it: Complete verification of the ECG and blood report.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "I cannot identify changes to my assessment because it was unavailable. What could settle it: The independent assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The record does not show whether the ECG and troponin tests were done during the six hours of symptoms. What could settle it: The recorded symptom and test times.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The heart attack, main blood vessel tear, and lung blood clot possibilities are not confirmed in the supplied record. What could settle it: A clinician's assessment using the relevant clinical findings and test results.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "I cannot compare any synthesis item with my assessment because the assessment was unavailable. What could settle it: Provide the independent assessment and the underlying record facts for the three synthesis items.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "4 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_M1",
+        "j_miss_general_medicine_M2",
+        "j_miss_radiology_rad_m1",
+        "syn_7"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_U1",
+       "text": "The General Medicine perspective was unsure: The symptom report does not give a calendar date, so it is unclear whether the six-hour symptoms occurred at the same time as the reports dated 2026-07-23.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_U1"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Diabetology, Nephrology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_49a79e50-2084-4767-bd56-bde082fa4fdb",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath lasting six hours.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_F1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The ECG report dated 2026-07-23 describes 1.5 mm ST depression in leads V4–V6 and no ST elevation. The report calls this ischaemic ST depression. The ECG details were only partly verified in the review.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_F2",
+      "cl_radiology_rad_f1",
+      "mx_rec_4",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "A blood report dated 2026-07-23 marks hs-troponin I as high at 92 ng/L, with a printed range of 0–26 ng/L. This result was only partly verified.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_F3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record lists type 2 diabetes and dyslipidaemia. It also marks a random glucose result as high, but the printed value is unclear as “21O”.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_F4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The reported symptoms and the ECG and troponin results together raise concern for a serious heart problem. The record does not show whether the tests were done during the six hours of symptoms.",
+     "kind": "interpretation",
+     "group": "interpretation",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_F5",
+      "cl_general_medicine_F1",
+      "cl_general_medicine_F2",
+      "cl_general_medicine_F3",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "The supplied interpretations raise questions about whether a heart attack, a tear in the main blood vessel from the heart, or a blood clot in the lung should be considered. None is confirmed by the supplied record.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_C1",
+      "cl_general_medicine_C2",
+      "cl_general_medicine_C3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_7",
+     "text": "The current symptom date and the times of the ECG and troponin test, in relation to when symptoms began, are not in the record.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "cl_general_medicine_F5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_8",
+     "text": "No medicines or treatment history are documented in the records reviewed.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_9",
+     "text": "No radiology imaging report or scan details are included. The ECG report is an ECG report, not a radiology imaging report.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3",
+      "cl_radiology_rad_f1"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_49a79e50_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "For 6 hours, I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_49a79e50_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_49a79e50_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "Has my ECG been checked recently, and what did it show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_M1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "general_medicine",
+   "psychiatry",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_49a79e50",
+    "run_id": "49a79e50-2084-4767-bd56-bde082fa4fdb",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The chest pressure, sweating, and shortness of breath are reported for six hours, and the record also shows a high troponin and ECG changes. The symptom date and whether the results match the current symptoms are not clear."
+    },
+    "findings": [
+     {
+      "id": "F1",
+      "statement": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath for six hours.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F2",
+      "statement": "The ECG report dated 2026-07-23 says there was 1.5 mm ST depression in leads V4-V6 and no ST elevation. Its impression says ischaemic ST depression.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_869b8f67_2",
+       "f_869b8f67_3",
+       "f_869b8f67_4",
+       "f_869b8f67_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F3",
+      "statement": "The blood report, with a sample date of 2026-07-23, marks hs-troponin I as high at 92 ng/L; the printed range is 0-26 ng/L.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F4",
+      "statement": "The record lists type 2 diabetes and dyslipidaemia. It also shows a random glucose result marked high, but the printed value is unclear as “21O”.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F5",
+      "statement": "The symptoms and the ECG and troponin results together raise concern for a serious heart problem. The record does not show whether the results were taken during these six hours of symptoms.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_869b8f67_2",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "U1",
+      "text": "The symptom report does not give a calendar date, so it is unclear whether the six-hour symptoms occurred at the same time as the reports dated 2026-07-23.",
+      "impact": "high",
+      "resolvable_by": "The timing of the symptoms and the dates and times of the ECG and blood test."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "M1",
+      "item": "The current symptom date and the times of the ECG and troponin test in relation to symptom onset.",
+      "why_it_matters": "This would show whether the reported symptoms and test results belong to the same episode."
+     },
+     {
+      "id": "M2",
+      "item": "No medicines or treatment history are documented.",
+      "why_it_matters": "This leaves unclear what care or medicines were already given for this episode."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "C1",
+      "statement": "Ask a doctor urgently whether a heart attack (acute myocardial infarction) needs to be ruled out, because you report six hours of chest pressure, cold sweats, and shortness of breath, and the record shows a high troponin and ST depression.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_33333333_2",
+       "f_869b8f67_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "C2",
+      "statement": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "C3",
+      "statement": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "Q1",
+      "text": "Can you assess urgently whether these symptoms and results need emergency heart care today?",
+      "priority": 1,
+      "linked_to": [
+       "C1",
+       "U1"
+      ]
+     },
+     {
+      "id": "Q2",
+      "text": "Were the ECG and troponin taken during these six hours of symptoms, and what further checks are needed?",
+      "priority": 2,
+      "linked_to": [
+       "U1"
+      ]
+     },
+     {
+      "id": "Q3",
+      "text": "What treatment has already been given for this episode, and what is the next follow-up plan?",
+      "priority": 3,
+      "linked_to": [
+       "M2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The records do not show a physical exam, the timing of the symptoms relative to the tests, or the test results over time.",
+     "The medicine and treatment history is not documented, so this review cannot assess care already given."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor urgently whether a heart attack (acute myocardial infarction) needs to be ruled out, because you report six hours of chest pressure, cold sweats, and shortness of breath, and the record shows a high troponin and ST depression.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_2",
+         "f_own_desc_3",
+         "f_33333333_2",
+         "f_869b8f67_2"
+        ],
+        "confidence": "high",
+        "would_change": "The symptom timing, a clinical exam, and further ECG and troponin results would most change this view.",
+        "urgent": true
+       },
+       {
+        "text": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+        "fact_refs": [
+         "f_own_desc_1"
+        ],
+        "confidence": "low",
+        "would_change": "A clinical exam and details about how the pain began and whether it spread would most change this view.",
+        "urgent": true
+       },
+       {
+        "text": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_3"
+        ],
+        "confidence": "low",
+        "would_change": "A clinical exam and further details about breathing symptoms and clot risk would most change this view.",
+        "urgent": true
+       }
+      ],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether repeat ECG checks are needed, because the report shows ST depression and you report ongoing chest pressure.",
+        "fact_refs": [
+         "f_869b8f67_2",
+         "f_own_desc_1"
+        ],
+        "confidence": "medium",
+        "would_change": "The timing of the first ECG and the symptoms, plus any later ECG results, would change this view.",
+        "urgent": true
+       },
+       {
+        "text": "Ask your doctor whether more troponin blood tests are needed, because the recorded troponin is high and you report six hours of chest pressure.",
+        "fact_refs": [
+         "f_33333333_2",
+         "f_own_desc_1"
+        ],
+        "confidence": "medium",
+        "would_change": "The timing of the first blood test and any later troponin results would change this view.",
+        "urgent": true
+       }
+      ],
+      "med_risks": [],
+      "empty_reasons": {
+       "med_risks": "No medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "high",
+       "would_change": "The most important missing detail is whether the six-hour symptoms are happening now and whether they match the dated ECG and blood test."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_psychiatry_49a79e50",
+    "run_id": "49a79e50-2084-4767-bd56-bde082fa4fdb",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "psychiatry",
+    "name": "Psychiatry",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A mental-health finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "low",
+     "reason": "The available information is mainly about an urgent heart concern and contains no mental-health findings."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The records do not describe mood, anxiety, sleep, thinking symptoms, or mental-health care."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "No mental-health symptoms or concerns are documented.",
+       "suggested_tests": "No mental-health concern requiring tests is documented.",
+       "med_risks": "No mental-health medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "Mental-health symptoms, treatment, or medicines recorded in the history would change this view."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_49a79e50",
+    "run_id": "49a79e50-2084-4767-bd56-bde082fa4fdb",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (2 matching mentions)",
+    "status": "incomplete",
+    "status_note": "The records include an ECG report, but no radiology imaging report to review.",
+    "confidence": {
+     "overall": "low",
+     "reason": "There is no radiology report or scan information, so this perspective cannot assess imaging findings or comparisons."
+    },
+    "findings": [
+     {
+      "id": "rad_f1",
+      "statement": "The written ECG report says there is 1.5 mm ST depression in leads V4–V6 and no ST elevation. This is an ECG report, not a radiology imaging report.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_869b8f67_2",
+       "f_869b8f67_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [],
+    "missing_info": [
+     {
+      "id": "rad_m1",
+      "item": "No radiology imaging report or scan details are included in the available records.",
+      "why_it_matters": "Without them, I cannot review imaging findings, technique, dates, or comparisons with earlier scans."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "rad_q1",
+      "text": "Was chest imaging done, and would it help answer a specific question about your chest symptoms?",
+      "priority": 2,
+      "linked_to": [
+       "rad_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review covers radiology reports only. It does not interpret images or assess the heart symptoms or ECG."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "No radiology-specific condition can be assessed from the available records.",
+       "suggested_tests": "No radiology report or clinical imaging question is available to guide a test suggestion.",
+       "med_risks": "No medicines are listed in the provided case context."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "A radiology report or scan details, along with the clinical question, would allow an imaging-focused review."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "diabetology",
+     "priority": "mandatory",
+     "reason": "A diabetes-related finding is documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "psychiatry",
+     "priority": "mandatory",
+     "reason": "A mental-health finding is documented. (2 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_F1",
+    "text": "You report heavy pressure in the middle of your chest, cold sweats, and shortness of breath for six hours.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_F2",
+    "text": "The ECG report dated 2026-07-23 says there was 1.5 mm ST depression in leads V4-V6 and no ST elevation. Its impression says ischaemic ST depression.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_869b8f67_2",
+     "f_869b8f67_3",
+     "f_869b8f67_4",
+     "f_869b8f67_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_F3",
+    "text": "The blood report, with a sample date of 2026-07-23, marks hs-troponin I as high at 92 ng/L; the printed range is 0-26 ng/L.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_F4",
+    "text": "The record lists type 2 diabetes and dyslipidaemia. It also shows a random glucose result marked high, but the printed value is unclear as “21O”.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_F5",
+    "text": "The symptoms and the ECG and troponin results together raise concern for a serious heart problem. The record does not show whether the results were taken during these six hours of symptoms.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_869b8f67_2",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_C1",
+    "text": "Ask a doctor urgently whether a heart attack (acute myocardial infarction) needs to be ruled out, because you report six hours of chest pressure, cold sweats, and shortness of breath, and the record shows a high troponin and ST depression.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_33333333_2",
+     "f_869b8f67_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_C2",
+    "text": "Ask a doctor urgently whether a tear in the main blood vessel from the heart (aortic dissection) needs to be ruled out, because you report chest pressure lasting six hours.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_C3",
+    "text": "Ask a doctor urgently whether a blood clot in the lung (pulmonary embolism) needs to be ruled out, because you report chest pressure and shortness of breath lasting six hours.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_f1",
+    "text": "The written ECG report says there is 1.5 mm ST depression in leads V4–V6 and no ST elevation. This is an ECG report, not a radiology imaging report.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_869b8f67_2",
+     "f_869b8f67_3"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 77,
+     "sex": "M"
+    },
+    "chief_concern": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours. I am 77 years old. I have uploaded my reports. My history: Type 2 diabetes; Dyslipidaemia. No known allergies.",
+    "symptoms": [
+     {
+      "text": "heavy pressure in the middle of my chest",
+      "onset": "for 6 hours",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "breaking into a cold sweat",
+      "onset": "for 6 hours",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "short of breath",
+      "onset": "for 6 hours",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Ischaemic ST depression",
+      "status": "documented",
+      "fact_ref": "f_869b8f67_4"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_869b8f67_5"
+     },
+     {
+      "text": "77 years old",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "Type 2 diabetes",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "Dyslipidaemia",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "hs-Troponin I",
+       "value": "92 H ng/L",
+       "fact_ref": "f_33333333_2",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Haemog1obin",
+       "value": "13.1 g/dL",
+       "fact_ref": "f_33333333_3",
+       "unit": "g/dL"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.1 mg/dL",
+       "fact_ref": "f_33333333_4",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "Potassium",
+       "value": "4.4 mmol/L",
+       "fact_ref": "f_33333333_5",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Random p1asma glucose",
+       "value": "21O H mg/dL",
+       "fact_ref": "f_33333333_6",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "69 mL/min/1.73m2",
+       "fact_ref": "f_33333333_7",
+       "unit": "mL/min/1.73m2"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "horizontal ST depression V4-V6",
+       "value": "1.5 mm",
+       "fact_ref": "f_869b8f67_2"
+      },
+      {
+       "name": "no ST elevation",
+       "fact_ref": "f_869b8f67_3"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 9 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_33333333_7",
+     "ev_f_869b8f67_2",
+     "ev_f_869b8f67_3",
+     "ev_f_869b8f67_4",
+     "ev_f_869b8f67_5",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Mohan Gupta (SYNTHETIC)    Age/Sex: 77 years/M    Sample date: 2026-07-23"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                 92 H  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemog1obin                                   13.1  g/dL          13.O-17.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                               1.1  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      4.4  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Random p1asma glucose                        21O H  mg/dL         70-140"
+     }
+    },
+    {
+     "id": "ev_f_33333333_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             69  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_869b8f67_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+      "page": 1,
+      "snippet": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation."
+     }
+    },
+    {
+     "id": "ev_f_869b8f67_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+      "page": 1,
+      "snippet": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation."
+     }
+    },
+    {
+     "id": "ev_f_869b8f67_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+      "page": 1,
+      "snippet": "IMPRESSION: Ischaemic ST depression."
+     }
+    },
+    {
+     "id": "ev_f_869b8f67_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+      "page": 1,
+      "snippet": "Patient: Mohan Gupta (SYNTHETIC)   Age/Sex: 77 years/M   Date: 2026-07-23"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 77 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Type 2 diabetes; Dyslipidaemia."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Type 2 diabetes; Dyslipidaemia."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2026-07-23",
+     "title": "Sample date",
+     "fact_id": "f_33333333_1"
+    },
+    {
+     "id": "tl_f_869b8f67_5",
+     "date": "2026-07-23",
+     "title": "Date",
+     "fact_id": "f_869b8f67_5"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Mohan Gupta (SYNTHETIC)    Age/Sex: 77 years/M    Sample date: 2026-07-23",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-07-23",
+     "unit": "",
+     "date": {
+      "text": "2026-07-23",
+      "start": "2026-07-23",
+      "end": "2026-07-23",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                 92 H  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "92 H",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "92 H",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemog1obin                                   13.1  g/dL          13.O-17.0",
+     "category": "lab_result",
+     "label": "Haemog1obin",
+     "value": "13.1",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemog1obin",
+      "value": "13.1",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                               1.1  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.1",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.1",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      4.4  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "4.4",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "4.4",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Random p1asma glucose                        21O H  mg/dL         70-140",
+     "category": "lab_result",
+     "label": "Random p1asma glucose",
+     "value": "21O H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Random p1asma glucose",
+      "value": "21O H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_7",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             69  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "69",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "69",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_869b8f67_2",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "page": 1,
+     "snippet": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+     "category": "imaging_finding",
+     "label": "horizontal ST depression V4-V6",
+     "value": "1.5",
+     "unit": "mm",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "horizontal ST depression V4-V6"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_869b8f67_3",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "page": 1,
+     "snippet": "FINDINGS: Sinus rhythm 96/min, 1.5 mm horizontal ST depression V4-V6, no ST elevation.",
+     "category": "imaging_finding",
+     "label": "no ST elevation",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "no ST elevation"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_869b8f67_4",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "page": 1,
+     "snippet": "IMPRESSION: Ischaemic ST depression.",
+     "category": "diagnosis",
+     "label": "Ischaemic ST depression",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_869b8f67_5",
+     "doc_id": "869b8f67-0307-fee4-6c62-b8fbd360ee8f",
+     "page": 1,
+     "snippet": "Patient: Mohan Gupta (SYNTHETIC)   Age/Sex: 77 years/M   Date: 2026-07-23",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-07-23",
+     "unit": "",
+     "date": {
+      "text": "2026-07-23",
+      "start": "2026-07-23",
+      "end": "2026-07-23",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours.",
+     "category": "symptom",
+     "label": "heavy pressure in the middle of my chest",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 6 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 6 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours.",
+     "category": "symptom",
+     "label": "breaking into a cold sweat",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 6 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 6 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heavy pressure in the middle of my chest, breaking into a cold sweat and short of breath for 6 hours.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 6 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 6 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 77 years old.",
+     "category": "measurement",
+     "label": "77 years old",
+     "value": "77",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Type 2 diabetes; Dyslipidaemia.",
+     "category": "condition",
+     "label": "Type 2 diabetes",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Type 2 diabetes; Dyslipidaemia.",
+     "category": "condition",
+     "label": "Dyslipidaemia",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-07-23",
+       "start": "2026-07-23",
+       "end": "2026-07-23",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-07-23",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_869b8f67_5",
+      "fact_ids": [
+       "f_869b8f67_5"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-07-23",
+       "start": "2026-07-23",
+       "end": "2026-07-23",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-07-23",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Haemog1obin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Random p1asma glucose",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_7",
+      "fact_ids": [
+       "f_33333333_7"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_869b8f67_2",
+      "fact_ids": [
+       "f_869b8f67_2"
+      ],
+      "title": "horizontal ST depression V4-V6",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_869b8f67_3",
+      "fact_ids": [
+       "f_869b8f67_3"
+      ],
+      "title": "no ST elevation",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_869b8f67_4",
+      "fact_ids": [
+       "f_869b8f67_4"
+      ],
+      "title": "Ischaemic ST depression",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "heavy pressure in the middle of my chest",
+      "category": "symptom",
+      "date": {
+       "text": "for 6 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "breaking into a cold sweat",
+      "category": "symptom",
+      "date": {
+       "text": "for 6 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 6 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "77 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Type 2 diabetes",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Dyslipidaemia",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 6 hours"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 6 hours"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 6 hours"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000062-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6861,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15005,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 170,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8132,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7980,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 14,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 12695,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4727,
+   "attempts": 1,
+   "tokens_in": 907,
+   "tokens_out": 694,
+   "cost_usd": 0.000438,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6335,
+   "attempts": 1,
+   "tokens_in": 955,
+   "tokens_out": 1023,
+   "cost_usd": 0.000607,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6856,
+   "attempts": 1,
+   "tokens_in": 1095,
+   "tokens_out": 967,
+   "cost_usd": 0.00062,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 23670,
+   "attempts": 1,
+   "tokens_in": 7106,
+   "tokens_out": 3790,
+   "cost_usd": 0.002415,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M004",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 39382,
+   "attempts": 2,
+   "tokens_in": 14076,
+   "tokens_out": 5579,
+   "cost_usd": 0.003371,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M005",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 39772,
+   "attempts": 2,
+   "tokens_in": 13858,
+   "tokens_out": 5945,
+   "cost_usd": 0.00354,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M006",
+   "node_id": "specialist.psychiatry",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3761,
+   "attempts": 1,
+   "tokens_in": 6858,
+   "tokens_out": 416,
+   "cost_usd": 0.000697,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M007",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14023,
+   "attempts": 1,
+   "tokens_in": 6804,
+   "tokens_out": 2092,
+   "cost_usd": 0.001528,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8126,
+   "attempts": 1,
+   "tokens_in": 1377,
+   "tokens_out": 1181,
+   "cost_usd": 0.000763,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5651,
+   "attempts": 1,
+   "tokens_in": 3850,
+   "tokens_out": 702,
+   "cost_usd": 0.000649,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6475,
+   "attempts": 1,
+   "tokens_in": 3786,
+   "tokens_out": 823,
+   "cost_usd": 0.000702,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7971,
+   "attempts": 1,
+   "tokens_in": 3870,
+   "tokens_out": 985,
+   "cost_usd": 0.000793,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6172,
+   "attempts": 1,
+   "tokens_in": 376,
+   "tokens_out": 386,
+   "cost_usd": 0.000231,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000062-M013",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12640,
+   "attempts": 1,
+   "tokens_in": 1225,
+   "tokens_out": 1710,
+   "cost_usd": 0.001008,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

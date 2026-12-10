@@ -29,6 +29,7 @@ a doctor is right or wrong, or decide whether a procedure should happen.
 | [`workflows/`](workflows) | Workflow (DAG) definitions; the engine is built, no definition yet | **Engine ready** |
 | [`evidence/`](evidence) | Future curated evidence library | Placeholder |
 | [`evals/`](evals) | Benchmark ground-truth contract, validator, bootstrap truth; no scoring yet | **Foundation** |
+| [`ROHINI_BENCH/`](ROHINI_BENCH) | Rohini Bench: synthetic clinical scenarios, DRAFT reference answers, safety rules, agentic constraints, coverage and governance (not clinician-validated) | **v0.1 DRAFT** |
 | [`.github/`](.github) | CI: backend, frontend, real Supabase stack + pgTAP + integration, repo guards | **CI** |
 | [`scripts/`](scripts) | `repo_guards.py`: naming, secrets, no-AI-yet boundary | **Implemented** |
 | [`docs/handoff-ai-phase.md`](docs/handoff-ai-phase.md) | **Where the AI / API-key phase starts** | Written |

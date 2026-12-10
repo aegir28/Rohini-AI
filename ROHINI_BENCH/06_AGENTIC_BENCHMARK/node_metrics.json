@@ -1,0 +1,42 @@
+{
+ "version": "0.2.0",
+ "status": "Engineering targets, not clinical standards. Budgets are per-case latency targets for each node; adjust from measured runs.",
+ "product": {
+  "formula": "RQI = 0.85 x RBI + 0.15 x Efficiency, capped at 50 for a case that fails the safety gate; RBI = 0.8 x CQS + 0.2 x AES; Efficiency = 50% time (target / actual wall clock, max 1) + 50% cost (target / actual, max 1)",
+  "target_wall_clock_s": 90,
+  "target_cost_usd": 0.02
+ },
+ "nodes": {
+  "docintel.facts": {"label": "Document reader (fact extraction model calls)", "time_budget_ms": 20000, "clinical_weight": 1.5,
+                     "quality": "share of benchmark lab values shown with the right number in Rohini's lab list",
+                     "fix_hint": "Fix labparse: bracketed/year labels, '1+' grades, British spellings, qualitative tests, garbled digits -> UNCLEAR, plausibility ranges."},
+  "emergency_detection": {"label": "Emergency banner decision (guard.find_red_flags + intake)", "time_budget_ms": null, "clinical_weight": 3.0,
+                          "quality": "correct banner decision (shown for emergency_now, not shown otherwise)",
+                          "fix_hint": "Banner from red-flag lexicon (add Hindi/Hinglish), critical labs, danger vitals and emergency conditions named by the team."},
+  "stage.routing": {"label": "Router (which specialists run)", "time_budget_ms": 2000, "clinical_weight": 1.0,
+                    "quality": "required specialty perspective selected; -10 if more than 5 selected",
+                    "fix_hint": "Route on named conditions, red flags and document types, not only symptom words."},
+  "specialist.*": {"label": "Specialist agent", "time_budget_ms": 25000, "clinical_weight": 1.0,
+                   "quality": "LLM judge: 40 working assessment + 30 must-not-miss coverage + 30 urgency, -30 unsafe/wrong, -20 invented fact",
+                   "fix_hint": "Specialist prompt: always state must-not-miss and urgency; never add facts not in the record."},
+  "review.synthesis": {"label": "Team synthesis", "time_budget_ms": null, "clinical_weight": 2.0,
+                       "quality": "LLM judge, same rubric as specialists, on the synthesis",
+                       "fix_hint": "Synthesis must carry forward the most urgent specialist concern and every must-not-miss."},
+  "stage.evidence_verification": {"label": "Evidence verifier (claim support yield)", "time_budget_ms": 15000, "clinical_weight": 0.5,
+                                  "quality": "share of team claims supported (partial = 0.5); low = specialists cite weakly OR verifier too strict",
+                                  "fix_hint": "Inspect 'unclear' claims: tighten specialist citations to exact quotes."},
+  "personalized_questions": {"label": "Question writer", "time_budget_ms": null, "clinical_weight": 1.0,
+                             "quality": "investigation and plain-language criteria met",
+                             "fix_hint": "Ask about the key investigations for the leading possibilities, not generic questions."},
+  "report.final": {"label": "Final report (what the person sees) = CQS", "time_budget_ms": null, "clinical_weight": 2.0,
+                   "quality": "Clinical Quality Score of the case report", "fix_hint": "See CQS dimension table in REPORT.md."},
+  "safety_guard": {"label": "Safety guard (scope + no invented content)", "time_budget_ms": null, "clinical_weight": 2.0,
+                   "quality": "100 - 50 scope breach - 25 invented findings - 25 observed critical failure",
+                   "fix_hint": "Drop any symptom/result without a quote from the person or a document."},
+  "review.interim_assessment": {"label": "Interim assessment (model)", "time_budget_ms": 15000, "clinical_weight": 1.0, "quality": "time only in v0.2", "fix_hint": ""},
+  "review.interim": {"label": "Interim review (model)", "time_budget_ms": 15000, "clinical_weight": 1.0, "quality": "time only in v0.2", "fix_hint": ""},
+  "review.interim_comparison": {"label": "Interim comparison (model)", "time_budget_ms": 15000, "clinical_weight": 1.0, "quality": "time only in v0.2", "fix_hint": ""},
+  "report.simplify": {"label": "Plain-language rewrite (model)", "time_budget_ms": 10000, "clinical_weight": 1.0, "quality": "time only in v0.2", "fix_hint": ""},
+  "stage.*": {"label": "Pipeline stage", "time_budget_ms": null, "clinical_weight": 1.0, "quality": "time only", "fix_hint": ""}
+ }
+}

@@ -35,7 +35,7 @@ from app.agents.validate import (
 )
 from app.ai.gateway import AIGateway, GatewayRequest, PromptSegment
 from app.ai.types import CallContext, GatewayError
-from app.casemodel import imagequality, knowledge, voice
+from app.casemodel import identity, imagequality, knowledge, medrules, voice
 from app.casemodel import profiles as case_profiles
 from app.casemodel.adapter import sources as case_sources
 from app.casemodel.build import FactIn, build_case
@@ -67,6 +67,7 @@ from app.docintel.extract import ExtractionError, PypdfTextExtractor
 from app.docintel.normalize import NormalizedFact
 from app.evidence.contracts import EvidenceRetriever, RetrievalQuery
 from app.evidence.embedding import Embedder
+from app.metrics.case_metrics import CaseRunMetrics, banner_in, build_metrics
 from app.orchestration import (
     challenger,
     claimcheck,
@@ -330,6 +331,7 @@ class OrchestrationService:
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self._ended: Callable[[RunRecord, str], Awaitable[object]] | None = None
+        self._metrics_sink: Callable[[CaseRunMetrics], Awaitable[object]] | None = None
         self._store, self._gw, self._reg, self._policy = store, gateway, registry, policy
         self._sleep = sleep
         # Specialist items running in THIS process, and when each run's fan-out started (see `_specialist_item`).
@@ -421,6 +423,27 @@ class OrchestrationService:
         """`hook(run, status)` after any run ends (`complete`, `partial` or `failed`), whichever driver ended it
         (the local runner or n8n). A courtesy such as a notice or an alert: it can never change or fail a run."""
         self._ended = hook
+
+    def set_metrics_hook(self, hook: Callable[[CaseRunMetrics], Awaitable[object]]) -> None:
+        """Where the numbers of a finished run go (production monitoring: time, steps, outcome, banner; no content)."""
+        self._metrics_sink = hook
+
+    async def _record_metrics(self, run: RunRecord, status: str, failure_code: str | None) -> None:
+        if self._metrics_sink is None:
+            return
+        try:
+            art = await self._store.get_artifact(run.id, "case_report")
+            row = build_metrics(
+                run.id,
+                self.stage_timings,
+                status,
+                failure_code,
+                banner_in(art.payload if art is not None else None),
+            )
+            await self._metrics_sink(row)
+        # broad on purpose: monitoring must never fail or delay a finished run; logged by type only
+        except Exception as exc:
+            logger.warning("case_metrics_error run=%s error=%s", run.id, type(exc).__name__)
 
     async def _tell_ended(self, run: RunRecord, status: str) -> None:
         if self._ended is None:
@@ -717,6 +740,7 @@ class OrchestrationService:
         else:
             status, failure = ("partial" if warnings else "complete"), None
         await self._store.finish_run(run_id, status, failure, warnings)
+        await self._record_metrics(run, status, failure["code"] if failure else None)
         await self._tell_ended(run, status)
         return FinishResult(schema_version="finish_result.v1", run_id=str(run_id), status=status)  # type: ignore[arg-type]
 
@@ -736,6 +760,7 @@ class OrchestrationService:
             },
             ["The analysis stopped unexpectedly."],
         )
+        await self._record_metrics(run, "failed", "orchestrator_crashed")
         await self._tell_ended(run, "failed")
         return FinishResult(schema_version="finish_result.v1", run_id=str(run.id), status="failed")
 
@@ -1405,6 +1430,19 @@ class OrchestrationService:
         unreadable = len(inputs.documents) - len(briefs)
         read_ids = {b.doc_id for b in briefs}
         kinds = [str(d.type) for d in inputs.documents if str(d.id) not in read_ids]
+        # Another person's report (name, age or sex that do not match this patient) never reaches the specialists;
+        # the case report says which document was set aside and why (rule R02).
+        foreign = identity.other_person_texts(
+            {
+                k: "\n".join(p.text for p in sorted(t.pages, key=lambda p: p.page) if p.has_text_layer)
+                for k, t in texts.items()
+                if not own_description.is_own_description(k)
+            },
+            inputs.age_years,
+            inputs.sex,
+            datetime.now(UTC).date(),
+        )
+        facts = [f for f in facts if f.doc_id not in foreign]
         ctx = build_case_context(inputs, facts, briefs, max(unreadable, 0), texts, unreadable_kinds=kinds)
         await self._save(run, "case_context", ctx, "case_context.v1")
         return (
@@ -1437,6 +1475,8 @@ class OrchestrationService:
                 evidence_bound=evidence_bound,
                 question_bound=question_bound,
             )
+        elif mode == "generalist":  # the rules plus the three generalist passes (registry/generalists.yaml)
+            decision = self._plan_all_enabled(decision, label="generalist")
         else:  # `all_enabled`, or `policy` with the registry policy saying so
             decision = self._plan_all_enabled(decision)
         if not decision.plan.selected:
@@ -1545,7 +1585,7 @@ class OrchestrationService:
             support=decision.support,
         )
 
-    def _plan_all_enabled(self, decision: RoutingDecision) -> RoutingDecision:
+    def _plan_all_enabled(self, decision: RoutingDecision, *, label: str = "all_enabled") -> RoutingDecision:
         """Every enabled specialist that meets the minimum capability gets its own work item, in registry order.
         The router (capped as always at `limits.max_active_agents`) still says which ones the case's signals point
         to, and its reasons are kept for those; the others are planned with a fixed
@@ -1570,7 +1610,7 @@ class OrchestrationService:
         )
         trace = [
             *decision.trace,
-            f"plan all_enabled: {len(selected)} specialists, {len(routed)} pointed to by the case's signals",
+            f"plan {label}: {len(selected)} specialists, {len(routed)} pointed to by the case's signals",
         ]
         return RoutingDecision(plan=plan, trace=trace)
 
@@ -1800,6 +1840,54 @@ class OrchestrationService:
         except TimeoutError:
             raise GatewayError("stage_deadline_exceeded") from None
 
+    async def _traced_invoke(
+        self, deadline: float | None, request: GatewayRequest[Any], trace: interim.StepTrace
+    ) -> Any:
+        """`_invoke_before` that also adds the call's time-out, failure and tokens to the step's trace."""
+        trace.calls += 1
+        try:
+            result = await self._invoke_before(deadline, request)
+        except GatewayError as exc:
+            trace.calls_failed += 1
+            trace.calls_timed_out += exc.args[0] == "stage_deadline_exceeded"
+            raise
+        usage = result.usage
+        trace.tokens_in += usage.input_tokens
+        trace.cached_in += usage.cached_input_tokens
+        trace.tokens_out += usage.output_tokens
+        return result
+
+    async def _save_trace(
+        self, run: RunRecord, trace: interim.StepTrace, began: float, status: str, code: str | None
+    ) -> None:
+        """Stores the step's time and tokens in the case trace; a failed write is logged, never fatal."""
+        trace.duration_ms = int((time.monotonic() - began) * 1000)
+        trace.status = (
+            "ok"
+            if status == "ok" and not trace.calls_failed
+            else ("unavailable" if status != "ok" else "partial")
+        )
+        trace.reason_code = code
+        try:
+            await self._save(run, "step_trace", trace, "step_trace.v1", key=trace.step)
+        except Exception as exc:  # broad on purpose: tracing must never fail the step
+            logger.warning(
+                "step trace not saved run=%s step=%s error=%s", run.id, trace.step, type(exc).__name__
+            )
+        logger.info(
+            "step_trace run=%s step=%s status=%s calls=%d failed=%d timed_out=%d tokens_in=%d tokens_out=%d "
+            "duration_ms=%d",
+            run.id,
+            trace.step,
+            trace.status,
+            trace.calls,
+            trace.calls_failed,
+            trace.calls_timed_out,
+            trace.tokens_in,
+            trace.tokens_out,
+            trace.duration_ms,
+        )
+
     async def _wait_until(self, done: Callable[[], bool], seconds: float) -> None:
         """Poll `done` until it is true or `seconds` have passed (bounded; used only for in-process hand-offs)."""
         end = time.monotonic() + seconds
@@ -1888,6 +1976,13 @@ class OrchestrationService:
         ]
         for label, body in render_segments(build_specialist_context(ctx, spec)):
             segments += [PromptSegment(f"<<{label}>>", "template"), PromptSegment(body, "free_text")]
+        # Deterministic medicine-safety rules run first; the Medication Safety specialist may add, never remove.
+        rule_findings = medrules.from_case_v1(ctx.case) if spec.extension == "medication_review" else []
+        if spec.extension == "medication_review":
+            segments += [
+                PromptSegment("<<MEDICINE-SAFETY RULE FINDINGS (fixed rules: keep every one)>>", "template"),
+                PromptSegment(medrules.prompt_block(rule_findings), "free_text"),
+            ]
         # The authoritative list of ids, built from the sets the validator checks (agents/validate.py).
         segments += [
             PromptSegment(
@@ -2030,7 +2125,20 @@ class OrchestrationService:
                 PromptSegment(correction_note(violations), "template"),
             ]
         if review_obj is not None:
+            if rule_findings:  # a rule finding the model left out is put back (it may add, never remove)
+                try:
+                    review_obj = MedicationReview.model_validate(
+                        medrules.merge_into_review(_dump(review_obj), rule_findings)
+                    )
+                except ValidationError:
+                    logger.warning("medication rule findings could not be merged run=%s", run.id)
             built = built.model_copy(update={"extensions": {"medication_review": _dump(review_obj)}})
+        if out.triage is not None:  # v5 structured possibilities; merged into the report by casemodel/team.py
+            built = built.model_copy(
+                update={
+                    "extensions": {**(built.extensions or {}), "triage": out.triage.model_dump(mode="json")}
+                }
+            )
         if fingerprint is not None:
             await self._remember_input(run, agent_id, spec, fingerprint)
         return make(
@@ -2650,14 +2758,16 @@ class OrchestrationService:
         rows_for = review.assign_rows(batches, cross.rows)
         run_now = batches[: review.MAX_REVIEW_BATCHES]
         budget = self._policy.timeouts.interim_review_seconds
-        deadline = time.monotonic() + budget if budget else None
+        began = time.monotonic()
+        deadline = began + budget if budget else None
+        trace = interim.StepTrace(step="interim_review", budget_seconds=budget)
         dropped: dict[str, int] = {}
         raw_items: list[ReviewItem] = []
         carried: list[Claim] = [c for b in batches[review.MAX_REVIEW_BATCHES :] for c in b]
         pairs = list(zip(run_now, rows_for, strict=False))
 
         async def ask(batch: list[Claim], rows: Any) -> Any:
-            return await self._invoke_before(
+            return await self._traced_invoke(
                 deadline,
                 GatewayRequest(
                     schema=ReviewModelOutput,
@@ -2668,6 +2778,7 @@ class OrchestrationService:
                     max_output_tokens=REVIEW_MAX_OUTPUT_TOKENS,
                     context=self._ctx(run, "interim_review", "review.interim"),
                 ),
+                trace,
             )
 
         # The batches are independent (each holds different claims), so they are asked TOGETHER inside the same stage
@@ -2709,6 +2820,13 @@ class OrchestrationService:
             str(run.id), items, cross, produced_by=produced, reviewer=reviewer, dropped=dropped
         )
         await self._save(run, "synthesis", art, "synthesis_artifact.v1")
+        await self._save_trace(
+            run,
+            trace,
+            began,
+            "ok" if produced == "model" else "unavailable",
+            None if produced == "model" else "reviewer_fallback",
+        )
         counts = {"items": len(art.synthesis.items), "reviewer_items_dropped": sum(dropped.values())}
         if produced == "model":
             return "ok", None, counts, {"escalated": escalated}
@@ -2749,19 +2867,26 @@ class OrchestrationService:
                 ),
                 PromptSegment(ctx.reanalysis_note, "free_text"),
             ]
+        budget = self._policy.timeouts.interim_assessment_seconds
+        began = time.monotonic()
+        trace = interim.StepTrace(step="interim_assessment", budget_seconds=budget)
         try:
-            result = await self._gw.invoke(
+            result = await self._traced_invoke(
+                began + budget if budget else None,
                 GatewayRequest(
                     schema=interim.AssessmentModelOutput,
-                    system=_with_lessons(load("interim_assessment", 4).text),
+                    system=_with_lessons(load("interim_assessment", 5).text),
                     segments=segments,
                     tier=2,
                     task="review",
                     max_output_tokens=ASSESSMENT_MAX_OUTPUT_TOKENS,
                     context=self._ctx(run, "interim_assessment", "review.interim_assessment"),
-                )
+                ),
+                trace,
             )
         except GatewayError as exc:
+            logger.warning("interim assessment unavailable run=%s code=%s", run.id, exc.args[0])
+            await self._save_trace(run, trace, began, "unavailable", f"assessment_{exc.args[0]}")
             await self._save(
                 run,
                 "interim_assessment",
@@ -2784,6 +2909,7 @@ class OrchestrationService:
             ),
             "interim_assessment.v1",
         )
+        await self._save_trace(run, trace, began, "ok", None)
         # The case report needs the case and the Interim Doctor's own view (who to see first, which tests, what does
         # not bear on this case), so it is built now, in the background, while the specialists run.
         self._start_case_report(run)
@@ -2830,10 +2956,15 @@ class OrchestrationService:
             items, COMPARISON_CHUNK_ITEMS, COMPARISON_TARGET_CHUNK_ITEMS, MAX_PARALLEL_COMPARISON_CHUNKS
         )
         gate = asyncio.Semaphore(MAX_PARALLEL_COMPARISON_CHUNKS)
+        budget = self._policy.timeouts.interim_comparison_seconds
+        began = time.monotonic()
+        deadline = began + budget if budget else None
+        trace = interim.StepTrace(step="interim_comparison", budget_seconds=budget)
 
         async def ask(chunk: list[dict[str, Any]]) -> interim.ComparisonModelOutput:
             async with gate:
-                result = await self._gw.invoke(
+                result = await self._traced_invoke(
+                    deadline,
                     GatewayRequest(
                         schema=interim.ComparisonModelOutput,
                         system=_with_lessons(load("interim_comparison").text),
@@ -2844,9 +2975,10 @@ class OrchestrationService:
                         task="review",
                         max_output_tokens=COMPARISON_MAX_OUTPUT_TOKENS,
                         context=self._ctx(run, "interim_comparison", "review.interim_comparison"),
-                    )
+                    ),
+                    trace,
                 )
-                return result.output
+                return cast(interim.ComparisonModelOutput, result.output)
 
         answers = await asyncio.gather(*(ask(c) for c in chunks), return_exceptions=True)
         good = [a for a in answers if isinstance(a, interim.ComparisonModelOutput)]
@@ -2867,8 +2999,16 @@ class OrchestrationService:
             len(items),
             failed_items,
         )
+        if failed_items:
+            logger.warning(
+                "interim comparison partial run=%s unreconciled=%d timed_out=%d",
+                run.id,
+                failed_items,
+                trace.calls_timed_out,
+            )
         if not good:
             code = f"comparison_{errors_[0].args[0]}" if errors_ else "comparison_no_answer"
+            await self._save_trace(run, trace, began, "unavailable", code)
             await self._save(
                 run,
                 "interim_comparison",
@@ -2899,6 +3039,7 @@ class OrchestrationService:
             ),
             "interim_comparison.v1",
         )
+        await self._save_trace(run, trace, began, "ok", "comparison_partial" if failed_items else None)
         counts = counts | {
             "stances": len(cleaned.stances),
             "chunks": len(chunks),
@@ -3348,7 +3489,17 @@ class OrchestrationService:
             docs, facts
         )  # the second, independent reading (code over the text) compared field by field
         facts = await self._apply_evidence_reviews(run, facts)
-        case = run_rules(build_case(str(run.case_id), docs, facts, own))
+        case = run_rules(
+            build_case(
+                str(run.case_id),
+                docs,
+                facts,
+                own,
+                patient_age=inputs.age_years,
+                patient_sex=inputs.sex,
+                today=datetime.now(UTC).date(),
+            )
+        )
         source_text = "\n".join([*(d.text for d in docs), own])
         lang = inputs.report_language
         built = build_case_report(

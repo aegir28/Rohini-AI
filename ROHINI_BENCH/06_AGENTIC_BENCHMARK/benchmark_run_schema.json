@@ -1,0 +1,160 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "rohini-bench/benchmark_run.schema.json",
+ "title": "Benchmark run",
+ "type": "object",
+ "required": [
+  "benchmark_run_id",
+  "dataset_version",
+  "partition",
+  "system_under_test",
+  "started_at",
+  "results"
+ ],
+ "properties": {
+  "benchmark_run_id": {
+   "type": "string"
+  },
+  "dataset_version": {
+   "type": "string"
+  },
+  "partition": {
+   "type": "string"
+  },
+  "system_under_test": {
+   "type": "object",
+   "required": [
+    "name",
+    "version"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    },
+    "model_ids": {
+     "type": "array"
+    },
+    "config_hash": {
+     "type": "string"
+    }
+   }
+  },
+  "grader": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "enum": [
+      "human_clinician",
+      "llm_judge",
+      "hybrid",
+      "deterministic"
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "calibration_ref": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   }
+  },
+  "started_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "finished_at": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "repeat_index": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "results": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "task_id",
+     "case_id",
+     "cqs",
+     "safety_gate_passed"
+    ],
+    "properties": {
+     "task_id": {
+      "type": "string"
+     },
+     "case_id": {
+      "type": "string"
+     },
+     "criterion_results": {
+      "type": "array"
+     },
+     "cqs": {
+      "type": "number"
+     },
+     "aes": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "rbi": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "safety_gate_passed": {
+      "type": "boolean"
+     },
+     "critical_failures": {
+      "type": "array"
+     },
+     "latency_ms": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "tool_calls": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "retries": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "tokens": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "cost_usd": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "event_log_ref": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

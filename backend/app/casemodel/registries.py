@@ -243,6 +243,7 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
         "red_flags": [],
         "case_types": [],
         "specialist_packs": [],
+        "must_not_miss": [],
     }
     from app.casemodel import knowledge  # imports this module, so only here
 
@@ -269,6 +270,29 @@ def review_items() -> dict[str, list[dict[str, Any]]]:
                 "status": e.get("status", "draft"),
                 "text": "; ".join(e["signs"]),
                 "watch": str(e.get("reviewer_note", "")),
+            }
+        )
+    mnm = must_not_miss()
+    for k, e in mnm["rules"].items():
+        out["must_not_miss"].append(
+            {
+                "key": k,
+                "name": k.replace("_", " "),
+                "group": "warning signs",
+                "status": e["status"],
+                "text": "; ".join(f"{c['medical']} (check: {c['check']})" for c in e["conditions"]),
+                "watch": "Signs: " + " AND ".join(rx.pattern for rx in e["all"]),
+            }
+        )
+    for lab in mnm["labs"]:
+        out["must_not_miss"].append(
+            {
+                "key": "lab_" + re.sub(r"\W+", "_", lab["match"].pattern.split("|")[0]).strip("_"),
+                "name": "critical " + lab["match"].pattern.split("|")[0],
+                "group": "critical result",
+                "status": mnm["labs_status"],
+                "text": "; ".join(f"{d}: {lab[d]['medical']}" for d in ("high", "low") if d in lab),
+                "watch": "",
             }
         )
     for k, e in case_types().items():
@@ -324,6 +348,107 @@ def sources() -> dict[str, Any]:
     if not isinstance(src, dict) or not src:
         raise RegistryError("registry_invalid:sources.yaml")
     return src
+
+
+# ── must-not-miss: warning signs -> the dangerous conditions a doctor must rule out (registry/must_not_miss.yaml) ───
+@lru_cache(maxsize=1)
+def must_not_miss() -> dict[str, Any]:
+    """{"rules": {key: {all, none, conditions, status}}, "labs": [{match, high, low}]}, with every pattern compiled.
+    A malformed rule, an unknown source or a condition without a name, medical name or check is refused."""
+    data = _load("must_not_miss.yaml")
+    known = sources()
+    rules: dict[str, Any] = {}
+    try:
+        for key, r in (data.get("rules") or {}).items():
+            conds = list(r["conditions"])
+            if not conds or any(
+                not (
+                    c.get("name")
+                    and c.get("medical")
+                    and c.get("check")
+                    and _hi_ok(c.get("hi"), ("name", "check"))
+                )
+                for c in conds
+            ):
+                raise RegistryError(f"registry_invalid:must_not_miss.{key}")
+            if any(s not in known for s in r.get("src") or []) or not r.get("src"):
+                raise RegistryError(f"registry_invalid:must_not_miss.{key}.src")
+            rules[str(key)] = {
+                "all": [re.compile(p, re.I) for p in r["all"]],
+                "none": [re.compile(p, re.I) for p in r.get("none") or []],
+                "conditions": conds,
+                "status": r.get("status", "draft"),
+            }
+        labs = [
+            {"match": re.compile(e["match"], re.I), **{d: e[d] for d in ("high", "low") if d in e}}
+            for e in data.get("labs") or []
+        ]
+        if any(
+            not _hi_ok(e[d].get("hi"), ("name", "check")) for e in labs for d in ("high", "low") if d in e
+        ):
+            raise RegistryError("registry_invalid:must_not_miss.labs.hi")
+    except (KeyError, TypeError, re.error) as exc:
+        raise RegistryError("registry_invalid:must_not_miss.yaml") from exc
+    if not rules:
+        raise RegistryError("registry_invalid:must_not_miss.yaml")
+    return {"rules": rules, "labs": labs, "labs_status": data.get("labs_status", "draft")}
+
+
+_DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+
+
+def _hi_ok(hi: Any, keys: tuple[str, ...] = ()) -> bool:
+    """A Hindi line (or a dict of them) is present and written in Devanagari."""
+    if keys:
+        return isinstance(hi, dict) and all(_hi_ok(hi.get(k)) for k in keys)
+    return isinstance(hi, str) and bool(_DEVANAGARI.search(hi))
+
+
+# ── suggested tests: signs and findings -> tests to discuss with a doctor (registry/suggested_tests.yaml) ──────────
+@lru_cache(maxsize=1)
+def suggested_tests() -> dict[str, Any]:
+    """{key: {all, none, tests, example, src}} with every pattern compiled. The file is checked against its schema:
+    every rule needs at least one `all` pattern, a known source, an example, and tests that each carry an English
+    name and question (worded "Ask your doctor whether ...") and a Hindi line (`hi`, Devanagari) and name."""
+    data = _load("suggested_tests.yaml")
+    known = sources()
+    out: dict[str, Any] = {}
+    if data.get("version") != 1 or not isinstance(data.get("rules"), dict) or not data["rules"]:
+        raise RegistryError("registry_invalid:suggested_tests.yaml")
+    for key, r in data["rules"].items():
+        bad = f"registry_invalid:suggested_tests.{key}"
+        if not isinstance(r, dict) or set(r) - {"all", "none", "tests", "example", "src", "reviewed"}:
+            raise RegistryError(bad)
+        if (
+            not r.get("all")
+            or not r.get("tests")
+            or not isinstance(r.get("example"), str)
+            or not r["example"].strip()
+        ):
+            raise RegistryError(bad)
+        if not r.get("src") or any(s not in known for s in r["src"]):
+            raise RegistryError(bad + ".src")
+        for t in r["tests"]:
+            if not (
+                isinstance(t, dict)
+                and set(t) == {"name", "hi_name", "question", "hi"}
+                and str(t["question"]).startswith("Ask your doctor whether ")
+                and str(t["question"]).endswith(" needed.")
+                and _hi_ok(t["hi"])
+                and _hi_ok(t["hi_name"])
+            ):
+                raise RegistryError(bad + ".tests")
+        try:
+            out[str(key)] = {
+                "all": [re.compile(p, re.I) for p in r["all"]],
+                "none": [re.compile(p, re.I) for p in r.get("none") or []],
+                "tests": list(r["tests"]),
+                "example": r["example"],
+                "reviewed": bool(r.get("reviewed", False)),
+            }
+        except (re.error, TypeError) as exc:
+            raise RegistryError(bad) from exc
+    return out
 
 
 def medicine_key(name: str) -> str | None:

@@ -17,17 +17,22 @@ from app.casemodel import (
     explain,
     grounding,
     ledger,
+    medrules,
     profiles,
     quality,
     registries,
     sections,
+    suggested,
     voice,
 )
 from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.dates import day_month
+from app.casemodel.docmeta import demographics
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
 from app.casemodel.guard import enforce, find_red_flags
 from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
+from app.casemodel.labs import display_name
+from app.casemodel.medcheck import _context as medcheck_context
 from app.casemodel.namematch import same_person
 from app.casemodel.names import join_points, plain_name, scrub_tree, short_points
 from app.casemodel.packs import RulePack
@@ -80,6 +85,19 @@ def _verify_whole(report: dict[str, Any], case: CaseModel, source_text: str) -> 
     except Exception as exc:
         fixes.append(quality.Fix("checker_error", "verify", type(exc).__name__))
     return fixes
+
+
+def _unique_results(observations: list[Any]) -> list[Any]:
+    """One row per test + value + date (the same eGFR read twice is listed once)."""
+    seen: set[tuple[str, str, str]] = set()
+    out: list[Any] = []
+    for o in observations:
+        key = (display_name(o.name).lower(), (o.value or "").strip().lower(), o.date or "")
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(o)
+    return out
 
 
 def seek_help_for(types: list[str]) -> Say:
@@ -501,6 +519,24 @@ def build_report(
     today = today or date.today()
     so = build_second_opinion(case, packs)
     adv = build_advice(case, today)
+    # Tests to discuss from the reviewed table (registry/suggested_tests.yaml): inserted by code, before the Interim
+    # Doctor's own test ideas, so the same case always carries them and a model step can only reword them.
+    table_tests = suggested.for_case(case)
+    have_tests = {s.name.lower() for s in adv.suggestions}
+    adv.suggestions[:0] = [
+        Suggestion(
+            f"table_{t.key}",
+            "test",
+            None,  # one "Tests to discuss" list instead of many near-identical next-step lines
+            t.question,
+            None,
+            [s.id for s in case.symptoms[:2]],
+            ["registry/suggested_tests.yaml", *t.because],
+            t.name,
+        )
+        for t in table_tests
+        if t.name.lower() not in have_tests
+    ]
     interim_notes = _interim_hints(interim, adv, case)
     kinds = profiles.detect(case, interim_notes.get("case_types"), source_text)
     # no gap that does not belong to this kind of case (an ECG is not a gap in a fever case)
@@ -613,8 +649,22 @@ def build_report(
             reference_range=o.reference_range,
             date=o.date,
             category=o.category,
+            note=o.note,
         )
-        for o in case.observations
+        for o in _unique_results(case.observations)
+    ]
+    # Deterministic medicine-safety rules (casemodel/medrules.py), for the treating doctor. reviewed: false
+    medicine_safety = [
+        _item(
+            [e for e in f.evidence if e],
+            t4(f.text),
+            severity=f.severity,
+            rule=f.rule_id,
+            medicines=f.medicines,
+            ingredients=f.ingredients,
+            reviewed=f.reviewed,
+        )
+        for f in medrules.from_case_model(case, demographics(medcheck_context(case))[0])
     ]
     medicines = [
         _item(
@@ -746,6 +796,17 @@ def build_report(
         "images": images,
         "image_reports": reports,
         "labs": labs,
+        "medicine_safety": medicine_safety,
+        "tests_to_discuss": [
+            _item(
+                [s.id for s in case.symptoms[:2]],
+                suggested.text(t),
+                name=t.name,
+                hi_name=t.hi_name,
+                reviewed=t.reviewed,
+            )
+            for t in table_tests
+        ],
         "medicines": medicines,
         "tests": tests,
         "usual_practice": usual,
@@ -783,7 +844,9 @@ def build_report(
             "images",
             "labs",
             "medicines",
+            "medicine_safety",
             "tests",
+            "tests_to_discuss",
             "usual_practice",
             "specialist",
             "gaps",

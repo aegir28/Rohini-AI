@@ -207,7 +207,31 @@ def _initials(name: str) -> str:
 
 
 def r02_identity(case: CaseModel, emit: _Emit) -> None:
-    named = [d for d in case.documents if d.patient_name]
+    for d in case.documents:
+        if d.other_person:
+            printed = ", ".join(
+                x
+                for x in (
+                    d.patient_name or "",
+                    f"{d.patient_age:g} years" if d.patient_age is not None else "",
+                    d.patient_sex or "",
+                )
+                if x
+            )
+            emit.discrepancy(
+                "R02",
+                say(
+                    "R02",
+                    "other_person",
+                    doc=plain_name(d).replace("your ", "the ", 1),
+                    who=printed or "another person",
+                ),
+                [d],
+                [(plain_name(d), printed)],
+                severity="high",
+            )
+    set_aside = {d.id for d in case.documents if d.other_person}
+    named = [d for d in case.documents if d.patient_name and d.id not in set_aside]
     unnamed = [
         d
         for d in case.documents

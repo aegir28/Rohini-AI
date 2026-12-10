@@ -1,0 +1,2953 @@
+{
+ "case_id": "ROH-CLIN-001373",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 80.0,
+ "usage": {
+  "model_calls": 11,
+  "input_tokens": 33541,
+  "output_tokens": 15136,
+  "cost_usd": 0.010068,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, difficulty getting up from a.",
+      "simple": "Your main problems are fever, difficulty getting up from a.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, Difficulty getting up from a।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, difficulty getting up from a.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "सबसे पहले अपने General physician से मिलें।",
+      "hinglish": "Sabse pehle apne General physician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Difficulty getting up from a",
+      "simple": "Difficulty getting up from a",
+      "hi": "Difficulty getting up from a",
+      "hinglish": "Difficulty getting up from a",
+      "translated": false
+     },
+     "label": {
+      "en": "Difficulty getting up from a",
+      "simple": "Difficulty getting up from a",
+      "hi": "Difficulty getting up from a",
+      "hinglish": "Difficulty getting up from a"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A viral illness",
+      "simple": "A viral illness",
+      "hi": "A viral illness",
+      "hinglish": "A viral illness",
+      "translated": false
+     },
+     "short": {
+      "en": "A viral illness",
+      "simple": "A viral illness",
+      "hi": "A viral illness",
+      "hinglish": "A viral illness",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever is reported, but no duration or other symptoms are given.",
+      "simple": "Because fever is reported, but no duration or other symptoms are given.",
+      "hi": "Because fever is reported, but no duration or other symptoms are given.",
+      "hinglish": "Because fever is reported, but no duration or other symptoms are given.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician's history and examination would help assess this.",
+      "simple": "A clinician's history and examination would help assess this.",
+      "hi": "A clinician's history and examination would help assess this.",
+      "hinglish": "A clinician's history and examination would help assess this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": false,
+     "source": "report"
+    },
+    {
+     "text": {
+      "en": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "simple": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "hi": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "hinglish": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "Infectious Disease"
+     ],
+     "confidence": "low",
+     "would_change": "The fever timeline, examination, exposure history, and any test results would change this view.",
+     "urgent": false,
+     "reviewed": false,
+     "short": {
+      "en": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "simple": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "hi": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "hinglish": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "translated": false
+     },
+     "why": {
+      "en": "Raised by the review team (Infectious Disease).",
+      "simple": "Raised by the review team (Infectious Disease).",
+      "hi": "Raised by the review team (Infectious Disease).",
+      "hinglish": "Raised by the review team (Infectious Disease).",
+      "translated": false
+     },
+     "confirm": {
+      "en": "The fever timeline, examination, exposure history, and any test results would change this view.",
+      "simple": "The fever timeline, examination, exposure history, and any test results would change this view.",
+      "hi": "The fever timeline, examination, exposure history, and any test results would change this view.",
+      "hinglish": "The fever timeline, examination, exposure history, and any test results would change this view.",
+      "translated": false
+     },
+     "must_not_miss": false,
+     "rank": 2
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Fever and difficulty getting up from a",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: difficulty getting up, fever.",
+      "simple": "You told us about: difficulty getting up, fever.",
+      "hi": "आपने बताया: difficulty getting up, fever।",
+      "hinglish": "Aapne bataya: difficulty getting up, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "difficulty getting up",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": false,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [],
+   "understanding": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: difficulty getting up from a chair.",
+      "simple": "Reported symptom: difficulty getting up from a chair.",
+      "hi": "Reported symptom: difficulty getting up from a chair.",
+      "hinglish": "Reported symptom: difficulty getting up from a chair.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [],
+   "findings": [
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "difficulty getting up from a chair",
+      "simple": "difficulty getting up from a chair",
+      "hi": "difficulty getting up from a chair",
+      "hinglish": "difficulty getting up from a chair",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "difficulty getting up from a chair",
+        "simple": "difficulty getting up from a chair",
+        "hi": "difficulty getting up from a chair",
+        "hinglish": "difficulty getting up from a chair",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "42 years old: 42 years",
+      "simple": "42 years old: 42 years",
+      "hi": "42 years old: 42 years",
+      "hinglish": "42 years old: 42 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [],
+   "tests_to_discuss": [],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "General physician",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my difficulty getting up, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my fever, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Do you agree with the treatment for my fever, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my difficulty getting up?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which risks should I watch for with my fever over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "fever"
+     },
+     {
+      "id": "sym_02",
+      "text": "difficulty getting up from a chair"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and difficulty getting up from a (10 Dec)",
+   "default_words": 96,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 42 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had fever",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "difficulty getting up from a chair",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "The record says you have had a fever. It does not say when it began or how long it has lasted.",
+       "simple": "The record says you have had a fever. It does not say when it began or how long it has lasted.",
+       "hi": "The record says you have had a fever. It does not say when it began or how long it has lasted.",
+       "hinglish": "The record says you have had a fever. It does not say when it began or how long it has lasted.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "medium",
+      "evidence": [
+       "sym_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The cause of the fever is not clear from the available record. There are no documented infection test results or infection treatments.",
+       "simple": "The cause of the fever is not clear from the available record. There are no documented infection test results or infection treatments.",
+       "hi": "The cause of the fever is not clear from the available record. There are no documented infection test results or infection treatments.",
+       "hinglish": "The cause of the fever is not clear from the available record. There are no documented infection test results or infection treatments.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "medium",
+      "evidence": [
+       "sym_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+       "simple": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+       "hi": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+       "hinglish": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "medium",
+      "evidence": [
+       "sym_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_4b1569f6-89c8-451c-8b8f-3a8b49e2114c",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "4b1569f6-89c8-451c-8b8f-3a8b49e2114c",
+   "generated_at": "2026-12-10T17:41:15Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: fever.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: difficulty getting up from a chair.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "difficulty getting up from a chair"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "syn_1",
+       "text": "The record says the person has had a fever. It does not give the start date, length, or highest measured temperature.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_infectious_disease_id_fever_fact",
+        "mx_rec_1",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The person says this is a pre-op visit and gives their age as 42. This is only partly supported in the record.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No records were added, so there are no test results to show.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Your records do not say how long the fever has lasted, the highest temperature measured, or whether it is getting harder to get up.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "syn_9"
+       ],
+       "meta": {
+        "item": "How long the fever has lasted, its highest measured temperature, and whether getting up is becoming harder",
+        "short": "how long the fever has lasted, its highest measured temperature, and whether getting up is becoming harder",
+        "why": "These details help the doctor judge how soon the symptoms need attention.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that how long the fever has lasted, its highest measured temperature, and whether getting up is becoming harder. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "Your records do not list the medicine names or doses.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "The medicine names and doses are not listed in the record",
+        "short": "the medicine names and doses are not listed in the record",
+        "why": "A full medicine list is needed to check for possible medicine risks and support pre-op planning.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the medicine names and doses are not listed in the record. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m3",
+       "text": "Your records do not say why or when the procedure is planned. They also do not list a diagnosis, exam, tests, treatment, or follow-up plan for these symptoms.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m3",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "The reason and timing for the planned procedure, and any diagnosis, exam, tests, treatment, or follow-up plan for these symptoms",
+        "short": "the reason and timing for the planned procedure, and any diagnosis, exam, tests, treatment, or follow-up plan for these symptoms",
+        "why": "This information would help the doctor connect the symptoms with the pre-op plan and decide what further checks are needed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the reason and timing for the planned procedure, and any diagnosis, exam, tests, treatment, or follow-up plan for these symptoms. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_missing_tests",
+       "text": "Your records do not include lab or culture results.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_missing_tests",
+        "syn_10"
+       ],
+       "meta": {
+        "item": "No lab or culture results are recorded",
+        "short": "no lab or culture results are recorded",
+        "why": "Test results may help show whether an infection was found.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no lab or culture results are recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_missing_treatment",
+       "text": "Your records do not list any medicines or treatment for an infection. They also do not say whether any treatment was given.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_missing_treatment",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "No medicines or infection treatment are recorded, and the record does not say whether any treatment was given",
+        "short": "no medicines or infection treatment are recorded, and the record does not say whether any treatment was given",
+        "why": "This leaves unclear whether an infection was treated and whether symptoms changed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no medicines or infection treatment are recorded, and the record does not say whether any treatment was given. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: fever and difficulty getting up from a chair.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "2 reviews were requested, and 2 were completed. 0 raised a major concern, 2 raised a point to discuss, 0 needed more information, 0 had nothing to raise, and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_general_medicine_4b1569f6",
+        "sr_infectious_disease_4b1569f6"
+       ],
+       "meta": {
+        "discussion_point": "2",
+        "asked": "2",
+        "completed": "2"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "Ask a doctor whether an infection that causes fever needs to be ruled out. Fever is reported, but the record does not say how long it lasted, what the measured temperature was, or what the exam showed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_fever_assessment",
+       "text": "The record does not make the cause of the fever clear. It does not include infection test results or infection treatments.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_fever_assessment",
+        "syn_2"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_consider_infection",
+       "text": "Ask a doctor whether an infection that causes the fever needs to be ruled out. The record reports fever but does not give a cause or test results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_consider_infection"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_fever",
+       "text": "You report having a fever. The record does not say how long it lasted or give a measured temperature.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_chair",
+       "text": "You report having trouble getting up from a chair. The record does not say what makes this hard.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_context",
+       "text": "You are 42, and this is a visit before surgery.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_interpretation",
+       "text": "The fever and trouble getting up need to be considered together, but the record does not show what is causing them.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_limitation",
+       "text": "The information provided does not include exam findings, a temperature reading, test results, or details about the planned procedure.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_ind_finding_limitation"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Trouble getting up from a chair should be checked soon, especially along with the reported fever.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "soon",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "2 of 51 specialist reviews were finished. The other 49 were not finished, so they do not count as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 10 specialist findings with its own assessment: 8 agreed, 2 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "8",
+        "partially_agrees": "2",
+        "total": "10"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Describe age 42 and the visit before surgery as details that were reported, not as facts that are fully confirmed. Reason: The verified finding says the record only partly supports these details.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Clearly note that the record does not state the symptoms' diagnosis, treatment, or follow-up plan. Reason: The verified finding points out these gaps, which the assessment did not clearly name.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Clearly note that medicine doses are not listed, and that the record does not say whether any medicine or infection treatment was given. Reason: The verified finding adds these missing details about medicines to the already noted lack of medicine details.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "I would clearly note that the record does not include travel, contact with sick people, other exposures, or vaccination history. Reason: The specialist finding says these useful details about the fever are missing.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "I would clearly note that the record does not say whether getting up is becoming harder. Reason: My assessment did not mention this change over time, and it could help explain the trouble getting up.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_3",
+       "text": "One review asks if an infection causing the fever needs to be ruled out. There is not enough information in the record to assess this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_c1",
+        "cl_infectious_disease_id_consider_infection"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "clarification",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "Not in your records: how long the fever has lasted, the highest temperature measured, and whether it is getting harder to get up.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details help the doctor judge how soon the symptoms need attention.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The medicine names and doses are not listed in the record. They are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "A full medicine list is needed to check for possible medicine risks and support pre-op planning.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Not in your records: the reason for the planned procedure, when it is planned, and any diagnosis, exam, tests, treatment, or follow-up plan for these symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m3"
+       ],
+       "meta": {
+        "why": "This information would help the doctor connect the symptoms with the pre-op plan and decide what further checks are needed.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "No lab or culture results are in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_tests"
+       ],
+       "meta": {
+        "why": "Test results may help show whether an infection was found.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Not in your records: no medicines or treatment for infection are listed, and the record does not say whether any treatment was given.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_treatment"
+       ],
+       "meta": {
+        "why": "This leaves unclear whether an infection was treated and whether symptoms changed.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_4b1569f6_2",
+       "text": "My records say that how long the fever has lasted, its highest measured temperature, and whether getting up is becoming harder. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      },
+      {
+       "id": "q_4b1569f6_3",
+       "text": "My records say that the medicine names and doses are not listed in the record. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: fever and difficulty getting up from a chair. Recorded symptoms: fever and difficulty getting up from a chair.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_4b1569f6_1",
+       "text": "My records describe fever and difficulty getting up from a chair. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_4",
+       "text": "The person reports difficulty getting up from a chair. The record does not say whether this is due to pain, weakness, balance, or another reason, or whether it is getting worse.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The cause of the fever remains unknown, and the record does not establish whether an infection is present. What could settle it: A clinician's assessment and any appropriate infection tests.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not clarify why getting up from a chair is difficult or whether it is worsening. What could settle it: A clinical history and examination clarifying the nature and course of the difficulty.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The record does not establish the person's age or pre-operative context beyond what they report. What could settle it: A reliable intake or pre-operative record confirming these details.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The cause and urgency of the fever and difficulty rising remain unclear. What could settle it: A clinician's history and examination, including the fever duration and temperature and what makes rising difficult.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The cause and urgency of the fever and difficulty rising remain unclear from the available information. What could settle it: A clinician's history and examination, including measured temperature and clarification of what makes rising difficult, would help assess this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "6 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_general_medicine_gm_m3",
+        "j_miss_infectious_disease_id_missing_tests",
+        "j_miss_infectious_disease_id_missing_treatment",
+        "syn_8"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: It is unclear whether the fever and difficulty getting up began around the same time or are related.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_fever_duration",
+       "text": "The Infectious Disease perspective was unsure: The record does not state when the fever began, how it has changed, or whether it has stopped.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_fever_duration"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_4b1569f6-89c8-451c-8b8f-3a8b49e2114c",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record says the person has had a fever. It does not give the start date, length, or highest measured temperature.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_infectious_disease_id_fever_fact",
+      "mx_rec_1",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The cause of the fever is not clear in the record. No infection test results are recorded.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_infectious_disease_id_fever_assessment",
+      "mx_gap_4"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "One review raises whether an infection causing the fever needs to be ruled out. The record does not give enough information to assess this.",
+     "kind": "interpretation",
+     "group": "clarification",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_c1",
+      "cl_infectious_disease_id_consider_infection"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_4",
+     "text": "The person reports difficulty getting up from a chair. The record does not say whether this is due to pain, weakness, balance, or another reason, or whether it is getting worse.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "mx_gap_1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The person says this is a pre-op visit and gives their age as 42. This is only partly supported in the record.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record does not list the planned procedure’s reason or timing, or any diagnosis, exam, treatment, or follow-up plan for these symptoms.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not list medicine names or doses, or say whether any medicine or infection treatment was given.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2",
+      "mx_gap_5"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "The record does not include travel, contact with sick people, other exposure history, or vaccination history.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_6"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: How long the fever has lasted, its highest measured temperature, and whether getting up is becoming harder.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1"
+     ]
+    },
+    {
+     "id": "syn_10",
+     "text": "Not in your records: No lab or culture results are recorded.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_4"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_4b1569f6_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe fever and difficulty getting up from a chair. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_4b1569f6_2",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that how long the fever has lasted, its highest measured temperature, and whether getting up is becoming harder. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_4b1569f6_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that the medicine names and doses are not listed in the record. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m2"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "general_medicine",
+   "infectious_disease"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_4b1569f6",
+    "run_id": "4b1569f6-89c8-451c-8b8f-3a8b49e2114c",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "incomplete",
+    "status_note": "The record gives two symptoms but no timing, measured temperature, exam findings, or details of the planned procedure.",
+    "confidence": {
+     "overall": "low",
+     "reason": "The fever and difficulty getting up are recorded, but key details needed to judge their cause or importance are missing."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The person reports having a fever. The start date, duration, and measured temperature are not given.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The person reports difficulty getting up from a chair. The record does not say whether this is due to pain, weakness, balance, or another reason.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The person says this is a pre-op visit and gives their age as 42.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "It is unclear whether the fever and difficulty getting up began around the same time or are related.",
+      "impact": "medium",
+      "resolvable_by": "A symptom timeline and a clinical assessment."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "How long the fever has lasted, its highest measured temperature, and whether getting up is becoming harder.",
+      "why_it_matters": "These details help the doctor judge how soon the symptoms need attention."
+     },
+     {
+      "id": "gm_m2",
+      "item": "The medicine names and doses are not listed in the record.",
+      "why_it_matters": "A full medicine list is needed to check for possible medicine risks and support pre-op planning."
+     },
+     {
+      "id": "gm_m3",
+      "item": "The reason and timing for the planned procedure, and any diagnosis, exam, tests, treatment, or follow-up plan for these symptoms.",
+      "why_it_matters": "This information would help the doctor connect the symptoms with the pre-op plan and decide what further checks are needed."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "Ask a doctor whether an infection causing fever needs to be ruled out, because fever is reported, but its duration, measured temperature, and exam findings are not recorded.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "How long has the fever lasted, what was its highest measured temperature, and has getting up become harder?",
+      "priority": 1,
+      "linked_to": [
+       "gm_m1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What checks are needed before the planned procedure given the fever and difficulty getting up?",
+      "priority": 1,
+      "linked_to": [
+       "gm_m3"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "Can we make a full list of my medicines and doses for the pre-op plan?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The available record has no symptom timeline, measured temperature, exam findings, test results, diagnosis, or treatment details.",
+     "This broad review cannot identify the cause of the symptoms or judge the planned procedure."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor whether an infection causing fever needs to be ruled out, because fever is reported, but its duration and measured temperature are not recorded.",
+        "fact_refs": [
+         "f_own_desc_1"
+        ],
+        "confidence": "low",
+        "would_change": "The fever timeline, measured temperature, other symptoms, and exam findings would change this view.",
+        "urgent": false
+       }
+      ],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "suggested_tests": "The record lacks symptom details and exam findings needed to suggest a specific test.",
+       "med_risks": "No medicine names or doses are listed, so a specific medicine risk cannot be assessed."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "The most helpful missing information is the fever timeline and measured temperature, along with an exam."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_4b1569f6",
+    "run_id": "4b1569f6-89c8-451c-8b8f-3a8b49e2114c",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "low",
+     "reason": "The record reports fever but gives no timing, test results, treatment, or exposure history to help assess its cause."
+    },
+    "findings": [
+     {
+      "id": "id_fever_fact",
+      "statement": "The record says you have had a fever. It does not say when it began or how long it has lasted.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_fever_assessment",
+      "statement": "The cause of the fever is not clear from the available record. There are no documented infection test results or infection treatments.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_fever_duration",
+      "text": "The record does not state when the fever began, how it has changed, or whether it has stopped.",
+      "impact": "high",
+      "resolvable_by": "A fever timeline and an update on whether the fever is still present."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_missing_tests",
+      "item": "No lab or culture results are recorded.",
+      "why_it_matters": "Test results may help show whether an infection was found."
+     },
+     {
+      "id": "id_missing_treatment",
+      "item": "No medicines or infection treatment are recorded, and the record does not say whether any treatment was given.",
+      "why_it_matters": "This leaves unclear whether an infection was treated and whether symptoms changed."
+     },
+     {
+      "id": "id_missing_exposure",
+      "item": "Travel, contact with sick people, other exposure history, and vaccination history are not recorded.",
+      "why_it_matters": "These details may help the doctor decide which infections to consider."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "id_consider_infection",
+      "statement": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "id_question_fever",
+      "text": "How long has the fever lasted, and have any tests found a cause?",
+      "priority": 1,
+      "linked_to": [
+       "id_fever_duration",
+       "id_missing_tests"
+      ]
+     },
+     {
+      "id": "id_question_exposure",
+      "text": "Could your travel, sick contacts, other exposures, or vaccine history affect which infections should be considered?",
+      "priority": 2,
+      "linked_to": [
+       "id_missing_exposure"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record only gives a report of fever; it does not include a timeline, examination, infection tests, treatment details, or exposure history."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+        "fact_refs": [
+         "f_own_desc_1"
+        ],
+        "confidence": "low",
+        "would_change": "The fever timeline, examination, exposure history, and any test results would change this view.",
+        "urgent": false
+       }
+      ],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "suggested_tests": "The record lacks fever timing, examination findings, and exposure details needed to identify a useful test.",
+       "med_risks": "No medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "The most helpful missing detail is how long the fever has lasted and whether any test has identified a cause."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The person reports having a fever. The start date, duration, and measured temperature are not given.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The person reports difficulty getting up from a chair. The record does not say whether this is due to pain, weakness, balance, or another reason.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The person says this is a pre-op visit and gives their age as 42.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "Ask a doctor whether an infection causing fever needs to be ruled out, because fever is reported, but its duration, measured temperature, and exam findings are not recorded.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_fever_fact",
+    "text": "The record says you have had a fever. It does not say when it began or how long it has lasted.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_fever_assessment",
+    "text": "The cause of the fever is not clear from the available record. There are no documented infection test results or infection treatments.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_consider_infection",
+    "text": "Ask a doctor whether an infection causing the fever needs to be ruled out, because the record reports fever but gives no cause or test results.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 42,
+     "sex": "F"
+    },
+    "chief_concern": "I have had fever and difficulty getting up from a chair (pre-op visit). I am 42 years old. I don't remember the names of my tablets.",
+    "symptoms": [
+     {
+      "text": "fever",
+      "onset": "",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "difficulty getting up from a chair",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "42 years old",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "pre-op visit",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [],
+    "evidence_refs": [
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had fever"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "difficulty getting up from a chair"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 42 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "(pre-op visit)"
+     }
+    }
+   ],
+   "documents": [],
+   "timeline": [],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had fever",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "difficulty getting up from a chair",
+     "category": "symptom",
+     "label": "difficulty getting up from a chair",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 42 years old.",
+     "category": "measurement",
+     "label": "42 years old",
+     "value": "42",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "(pre-op visit)",
+     "category": "encounter",
+     "label": "pre-op visit",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [],
+    "undated": [
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "difficulty getting up from a chair",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "42 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "pre-op visit",
+      "category": "encounter",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-001373-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2586,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 12011,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 46,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6030,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 14430,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7212,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2585,
+   "attempts": 1,
+   "tokens_in": 883,
+   "tokens_out": 344,
+   "cost_usd": 0.00026,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M001",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12008,
+   "attempts": 1,
+   "tokens_in": 5234,
+   "tokens_out": 1745,
+   "cost_usd": 0.001179,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M002",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21971,
+   "attempts": 1,
+   "tokens_in": 5268,
+   "tokens_out": 3079,
+   "cost_usd": 0.00183,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M003",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15667,
+   "attempts": 1,
+   "tokens_in": 5213,
+   "tokens_out": 2140,
+   "cost_usd": 0.001353,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M004",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6026,
+   "attempts": 1,
+   "tokens_in": 1254,
+   "tokens_out": 817,
+   "cost_usd": 0.000565,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M005",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8093,
+   "attempts": 1,
+   "tokens_in": 4829,
+   "tokens_out": 1152,
+   "cost_usd": 0.000996,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M006",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11887,
+   "attempts": 1,
+   "tokens_in": 4678,
+   "tokens_out": 1710,
+   "cost_usd": 0.001257,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M007",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14419,
+   "attempts": 1,
+   "tokens_in": 4706,
+   "tokens_out": 2129,
+   "cost_usd": 0.00147,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M008",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3284,
+   "attempts": 1,
+   "tokens_in": 342,
+   "tokens_out": 368,
+   "cost_usd": 0.000218,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M009",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4685,
+   "attempts": 1,
+   "tokens_in": 332,
+   "tokens_out": 617,
+   "cost_usd": 0.000342,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001373-M010",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7173,
+   "attempts": 1,
+   "tokens_in": 802,
+   "tokens_out": 1035,
+   "cost_usd": 0.000598,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -37,6 +37,12 @@ T: dict[tuple[str, str], Say] = {
         "hi": "{labels} पर मरीज़ का नाम या अक्षर ({names}) लिखा है, पर {n} अन्य दस्तावेज़ों पर कोई नाम नहीं है। कुछ भी यह नहीं दिखाता कि वे एक ही व्यक्ति के हैं।",
         "hinglish": "{labels} par mareez ka naam ya akshar ({names}) likha hai, par {n} baaki documents par koi naam nahin hai. Kuch nahin dikhata ki ve ek hi vyakti ke hain.",
     },
+    ("R02", "other_person"): {
+        "en": "{Doc} seems to belong to someone else (it shows {who}, which does not match this patient). Its results have been left out of this report. Please check whose report it is.",
+        "simple": "{Doc} looks like another person's report (it shows {who}). We did not use it. Please check whose report it is.",
+        "hi": "{doc} किसी और व्यक्ति की लगती है (उस पर {who} लिखा है, जो इस मरीज़ से मेल नहीं खाता)। इसके नतीजे इस रिपोर्ट में शामिल नहीं किए गए हैं। कृपया जाँचें कि यह किसकी रिपोर्ट है।",
+        "hinglish": "{doc} kisi aur vyakti ki lagti hai (us par {who} likha hai, jo is mareez se match nahin karta). Iske results is report mein shaamil nahin kiye gaye. Kripya check karein ki yeh kiski report hai.",
+    },
     ("R02", "conflict"): {
         "en": 'Two documents carry different names: "{a}" and "{b}".',
         "simple": 'Two documents show different names: "{a}" and "{b}".',

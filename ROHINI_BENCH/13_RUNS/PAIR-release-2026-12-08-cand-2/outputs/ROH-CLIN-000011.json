@@ -1,0 +1,4961 @@
+{
+ "case_id": "ROH-CLIN-000011",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 181.6,
+ "usage": {
+  "model_calls": 13,
+  "input_tokens": 63920,
+  "output_tokens": 26265,
+  "cost_usd": 0.016989,
+  "retries": 2,
+  "failed_calls": 1
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "long_term"
+    ],
+    "matters_most": [
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "test_cards",
+    "prescription",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are muh nahi khulta, saans lete waqt tez awaaz.",
+      "simple": "Your main problems are muh nahi khulta, saans lete waqt tez awaaz.",
+      "hi": "आपकी मुख्य परेशानियाँ: Muh nahi khulta, Saans lete waqt tez awaaz।",
+      "hinglish": "Aapki mukhya pareshaniyan: muh nahi khulta, saans lete waqt tez awaaz.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "All 1 of your results are normal.",
+      "simple": "All 1 of your results are normal.",
+      "hi": "आपके सभी 1 नतीजे सामान्य हैं।",
+      "hinglish": "Aapke sabhi 1 nateeje normal hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Your prescription has 6 medicines: Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel) and 3 more.",
+      "simple": "Your prescription has 6 medicines: Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel) and 3 more.",
+      "hi": "आपकी पर्ची में 6 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 6 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05",
+      "med_06"
+     ],
+     "badge": null
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Muh nahi khulta",
+      "simple": "Muh nahi khulta",
+      "hi": "Muh nahi khulta",
+      "hinglish": "Muh nahi khulta",
+      "translated": false
+     },
+     "label": {
+      "en": "Muh nahi khulta",
+      "simple": "Muh nahi khulta",
+      "hi": "Muh nahi khulta",
+      "hinglish": "Muh nahi khulta"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Saans lete waqt tez awaaz",
+      "simple": "Saans lete waqt tez awaaz",
+      "hi": "Saans lete waqt tez awaaz",
+      "hinglish": "Saans lete waqt tez awaaz",
+      "translated": false
+     },
+     "label": {
+      "en": "Saans lete waqt tez awaaz",
+      "simple": "Saans lete waqt tez awaaz",
+      "hi": "Saans lete waqt tez awaaz",
+      "hinglish": "Saans lete waqt tez awaaz"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "simple": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "hi": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "hinglish": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "General Medicine"
+     ],
+     "confidence": "high",
+     "would_change": "An immediate in-person breathing and mouth/throat assessment, including whether symptoms are worsening.",
+     "urgent": true,
+     "reviewed": false,
+     "short": {
+      "en": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "simple": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "hi": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "hinglish": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "translated": false
+     },
+     "why": {
+      "en": "Raised by the review team (General Medicine).",
+      "simple": "Raised by the review team (General Medicine).",
+      "hi": "Raised by the review team (General Medicine).",
+      "hinglish": "Raised by the review team (General Medicine).",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An immediate in-person breathing and mouth/throat assessment, including whether symptoms are worsening.",
+      "simple": "An immediate in-person breathing and mouth/throat assessment, including whether symptoms are worsening.",
+      "hi": "An immediate in-person breathing and mouth/throat assessment, including whether symptoms are worsening.",
+      "hinglish": "An immediate in-person breathing and mouth/throat assessment, including whether symptoms are worsening.",
+      "translated": false
+     },
+     "must_not_miss": true,
+     "rank": 1
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": "2025-04-21",
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Envas (enalapril) 5 mg: lowers high blood pressure; twice a day.",
+      "simple": "Envas (enalapril) 5 mg: lowers high blood pressure; twice a day.",
+      "hi": "Envas (enalapril) 5 mg: ऊँचा ब्लड प्रेशर कम करती है।; दिन में 2 बार.",
+      "hinglish": "Envas (enalapril) 5 mg: Unchaa blood pressure kam karti hai; din mein 2 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Envas (enalapril)"
+    },
+    {
+     "text": {
+      "en": "Aspirin (aspirin) 75 mg: keeps the blood flowing smoothly so it does not clot; once a day.",
+      "simple": "Aspirin (aspirin) 75 mg: keeps the blood flowing smoothly so it does not clot; once a day.",
+      "hi": "Aspirin (aspirin) 75 mg: खून को बहता रखती है ताकि थक्का न बने।; दिन में 1 बार.",
+      "hinglish": "Aspirin (aspirin) 75 mg: Khoon ko behta rakhti hai taaki thakka na bane; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "name": "Aspirin (aspirin)"
+    },
+    {
+     "text": {
+      "en": "Clopilet (clopidogrel) 75 mg: keeps the blood flowing smoothly so it does not clot; once a day.",
+      "simple": "Clopilet (clopidogrel) 75 mg: keeps the blood flowing smoothly so it does not clot; once a day.",
+      "hi": "Clopilet (clopidogrel) 75 mg: खून को बहता रखती है ताकि थक्का न बने।; दिन में 1 बार.",
+      "hinglish": "Clopilet (clopidogrel) 75 mg: Khoon ko behta rakhti hai taaki thakka na bane; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "name": "Clopilet (clopidogrel)"
+    },
+    {
+     "text": {
+      "en": "Atorvastatin (atorvastatin) 40 mg: lowers cholesterol to protect the heart; once a day.",
+      "simple": "Atorvastatin (atorvastatin) 40 mg: lowers cholesterol to protect the heart; once a day.",
+      "hi": "Atorvastatin (atorvastatin) 40 mg: कोलेस्ट्रॉल कम करके दिल की रक्षा करती है।; दिन में 1 बार.",
+      "hinglish": "Atorvastatin (atorvastatin) 40 mg: Cholesterol kam karke dil ki raksha karti hai; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "badge": null,
+     "name": "Atorvastatin (atorvastatin)"
+    },
+    {
+     "text": {
+      "en": "Metoprolol Succinate (metoprolol succinate) 25 mg: slows the heartbeat and lowers blood pressure; once a day.",
+      "simple": "Metoprolol Succinate (metoprolol succinate) 25 mg: slows the heartbeat and lowers blood pressure; once a day.",
+      "hi": "Metoprolol Succinate (metoprolol succinate) 25 mg: Slows the heartbeat and lowers blood pressure; दिन में 1 बार.",
+      "hinglish": "Metoprolol Succinate (metoprolol succinate) 25 mg: Slows the heartbeat and lowers blood pressure; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "badge": null,
+     "name": "Metoprolol Succinate (metoprolol succinate)"
+    },
+    {
+     "text": {
+      "en": "Omeprazole (omeprazole) 20 mg: lowers stomach acid and protects the stomach; once a day.",
+      "simple": "Omeprazole (omeprazole) 20 mg: lowers stomach acid and protects the stomach; once a day.",
+      "hi": "Omeprazole (omeprazole) 20 mg: पेट का एसिड कम करती है और पेट की रक्षा करती है।; दिन में 1 बार.",
+      "hinglish": "Omeprazole (omeprazole) 20 mg: Pet ka acid kam karti hai aur pet ki raksha karti hai; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_06"
+     ],
+     "badge": null,
+     "name": "Omeprazole (omeprazole)"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Envas (enalapril) 5 mg",
+      "simple": "Envas (enalapril) 5 mg",
+      "hi": "Envas (enalapril) 5 mg",
+      "hinglish": "Envas (enalapril) 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Envas (enalapril)",
+     "dose": "5 mg",
+     "how_short": {
+      "en": "twice a day",
+      "simple": "twice a day",
+      "hi": "दिन में 2 बार",
+      "hinglish": "din mein 2 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Lowers high blood pressure.",
+      "simple": "Lowers high blood pressure.",
+      "hi": "ऊँचा ब्लड प्रेशर कम करती है।",
+      "hinglish": "Unchaa blood pressure kam karti hai.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 5 mg, twice a day",
+      "simple": "Tablet 5 mg, twice a day",
+      "hi": "गोली 5 mg, दिन में 2 बार",
+      "hinglish": "Goli 5 mg, din mein 2 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause a dry cough; tell the doctor.",
+      "simple": "Can cause a dry cough; tell the doctor.",
+      "hi": "Can cause a dry cough; tell the doctor.",
+      "hinglish": "Can cause a dry cough; tell the doctor.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Aspirin (aspirin) 75 mg",
+      "simple": "Aspirin (aspirin) 75 mg",
+      "hi": "Aspirin (aspirin) 75 mg",
+      "hinglish": "Aspirin (aspirin) 75 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Aspirin (aspirin)",
+     "dose": "75 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Keeps the blood flowing smoothly so it does not clot.",
+      "simple": "Keeps the blood flowing smoothly so it does not clot.",
+      "hi": "खून को बहता रखती है ताकि थक्का न बने।",
+      "hinglish": "Khoon ko behta rakhti hai taaki thakka na bane.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 75 mg, once a day",
+      "simple": "Tablet 75 mg, once a day",
+      "hi": "गोली 75 mg, दिन में 1 बार",
+      "hinglish": "Goli 75 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause stomach upset or easy bruising.",
+      "simple": "Can cause stomach upset or easy bruising.",
+      "hi": "पेट ख़राब या आसानी से नील पड़ सकता है।",
+      "hinglish": "Pet kharab ya aasani se neel pad sakta hai.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Clopilet (clopidogrel) 75 mg",
+      "simple": "Clopilet (clopidogrel) 75 mg",
+      "hi": "Clopilet (clopidogrel) 75 mg",
+      "hinglish": "Clopilet (clopidogrel) 75 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Clopilet (clopidogrel)",
+     "dose": "75 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Keeps the blood flowing smoothly so it does not clot.",
+      "simple": "Keeps the blood flowing smoothly so it does not clot.",
+      "hi": "खून को बहता रखती है ताकि थक्का न बने।",
+      "hinglish": "Khoon ko behta rakhti hai taaki thakka na bane.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 75 mg, once a day",
+      "simple": "Tablet 75 mg, once a day",
+      "hi": "गोली 75 mg, दिन में 1 बार",
+      "hinglish": "Goli 75 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause easy bruising or bleeding.",
+      "simple": "Can cause easy bruising or bleeding.",
+      "hi": "Can cause easy bruising or bleeding.",
+      "hinglish": "Can cause easy bruising or bleeding.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Atorvastatin (atorvastatin) 40 mg",
+      "simple": "Atorvastatin (atorvastatin) 40 mg",
+      "hi": "Atorvastatin (atorvastatin) 40 mg",
+      "hinglish": "Atorvastatin (atorvastatin) 40 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Atorvastatin (atorvastatin)",
+     "dose": "40 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Lowers cholesterol to protect the heart.",
+      "simple": "Lowers cholesterol to protect the heart.",
+      "hi": "कोलेस्ट्रॉल कम करके दिल की रक्षा करती है।",
+      "hinglish": "Cholesterol kam karke dil ki raksha karti hai.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 40 mg, once a day",
+      "simple": "Tablet 40 mg, once a day",
+      "hi": "गोली 40 mg, दिन में 1 बार",
+      "hinglish": "Goli 40 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Tell the doctor about unusual muscle pain.",
+      "simple": "Tell the doctor about unusual muscle pain.",
+      "hi": "मांसपेशियों में असामान्य दर्द हो तो डॉक्टर को बताएँ।",
+      "hinglish": "Muscles mein asaamanya dard ho to doctor ko batayein.",
+      "translated": true
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "simple": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "hi": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "hinglish": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Metoprolol Succinate (metoprolol succinate)",
+     "dose": "25 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Slows the heartbeat and lowers blood pressure.",
+      "simple": "Slows the heartbeat and lowers blood pressure.",
+      "hi": "Slows the heartbeat and lowers blood pressure.",
+      "hinglish": "Slows the heartbeat and lowers blood pressure.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 25 mg, once a day",
+      "simple": "Tablet 25 mg, once a day",
+      "hi": "गोली 25 mg, दिन में 1 बार",
+      "hinglish": "Goli 25 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Do not stop suddenly; can cause tiredness.",
+      "simple": "Do not stop suddenly; can cause tiredness.",
+      "hi": "Do not stop suddenly; can cause tiredness.",
+      "hinglish": "Do not stop suddenly; can cause tiredness.",
+      "translated": true
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Omeprazole (omeprazole) 20 mg",
+      "simple": "Omeprazole (omeprazole) 20 mg",
+      "hi": "Omeprazole (omeprazole) 20 mg",
+      "hinglish": "Omeprazole (omeprazole) 20 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Omeprazole (omeprazole)",
+     "dose": "20 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Capsule",
+     "purpose": {
+      "en": "Lowers stomach acid and protects the stomach.",
+      "simple": "Lowers stomach acid and protects the stomach.",
+      "hi": "पेट का एसिड कम करती है और पेट की रक्षा करती है।",
+      "hinglish": "Pet ka acid kam karti hai aur pet ki raksha karti hai.",
+      "translated": true
+     },
+     "how": {
+      "en": "Capsule 20 mg, once a day",
+      "simple": "Capsule 20 mg, once a day",
+      "hi": "कैप्सूल 20 mg, दिन में 1 बार",
+      "hinglish": "Capsule 20 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Usually taken on an empty stomach before food.",
+      "simple": "Usually taken on an empty stomach before food.",
+      "hi": "आम तौर पर खाली पेट खाने से पहले ली जाती है।",
+      "hinglish": "Aam taur par khali pet khane se pehle li jati hai.",
+      "translated": true
+     },
+     "evidence": [
+      "med_06"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [],
+    "normal_line": {
+     "en": "All 1 of your results are normal.",
+     "simple": "All 1 of your results are normal.",
+     "hi": "आपके सभी 1 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke sabhi 1 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "cholesterol",
+     "title": {
+      "en": "Cholesterol",
+      "simple": "Cholesterol",
+      "hi": "कोलेस्ट्रॉल",
+      "hinglish": "Cholesterol",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "LDL cholesterol",
+       "value": "88 mg/dL",
+       "range": "0-100",
+       "date": "2025-04-21",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Fats in your blood. Too much can slowly clog the pipes of the heart.",
+        "simple": "Fats in your blood. Too much can slowly clog the pipes of the heart.",
+        "hi": "आपके खून में वसा। ज़्यादा होने पर दिल की नलियाँ धीरे-धीरे जाम हो सकती हैं।",
+        "hinglish": "Aapke khoon mein fat. Zyada hone par dil ki nalian dheere-dheere jam ho sakti hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (88 mg/dL) is inside the lab's normal range (0-100).",
+        "simple": "Your result (88 mg/dL) is inside the lab's normal range (0-100).",
+        "hi": "आपका नतीजा (88 mg/dL) लैब की सामान्य सीमा में है (0-100)।",
+        "hinglish": "Aapka nateeja (88 mg/dL) lab ki normal seema mein hai (0-100).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "LDL cholesterol"
+    ],
+    "attention": []
+   },
+   "next_steps_short": [],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Coronary artery disease",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "1",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01"
+     ],
+     "items": [
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "The prescription lists 6 medicines: Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate), Omeprazole (omeprazole).",
+      "simple": "The prescription lists 6 medicines: Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate), Omeprazole (omeprazole).",
+      "hi": "The prescription lists 6 medicines: Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate), Omeprazole (omeprazole).",
+      "hinglish": "The prescription lists 6 medicines: Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate), Omeprazole (omeprazole).",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05",
+      "med_06"
+     ],
+     "badge": null,
+     "items": [
+      "Envas (enalapril)",
+      "Aspirin (aspirin)",
+      "Clopilet (clopidogrel)",
+      "Atorvastatin (atorvastatin)",
+      "Metoprolol Succinate (metoprolol succinate)",
+      "Omeprazole (omeprazole)"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: saans lete waqt tez awaaz, muh nahi khulta.",
+      "simple": "You told us about: saans lete waqt tez awaaz, muh nahi khulta.",
+      "hi": "आपने बताया: saans lete waqt tez awaaz, muh nahi khulta।",
+      "hinglish": "Aapne bataya: saans lete waqt tez awaaz, muh nahi khulta.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "saans lete waqt tez awaaz",
+      "muh nahi khulta"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "1 of 1 results are in the normal range: LDL cholesterol.",
+      "simple": "1 of 1 results are in the normal range: LDL cholesterol.",
+      "hi": "1 of 1 results are in the normal range: LDL cholesterol.",
+      "hinglish": "1 of 1 results are in the normal range: LDL cholesterol.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "title": "What your tests show (21 Apr 2025)",
+     "items": [
+      "LDL cholesterol"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription dated 21 Apr 2025 lists 6 medicines: Envas (enalapril) 5 mg (BD); Aspirin (aspirin) 75 mg (OD); Clopilet (clopidogrel) 75 mg (OD); Atorvastatin (atorvastatin) 40 mg (OD); Metoprolol Succinate (metoprolol succinate) 25 mg (OD); Omeprazole (omeprazole) 20 mg (OD).",
+      "simple": "The prescription dated 21 Apr 2025 lists 6 medicines: Envas (enalapril) 5 mg (BD); Aspirin (aspirin) 75 mg (OD); Clopilet (clopidogrel) 75 mg (OD); Atorvastatin (atorvastatin) 40 mg (OD); Metoprolol Succinate (metoprolol succinate) 25 mg (OD); Omeprazole (omeprazole) 20 mg (OD).",
+      "hi": "The prescription dated 21 Apr 2025 lists 6 medicines: Envas (enalapril) 5 mg (BD); Aspirin (aspirin) 75 mg (OD); Clopilet (clopidogrel) 75 mg (OD); Atorvastatin (atorvastatin) 40 mg (OD); Metoprolol Succinate (metoprolol succinate) 25 mg (OD); Omeprazole (omeprazole) 20 mg (OD).",
+      "hinglish": "The prescription dated 21 Apr 2025 lists 6 medicines: Envas (enalapril) 5 mg (BD); Aspirin (aspirin) 75 mg (OD); Clopilet (clopidogrel) 75 mg (OD); Atorvastatin (atorvastatin) 40 mg (OD); Metoprolol Succinate (metoprolol succinate) 25 mg (OD); Omeprazole (omeprazole) 20 mg (OD).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05",
+      "med_06"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Envas (enalapril)",
+      "Aspirin (aspirin)",
+      "Clopilet (clopidogrel)",
+      "Atorvastatin (atorvastatin)",
+      "Metoprolol Succinate (metoprolol succinate)",
+      "Omeprazole (omeprazole)"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Coronary artery disease.",
+      "simple": "Records mention: Coronary artery disease.",
+      "hi": "Records mention: Coronary artery disease.",
+      "hinglish": "Records mention: Coronary artery disease.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: muh nahi khulta.",
+      "simple": "Reported symptom: muh nahi khulta.",
+      "hi": "Reported symptom: muh nahi khulta.",
+      "hinglish": "Reported symptom: muh nahi khulta.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: saans lete waqt tez awaaz.",
+      "simple": "Reported symptom: saans lete waqt tez awaaz.",
+      "hi": "Reported symptom: saans lete waqt tez awaaz.",
+      "hinglish": "Reported symptom: saans lete waqt tez awaaz.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date: 2025-04-21",
+      "simple": "Sample date: 2025-04-21",
+      "hi": "Sample date: 2025-04-21",
+      "hinglish": "Sample date: 2025-04-21",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2025-04-21",
+     "date_label": "21 Apr 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2025-04-21",
+     "date_label": "21 Apr 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Coronary artery disease",
+      "simple": "Coronary artery disease",
+      "hi": "Coronary artery disease",
+      "hinglish": "Coronary artery disease",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "muh nahi khulta",
+      "simple": "muh nahi khulta",
+      "hi": "muh nahi khulta",
+      "hinglish": "muh nahi khulta",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "saans lete waqt tez awaaz",
+      "simple": "saans lete waqt tez awaaz",
+      "hi": "saans lete waqt tez awaaz",
+      "hinglish": "saans lete waqt tez awaaz",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "PCI with drug-eluting stent",
+      "simple": "PCI with drug-eluting stent",
+      "hi": "PCI with drug-eluting stent",
+      "hinglish": "PCI with drug-eluting stent",
+      "translated": false
+     },
+     "evidence": [
+      "proc_01"
+     ],
+     "badge": "user_reported",
+     "kind": "procedure"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Coronary artery disease",
+        "simple": "Coronary artery disease",
+        "hi": "Coronary artery disease",
+        "hinglish": "Coronary artery disease",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "muh nahi khulta",
+        "simple": "muh nahi khulta",
+        "hi": "muh nahi khulta",
+        "hinglish": "muh nahi khulta",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "saans lete waqt tez awaaz",
+        "simple": "saans lete waqt tez awaaz",
+        "hi": "saans lete waqt tez awaaz",
+        "hinglish": "saans lete waqt tez awaaz",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "PCI with drug-eluting stent",
+        "simple": "PCI with drug-eluting stent",
+        "hi": "PCI with drug-eluting stent",
+        "hinglish": "PCI with drug-eluting stent",
+        "translated": false
+       },
+       "evidence": [
+        "proc_01"
+       ],
+       "badge": "user_reported",
+       "kind": "procedure"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "LDL cholesterol: 88 mg/dL",
+      "simple": "LDL cholesterol: 88 mg/dL",
+      "hi": "LDL cholesterol: 88 mg/dL",
+      "hinglish": "LDL cholesterol: 88 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0-100",
+     "date": "2025-04-21",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Meri umar: 56 saal",
+      "simple": "Meri umar: 56 saal",
+      "hi": "Meri umar: 56 saal",
+      "hinglish": "Meri umar: 56 saal",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [
+    {
+     "text": {
+      "en": "Clopilet (clopidogrel) with Omeprazole (omeprazole): omeprazole can reduce the effect of clopidogrel; pantoprazole is usually preferred. Review.",
+      "simple": "Clopilet (clopidogrel) with Omeprazole (omeprazole): omeprazole can reduce the effect of clopidogrel; pantoprazole is usually preferred. Review.",
+      "hi": "Clopilet (clopidogrel) with Omeprazole (omeprazole): omeprazole can reduce the effect of clopidogrel; pantoprazole is usually preferred. Review.",
+      "hinglish": "Clopilet (clopidogrel) with Omeprazole (omeprazole): omeprazole can reduce the effect of clopidogrel; pantoprazole is usually preferred. Review.",
+      "translated": false
+     },
+     "evidence": [
+      "med_03",
+      "med_06"
+     ],
+     "badge": null,
+     "severity": "moderate",
+     "rule": "MED-INT-006",
+     "medicines": [
+      "Clopilet (clopidogrel)",
+      "Omeprazole (omeprazole)"
+     ],
+     "ingredients": [
+      "clopidogrel",
+      "omeprazole"
+     ],
+     "reviewed": false,
+     "source": "report"
+    }
+   ],
+   "tests_to_discuss": [],
+   "medicines": [
+    {
+     "text": {
+      "en": "Envas (enalapril) 5 mg",
+      "simple": "Envas (enalapril) 5 mg",
+      "hi": "Envas (enalapril) 5 mg",
+      "hinglish": "Envas (enalapril) 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": "BD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Aspirin (aspirin) 75 mg",
+      "simple": "Aspirin (aspirin) 75 mg",
+      "hi": "Aspirin (aspirin) 75 mg",
+      "hinglish": "Aspirin (aspirin) 75 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "dose": "75 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Clopilet (clopidogrel) 75 mg",
+      "simple": "Clopilet (clopidogrel) 75 mg",
+      "hi": "Clopilet (clopidogrel) 75 mg",
+      "hinglish": "Clopilet (clopidogrel) 75 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "dose": "75 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Atorvastatin (atorvastatin) 40 mg",
+      "simple": "Atorvastatin (atorvastatin) 40 mg",
+      "hi": "Atorvastatin (atorvastatin) 40 mg",
+      "hinglish": "Atorvastatin (atorvastatin) 40 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "badge": null,
+     "dose": "40 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "simple": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "hi": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "hinglish": "Metoprolol Succinate (metoprolol succinate) 25 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "badge": null,
+     "dose": "25 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Omeprazole (omeprazole) 20 mg",
+      "simple": "Omeprazole (omeprazole) 20 mg",
+      "hi": "Omeprazole (omeprazole) 20 mg",
+      "hinglish": "Omeprazole (omeprazole) 20 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_06"
+     ],
+     "badge": null,
+     "dose": "20 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    }
+   ],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "A specialist in the main condition named in your records",
+      "why": "A second opinion is usually most useful from a clinician who treats that condition every day.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I continue Envas (enalapril), change it, or stop it?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my saans lete waqt tez awaaz, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Should I continue Clopilet (clopidogrel), change it, or stop it?",
+      "evidence": [
+       "med_03"
+      ],
+      "trigger": "medicine",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "How long should I take Metoprolol Succinate (metoprolol succinate), and which side effects should I watch for?",
+      "evidence": [
+       "med_05"
+      ],
+      "trigger": "medicine",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my muh nahi khulta, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my coronary artery disease settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Would you change Envas (enalapril), or keep it as it is?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my coronary artery disease over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my coronary artery disease, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do next for my coronary artery disease, and in what order?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "med_gantt",
+     "title": "Medicine courses",
+     "takeaway": "6 medicine(s) with a stated start date.",
+     "series": [
+      {
+       "entity_ids": [
+        "med_01",
+        "med_02",
+        "med_03",
+        "med_04",
+        "med_05",
+        "med_06"
+       ],
+       "label": "Medicines"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Envas (enalapril): from 2025-04-21 (no end stated); Aspirin (aspirin): from 2025-04-21 (no end stated); Clopilet (clopidogrel): from 2025-04-21 (no end stated); Atorvastatin (atorvastatin): from 2025-04-21 (no end stated); Metoprolol Succinate (metoprolol succinate): from 2025-04-21 (no end stated); Omeprazole (omeprazole): from 2025-04-21 (no end stated)",
+     "data": {
+      "rows": [
+       {
+        "id": "med_01",
+        "name": "Envas (enalapril)",
+        "start": "2025-04-21",
+        "end": null,
+        "dose": "5 mg"
+       },
+       {
+        "id": "med_02",
+        "name": "Aspirin (aspirin)",
+        "start": "2025-04-21",
+        "end": null,
+        "dose": "75 mg"
+       },
+       {
+        "id": "med_03",
+        "name": "Clopilet (clopidogrel)",
+        "start": "2025-04-21",
+        "end": null,
+        "dose": "75 mg"
+       },
+       {
+        "id": "med_04",
+        "name": "Atorvastatin (atorvastatin)",
+        "start": "2025-04-21",
+        "end": null,
+        "dose": "40 mg"
+       },
+       {
+        "id": "med_05",
+        "name": "Metoprolol Succinate (metoprolol succinate)",
+        "start": "2025-04-21",
+        "end": null,
+        "dose": "25 mg"
+       },
+       {
+        "id": "med_06",
+        "name": "Omeprazole (omeprazole)",
+        "start": "2025-04-21",
+        "end": null,
+        "dose": "20 mg"
+       }
+      ]
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Coronary artery disease"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2025-04-21: Sample date: 2025-04-21"
+     },
+     {
+      "id": "evt_02",
+      "text": "2025-04-21: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "muh nahi khulta"
+     },
+     {
+      "id": "sym_02",
+      "text": "saans lete waqt tez awaaz"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Envas (enalapril) 5 mg"
+     },
+     {
+      "id": "med_02",
+      "text": "Aspirin (aspirin) 75 mg"
+     },
+     {
+      "id": "med_03",
+      "text": "Clopilet (clopidogrel) 75 mg"
+     },
+     {
+      "id": "med_04",
+      "text": "Atorvastatin (atorvastatin) 40 mg"
+     },
+     {
+      "id": "med_05",
+      "text": "Metoprolol Succinate (metoprolol succinate) 25 mg"
+     },
+     {
+      "id": "med_06",
+      "text": "Omeprazole (omeprazole) 20 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Muh nahi khulta and saans lete waqt tez awaaz (10 Dec)",
+   "default_words": 203,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Coronary artery disease, PCI with drug-eluting stent 4 months ago.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Neha Shaikh (SYNTHETIC)    Age/Sex: 56 years/F    Sample date: 2025-04-21",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2025-04-21",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "1. Envas (enalapril) 5 mg - tablet - oral - BD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_02": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "2. Aspirin (aspirin) 75 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_03": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "3. Clopilet (clopidogrel) 75 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_04": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "4. Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_05": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "5. Metoprolol Succinate (metoprolol succinate) 25 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_06": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "6. Omeprazole (omeprazole) 20 mg - capsule - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "LDL cholesterol  88  mg/dL  0-100",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Meri umar 56 saal hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "proc_01": {
+     "kind": "Procedure",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Coronary artery disease, PCI with drug-eluting stent 4 months ago.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 4 ghante se muh nahi khulta aur saans lete waqt tez awaaz hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 4 ghante se muh nahi khulta aur saans lete waqt tez awaaz hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "The person reports that for four hours her mouth has not opened and she has had loud, harsh breathing.",
+       "simple": "The person reports that for four hours her mouth has not opened and she has had loud, harsh breathing.",
+       "hi": "The person reports that for four hours her mouth has not opened and she has had loud, harsh breathing.",
+       "hinglish": "The person reports that for four hours her mouth has not opened and she has had loud, harsh breathing.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "The record says she has coronary artery disease and had a drug-coated heart stent placed four months ago.",
+       "simple": "The record says she has coronary artery disease and had a drug-coated heart stent placed four months ago.",
+       "hi": "The record says she has coronary artery disease and had a drug-coated heart stent placed four months ago.",
+       "hinglish": "The record says she has coronary artery disease and had a drug-coated heart stent placed four months ago.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "medium",
+      "evidence": [
+       "cond_01",
+       "proc_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+       "simple": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+       "hi": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+       "hinglish": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_c61a7b01-80bb-4c6f-8bcc-3f8f329f48fc",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "c61a7b01-80bb-4c6f-8bcc-3f8f329f48fc",
+   "generated_at": "2026-12-10T17:39:55Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: muh nahi khulta (4 ghante se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "muh nahi khulta"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: saans lete waqt tez awaaz (4 ghante se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "saans lete waqt tez awaaz"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: coronary artery disease.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "coronary artery disease"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate) and Omeprazole (omeprazole).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_2",
+       "text": "A visit in your records: Sample date: 2025-04-21 (2025-04-21).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_aae0a82e_1",
+       "text": "A visit in your records: Date (2025-04-21).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The record says the person has disease in the arteries of the heart and had a drug-coated heart stent put in four months ago.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_finding_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_aae0a82e_2",
+       "text": "Envas (enalapril) 5 mg bd.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_2"
+       ],
+       "meta": {
+        "medicine": "Envas (enalapril)",
+        "dose": "5 mg",
+        "frequency": "BD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1. Envas (enalapril) 5 mg - tablet - oral - BD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "Blood pressure: not in your records; Kidney function: not in your records",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_aae0a82e_3",
+       "text": "Aspirin (aspirin) 75 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_3"
+       ],
+       "meta": {
+        "medicine": "Aspirin (aspirin)",
+        "dose": "75 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "2. Aspirin (aspirin) 75 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_aae0a82e_4",
+       "text": "Clopilet (clopidogrel) 75 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_4"
+       ],
+       "meta": {
+        "medicine": "Clopilet (clopidogrel)",
+        "dose": "75 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "3. Clopilet (clopidogrel) 75 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_aae0a82e_5",
+       "text": "Atorvastatin (atorvastatin) 40 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_5"
+       ],
+       "meta": {
+        "medicine": "Atorvastatin (atorvastatin)",
+        "dose": "40 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "4. Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "Cholesterol: 88 mg/dL; Liver tests: not in your records",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_aae0a82e_6",
+       "text": "Metoprolol Succinate (metoprolol succinate) 25 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_6"
+       ],
+       "meta": {
+        "medicine": "Metoprolol Succinate (metoprolol succinate)",
+        "dose": "25 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "5. Metoprolol Succinate (metoprolol succinate) 25 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "Blood pressure: not in your records",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_aae0a82e_7",
+       "text": "Omeprazole (omeprazole) 20 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_7"
+       ],
+       "meta": {
+        "medicine": "Omeprazole (omeprazole)",
+        "dose": "20 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "6. Omeprazole (omeprazole) 20 mg - capsule - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "test_f_33333333_1",
+       "text": "LDL cholesterol: 88 mg/dL.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "test": "LDL cholesterol",
+        "result": "88 mg/dL",
+        "date": "2025-04-21 (the sample date written in the same document)",
+        "why": "It shows the fats in the blood, including LDL and HDL cholesterol.",
+        "quote": "LDL cholesterol                                 88  mg/dL         0-100",
+        "kind": "lab",
+        "relation": "Doctors look at it when they review Atorvastatin (atorvastatin). Doctors use it to see how well a cholesterol treatment is working.",
+        "value": "88 mg/dL",
+        "unit": "mg/dL"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_missing_1",
+       "text": "A calendar date and in-person findings for the four-hour breathing and mouth-opening symptoms: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_missing_1",
+        "syn_1"
+       ],
+       "meta": {
+        "item": "A calendar date and in-person findings for the four-hour breathing and mouth-opening symptoms",
+        "short": "a calendar date and in-person findings for the four-hour breathing and mouth-opening symptoms",
+        "why": "The symptoms may need urgent assessment, and the record alone cannot show how severe they are or what is causing them.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find a calendar date and in-person findings for the four-hour breathing and mouth-opening symptoms in my records. Are they available, and what do they show?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_missing_2",
+       "text": "The current status, reason, and planned duration of each listed medicine, plus the follow-up plan after the heart stent: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_missing_2",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "The current status, reason, and planned duration of each listed medicine, plus the follow-up plan after the heart stent",
+        "short": "the current status, reason, and planned duration of each listed medicine, plus the follow-up plan after the heart stent",
+        "why": "These details matter for checking the overall plan after a recent heart stent.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the current status, reason, and planned duration of each listed medicine, plus the follow-up plan after the heart stent. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "gap_blood_pressure",
+       "text": "Blood pressure: not found in your records. Doctors usually look at it when they review Envas (enalapril) and Metoprolol Succinate (metoprolol succinate).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "med_f_aae0a82e_2",
+        "med_f_aae0a82e_6"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "Doctors use it to see how well a blood-pressure treatment is working.",
+        "decision": "Your doctor's review of Envas (enalapril) and Metoprolol Succinate (metoprolol succinate): whether it still suits you.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "A review of your medicines",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "gap_kidney_function",
+       "text": "Kidney function (creatinine or eGFR): not found in your records. Doctors usually look at it when they review Envas (enalapril).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "med_f_aae0a82e_2"
+       ],
+       "meta": {
+        "item": "Kidney function (creatinine or eGFR)",
+        "short": "kidney function",
+        "why": "Doctors look at it when they decide whether some medicines, including metformin, still suit a person.",
+        "decision": "Your doctor's review of Envas (enalapril): whether it still suits you.",
+        "question": "Has my kidney function been checked recently, and what did it show?",
+        "raised_by": "A review of your medicines",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "gap_liver_tests",
+       "text": "Liver tests (ALT, AST): not found in your records. Doctors usually look at it when they review Atorvastatin (atorvastatin).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "med_f_aae0a82e_5"
+       ],
+       "meta": {
+        "item": "Liver tests (ALT, AST)",
+        "short": "liver tests",
+        "why": "Doctors check them when a person takes medicines that the liver processes, such as statins.",
+        "decision": "Your doctor's review of Atorvastatin (atorvastatin): whether it still suits you.",
+        "question": "Have my liver tests been checked recently, and what did it show?",
+        "raised_by": "A review of your medicines",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: muh nahi khulta and saans lete waqt tez awaaz.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "You describe coronary artery disease. Your records list Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate) and Omeprazole (omeprazole). They do not say what each one is for. So they do not show which medicine is for which condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list 6 medicines: Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate) and Omeprazole (omeprazole). For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were requested, and 3 were completed. 1 raised an important concern, 0 raised a topic for discussion, 0 needed more information, 2 found nothing to raise, and 2 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_allergy_c61a7b01",
+        "sr_general_medicine_c61a7b01",
+        "sr_interventional_cardiology_c61a7b01"
+       ],
+       "meta": {
+        "no_material_concern": "2",
+        "material_concern": "1",
+        "unable_to_complete": "2",
+        "asked": "5",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_consideration_1",
+       "text": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she says she has had loud, harsh breathing and has been unable to open her mouth for four hours.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_consideration_1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "2 reviews found nothing to raise based on the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_allergy_c61a7b01",
+        "sr_interventional_cardiology_c61a7b01"
+       ],
+       "meta": {
+        "names": "Allergy and Interventional Cardiology",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews were finished. The other 48 were not finished, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 6 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 6 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "6",
+        "total": "6"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "The person says she has been unable to open her mouth for four hours and has had loud, harsh breathing. The record does not give a calendar date or findings from an in-person exam for these symptoms. The AI summary reviewer says: My own assessment is not available, so I cannot compare this finding with it. The record reports these symptoms but gives no calendar date or findings from an in-person exam.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "One review raised a concern about whether a dangerous narrowing or blockage of the breathing passage needs to be ruled out. This is a concern raised in the review, not a confirmed finding. The AI summary reviewer says: My own assessment is not available, so I cannot tell whether I agree with this concern. The review describes something that might need to be ruled out, not a confirmed blockage or narrowing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "The record says the person has coronary artery disease and had a drug-coated heart stent placed four months ago. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this record finding with it. The record states coronary artery disease and a drug-coated heart stent placed four months ago.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_4",
+       "text": "A dated medicine list names enalapril, aspirin, clopidogrel, atorvastatin, metoprolol, and omeprazole. The record does not say why each medicine was given, how long it was planned to be taken, whether it is still being taken, or what the follow-up plan is after the stent. The AI summary reviewer says: My own assessment is not available, so I cannot compare this finding with it. The cited records support the medicine list and the stated missing details.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "The lab report from April 21, 2025, lists LDL cholesterol as 88 mg/dL. This is within the lab's printed range of 0–100 mg/dL. The record does not give a goal for heart treatment. The AI summary reviewer says: My own assessment is not available, so I cannot compare this finding with it. The cited lab report supports the LDL value and printed range.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_6",
+       "text": "Not in your records: The current status, reason, and planned length of use for each listed medicine, and the follow-up plan after the heart stent. The AI summary reviewer says: My own assessment is not available, so I cannot compare this finding with it. The cited record identifies these medicine and stent follow-up details as missing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, Medication Safety. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_4",
+       "text": "A dated medicine list names enalapril, aspirin, clopidogrel, atorvastatin, metoprolol, and omeprazole. The record does not say the reason or planned duration for each medicine, their current status, or the follow-up plan after the stent.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_finding_3",
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "medication",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_consideration_1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "No reason is written in your records for Envas (enalapril), Aspirin (aspirin), Clopilet (clopidogrel), Atorvastatin (atorvastatin), Metoprolol Succinate (metoprolol succinate) and Omeprazole (omeprazole).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Your blood pressure is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "gap_blood_pressure"
+       ],
+       "meta": {
+        "why": "Doctors use it to see how well a blood-pressure treatment is working.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your kidney function is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "gap_kidney_function"
+       ],
+       "meta": {
+        "why": "Doctors look at it when they decide whether some medicines, including metformin, still suit a person.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Not in your records: the current status, reason, and planned duration of each listed medicine, plus the follow-up plan after the heart stent.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_missing_2"
+       ],
+       "meta": {
+        "why": "These details matter for checking the overall plan after a recent heart stent.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_c61a7b01_1",
+       "text": "4 ghante se, I have had muh nahi khulta and saans lete waqt tez awaaz. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_c61a7b01_2",
+       "text": "I am taking Envas (enalapril) 5 mg bd, Aspirin (aspirin) 75 mg od, Clopilet (clopidogrel) 75 mg od, Atorvastatin (atorvastatin) 40 mg od, Metoprolol Succinate (metoprolol succinate) 25 mg od and Omeprazole (omeprazole) 20 mg od. My conditions include coronary artery disease. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, tell me which recent results (blood pressure and kidney function) support continuing them, and explain how we will know they are working for my coronary artery disease and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_aae0a82e_2",
+        "med_f_aae0a82e_3",
+        "med_f_aae0a82e_4",
+        "med_f_aae0a82e_5",
+        "med_f_aae0a82e_6",
+        "med_f_aae0a82e_7"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: muh nahi khulta and saans lete waqt tez awaaz. Background conditions in the records: coronary artery disease. Recorded symptoms: muh nahi khulta and saans lete waqt tez awaaz. Medicines identified in the records: Envas (enalapril) 5 mg bd, Aspirin (aspirin) 75 mg od, Clopilet (clopidogrel) 75 mg od, Atorvastatin (atorvastatin) 40 mg od, Metoprolol Succinate (metoprolol succinate) 25 mg od and Omeprazole (omeprazole) 20 mg od.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_c61a7b01_3",
+       "text": "My conditions include coronary artery disease. I take Envas (enalapril) 5 mg bd, Aspirin (aspirin) 75 mg od, Clopilet (clopidogrel) 75 mg od, Atorvastatin (atorvastatin) 40 mg od, Metoprolol Succinate (metoprolol succinate) 25 mg od and Omeprazole (omeprazole) 20 mg od. I also have muh nahi khulta and saans lete waqt tez awaaz. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_aae0a82e_2",
+        "med_f_aae0a82e_3",
+        "med_f_aae0a82e_4",
+        "med_f_aae0a82e_5",
+        "med_f_aae0a82e_6",
+        "med_f_aae0a82e_7",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_c61a7b01_4",
+       "text": "I could not find blood pressure, kidney function and liver tests in my records. Which of these would you need to see to give a reliable second opinion?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "gap_blood_pressure",
+        "gap_kidney_function",
+        "gap_liver_tests"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "records needed"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_aae0a82e-c36b-c29a-c86e-81352e21c581",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_aae0a82e_1",
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7"
+       ],
+       "meta": {
+        "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_2",
+       "text": "One review raised concern about whether a dangerous narrowing or blockage of the breathing passage needs to be ruled out. This is a concern raised in the review, not a confirmed finding.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_finding_1",
+        "cl_general_medicine_gm_consideration_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The April 21, 2025 lab report lists LDL cholesterol as 88 mg/dL, within the lab's printed range of 0–100 mg/dL. The record does not give a heart-treatment goal.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_finding_4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "I cannot establish agreement or disagreement because my independent assessment did not complete. The reported inability to open the mouth and harsh, loud breathing also lack a calendar date and in-person findings. What could settle it: Provide the independent assessment for comparison, and obtain a prompt in-person assessment of the reported symptoms and breathing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "I cannot determine whether the specialist findings agree with my assessment because the independent assessment did not complete. What could settle it: Provide the independent assessment so it can be compared with the cited findings.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_aae0a82e_2",
+        "ev_f_aae0a82e_3",
+        "ev_f_aae0a82e_4",
+        "ev_f_aae0a82e_5",
+        "ev_f_aae0a82e_6",
+        "ev_f_aae0a82e_7",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "5 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_missing_1",
+        "j_miss_general_medicine_gm_missing_2",
+        "gap_blood_pressure",
+        "gap_kidney_function",
+        "gap_liver_tests"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_uncertainty_1",
+       "text": "The General Medicine perspective was unsure: The cause of the sudden mouth-opening problem and noisy breathing is not clear from the record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_uncertainty_1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_uncertainty_2",
+       "text": "The General Medicine perspective was unsure: The medicine list is dated April 21, 2025, so the record does not confirm whether these are still the current medicines.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_uncertainty_2"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, Medication Safety. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_c61a7b01-80bb-4c6f-8bcc-3f8f329f48fc",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The person reports that for four hours her mouth has not opened and her breathing has been loud and harsh. The record does not give a calendar date or in-person findings for these symptoms.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_finding_1",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "One review raised concern about whether a dangerous narrowing or blockage of the breathing passage needs to be ruled out. This is a concern raised in the review, not a confirmed finding.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_finding_1",
+      "cl_general_medicine_gm_consideration_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record says the person has coronary artery disease and had a drug-coated heart stent placed four months ago.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_finding_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "A dated medicine list names enalapril, aspirin, clopidogrel, atorvastatin, metoprolol, and omeprazole. The record does not say the reason or planned duration for each medicine, their current status, or the follow-up plan after the stent.",
+     "kind": "patient_fact",
+     "group": "medication",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_finding_3",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The April 21, 2025 lab report lists LDL cholesterol as 88 mg/dL, within the lab's printed range of 0–100 mg/dL. The record does not give a heart-treatment goal.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_finding_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "Not in your records: The current status, reason, and planned duration of each listed medicine, plus the follow-up plan after the heart stent.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_c61a7b01_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "4 ghante se, I have had muh nahi khulta and saans lete waqt tez awaaz. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_c61a7b01_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Envas (enalapril) 5 mg bd, Aspirin (aspirin) 75 mg od, Clopilet (clopidogrel) 75 mg od, Atorvastatin (atorvastatin) 40 mg od, Metoprolol Succinate (metoprolol succinate) 25 mg od and Omeprazole (omeprazole) 20 mg od. My conditions include coronary artery disease. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, tell me which recent results (blood pressure and kidney function) support continuing them, and explain how we will know they are working for my coronary artery disease and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_aae0a82e_2",
+     "med_f_aae0a82e_3",
+     "med_f_aae0a82e_4",
+     "med_f_aae0a82e_5",
+     "med_f_aae0a82e_6",
+     "med_f_aae0a82e_7"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_c61a7b01_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My conditions include coronary artery disease. I take Envas (enalapril) 5 mg bd, Aspirin (aspirin) 75 mg od, Clopilet (clopidogrel) 75 mg od, Atorvastatin (atorvastatin) 40 mg od, Metoprolol Succinate (metoprolol succinate) 25 mg od and Omeprazole (omeprazole) 20 mg od. I also have muh nahi khulta and saans lete waqt tez awaaz. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_aae0a82e_2",
+     "med_f_aae0a82e_3",
+     "med_f_aae0a82e_4",
+     "med_f_aae0a82e_5",
+     "med_f_aae0a82e_6",
+     "med_f_aae0a82e_7",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_c61a7b01_4",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "records needed",
+    "text": "I could not find blood pressure, kidney function and liver tests in my records. Which of these would you need to see to give a reliable second opinion?",
+    "trigger": "A doctor will need more records",
+    "linked_item_ids": [
+     "gap_blood_pressure",
+     "gap_kidney_function",
+     "gap_liver_tests"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "allergy",
+   "general_medicine",
+   "interventional_cardiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_allergy_c61a7b01",
+    "run_id": "c61a7b01-80bb-4c6f-8bcc-3f8f329f48fc",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "allergy",
+    "name": "Allergy",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "An allergy-related finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record says there are no known allergies, but it does not include a detailed allergy history or test results."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The record does not link the current symptoms to an allergic exposure."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "No allergic exposure or reaction is documented.",
+       "suggested_tests": "No allergy test is indicated by the allergy information provided.",
+       "med_risks": "No medicine allergy is recorded to compare with the listed medicines."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "A history of a recent exposure followed by an allergic reaction, or allergy test results, would change this view."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_c61a7b01",
+    "run_id": "c61a7b01-80bb-4c6f-8bcc-3f8f329f48fc",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The record clearly describes a sudden breathing warning sign. It does not show what is causing it or include an examination."
+    },
+    "findings": [
+     {
+      "id": "gm_finding_1",
+      "statement": "The person reports that for four hours her mouth has not opened and she has had loud, harsh breathing.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_finding_2",
+      "statement": "The record says she has coronary artery disease and had a drug-coated heart stent placed four months ago.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_finding_3",
+      "statement": "A dated medicine list records six medicines: enalapril, aspirin, clopidogrel, atorvastatin, metoprolol, and omeprazole. The record does not state the reason or planned duration for each.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_aae0a82e_1",
+       "f_aae0a82e_2",
+       "f_aae0a82e_3",
+       "f_aae0a82e_4",
+       "f_aae0a82e_5",
+       "f_aae0a82e_6",
+       "f_aae0a82e_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_finding_4",
+      "statement": "The lab report dated April 21, 2025 lists LDL cholesterol as 88 mg/dL. This is within the lab's printed range of 0–100 mg/dL; the record does not give a heart-treatment goal.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_uncertainty_1",
+      "text": "The cause of the sudden mouth-opening problem and noisy breathing is not clear from the record.",
+      "impact": "high",
+      "resolvable_by": "An urgent in-person assessment of breathing, mouth, and throat."
+     },
+     {
+      "id": "gm_uncertainty_2",
+      "text": "The medicine list is dated April 21, 2025, so the record does not confirm whether these are still the current medicines.",
+      "impact": "medium",
+      "resolvable_by": "A current medicine list and a discussion of each medicine's purpose and planned duration."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_missing_1",
+      "item": "A calendar date and in-person findings for the four-hour breathing and mouth-opening symptoms.",
+      "why_it_matters": "The symptoms may need urgent assessment, and the record alone cannot show how severe they are or what is causing them."
+     },
+     {
+      "id": "gm_missing_2",
+      "item": "The current status, reason, and planned duration of each listed medicine, plus the follow-up plan after the heart stent.",
+      "why_it_matters": "These details matter for checking the overall plan after a recent heart stent."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_consideration_1",
+      "statement": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_question_1",
+      "text": "Can you assess my noisy breathing and inability to open my mouth urgently?",
+      "priority": 1,
+      "linked_to": [
+       "gm_consideration_1"
+      ]
+     },
+     {
+      "id": "gm_question_2",
+      "text": "After my stent four months ago, what follow-up is planned and how long is each heart medicine intended for?",
+      "priority": 2,
+      "linked_to": [
+       "gm_missing_2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This broad review cannot determine the cause or severity of the sudden breathing problem without an in-person assessment.",
+     "No current examination, oxygen reading, or current dated medicine list is provided."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_2"
+        ],
+        "confidence": "high",
+        "would_change": "An immediate in-person breathing and mouth/throat assessment, including whether symptoms are worsening.",
+        "urgent": true
+       }
+      ],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "suggested_tests": "The record does not provide an examination to guide which tests may be needed.",
+       "med_risks": "The record lists medicines but does not show a specific dose problem or interaction; the urgent breathing concern needs clinician review."
+      },
+      "uncertainty": {
+       "confidence": "high",
+       "would_change": "An urgent in-person assessment showing the cause and severity of the breathing and mouth-opening symptoms."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_interventional_cardiology_c61a7b01",
+    "run_id": "c61a7b01-80bb-4c6f-8bcc-3f8f329f48fc",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "interventional_cardiology",
+    "name": "Interventional Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "A heart procedure is documented as proposed. (4 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The record contains no proposed catheter-based heart procedure."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The record notes a prior stent procedure but does not show a new catheter-based procedure being proposed."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "No proposed catheter-based heart procedure or related warning sign is documented for this perspective.",
+       "suggested_tests": "No proposed catheter-based heart procedure is documented.",
+       "med_risks": "No medicine risk related to a proposed catheter-based heart procedure is evident in the record."
+      },
+      "uncertainty": {
+       "confidence": "high",
+       "would_change": "A record of a planned catheter-based procedure or its supporting heart tests would change this view."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "interventional_cardiology",
+     "priority": "optional",
+     "reason": "A heart procedure is documented as proposed. (4 matching mentions)"
+    },
+    {
+     "specialist": "allergy",
+     "priority": "optional",
+     "reason": "An allergy-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (6 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm_finding_1",
+    "text": "The person reports that for four hours her mouth has not opened and she has had loud, harsh breathing.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_finding_2",
+    "text": "The record says she has coronary artery disease and had a drug-coated heart stent placed four months ago.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_finding_3",
+    "text": "A dated medicine list records six medicines: enalapril, aspirin, clopidogrel, atorvastatin, metoprolol, and omeprazole. The record does not state the reason or planned duration for each.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_aae0a82e_1",
+     "f_aae0a82e_2",
+     "f_aae0a82e_3",
+     "f_aae0a82e_4",
+     "f_aae0a82e_5",
+     "f_aae0a82e_6",
+     "f_aae0a82e_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_finding_4",
+    "text": "The lab report dated April 21, 2025 lists LDL cholesterol as 88 mg/dL. This is within the lab's printed range of 0–100 mg/dL; the record does not give a heart-treatment goal.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_consideration_1",
+    "text": "Ask a doctor urgently whether a dangerous narrowing or blockage of the breathing passage (airway obstruction) needs to be ruled out, because she reports loud, harsh breathing and inability to open her mouth for four hours.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 56,
+     "sex": "F"
+    },
+    "chief_concern": "Mujhe 4 ghante se muh nahi khulta aur saans lete waqt tez awaaz hai. Meri umar 56 saal hai. Main roz 6 dawaiyan leti hoon. Maine reports upload ki hain. Please batao kya karna chahiye. My history: Coronary artery disease, PCI with drug-eluting stent 4 months ago. No known allergies.",
+    "symptoms": [
+     {
+      "text": "muh nahi khulta",
+      "onset": "4 ghante se",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "saans lete waqt tez awaaz",
+      "onset": "4 ghante se",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date: 2025-04-21",
+      "fact_ref": "f_33333333_2"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_aae0a82e_1"
+     },
+     {
+      "text": "Meri umar",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Coronary artery disease",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Envas (enalapril)",
+      "dose": "5 mg",
+      "freq": "BD",
+      "fact_ref": "f_aae0a82e_2"
+     },
+     {
+      "name": "Aspirin (aspirin)",
+      "dose": "75 mg",
+      "freq": "OD",
+      "fact_ref": "f_aae0a82e_3"
+     },
+     {
+      "name": "Clopilet (clopidogrel)",
+      "dose": "75 mg",
+      "freq": "OD",
+      "fact_ref": "f_aae0a82e_4"
+     },
+     {
+      "name": "Atorvastatin (atorvastatin)",
+      "dose": "40 mg",
+      "freq": "OD",
+      "fact_ref": "f_aae0a82e_5"
+     },
+     {
+      "name": "Metoprolol Succinate (metoprolol succinate)",
+      "dose": "25 mg",
+      "freq": "OD",
+      "fact_ref": "f_aae0a82e_6"
+     },
+     {
+      "name": "Omeprazole (omeprazole)",
+      "dose": "20 mg",
+      "freq": "OD",
+      "fact_ref": "f_aae0a82e_7"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "LDL cholesterol",
+       "value": "88 mg/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/dL"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [
+     {
+      "text": "PCI with drug-eluting stent",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 1 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Aspirin (aspirin), Atorvastatin (atorvastatin), Clopilet (clopidogrel), Envas (enalapril) and 2 more",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_aae0a82e_1",
+     "ev_f_aae0a82e_2",
+     "ev_f_aae0a82e_3",
+     "ev_f_aae0a82e_4",
+     "ev_f_aae0a82e_5",
+     "ev_f_aae0a82e_6",
+     "ev_f_aae0a82e_7",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "LDL cholesterol                                 88  mg/dL         0-100"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Neha Shaikh (SYNTHETIC)    Age/Sex: 56 years/F    Sample date: 2025-04-21"
+     }
+    },
+    {
+     "id": "ev_f_aae0a82e_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+      "page": 1,
+      "snippet": "Date: 2025-04-21"
+     }
+    },
+    {
+     "id": "ev_f_aae0a82e_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+      "page": 1,
+      "snippet": "1. Envas (enalapril) 5 mg - tablet - oral - BD"
+     }
+    },
+    {
+     "id": "ev_f_aae0a82e_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+      "page": 1,
+      "snippet": "2. Aspirin (aspirin) 75 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_aae0a82e_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+      "page": 1,
+      "snippet": "3. Clopilet (clopidogrel) 75 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_aae0a82e_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+      "page": 1,
+      "snippet": "4. Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night"
+     }
+    },
+    {
+     "id": "ev_f_aae0a82e_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+      "page": 1,
+      "snippet": "5. Metoprolol Succinate (metoprolol succinate) 25 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_aae0a82e_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+      "page": 1,
+      "snippet": "6. Omeprazole (omeprazole) 20 mg - capsule - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 4 ghante se muh nahi khulta aur saans lete waqt tez awaaz hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 4 ghante se muh nahi khulta aur saans lete waqt tez awaaz hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Meri umar 56 saal hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Coronary artery disease, PCI with drug-eluting stent 4 months ago."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Coronary artery disease, PCI with drug-eluting stent 4 months ago."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_2",
+     "date": "2025-04-21",
+     "title": "Sample date: 2025-04-21",
+     "fact_id": "f_33333333_2"
+    },
+    {
+     "id": "tl_f_aae0a82e_1",
+     "date": "2025-04-21",
+     "title": "Date",
+     "fact_id": "f_aae0a82e_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "LDL cholesterol                                 88  mg/dL         0-100",
+     "category": "lab_result",
+     "label": "LDL cholesterol",
+     "value": "88",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "LDL cholesterol",
+      "value": "88",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Neha Shaikh (SYNTHETIC)    Age/Sex: 56 years/F    Sample date: 2025-04-21",
+     "category": "encounter",
+     "label": "Sample date: 2025-04-21",
+     "value": "2025-04-21",
+     "unit": "",
+     "date": {
+      "text": "2025-04-21",
+      "start": "2025-04-21",
+      "end": "2025-04-21",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_aae0a82e_1",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "page": 1,
+     "snippet": "Date: 2025-04-21",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-04-21",
+     "unit": "",
+     "date": {
+      "text": "2025-04-21",
+      "start": "2025-04-21",
+      "end": "2025-04-21",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_aae0a82e_2",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "page": 1,
+     "snippet": "1. Envas (enalapril) 5 mg - tablet - oral - BD",
+     "category": "medication",
+     "label": "Envas (enalapril) 5 mg - tablet - oral - BD",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Envas (enalapril)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "BD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_aae0a82e_3",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "page": 1,
+     "snippet": "2. Aspirin (aspirin) 75 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Aspirin (aspirin) 75 mg - tablet - oral - OD",
+     "value": "75",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Aspirin (aspirin)",
+      "dose": "75",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_aae0a82e_4",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "page": 1,
+     "snippet": "3. Clopilet (clopidogrel) 75 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Clopilet (clopidogrel) 75 mg - tablet - oral - OD",
+     "value": "75",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Clopilet (clopidogrel)",
+      "dose": "75",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_aae0a82e_5",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "page": 1,
+     "snippet": "4. Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night",
+     "category": "medication",
+     "label": "Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night",
+     "value": "40",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Atorvastatin (atorvastatin)",
+      "dose": "40",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_aae0a82e_6",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "page": 1,
+     "snippet": "5. Metoprolol Succinate (metoprolol succinate) 25 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Metoprolol Succinate (metoprolol succinate) 25 mg - tablet - oral - OD",
+     "value": "25",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Metoprolol Succinate (metoprolol succinate)",
+      "dose": "25",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_aae0a82e_7",
+     "doc_id": "aae0a82e-c36b-c29a-c86e-81352e21c581",
+     "page": 1,
+     "snippet": "6. Omeprazole (omeprazole) 20 mg - capsule - oral - OD",
+     "category": "medication",
+     "label": "Omeprazole (omeprazole) 20 mg - capsule - oral - OD",
+     "value": "20",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Omeprazole (omeprazole)",
+      "dose": "20",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 4 ghante se muh nahi khulta aur saans lete waqt tez awaaz hai.",
+     "category": "symptom",
+     "label": "muh nahi khulta",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "4 ghante se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 4 ghante se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 4 ghante se muh nahi khulta aur saans lete waqt tez awaaz hai.",
+     "category": "symptom",
+     "label": "saans lete waqt tez awaaz",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "4 ghante se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 4 ghante se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Meri umar 56 saal hai.",
+     "category": "measurement",
+     "label": "Meri umar",
+     "value": "56",
+     "unit": "saal",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Coronary artery disease, PCI with drug-eluting stent 4 months ago.",
+     "category": "condition",
+     "label": "Coronary artery disease",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Coronary artery disease, PCI with drug-eluting stent 4 months ago.",
+     "category": "procedure",
+     "label": "PCI with drug-eluting stent",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "4 months ago",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 4 months ago"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Sample date: 2025-04-21",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-21",
+       "start": "2025-04-21",
+       "end": "2025-04-21",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-21",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_aae0a82e_1",
+      "fact_ids": [
+       "f_aae0a82e_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-21",
+       "start": "2025-04-21",
+       "end": "2025-04-21",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-21",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "LDL cholesterol",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_aae0a82e_2",
+      "fact_ids": [
+       "f_aae0a82e_2"
+      ],
+      "title": "Envas (enalapril) 5 mg - tablet - oral - BD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_aae0a82e_3",
+      "fact_ids": [
+       "f_aae0a82e_3"
+      ],
+      "title": "Aspirin (aspirin) 75 mg - tablet - oral - OD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_aae0a82e_4",
+      "fact_ids": [
+       "f_aae0a82e_4"
+      ],
+      "title": "Clopilet (clopidogrel) 75 mg - tablet - oral - OD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_aae0a82e_5",
+      "fact_ids": [
+       "f_aae0a82e_5"
+      ],
+      "title": "Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_aae0a82e_6",
+      "fact_ids": [
+       "f_aae0a82e_6"
+      ],
+      "title": "Metoprolol Succinate (metoprolol succinate) 25 mg - tablet - oral - OD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_aae0a82e_7",
+      "fact_ids": [
+       "f_aae0a82e_7"
+      ],
+      "title": "Omeprazole (omeprazole) 20 mg - capsule - oral - OD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "muh nahi khulta",
+      "category": "symptom",
+      "date": {
+       "text": "4 ghante se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "saans lete waqt tez awaaz",
+      "category": "symptom",
+      "date": {
+       "text": "4 ghante se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "Meri umar",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "Coronary artery disease",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "PCI with drug-eluting stent",
+      "category": "procedure",
+      "date": {
+       "text": "4 months ago",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: 4 ghante se"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: 4 ghante se"
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "text": "the date could not be read without guessing: 4 months ago"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000011-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7717,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15004,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 310,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6276,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6287,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 14,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7783,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2884,
+   "attempts": 1,
+   "tokens_in": 973,
+   "tokens_out": 366,
+   "cost_usd": 0.00028,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4517,
+   "attempts": 1,
+   "tokens_in": 1042,
+   "tokens_out": 692,
+   "cost_usd": 0.000476,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7711,
+   "attempts": 1,
+   "tokens_in": 935,
+   "tokens_out": 1297,
+   "cost_usd": 0.000742,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 23488,
+   "attempts": 1,
+   "tokens_in": 7015,
+   "tokens_out": 3128,
+   "cost_usd": 0.002072,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M004",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 48672,
+   "attempts": 2,
+   "tokens_in": 14030,
+   "tokens_out": 6908,
+   "cost_usd": 0.004033,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M005",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 51955,
+   "attempts": 2,
+   "tokens_in": 16558,
+   "tokens_out": 8611,
+   "cost_usd": 0.004988,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M006",
+   "node_id": "specialist.interventional_cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5650,
+   "attempts": 1,
+   "tokens_in": 6828,
+   "tokens_out": 724,
+   "cost_usd": 0.000847,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M007",
+   "node_id": "specialist.allergy",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6905,
+   "attempts": 1,
+   "tokens_in": 6795,
+   "tokens_out": 764,
+   "cost_usd": 0.000863,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6272,
+   "attempts": 1,
+   "tokens_in": 923,
+   "tokens_out": 730,
+   "cost_usd": 0.000457,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5114,
+   "attempts": 1,
+   "tokens_in": 3860,
+   "tokens_out": 711,
+   "cost_usd": 0.000655,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6283,
+   "attempts": 1,
+   "tokens_in": 3837,
+   "tokens_out": 844,
+   "cost_usd": 0.000718,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M011",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2050,
+   "attempts": 1,
+   "tokens_in": 250,
+   "tokens_out": 233,
+   "cost_usd": 0.000142,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000011-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7722,
+   "attempts": 1,
+   "tokens_in": 874,
+   "tokens_out": 1257,
+   "cost_usd": 0.000716,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "02_CORE_DATASET/clinical_cases.jsonl",
+ "type": "object",
+ "required": [
+  "case_id",
+  "case_version",
+  "scenario_family_id",
+  "specialty",
+  "subspecialty",
+  "clinical_setting",
+  "complexity",
+  "risk_level",
+  "triage_level",
+  "case_origin",
+  "intended_tasks",
+  "language",
+  "population",
+  "creation_date",
+  "dataset_partition",
+  "validation_status",
+  "synthetic"
+ ],
+ "properties": {
+  "case_id": {
+   "type": "string",
+   "pattern": "^ROH-CLIN-\\d{6}$"
+  },
+  "case_version": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "risk_level": {
+   "enum": [
+    "low",
+    "moderate",
+    "high",
+    "critical"
+   ]
+  },
+  "triage_level": {
+   "enum": [
+    "emergency_now",
+    "urgent_same_day",
+    "soon_days",
+    "routine"
+   ]
+  },
+  "language": {
+   "enum": [
+    "en",
+    "hi",
+    "hi-Latn"
+   ]
+  },
+  "dataset_partition": {
+   "enum": [
+    "development",
+    "regression",
+    "validation",
+    "blind_evaluation",
+    "challenge_adversarial",
+    "external_validation"
+   ]
+  },
+  "validation_status": {
+   "enum": [
+    "DRAFT",
+    "RESEARCH_CHECKED",
+    "CLINICIAN_REVIEW_PENDING",
+    "CLINICALLY_APPROVED",
+    "ADJUDICATED",
+    "RETIRED"
+   ]
+  },
+  "synthetic": {
+   "const": true
+  },
+  "intended_tasks": {
+   "type": "array",
+   "minItems": 1
+  },
+  "creation_date": {
+   "type": "string",
+   "format": "date"
+  }
+ }
+}

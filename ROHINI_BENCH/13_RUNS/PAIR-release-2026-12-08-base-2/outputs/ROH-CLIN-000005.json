@@ -1,0 +1,4546 @@
+{
+ "case_id": "ROH-CLIN-000005",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 111.4,
+ "usage": {
+  "model_calls": 10,
+  "input_tokens": 41138,
+  "output_tokens": 19636,
+  "cost_usd": 0.013201,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    },
+    {
+     "type": "child",
+     "label": {
+      "en": "A child's illness",
+      "simple": "A child's illness",
+      "hi": "बच्चे की बीमारी",
+      "hinglish": "Bachche ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "long_term",
+     "child"
+    ],
+    "matters_most": [
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up",
+     "age_and_weight_based_dose",
+     "hydration",
+     "feeding",
+     "warning_signs"
+    ],
+    "question_focus": [
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets",
+     "warning_signs",
+     "dose_for_weight",
+     "hydration",
+     "feeding"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are feeling very thirsty, losing weight without trying.",
+      "simple": "Your main problems are feeling very thirsty, losing weight without trying.",
+      "hi": "आपकी मुख्य परेशानियाँ: बहुत प्यास लगना.",
+      "hinglish": "Aapki mukhya pareshaniyan: bahut pyaas lagna, losing weight without trying, passing a lot of urine.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03",
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "3 of your 4 results need attention: Random plasma glucose, HbA1c and Serum beta-hydroxybutyrate.",
+      "simple": "3 of your 4 results need attention: Random plasma glucose, HbA1c and Serum beta-hydroxybutyrate.",
+      "hi": "आपके 4 में से 3 नतीजों पर ध्यान चाहिए: Random plasma glucose, HbA1c and Serum beta-hydroxybutyrate।",
+      "hinglish": "Aapke 4 mein se 3 nateejon par dhyan chahiye: Random plasma glucose, HbA1c and Serum beta-hydroxybutyrate.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Pediatrician.",
+      "simple": "Start with your Pediatrician.",
+      "hi": "सबसे पहले अपने Pediatrician से मिलें।",
+      "hinglish": "Sabse pehle apne Pediatrician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03",
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Feeling very thirsty, for about 21 days",
+      "simple": "Feeling very thirsty, for about 21 days",
+      "hi": "बहुत प्यास लगना, लगभग 21 दिन से",
+      "hinglish": "Bahut pyaas lagna, lagbhag 21 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Feeling very thirsty",
+      "simple": "Feeling very thirsty",
+      "hi": "बहुत प्यास लगना",
+      "hinglish": "Bahut pyaas lagna"
+     },
+     "group": "whole_body",
+     "key": "thirst",
+     "days": 21,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Losing weight without trying, for about 21 days",
+      "simple": "Losing weight without trying, for about 21 days",
+      "hi": "Losing weight without trying, लगभग 21 दिन से",
+      "hinglish": "Losing weight without trying, lagbhag 21 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Losing weight without trying",
+      "simple": "Losing weight without trying",
+      "hi": "Losing weight without trying",
+      "hinglish": "Losing weight without trying"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": 21,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Passing a lot of urine, for about 21 days",
+      "simple": "Passing a lot of urine, for about 21 days",
+      "hi": "Passing a lot of urine, लगभग 21 दिन से",
+      "hinglish": "Passing a lot of urine, lagbhag 21 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Passing a lot of urine",
+      "simple": "Passing a lot of urine",
+      "hi": "Passing a lot of urine",
+      "hinglish": "Passing a lot of urine"
+     },
+     "group": "urine",
+     "key": null,
+     "days": 21,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "urine",
+     "title": {
+      "en": "Passing urine",
+      "simple": "Passing urine",
+      "hi": "पेशाब",
+      "hinglish": "Peshab",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "Diabetic ketoacidosis",
+      "simple": "Diabetic ketoacidosis",
+      "hi": "Diabetic ketoacidosis",
+      "hinglish": "Diabetic ketoacidosis",
+      "translated": false
+     },
+     "short": {
+      "en": "Diabetic ketoacidosis",
+      "simple": "Diabetic ketoacidosis",
+      "hi": "Diabetic ketoacidosis",
+      "hinglish": "Diabetic ketoacidosis",
+      "translated": false
+     },
+     "why": {
+      "en": "Because high glucose and raised ketones need checking, but blood acidity results are absent.",
+      "simple": "Because high glucose and raised ketones need checking, but blood acidity results are absent.",
+      "hi": "Because high glucose and raised ketones need checking, but blood acidity results are absent.",
+      "hinglish": "Because high glucose and raised ketones need checking, but blood acidity results are absent.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Bicarbonate and a blood gas check for acid build-up.",
+      "simple": "Bicarbonate and a blood gas check for acid build-up.",
+      "hi": "Bicarbonate and a blood gas check for acid build-up.",
+      "hinglish": "Bicarbonate and a blood gas check for acid build-up.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Random plasma glucose: High (368 mg/dL). The sugar in your blood, which is your body's fuel.",
+       "simple": "Random plasma glucose: High (368 mg/dL). The sugar in your blood, which is your body's fuel.",
+       "hi": "Random plasma glucose: ज़्यादा (368 mg/dL). आपके खून में शर्करा, जो शरीर का ईंधन है।",
+       "hinglish": "Random plasma glucose: Zyada (368 mg/dL). Aapke khoon mein sugar, jo sharir ka fuel hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "HbA1c: High (11.8 %). Your average blood sugar over the last 3 months, like a school report card for sugar.",
+       "simple": "HbA1c: High (11.8 %). Your average blood sugar over the last 3 months, like a school report card for sugar.",
+       "hi": "HbA1c: ज़्यादा (11.8 %). पिछले 3 महीनों की औसत शर्करा, शर्करा के लिए रिपोर्ट कार्ड की तरह।",
+       "hinglish": "HbA1c: Zyada (11.8 %). Pichhle 3 mahino ki average sugar, sugar ke liye report card ki tarah.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_02"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Serum beta-hydroxybutyrate: High (1.2 mmol/L). The lab's range is 0-0.6.",
+       "simple": "Serum beta-hydroxybutyrate: High (1.2 mmol/L). The lab's range is 0-0.6.",
+       "hi": "Serum beta-hydroxybutyrate: ज़्यादा (1.2 mmol/L). लैब की सीमा 0-0.6 है।",
+       "hinglish": "Serum beta-hydroxybutyrate: Zyada (1.2 mmol/L). Lab ki seema 0-0.6 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 1 results are normal.",
+     "simple": "All your other 1 results are normal.",
+     "hi": "आपके बाक़ी सभी 1 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 1 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "sugar",
+     "title": {
+      "en": "Blood sugar",
+      "simple": "Blood sugar",
+      "hi": "ख़ून में शर्करा",
+      "hinglish": "Khoon mein sugar",
+      "translated": true
+     },
+     "summary": {
+      "en": "2 of 2 results need attention: Random plasma glucose, HbA1c.",
+      "simple": "2 of 2 results need attention: Random plasma glucose, HbA1c.",
+      "hi": "2 में से 2 नतीजों पर ध्यान चाहिए: Random plasma glucose, HbA1c।",
+      "hinglish": "2 mein se 2 nateejon par dhyan chahiye: Random plasma glucose, HbA1c.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Random plasma glucose",
+       "value": "368 mg/dL",
+       "range": "70-140",
+       "date": "2026-04-02",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "The sugar in your blood, which is your body's fuel.",
+        "simple": "The sugar in your blood, which is your body's fuel.",
+        "hi": "आपके खून में शर्करा, जो शरीर का ईंधन है।",
+        "hinglish": "Aapke khoon mein sugar, jo sharir ka fuel hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (368 mg/dL) is above the lab's range (70-140).",
+        "simple": "Your result (368 mg/dL) is above the lab's range (70-140).",
+        "hi": "आपका नतीजा (368 mg/dL) लैब की सीमा (70-140) से ऊपर है।",
+        "hinglish": "Aapka nateeja (368 mg/dL) lab ki seema (70-140) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "HbA1c",
+       "value": "11.8 %",
+       "range": "4.0-5.6",
+       "date": "2026-04-02",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Your average blood sugar over the last 3 months, like a school report card for sugar.",
+        "simple": "Your average blood sugar over the last 3 months, like a school report card for sugar.",
+        "hi": "पिछले 3 महीनों की औसत शर्करा, शर्करा के लिए रिपोर्ट कार्ड की तरह।",
+        "hinglish": "Pichhle 3 mahino ki average sugar, sugar ke liye report card ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (11.8 %) is above the lab's range (4.0-5.6).",
+        "simple": "Your result (11.8 %) is above the lab's range (4.0-5.6).",
+        "hi": "आपका नतीजा (11.8 %) लैब की सीमा (4.0-5.6) से ऊपर है।",
+        "hinglish": "Aapka nateeja (11.8 %) lab ki seema (4.0-5.6) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 2 results needs attention: Serum beta-hydroxybutyrate.",
+      "simple": "1 of 2 results needs attention: Serum beta-hydroxybutyrate.",
+      "hi": "2 में से 1 नतीजों पर ध्यान चाहिए: Serum beta-hydroxybutyrate।",
+      "hinglish": "2 mein se 1 nateejon par dhyan chahiye: Serum beta-hydroxybutyrate.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum beta-hydroxybutyrate",
+       "value": "1.2 mmol/L",
+       "range": "0-0.6",
+       "date": "2026-04-02",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (1.2 mmol/L) is above the lab's range (0-0.6).",
+        "simple": "Your result (1.2 mmol/L) is above the lab's range (0-0.6).",
+        "hi": "आपका नतीजा (1.2 mmol/L) लैब की सीमा (0-0.6) से ऊपर है।",
+        "hinglish": "Aapka nateeja (1.2 mmol/L) lab ki seema (0-0.6) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      },
+      {
+       "name": "Urine ketones",
+       "value": "1",
+       "range": null,
+       "date": "2026-04-02",
+       "status": "negative",
+       "status_word": {
+        "en": "Negative (not found)",
+        "simple": "Negative (not found)",
+        "hi": "नेगेटिव (नहीं मिला)",
+        "hinglish": "Negative (nahin mila)",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Nothing was found in this test.",
+        "simple": "Nothing was found in this test.",
+        "hi": "इस जाँच में कुछ नहीं मिला।",
+        "hinglish": "Is jaanch mein kuch nahin mila.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "Urine ketones"
+    ],
+    "attention": [
+     "Random plasma glucose",
+     "HbA1c",
+     "Serum beta-hydroxybutyrate"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Pediatrician.",
+      "simple": "Start with your Pediatrician.",
+      "hi": "Start with your Pediatrician.",
+      "hinglish": "Start with your Pediatrician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about current blood glucose and blood ketones.",
+      "simple": "Ask about current blood glucose and blood ketones.",
+      "hi": "Ask about current blood glucose and blood ketones.",
+      "hinglish": "Ask about current blood glucose and blood ketones.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_current_blood_glucose_and_bloo"
+    },
+    {
+     "text": {
+      "en": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "simple": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "hi": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "hinglish": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_blood_electrolytes_bicarbonate"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": null,
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "2 points to check",
+      "simple": "2 points to check",
+      "hi": "2 बातें जाँचने की हैं",
+      "hinglish": "2 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "3",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Current blood glucose and blood ketones",
+      "Blood electrolytes, bicarbonate, and a blood gas"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 1 of 4 are in the normal range.",
+      "simple": "Blood values: 1 of 4 are in the normal range.",
+      "hi": "खून की जाँच: 4 में से 1 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 4 mein se 1 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "items": [
+      "Urine ketones"
+     ]
+    },
+    {
+     "text": {
+      "en": "Random plasma glucose is raised: 368 mg/dL.",
+      "simple": "Random plasma glucose is raised: 368 mg/dL.",
+      "hi": "Random plasma glucose is raised: 368 mg/dL.",
+      "hinglish": "Random plasma glucose is raised: 368 mg/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Random plasma glucose"
+     ]
+    },
+    {
+     "text": {
+      "en": "HbA1c is raised: 11.8 %.",
+      "simple": "HbA1c is raised: 11.8 %.",
+      "hi": "HbA1c is raised: 11.8 %.",
+      "hinglish": "HbA1c is raised: 11.8 %.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "items": [
+      "HbA1c"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: losing weight without trying, passing a lot of urine, thirst.",
+      "simple": "You told us about: losing weight without trying, passing a lot of urine, thirst.",
+      "hi": "आपने बताया: losing weight without trying, passing a lot of urine, thirst।",
+      "hinglish": "Aapne bataya: losing weight without trying, passing a lot of urine, thirst.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "losing weight without trying",
+      "passing a lot of urine",
+      "thirst"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "1 of 4 results are in the normal range: Urine ketones. Random plasma glucose is raised: 368 mg/dL (the lab's range is 70-140). HbA1c is raised: 11.8 % (the lab's range is 4.0-5.6). Serum beta-hydroxybutyrate is raised: 1.2 mmol/L (the lab's range is 0-0.6).",
+      "simple": "1 of 4 results are in the normal range: Urine ketones. Random plasma glucose is raised: 368 mg/dL (the lab's range is 70-140). HbA1c is raised: 11.8 % (the lab's range is 4.0-5.6). Serum beta-hydroxybutyrate is raised: 1.2 mmol/L (the lab's range is 0-0.6).",
+      "hi": "1 of 4 results are in the normal range: Urine ketones. Random plasma glucose is raised: 368 mg/dL (the lab's range is 70-140). HbA1c is raised: 11.8 % (the lab's range is 4.0-5.6). Serum beta-hydroxybutyrate is raised: 1.2 mmol/L (the lab's range is 0-0.6).",
+      "hinglish": "1 of 4 results are in the normal range: Urine ketones. Random plasma glucose is raised: 368 mg/dL (the lab's range is 70-140). HbA1c is raised: 11.8 % (the lab's range is 4.0-5.6). Serum beta-hydroxybutyrate is raised: 1.2 mmol/L (the lab's range is 0-0.6).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "title": "What your tests show (2 Apr 2026)",
+     "items": [
+      "Random plasma glucose",
+      "HbA1c",
+      "Serum beta-hydroxybutyrate",
+      "Urine ketones"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Pediatrician.",
+      "simple": "Start with your Pediatrician.",
+      "hi": "Start with your Pediatrician.",
+      "hinglish": "Start with your Pediatrician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about current blood glucose and blood ketones.",
+      "simple": "Ask about current blood glucose and blood ketones.",
+      "hi": "Ask about current blood glucose and blood ketones.",
+      "hinglish": "Ask about current blood glucose and blood ketones.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_current_blood_glucose_and_bloo"
+    },
+    {
+     "text": {
+      "en": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "simple": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "hi": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "hinglish": "Ask about blood electrolytes, bicarbonate, and a blood gas.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_blood_electrolytes_bicarbonate"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: passing a lot of urine.",
+      "simple": "Reported symptom: passing a lot of urine.",
+      "hi": "Reported symptom: passing a lot of urine.",
+      "hinglish": "Reported symptom: passing a lot of urine.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: losing weight without trying.",
+      "simple": "Reported symptom: losing weight without trying.",
+      "hi": "Reported symptom: losing weight without trying.",
+      "hinglish": "Reported symptom: losing weight without trying.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: thirst.",
+      "simple": "Reported symptom: thirst.",
+      "hi": "Reported symptom: thirst.",
+      "hinglish": "Reported symptom: thirst.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-04-02",
+     "date_label": "02 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "passing a lot of urine",
+      "simple": "passing a lot of urine",
+      "hi": "passing a lot of urine",
+      "hinglish": "passing a lot of urine",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "losing weight without trying",
+      "simple": "losing weight without trying",
+      "hi": "losing weight without trying",
+      "hinglish": "losing weight without trying",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "thirst",
+      "simple": "thirst",
+      "hi": "thirst",
+      "hinglish": "thirst",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "passing a lot of urine",
+        "simple": "passing a lot of urine",
+        "hi": "passing a lot of urine",
+        "hinglish": "passing a lot of urine",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "losing weight without trying",
+        "simple": "losing weight without trying",
+        "hi": "losing weight without trying",
+        "hinglish": "losing weight without trying",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "thirst",
+        "simple": "thirst",
+        "hi": "thirst",
+        "hinglish": "thirst",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Random plasma glucose: 368 mg/dL",
+      "simple": "Random plasma glucose: 368 mg/dL",
+      "hi": "Random plasma glucose: 368 mg/dL",
+      "hinglish": "Random plasma glucose: 368 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "70-140",
+     "date": "2026-04-02",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "HbA1c: 11.8 %",
+      "simple": "HbA1c: 11.8 %",
+      "hi": "HbA1c: 11.8 %",
+      "hinglish": "HbA1c: 11.8 %",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.0-5.6",
+     "date": "2026-04-02",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Serum beta-hydroxybutyrate: 1.2 mmol/L",
+      "simple": "Serum beta-hydroxybutyrate: 1.2 mmol/L",
+      "hi": "Serum beta-hydroxybutyrate: 1.2 mmol/L",
+      "hinglish": "Serum beta-hydroxybutyrate: 1.2 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-0.6",
+     "date": "2026-04-02",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Urine ketones: 1",
+      "simple": "Urine ketones: 1",
+      "hi": "Urine ketones: 1",
+      "hinglish": "Urine ketones: 1",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": null,
+     "date": "2026-04-02",
+     "category": "lab"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Pediatrician",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have a current blood glucose and blood ketones?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 27.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have a blood electrolytes, bicarbonate, and a blood gas?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 21.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my losing weight without trying, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "My Random plasma glucose was 368 mg/dL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my passing a lot of urine, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Could my raised Random plasma glucose (368) point to something that needs treatment?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long until my passing a lot of urine settles, and which signs should worry me?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my passing a lot of urine over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my passing a lot of urine, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do to find the cause of my thirst?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; trouble breathing or fast breathing. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; trouble breathing or fast breathing. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; trouble breathing or fast breathing. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; trouble breathing or fast breathing. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-04-02",
+     "takeaway": "3 of 4 results are outside the laboratory's printed range: Random plasma glucose, HbA1c, Serum beta-hydroxybutyrate.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Random plasma glucose 368 mg/dL (above range); HbA1c 11.8 % (above range); Serum beta-hydroxybutyrate 1.2 mmol/L (above range); Urine ketones 1  (in range)",
+     "data": {
+      "date": "2026-04-02",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "Random plasma glucose",
+        "value": 368.0,
+        "unit": "mg/dL",
+        "low": 70.0,
+        "high": 140.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "HbA1c",
+        "value": 11.8,
+        "unit": "%",
+        "low": 4.0,
+        "high": 5.6,
+        "status": "high"
+       },
+       {
+        "id": "obs_03",
+        "name": "Serum beta-hydroxybutyrate",
+        "value": 1.2,
+        "unit": "mmol/L",
+        "low": 0.0,
+        "high": 0.6,
+        "status": "high"
+       },
+       {
+        "id": "obs_04",
+        "name": "Urine ketones",
+        "value": 1.0,
+        "unit": null,
+        "low": null,
+        "high": null,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "1 of 4 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 1 (25.0%); high: 3 (75.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 1,
+        "pct": 25.0,
+        "entity_ids": [
+         "obs_04"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 3,
+        "pct": 75.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_02",
+         "obs_03"
+        ]
+       }
+      ],
+      "total": 4
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-04-02: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "passing a lot of urine"
+     },
+     {
+      "id": "sym_02",
+      "text": "losing weight without trying"
+     },
+     {
+      "id": "sym_03",
+      "text": "thirst"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Random plasma glucose 368 mg/dL (high)"
+     },
+     {
+      "id": "obs_02",
+      "text": "HbA1c 11.8 % (high)"
+     },
+     {
+      "id": "obs_03",
+      "text": "Serum beta-hydroxybutyrate 1.2 mmol/L (high)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed_with_removals",
+    "removed": {
+     "conditions:new_diagnosis": 2
+    },
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Diabetic ketoacidosis (10 Dec)",
+   "default_words": 224,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Geeta Reddy (SYNTHETIC)    Age/Sex: 11 years/F    Sample date: 2026-04-02",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Random plasma glucose  368 H  mg/dL  70-140",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "HbA1c  11.8 H  %  4.0-5.6",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum beta-hydroxybutyrate  1.2 H  mmol/L  0-0.6",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Urine ketones  1+ *  Negative",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "Her parent reports frequent urination, unusual thirst, and weight loss without trying for 3 weeks.",
+       "simple": "Her parent reports frequent urination, unusual thirst, and weight loss without trying for 3 weeks.",
+       "hi": "Her parent reports frequent urination, unusual thirst, and weight loss without trying for 3 weeks.",
+       "hinglish": "Her parent reports frequent urination, unusual thirst, and weight loss without trying for 3 weeks.",
+       "translated": false
+      },
+      "specialist": "Diabetology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks.",
+       "simple": "The family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks.",
+       "hi": "The family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks.",
+       "hinglish": "The family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_78f4d2d5-bc0a-4f4b-8c8d-bf52ba8891b0",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "78f4d2d5-bc0a-4f4b-8c8d-bf52ba8891b0",
+   "generated_at": "2026-12-10T12:57:52Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: passing a lot of urine (for 3 weeks).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "passing a lot of urine"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: losing weight without trying (for 3 weeks).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "losing weight without trying"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: always thirsty (for 3 weeks).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "always thirsty"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_5",
+       "text": "A visit in your records: Sample date (2026-04-02).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The lab report dated 2026-04-02 lists random glucose 368 mg/dL, HbA1c 11.8%, beta-hydroxybutyrate 1.2 mmol/L, and urine ketones 1+. The report marks these as high or above its normal result.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_3",
+        "mx_rec_4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "Her family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks. The record says she is 11 years old.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_endocrinology_endo_fact_symptoms",
+        "cl_pediatrics_peds_f1",
+        "mx_rec_6",
+        "mx_rec_9"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "test_f_33333333_1",
+       "text": "Random plasma glucose: 368 H mg/dL.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "test": "Random plasma glucose",
+        "result": "368 H mg/dL",
+        "date": "2026-04-02 (the sample date written in the same document)",
+        "why": "It shows the blood sugar at the moment the blood was taken.",
+        "quote": "Random plasma glucose                        368 H  mg/dL         70-140",
+        "kind": "lab",
+        "relation": "You describe thirst and passing urine more often. Doctors read it together with the HbA1c to understand blood sugar control.",
+        "value": "368 H mg/dL",
+        "unit": "mg/dL"
+       }
+      },
+      {
+       "id": "test_f_33333333_2",
+       "text": "HbA1c: 11.8 H %.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "test": "HbA1c",
+        "result": "11.8 H %",
+        "date": "2026-04-02 (the sample date written in the same document)",
+        "why": "It shows the average blood sugar over about the last 2 to 3 months.",
+        "quote": "HbA1c                                       11.8 H  %             4.0-5.6",
+        "kind": "lab",
+        "relation": "You describe thirst and passing urine more often. Doctors use it to see how well a diabetes treatment is working.",
+        "value": "11.8 H %",
+        "unit": "%"
+       }
+      },
+      {
+       "id": "tests_not_shown",
+       "text": "2 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_diabetology_d5",
+       "text": "No diagnosis, treatment history, or medicines are documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_diabetology_d5",
+        "syn_5"
+       ],
+       "meta": {
+        "item": "No diagnosis, treatment history, or medicines are documented",
+        "short": "no diagnosis, treatment history, or medicines are documented",
+        "why": "This leaves the current diabetes care plan unclear.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no diagnosis, treatment history, or medicines are documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Diabetology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_diabetology_d6",
+       "text": "No blood tests for salts or acid levels are shown: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_diabetology_d6"
+       ],
+       "meta": {
+        "item": "No blood tests for salts or acid levels are shown",
+        "short": "no blood tests for salts or acid levels are shown",
+        "why": "These results may help the clinician assess her current condition alongside the high sugar and ketone results.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no blood tests for salts or acid levels are shown. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Diabetology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_diabetology_d7",
+       "text": "No home sugar readings or follow-up sugar results are shown: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_diabetology_d7",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "No home sugar readings or follow-up sugar results are shown",
+        "short": "no home sugar readings or follow-up sugar results are shown",
+        "why": "These would show how her sugar results change over time.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no home sugar readings or follow-up sugar results are shown. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Diabetology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "No diagnosis, treatment, medication list, or follow-up plan is documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "No diagnosis, treatment, medication list, or follow-up plan is documented",
+        "short": "no diagnosis, treatment, medication list, or follow-up plan is documented",
+        "why": "The record does not show what care has been arranged for the symptoms and abnormal results.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no diagnosis, treatment, medication list, or follow-up plan is documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_pediatrics_peds_m1",
+       "text": "Height, weight and BMI: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_pediatrics_peds_m1"
+       ],
+       "meta": {
+        "item": "Height, weight and BMI",
+        "short": "height, weight and BMI",
+        "why": "These details help the child’s clinician assess the reported weight loss and her growth.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my height, weight and BMI been checked recently, and what did it show?",
+        "raised_by": "Pediatrics",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The available records do not show her current condition, examination, or hydration status. They also do not show blood salt or acid levels, or whether she has vomiting, belly pain, fast breathing, unusual sleepiness, or trouble drinking.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_endocrinology_endo_concern",
+        "mx_gap_2",
+        "mx_gap_4",
+        "mx_gap_7"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The available records do not show her current condition, examination, or hydration status. They also do not show blood salt or acid levels, or whether she has vomiting, belly pain, fast breathing, unusual sleepiness, or trouble drinking",
+        "short": "the available records do not show her current condition, examination, or hydration status. They also do not show blood salt or acid levels, or whether she has vomiting, belly pain, fast breathing, unusual sleepiness, or trouble drinking",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the available records do not show her current condition, examination, or hydration status. They also do not show blood salt or acid levels, or whether she has vomiting, belly pain, fast breathing, unusual sleepiness, or trouble drinking. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: passing a lot of urine, losing weight without trying and always thirsty.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_test_f_33333333_1",
+       "text": "Random plasma glucose (368 H mg/dL) is a result doctors look at when a person has thirst and passing urine more often. This is general background; the records do not say how it relates to your symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_test_f_33333333_2",
+       "text": "HbA1c (11.8 H %) is a result doctors look at when a person has thirst and passing urine more often. This is general background; the records do not say how it relates to your symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 4 raised a material concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_diabetology_78f4d2d5",
+        "sr_endocrinology_78f4d2d5",
+        "sr_general_medicine_78f4d2d5",
+        "sr_pediatrics_78f4d2d5"
+       ],
+       "meta": {
+        "material_concern": "4",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_diabetology_d8",
+       "text": "The high sugar and ketone results together with thirst, frequent urination, and weight loss raise concern for a significant blood-sugar problem. These records alone cannot show her current condition or establish whether she has a diabetes emergency.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_diabetology_d8"
+       ],
+       "meta": {
+        "by": "Diabetology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_endocrinology_endo_concern",
+       "text": "The symptoms and test results raise concern for very high blood sugar with ketones. These records do not show whether she also has dehydration or acid build-up in the blood.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_endocrinology_endo_concern"
+       ],
+       "meta": {
+        "by": "Endocrinology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "The symptoms and high glucose and ketone results together raise strong concern for a serious blood-sugar problem. They do not by themselves establish the cause or show whether an acute complication is present. A pediatric diabetes specialist perspective may also be important.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_pediatrics_peds_c1",
+       "text": "Interpretation: the symptoms together with the reported high blood sugar and ketones raise an important concern that needs prompt discussion with her child’s clinician. The record alone does not establish a diagnosis.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_pediatrics_peds_c1"
+       ],
+       "meta": {
+        "by": "Pediatrics",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "The family reports frequent urination, weight loss without trying, and constant thirst for 3 weeks.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_glucose",
+       "text": "Random plasma glucose was 368 mg/dL; the report's range is 70–140 mg/dL.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_hba1c",
+       "text": "HbA1c was 11.8%; the report's range is 4.0–5.6%.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_ketones",
+       "text": "Blood beta-hydroxybutyrate was 1.2 mmol/L, above the report's range; urine ketones were 1+.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_3",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_age_date",
+       "text": "The report lists her as 11 years old and gives a sample date of April 2, 2026.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_5",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_interpretation",
+       "text": "The symptoms and high glucose and HbA1c strongly support diabetes, but the results do not show its type.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_33333333_1",
+        "f_33333333_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Very high blood sugar with raised blood and urine ketones in a child needs prompt human assessment, especially if these findings or symptoms are current.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_3",
+        "f_33333333_4",
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 6 specialist findings with its own assessment: 3 agreed, 3 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "3",
+        "partially_agrees": "3",
+        "total": "6"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Clarify that the results raise strong concern for diabetes but do not by themselves establish a diagnosis. Reason: The specialist synthesis explicitly separates concern about a blood-sugar problem from a confirmed diagnosis.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add that the record does not show a current examination, hydration status, or whether she can drink. Reason: These are relevant gaps identified in the verified findings and were not explicit in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that no diagnosis, treatment history, medicines, follow-up plan, or current and earlier height and weight are documented. Reason: These record gaps were not addressed in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that no home sugar readings or follow-up sugar results are shown. Reason: This further explains why the April results cannot establish her current condition.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_3",
+       "text": "The symptoms and test results raise concern about a significant blood-sugar problem. These records do not establish a diagnosis or show whether an acute complication is present.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_i1",
+        "cl_diabetology_d8",
+        "cl_pediatrics_peds_c1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "interpretation",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "The high sugar and ketone results together with thirst, frequent urination, and weight loss raise concern for a significant blood-sugar problem. These records alone cannot show her current condition or establish whether she has a diabetes emergency.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_diabetology_d8"
+       ],
+       "meta": {
+        "why": "Raised by Diabetology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The symptoms and test results raise concern for very high blood sugar with ketones. These records do not show whether she also has dehydration or acid build-up in the blood.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_endocrinology_endo_concern"
+       ],
+       "meta": {
+        "why": "Raised by Endocrinology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The symptoms and high glucose and ketone results together raise strong concern for a serious blood-sugar problem. They do not by themselves establish the cause or show whether an acute complication is present. A pediatric diabetes specialist perspective may also be important.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Interpretation: the symptoms together with the reported high blood sugar and ketones raise an important concern that needs prompt discussion with her child’s clinician. The record alone does not establish a diagnosis.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_pediatrics_peds_c1"
+       ],
+       "meta": {
+        "why": "Raised by Pediatrics.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Not in your records: no diagnosis, treatment history, or medicines are documented.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_diabetology_d5"
+       ],
+       "meta": {
+        "why": "This leaves the current diabetes care plan unclear.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your no blood tests for salts or acid levels are shown are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_diabetology_d6"
+       ],
+       "meta": {
+        "why": "These results may help the clinician assess her current condition alongside the high sugar and ketone results.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Your no home sugar readings or follow-up sugar results are shown are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_diabetology_d7"
+       ],
+       "meta": {
+        "why": "These would show how her sugar results change over time.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Not in your records: no diagnosis, treatment, medication list, or follow-up plan is documented.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "The record does not show what care has been arranged for the symptoms and abnormal results.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_9",
+       "text": "Not in your records: height, weight and BMI.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_pediatrics_peds_m1"
+       ],
+       "meta": {
+        "why": "These details help the child’s clinician assess the reported weight loss and her growth.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_78f4d2d5_2",
+       "text": "My records say that no diagnosis, treatment history, or medicines are documented. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_diabetology_d5"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      },
+      {
+       "id": "q_78f4d2d5_3",
+       "text": "Has my height, weight and BMI been checked recently, and what did it show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_pediatrics_peds_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: passing a lot of urine and losing weight without trying. Recorded symptoms: passing a lot of urine, losing weight without trying and always thirsty.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_78f4d2d5_1",
+       "text": "My records describe passing a lot of urine, losing weight without trying and always thirsty. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The records do not show whether diabetic ketoacidosis or another acute complication is present. What could settle it: Prompt clinical assessment with blood acidity, bicarbonate, and electrolyte results, alongside current glucose and ketone measurements.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "It is unclear whether the April 2, 2026 lab results match the period when the symptoms were reported or her condition now. What could settle it: Confirm when the symptoms occurred and whether she has been assessed since, and obtain current clinical findings and tests.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The records do not establish the type of diabetes. What could settle it: A clinician's assessment and further diabetes testing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "Her current condition and hydration, and whether the reported symptoms and high sugar or ketones are still present, remain unknown. What could settle it: A prompt in-person assessment by a clinician, with current measurements and examination.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The records do not establish whether there is acid build-up or a change in body salts. What could settle it: A clinician can assess her and obtain blood salt, bicarbonate, and blood acidity results.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The timing of the symptoms relative to the April 2, 2026 sample remains unclear. What could settle it: Confirm when the symptoms occurred and whether she has had assessment or sugar tests since the sample.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "6 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_diabetology_d5",
+        "j_miss_diabetology_d6",
+        "j_miss_diabetology_d7",
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_pediatrics_peds_m1",
+        "syn_4"
+       ]
+      },
+      {
+       "id": "j_unc_diabetology_d3",
+       "text": "The Diabetology perspective was unsure: One HbA1c result is recorded. The record does not show whether it is changing over time.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_diabetology_d3"
+       ]
+      },
+      {
+       "id": "j_unc_diabetology_d4",
+       "text": "The Diabetology perspective was unsure: The record does not describe her current condition or whether she has vomiting, unusual or deep breathing, or drowsiness.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_diabetology_d4"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The symptoms are reported as lasting 3 weeks, but the date of that report is not given, so their calendar start date is unclear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The record does not show how she is doing now or whether she has had a clinical assessment since the sample date.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_78f4d2d5-bc0a-4f4b-8c8d-bf52ba8891b0",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The lab report dated 2026-04-02 lists random glucose 368 mg/dL, HbA1c 11.8%, beta-hydroxybutyrate 1.2 mmol/L, and urine ketones 1+. The report marks these as high or above its normal result.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_4"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "Her family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks. The record says she is 11 years old.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_endocrinology_endo_fact_symptoms",
+      "cl_pediatrics_peds_f1",
+      "mx_rec_6",
+      "mx_rec_9"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The symptoms and test results raise concern about a significant blood-sugar problem. These records do not establish a diagnosis or show whether an acute complication is present.",
+     "kind": "interpretation",
+     "group": "interpretation",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_i1",
+      "cl_diabetology_d8",
+      "cl_pediatrics_peds_c1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The available records do not show her current condition, examination, or hydration status. They also do not show blood salt or acid levels, or whether she has vomiting, belly pain, fast breathing, unusual sleepiness, or trouble drinking.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "cl_endocrinology_endo_concern",
+      "mx_gap_2",
+      "mx_gap_4",
+      "mx_gap_7"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "No diagnosis, treatment history, medicines, or follow-up plan are documented. Current and earlier weight and height are also not shown.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_5",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "Not in your records: No home sugar readings or follow-up sugar results are shown.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_78f4d2d5_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe passing a lot of urine, losing weight without trying and always thirsty. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_78f4d2d5_2",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that no diagnosis, treatment history, or medicines are documented. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_diabetology_d5"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_78f4d2d5_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "Has my height, weight and BMI been checked recently, and what did it show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_pediatrics_peds_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "diabetology",
+   "endocrinology",
+   "general_medicine",
+   "pediatrics"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_diabetology_78f4d2d5",
+    "run_id": "78f4d2d5-bc0a-4f4b-8c8d-bf52ba8891b0",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "diabetology",
+    "name": "Diabetology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A diabetes-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record includes symptoms and several important sugar and ketone results, but does not show her current condition, follow-up tests, or care plan."
+    },
+    "findings": [
+     {
+      "id": "d1",
+      "statement": "The lab report lists a sample date of 2026-04-02. It reports random glucose 368 mg/dL, HbA1c 11.8%, blood beta-hydroxybutyrate 1.2 mmol/L, and urine ketones 1+. Each is marked high or above the report's negative result.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "d2",
+      "statement": "Her parent reports frequent urination, unusual thirst, and weight loss without trying for 3 weeks.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "d3",
+      "text": "One HbA1c result is recorded. The record does not show whether it is changing over time.",
+      "impact": "medium",
+      "resolvable_by": "Reviewing prior or later HbA1c results, if available."
+     },
+     {
+      "id": "d4",
+      "text": "The record does not describe her current condition or whether she has vomiting, unusual or deep breathing, or drowsiness.",
+      "impact": "high",
+      "resolvable_by": "A clinician's assessment and current symptom history."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "d5",
+      "item": "No diagnosis, treatment history, or medicines are documented.",
+      "why_it_matters": "This leaves the current diabetes care plan unclear."
+     },
+     {
+      "id": "d6",
+      "item": "No blood tests for salts or acid levels are shown.",
+      "why_it_matters": "These results may help the clinician assess her current condition alongside the high sugar and ketone results."
+     },
+     {
+      "id": "d7",
+      "item": "No home sugar readings or follow-up sugar results are shown.",
+      "why_it_matters": "These would show how her sugar results change over time."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "d8",
+      "statement": "The high sugar and ketone results together with thirst, frequent urination, and weight loss raise concern for a significant blood-sugar problem. These records alone cannot show her current condition or establish whether she has a diabetes emergency.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "d9",
+      "text": "With these sugar and ketone results and her symptoms, does she need urgent assessment today for a diabetes emergency?",
+      "priority": 1,
+      "linked_to": [
+       "d8",
+       "d4",
+       "d6"
+      ]
+     },
+     {
+      "id": "d10",
+      "text": "What diabetes care plan and home sugar checks are planned, and when should her sugar results be checked again?",
+      "priority": 2,
+      "linked_to": [
+       "d5",
+       "d7"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the supplied report and symptom description. It cannot assess her current condition or confirm a diagnosis."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_endocrinology_78f4d2d5",
+    "run_id": "78f4d2d5-bc0a-4f4b-8c8d-bf52ba8891b0",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "endocrinology",
+    "name": "Endocrinology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "A diabetes-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The blood test results and symptoms are clearly recorded. The available information does not show her physical exam, blood salts, or acid level."
+    },
+    "findings": [
+     {
+      "id": "endo_fact_labs",
+      "statement": "The report dated 2026-04-02 shows random blood sugar of 368 mg/dL, HbA1c of 11.8%, beta-hydroxybutyrate of 1.2 mmol/L, and urine ketones of 1+.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "endo_fact_symptoms",
+      "statement": "Her parent reports frequent urination, weight loss without trying, and constant thirst for 3 weeks. She is 11 years old.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "endo_concern",
+      "statement": "The symptoms and test results raise concern for very high blood sugar with ketones. These records do not show whether she also has dehydration or acid build-up in the blood.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [],
+    "missing_info": [
+     {
+      "id": "endo_missing_assessment",
+      "item": "The available record does not show her examination, hydration status, blood salts or blood acid level, or whether she has vomiting, belly pain, fast or deep breathing, or unusual sleepiness.",
+      "why_it_matters": "This information would help her care team judge how urgent the high blood sugar and ketones are."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "endo_q_urgent",
+      "text": "Given these blood sugar and ketone results and her symptoms, what prompt assessment does she need?",
+      "priority": 1,
+      "linked_to": [
+       "endo_concern"
+      ]
+     },
+     {
+      "id": "endo_q_acid",
+      "text": "Has she been checked for dehydration or acid build-up, and are blood salts and acid-level results available?",
+      "priority": 1,
+      "linked_to": [
+       "endo_missing_assessment"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based on the listed lab results and the parent's symptom report. It cannot assess her current condition or determine the cause of the results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_78f4d2d5",
+    "run_id": "78f4d2d5-bc0a-4f4b-8c8d-bf52ba8891b0",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The report gives clear high glucose and ketone results, and the family reports thirst, frequent urination, and weight loss. The record does not show a diagnosis or care plan."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The lab report lists a sample date of 2026-04-02. It shows random glucose 368 mg/dL (lab range 70–140), HbA1c 11.8% (range 4.0–5.6), beta-hydroxybutyrate 1.2 mmol/L (range 0–0.6), and urine ketones 1+ (negative expected).",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_i1",
+      "statement": "The symptoms and high glucose and ketone results together raise strong concern for a serious blood-sugar problem. They do not by themselves establish the cause or show whether an acute complication is present. A pediatric diabetes specialist perspective may also be important.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The symptoms are reported as lasting 3 weeks, but the date of that report is not given, so their calendar start date is unclear.",
+      "impact": "medium",
+      "resolvable_by": "Confirm when the symptoms began and whether they are still present."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The record does not show how she is doing now or whether she has had a clinical assessment since the sample date.",
+      "impact": "high",
+      "resolvable_by": "A clinician can assess her current condition and review what has happened since the sample was taken."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No diagnosis, treatment, medication list, or follow-up plan is documented.",
+      "why_it_matters": "The record does not show what care has been arranged for the symptoms and abnormal results."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Given these glucose and ketone results and her symptoms, does she need urgent same-day assessment by a pediatric diabetes team?",
+      "priority": 1,
+      "linked_to": [
+       "gm_i1",
+       "gm_u2"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What follow-up is planned, and when will her current condition and these results be checked?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m1",
+       "gm_u2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the provided report and family description. It cannot determine the cause of the results or her current condition."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_pediatrics_78f4d2d5",
+    "run_id": "78f4d2d5-bc0a-4f4b-8c8d-bf52ba8891b0",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "pediatrics",
+    "name": "Pediatrics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "The person is a child. (1 matching mention); A child-health finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The child’s symptoms and test results are clear, but the record does not show her current condition, growth measurements, or care plan."
+    },
+    "findings": [
+     {
+      "id": "peds_f1",
+      "statement": "The record says she is 11 years old and has had frequent urination, unusual thirst, and weight loss for 3 weeks.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "peds_f2",
+      "statement": "The blood test report lists a sample date of 2026-04-02. It shows random glucose 368 mg/dL, HbA1c 11.8%, and beta-hydroxybutyrate 1.2 mmol/L, all marked high. Urine ketones are 1+, with negative listed as the normal result.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "peds_u1",
+      "text": "The report shows a sample date, but the timeline leaves the test results undated. It is unclear whether all results are from that date.",
+      "impact": "medium",
+      "resolvable_by": "Confirm the dates of the test results with the clinician."
+     },
+     {
+      "id": "peds_u2",
+      "text": "The report prints reference ranges, but does not say whether they are intended for children.",
+      "impact": "medium",
+      "resolvable_by": "Ask the child’s clinician whether these results were judged using suitable ranges for her age."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "peds_m1",
+      "item": "Current weight and height, and earlier measurements showing her growth over time.",
+      "why_it_matters": "These details help the child’s clinician assess the reported weight loss and her growth."
+     },
+     {
+      "id": "peds_m2",
+      "item": "Whether she has vomiting, fast breathing, unusual sleepiness, or trouble drinking, and what care plan is in place.",
+      "why_it_matters": "The record does not show her current condition or what follow-up has been arranged."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "peds_c1",
+      "statement": "Interpretation: the symptoms together with the reported high blood sugar and ketones raise an important concern that needs prompt discussion with her child’s clinician. The record alone does not establish a diagnosis.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "peds_q1",
+      "text": "Given her symptoms, high glucose, and ketones, what assessment and follow-up does she need now?",
+      "priority": 1,
+      "linked_to": [
+       "peds_c1"
+      ]
+     },
+     {
+      "id": "peds_q2",
+      "text": "Were these results judged using ranges suitable for an 11-year-old, and how will her weight and growth be followed?",
+      "priority": 2,
+      "linked_to": [
+       "peds_u2",
+       "peds_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the records provided. It does not include an examination, current symptoms, growth measurements, or a documented care plan."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "endocrinology",
+     "priority": "optional",
+     "reason": "A diabetes-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "diabetology",
+     "priority": "mandatory",
+     "reason": "A diabetes-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "pediatrics",
+     "priority": "mandatory",
+     "reason": "The person is a child. (1 matching mention); A child-health finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_diabetology_d1",
+    "text": "The lab report lists a sample date of 2026-04-02. It reports random glucose 368 mg/dL, HbA1c 11.8%, blood beta-hydroxybutyrate 1.2 mmol/L, and urine ketones 1+. Each is marked high or above the report's negative result.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_d2",
+    "text": "Her parent reports frequent urination, unusual thirst, and weight loss without trying for 3 weeks.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_d8",
+    "text": "The high sugar and ketone results together with thirst, frequent urination, and weight loss raise concern for a significant blood-sugar problem. These records alone cannot show her current condition or establish whether she has a diabetes emergency.",
+    "kind": "interpretation",
+    "agent": "diabetology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_endo_fact_labs",
+    "text": "The report dated 2026-04-02 shows random blood sugar of 368 mg/dL, HbA1c of 11.8%, beta-hydroxybutyrate of 1.2 mmol/L, and urine ketones of 1+.",
+    "kind": "patient_fact",
+    "agent": "endocrinology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_endo_fact_symptoms",
+    "text": "Her parent reports frequent urination, weight loss without trying, and constant thirst for 3 weeks. She is 11 years old.",
+    "kind": "patient_fact",
+    "agent": "endocrinology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_endocrinology_endo_concern",
+    "text": "The symptoms and test results raise concern for very high blood sugar with ketones. These records do not show whether she also has dehydration or acid build-up in the blood.",
+    "kind": "interpretation",
+    "agent": "endocrinology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The family reports that she has been very thirsty, passing a lot of urine, and losing weight without trying for 3 weeks.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The lab report lists a sample date of 2026-04-02. It shows random glucose 368 mg/dL (lab range 70–140), HbA1c 11.8% (range 4.0–5.6), beta-hydroxybutyrate 1.2 mmol/L (range 0–0.6), and urine ketones 1+ (negative expected).",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "The symptoms and high glucose and ketone results together raise strong concern for a serious blood-sugar problem. They do not by themselves establish the cause or show whether an acute complication is present. A pediatric diabetes specialist perspective may also be important.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_peds_f1",
+    "text": "The record says she is 11 years old and has had frequent urination, unusual thirst, and weight loss for 3 weeks.",
+    "kind": "patient_fact",
+    "agent": "pediatrics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_peds_f2",
+    "text": "The blood test report lists a sample date of 2026-04-02. It shows random glucose 368 mg/dL, HbA1c 11.8%, and beta-hydroxybutyrate 1.2 mmol/L, all marked high. Urine ketones are 1+, with negative listed as the normal result.",
+    "kind": "patient_fact",
+    "agent": "pediatrics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_peds_c1",
+    "text": "Interpretation: the symptoms together with the reported high blood sugar and ketones raise an important concern that needs prompt discussion with her child’s clinician. The record alone does not establish a diagnosis.",
+    "kind": "interpretation",
+    "agent": "pediatrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 11,
+     "sex": "F"
+    },
+    "chief_concern": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks. She is 11 years old. I have uploaded my reports.",
+    "symptoms": [
+     {
+      "text": "passing a lot of urine",
+      "onset": "for 3 weeks",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "losing weight without trying",
+      "onset": "for 3 weeks",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "always thirsty",
+      "onset": "for 3 weeks",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_5"
+     },
+     {
+      "text": "11 years old",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Random plasma glucose",
+       "value": "368 H mg/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "HbA1c",
+       "value": "11.8 H %",
+       "fact_ref": "f_33333333_2",
+       "unit": "%"
+      },
+      {
+       "name": "Serum beta-hydroxybutyrate",
+       "value": "1.2 H mmol/L",
+       "fact_ref": "f_33333333_3",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Urine ketones",
+       "value": "1+ *",
+       "fact_ref": "f_33333333_4"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 4 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Random plasma glucose                        368 H  mg/dL         70-140"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "HbA1c                                       11.8 H  %             4.0-5.6"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum beta-hydroxybutyrate                   1.2 H  mmol/L        0-0.6"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Urine ketones                                 1+ *                Negative"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Geeta Reddy (SYNTHETIC)    Age/Sex: 11 years/F    Sample date: 2026-04-02"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "She is 11 years old."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_5",
+     "date": "2026-04-02",
+     "title": "Sample date",
+     "fact_id": "f_33333333_5"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Random plasma glucose                        368 H  mg/dL         70-140",
+     "category": "lab_result",
+     "label": "Random plasma glucose",
+     "value": "368 H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Random plasma glucose",
+      "value": "368 H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "HbA1c                                       11.8 H  %             4.0-5.6",
+     "category": "lab_result",
+     "label": "HbA1c",
+     "value": "11.8 H",
+     "unit": "%",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "HbA1c",
+      "value": "11.8 H",
+      "unit": "%",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum beta-hydroxybutyrate                   1.2 H  mmol/L        0-0.6",
+     "category": "lab_result",
+     "label": "Serum beta-hydroxybutyrate",
+     "value": "1.2 H",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum beta-hydroxybutyrate",
+      "value": "1.2 H",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Urine ketones                                 1+ *                Negative",
+     "category": "lab_result",
+     "label": "Urine ketones",
+     "value": "1+ *",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Urine ketones",
+      "value": "1+ *",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Geeta Reddy (SYNTHETIC)    Age/Sex: 11 years/F    Sample date: 2026-04-02",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-04-02",
+     "unit": "",
+     "date": {
+      "text": "2026-04-02",
+      "start": "2026-04-02",
+      "end": "2026-04-02",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks.",
+     "category": "symptom",
+     "label": "passing a lot of urine",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 weeks",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 weeks"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks.",
+     "category": "symptom",
+     "label": "losing weight without trying",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 weeks",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 weeks"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My daughter has had passing a lot of urine, losing weight without trying and always thirsty for 3 weeks.",
+     "category": "symptom",
+     "label": "always thirsty",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 weeks",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 weeks"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "She is 11 years old.",
+     "category": "history",
+     "label": "11 years old",
+     "value": "11",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-02",
+       "start": "2026-04-02",
+       "end": "2026-04-02",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Random plasma glucose",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "HbA1c",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Serum beta-hydroxybutyrate",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Urine ketones",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "passing a lot of urine",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 weeks",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "losing weight without trying",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 weeks",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "always thirsty",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 weeks",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "11 years old",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 3 weeks"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 3 weeks"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 3 weeks"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000005-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4199,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 23583,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 121,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6019,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16973,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 40,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3429,
+   "attempts": 1,
+   "tokens_in": 886,
+   "tokens_out": 504,
+   "cost_usd": 0.000341,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4196,
+   "attempts": 1,
+   "tokens_in": 1034,
+   "tokens_out": 629,
+   "cost_usd": 0.000444,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 23579,
+   "attempts": 1,
+   "tokens_in": 5567,
+   "tokens_out": 3941,
+   "cost_usd": 0.002346,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17507,
+   "attempts": 1,
+   "tokens_in": 5125,
+   "tokens_out": 2616,
+   "cost_usd": 0.001686,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M004",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15755,
+   "attempts": 1,
+   "tokens_in": 5057,
+   "tokens_out": 2475,
+   "cost_usd": 0.001607,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M005",
+   "node_id": "specialist.pediatrics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12593,
+   "attempts": 1,
+   "tokens_in": 5036,
+   "tokens_out": 1861,
+   "cost_usd": 0.001297,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M006",
+   "node_id": "specialist.endocrinology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14550,
+   "attempts": 1,
+   "tokens_in": 5037,
+   "tokens_out": 2145,
+   "cost_usd": 0.001439,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M007",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6011,
+   "attempts": 1,
+   "tokens_in": 2401,
+   "tokens_out": 875,
+   "cost_usd": 0.000738,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14358,
+   "attempts": 1,
+   "tokens_in": 5544,
+   "tokens_out": 2075,
+   "cost_usd": 0.001547,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000005-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16772,
+   "attempts": 1,
+   "tokens_in": 5451,
+   "tokens_out": 2515,
+   "cost_usd": 0.001756,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

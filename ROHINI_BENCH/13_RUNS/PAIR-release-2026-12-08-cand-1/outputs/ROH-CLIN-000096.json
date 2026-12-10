@@ -1,0 +1,4543 @@
+{
+ "case_id": "ROH-CLIN-000096",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 118.4,
+ "usage": {
+  "model_calls": 13,
+  "input_tokens": 49764,
+  "output_tokens": 16601,
+  "cost_usd": 0.011704,
+  "retries": 1,
+  "failed_calls": 1
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are heart beating fast, like will faint.",
+      "simple": "Your main problems are heart beating fast, like will faint.",
+      "hi": "आपकी मुख्य परेशानियाँ: दिल तेज़ धड़कना, Like will faint।",
+      "hinglish": "Aapki mukhya pareshaniyan: dil tez dhadakna, like will faint.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Heart beating fast",
+      "simple": "Heart beating fast",
+      "hi": "दिल तेज़ धड़कना",
+      "hinglish": "Dil tez dhadakna",
+      "translated": true
+     },
+     "label": {
+      "en": "Heart beating fast",
+      "simple": "Heart beating fast",
+      "hi": "दिल तेज़ धड़कना",
+      "hinglish": "Dil tez dhadakna"
+     },
+     "group": "chest",
+     "key": "palpitations",
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Like will faint",
+      "simple": "Like will faint",
+      "hi": "Like will faint",
+      "hinglish": "Like will faint",
+      "translated": false
+     },
+     "label": {
+      "en": "Like will faint",
+      "simple": "Like will faint",
+      "hi": "Like will faint",
+      "hinglish": "Like will faint"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Potassium: 6.9 mmol/L",
+      "simple": "Potassium: 6.9 mmol/L",
+      "hi": "Potassium: 6.9 mmol/L",
+      "hinglish": "Potassium: 6.9 mmol/L",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "A dangerous heart rhythm from high potassium (hyperkalaemia) needs to be ruled out urgently",
+      "simple": "A dangerous heart rhythm from high potassium (hyperkalaemia) needs to be ruled out urgently",
+      "hi": "ज़्यादा पोटैशियम से दिल की खतरनाक धड़कन (hyperkalaemia) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A dangerous heart rhythm from high potassium (hyperkalaemia) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A dangerous heart rhythm from high potassium (hyperkalaemia) needs to be ruled out urgently",
+      "simple": "A dangerous heart rhythm from high potassium (hyperkalaemia) needs to be ruled out urgently",
+      "hi": "ज़्यादा पोटैशियम से दिल की खतरनाक धड़कन (hyperkalaemia) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A dangerous heart rhythm from high potassium (hyperkalaemia) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions a high Potassium result (6.9)",
+      "simple": "Because the record mentions a high Potassium result (6.9)",
+      "hi": "Because the record mentions a high Potassium result (6.9)",
+      "hinglish": "Because the record mentions a high Potassium result (6.9)",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want an urgent ECG and a repeat potassium test.",
+      "simple": "A doctor may want an urgent ECG and a repeat potassium test.",
+      "hi": "डॉक्टर शायद तुरंत ईसीजी और पोटैशियम टेस्ट दोबारा करवाना चाहें।",
+      "hinglish": "A doctor may want an urgent ECG and a repeat potassium test.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    },
+    {
+     "text": {
+      "en": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "simple": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "hi": "दिल की खतरनाक धड़कन (cardiac arrhythmia) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "simple": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "hi": "दिल की खतरनाक धड़कन (cardiac arrhythmia) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions faint",
+      "simple": "Because the record mentions faint",
+      "hi": "Because the record mentions faint",
+      "hinglish": "Because the record mentions faint",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want an ECG and heart monitoring.",
+      "simple": "A doctor may want an ECG and heart monitoring.",
+      "hi": "डॉक्टर शायद ईसीजी और दिल की निगरानी करवाना चाहें।",
+      "hinglish": "A doctor may want an ECG and heart monitoring.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": {
+    "normal": [],
+    "attention": []
+   },
+   "next_steps_short": [],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Probable AVNRT",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "1 points to check",
+      "simple": "1 points to check",
+      "hi": "1 बातें जाँचने की हैं",
+      "hinglish": "1 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R12_01",
+      "obs_01",
+      "obs_02"
+     ],
+     "items": [
+      "Two different values"
+     ]
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R12_01",
+      "obs_01",
+      "obs_02",
+      "R10_01"
+     ],
+     "items": [
+      "Two different values",
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "The same test has two different numbers on one day.",
+      "simple": "The same test has two different numbers on one day.",
+      "hi": "एक ही दिन एक ही जाँच के दो अलग नंबर हैं।",
+      "hinglish": "Ek hi din ek hi jaanch ke do alag number hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R12_01",
+      "obs_01",
+      "obs_02"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Potassium is raised: 6.9 mmol/L.",
+      "simple": "Potassium is raised: 6.9 mmol/L.",
+      "hi": "Potassium is raised: 6.9 mmol/L.",
+      "hinglish": "Potassium is raised: 6.9 mmol/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "items": [
+      "Potassium"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: heart racing or fluttering, like will faint.",
+      "simple": "You told us about: heart racing or fluttering, like will faint.",
+      "hi": "आपने बताया: heart racing or fluttering, like will faint।",
+      "hinglish": "Aapne bataya: heart racing or fluttering, like will faint.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "heart racing or fluttering",
+      "like will faint"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "obs_02"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_02",
+      "auth_04"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_03",
+      "auth_05"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "simple": "Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "hi": "Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "hinglish": "Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "title": "What your tests show (19 Oct 2026)",
+     "items": [
+      "Potassium"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Probable AVNRT.",
+      "simple": "Records mention: Probable AVNRT.",
+      "hi": "Records mention: Probable AVNRT.",
+      "hinglish": "Records mention: Probable AVNRT.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Reported symptom: heart racing or fluttering.",
+      "simple": "Reported symptom: heart racing or fluttering.",
+      "hi": "Reported symptom: heart racing or fluttering.",
+      "hinglish": "Reported symptom: heart racing or fluttering.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: like will faint.",
+      "simple": "Reported symptom: like will faint.",
+      "hi": "Reported symptom: like will faint.",
+      "hinglish": "Reported symptom: like will faint.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 1 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R12_01",
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [
+    {
+     "text": {
+      "en": "Potassium appears more than once on 2026-10-19 with different values (4.3 mmol/L; 6.9 mmol/L).",
+      "simple": "Potassium appears twice on 2026-10-19 with different numbers (4.3 mmol/L; 6.9 mmol/L).",
+      "hi": "Potassium 2026-10-19 को एक से ज़्यादा बार अलग-अलग मान (4.3 mmol/L; 6.9 mmol/L) के साथ आया है।",
+      "hinglish": "Potassium 2026-10-19 ko ek se zyada baar alag-alag value (4.3 mmol/L; 6.9 mmol/L) ke saath aaya hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R12_01",
+      "obs_01",
+      "obs_02"
+     ],
+     "badge": null,
+     "severity": "high",
+     "rule": "R12"
+    }
+   ],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-10-19",
+     "date_label": "19 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-10-19",
+     "date_label": "19 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2026-10-19",
+     "date_label": "19 Oct 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Probable AVNRT",
+      "simple": "Probable AVNRT",
+      "hi": "Probable AVNRT",
+      "hinglish": "Probable AVNRT",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "suspected",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "heart racing or fluttering",
+      "simple": "heart racing or fluttering",
+      "hi": "heart racing or fluttering",
+      "hinglish": "heart racing or fluttering",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "like will faint",
+      "simple": "like will faint",
+      "hi": "like will faint",
+      "hinglish": "like will faint",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Probable AVNRT",
+        "simple": "Probable AVNRT",
+        "hi": "Probable AVNRT",
+        "hinglish": "Probable AVNRT",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "suspected",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "heart racing or fluttering",
+        "simple": "heart racing or fluttering",
+        "hi": "heart racing or fluttering",
+        "hinglish": "heart racing or fluttering",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "like will faint",
+        "simple": "like will faint",
+        "hi": "like will faint",
+        "hinglish": "like will faint",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Potassium: 4.3 mmol/L",
+      "simple": "Potassium: 4.3 mmol/L",
+      "hi": "Potassium: 4.3 mmol/L",
+      "hinglish": "Potassium: 4.3 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "3.5-5.1",
+     "date": "2026-10-19",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Potassium: 6.9 mmol/L",
+      "simple": "Potassium: 6.9 mmol/L",
+      "hi": "Potassium: 6.9 mmol/L",
+      "hinglish": "Potassium: 6.9 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "3.5-5.1",
+     "date": "2026-10-19",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "I am 54 years old.: 54 years old",
+      "simple": "I am 54 years old.: 54 years old",
+      "hi": "I am 54 years old.: 54 years old",
+      "hinglish": "I am 54 years old.: 54 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [],
+   "tests_to_discuss": [],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "A specialist in the main condition named in your records",
+      "why": "A second opinion is usually most useful from a clinician who treats that condition every day.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "My Potassium result from 19 Oct 2026 appears with two different values. Should the test be repeated?",
+      "evidence": [
+       "R12_01",
+       "obs_01",
+       "obs_02"
+      ],
+      "trigger": "discrepancy",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "My Potassium was 6.9 mmol/L (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_02"
+      ],
+      "trigger": "result",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my heart racing or fluttering, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my like will faint, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What recovery plan do you advise for my probable avnrt, and what should I avoid?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 11.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my probable avnrt settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my raised Potassium (6.9) point to something that needs treatment?",
+      "evidence": [
+       "obs_02"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which tests would you do to find the cause of my like will faint?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which risks should I watch for with my probable avnrt over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Do you agree with the treatment for my probable avnrt, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "conflict_cards",
+     "title": "Where the records do not agree",
+     "takeaway": "1 point(s) where documents differ. Each is a question for a clinician, not a conclusion.",
+     "series": [
+      {
+       "entity_ids": [
+        "R12_01"
+       ],
+       "label": "Differences"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 1,
+     "alt_text": "Potassium appears more than once on 2026-10-19 with different values (4.3 mmol/L; 6.9 mmol/L)",
+     "data": {
+      "cards": [
+       {
+        "id": "R12_01",
+        "rule_id": "R12",
+        "severity": "high",
+        "text": "Potassium appears more than once on 2026-10-19 with different values (4.3 mmol/L; 6.9 mmol/L)."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "bar_compare",
+     "title": "Potassium: two results on one day",
+     "takeaway": "Potassium has different numbers on 2026-10-19.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02"
+       ],
+       "label": "Potassium"
+      }
+     ],
+     "reference_band": null,
+     "unit": "mmol/L",
+     "priority": 2,
+     "alt_text": "4.3 mmol/L; 6.9 mmol/L",
+     "data": {
+      "bars": [
+       {
+        "id": "obs_01",
+        "label": "blood test report",
+        "value": 4.3,
+        "entity_ids": [
+         "obs_01",
+         "R12_01"
+        ]
+       },
+       {
+        "id": "obs_02",
+        "label": "blood test report",
+        "value": 6.9,
+        "entity_ids": [
+         "obs_02",
+         "R12_01"
+        ]
+       }
+      ],
+      "unit": "mmol/L"
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Probable AVNRT"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-10-19: Date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-10-19: Sample date"
+     },
+     {
+      "id": "evt_03",
+      "text": "2026-10-19: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "heart racing or fluttering"
+     },
+     {
+      "id": "sym_02",
+      "text": "like will faint"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_02",
+      "text": "Potassium 6.9 mmol/L (high)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [
+     {
+      "id": "R12_01",
+      "text": "Potassium appears more than once on 2026-10-19 with different values (4.3 mmol/L; 6.9 mmol/L)."
+     }
+    ],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Heart beating fast and like will faint (10 Dec)",
+   "default_words": 153,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R12_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  4.3  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "rule_R12"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_05": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Probable AVNRT.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Suresh Mehta (SYNTHETIC)   Age/Sex: 54 years/M   Date: 2026-10-19",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Suresh Mehta (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2026-10-19",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Suresh Mehta (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2026-10-19",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  4.3  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  6.9 H  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 54 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "The person reports a racing or fluttering heart and feeling close to fainting for one hour. The date and whether this is still happening are not clear.",
+       "simple": "The person reports a racing or fluttering heart and feeling close to fainting for one hour. The date and whether this is still happening are not clear.",
+       "hi": "The person reports a racing or fluttering heart and feeling close to fainting for one hour. The date and whether this is still happening are not clear.",
+       "hinglish": "The person reports a racing or fluttering heart and feeling close to fainting for one hour. The date and whether this is still happening are not clear.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "The record says you had heart racing and felt like you might faint for 1 hour.",
+       "simple": "The record says you had heart racing and felt like you might faint for 1 hour.",
+       "hi": "The record says you had heart racing and felt like you might faint for 1 hour.",
+       "hinglish": "The record says you had heart racing and felt like you might faint for 1 hour.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_2e1d05cd-aa41-407b-91fc-aec97d88134d",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "2e1d05cd-aa41-407b-91fc-aec97d88134d",
+   "generated_at": "2026-12-10T17:00:57Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: heart racing or fluttering (for 1 hour).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "heart racing or fluttering"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: feeling like you will faint (for 1 hour).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "feeling like I will faint"
+       }
+      },
+      {
+       "id": "fact_f_33333333_3",
+       "text": "Your records mention probable AVNRT as a possibility.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "probable AVNRT"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_2",
+       "text": "Your imaging report states: no visible P waves.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_33333333_4",
+       "text": "A visit in your records: Date (2026-10-19).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_a3c9f92b_2",
+       "text": "A visit in your records: Sample date (2026-10-19).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_a3c9f92b_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_b0bdd9c7_2",
+       "text": "A visit in your records: Sample date (2026-10-19).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_b0bdd9c7_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "conf_cf_1",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_a3c9f92b_1",
+        "ev_f_b0bdd9c7_1"
+       ],
+       "meta": {
+        "priority": "high"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The record says there was heart racing or fluttering and a feeling of near-fainting for about one hour. The date and whether this is still happening are not clear.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_cardiology_card_f1",
+        "mx_rec_8",
+        "mx_rec_9"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The rhythm report describes a regular, narrow-complex fast rhythm at 186 beats per minute, with no visible P waves. It calls AVNRT probable, not confirmed. The full tracing is not available here.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_cardiology_card_f2",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "2 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_a3c9f92b_1",
+        "ev_f_b0bdd9c7_1"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "j_miss_cardiology_card_m1",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m1",
+        "syn_8"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "They could help show the exact rhythm and whether it stopped or changed.",
+        "decision": "How your doctor understands dizziness.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m2",
+       "text": "Kidney function (creatinine or eGFR): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "item": "Kidney function (creatinine or eGFR)",
+        "short": "kidney function",
+        "why": "These details may help explain the conflicting potassium results.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my kidney function been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "The record does not show what care or follow-up happened after the fast heart rhythm, or what medicines the person was taking: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "The record does not show what care or follow-up happened after the fast heart rhythm, or what medicines the person was taking",
+        "short": "the record does not show what care or follow-up happened after the fast heart rhythm, or what medicines the person was taking",
+        "why": "This would help the doctor understand whether the rhythm continued, what was done, and whether medicines could be relevant.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not show what care or follow-up happened after the fast heart rhythm, or what medicines the person was taking. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_radiology_mi1",
+       "text": "Any imaging report related to the heart-racing and near-fainting concern: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_radiology_mi1",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "Any imaging report related to the heart-racing and near-fainting concern",
+        "short": "any imaging report related to the heart-racing and near-fainting concern",
+        "why": "Without an imaging report, this perspective cannot assess imaging findings, comparisons, or report limits.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find any imaging report related to the heart-racing and near-fainting concern in my records. Is it available, and what does it show?",
+        "raised_by": "Radiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_9",
+       "text": "Not in your records: Kidney function and the timing and handling details for both potassium samples are not shown.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: Kidney function and the timing and handling details for both potassium samples are not shown",
+        "short": "not in your records: Kidney function and the timing and handling details for both potassium samples are not shown",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: Kidney function and the timing and handling details for both potassium samples are not shown. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: heart racing or fluttering and feeling like you will faint.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were requested, and 3 were finished. 2 raised a serious concern, 0 raised a point for discussion, 1 needed more information, 0 found nothing to raise, and 1 could not be finished.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_2e1d05cd",
+        "sr_general_medicine_2e1d05cd",
+        "sr_radiology_2e1d05cd"
+       ],
+       "meta": {
+        "material_concern": "2",
+        "needs_information": "1",
+        "unable_to_complete": "1",
+        "asked": "4",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_con2",
+       "text": "Ask a doctor urgently whether a dangerous heart rhythm linked to high potassium needs to be ruled out. One result is 6.9 mmol/L, and another result from the same date is 4.3 mmol/L.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_con2",
+        "persp_general_medicine_gm_cns1"
+       ],
+       "meta": {
+        "by": "Cardiology and General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_f4",
+       "text": "The fast heart rhythm and feeling like you might faint may need urgent medical attention, especially if they are still happening. The record does not show what the heart rhythm is now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_f4"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_con1",
+       "text": "Ask a doctor urgently whether a dangerous fast heart rhythm, including supraventricular tachycardia, needs to be ruled out. The report gives a rate of 186 per minute, and you felt like you might faint.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_con1"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_cns2",
+       "text": "Ask a doctor urgently whether a fast heart rhythm that could affect blood flow (tachyarrhythmia) needs to be ruled out. The record reports a heart rate of 186 per minute and a feeling that you might faint.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_cns2"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_mx_con_cardiology_card_c1",
+       "text": "A review found different potassium results in your records, both dated October 19, 2026: 4.3 mmol/L and 6.9 mmol/L. The 6.9 mmol/L result is marked high. Both results are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_cardiology_card_c1"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "The potassium results dated October 19, 2026, are different: 4.3 mmol/L and 6.9 mmol/L, with the latter marked high",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_mx_con_general_medicine_gm_c1",
+       "text": "A review found different potassium results in your records: one is 4.3 mmol/L and the other is 6.9 mmol/L. Both are dated 2026-10-19. Both results are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "The potassium results differ: one is 4.3 mmol/L and the other is 6.9 mmol/L, both dated 2026-10-19",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "spec_needs",
+       "text": "1 review needed more information before it could make a judgment.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "sr_radiology_2e1d05cd"
+       ],
+       "meta": {
+        "names": "Radiology",
+        "outcome": "needs_information"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews were finished. The other 48 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 9 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "9",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "The record says your heart raced or fluttered and you felt like you might faint for about one hour. The date and whether this is still happening are not clear. The AI summary reviewer's view: My own assessment is not available, so I cannot tell whether it agrees. The record-based summary says the date and whether the symptoms continue are not clear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "The rhythm report describes a regular, fast heart rhythm with narrow beats, at 186 beats per minute, and no visible P waves. It says AVNRT is probable, not confirmed. The full tracing is not available here. The AI summary reviewer's view: My own assessment is not available, so I cannot compare it with this finding. The summary says AVNRT is probable, not confirmed, and the full tracing is not available.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "Two potassium results dated October 19, 2026, do not match: one is 4.3 mmol/L and the other is 6.9 mmol/L, marked high. The information here does not show which result matches the person's potassium level. The AI summary reviewer's view: My own assessment is not available, so I cannot compare it with this. The two potassium results do not match, and the information provided does not show which is correct.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_4",
+       "text": "A review raised whether the fast heart rhythm and feeling like you might faint need urgent attention. The record does not show the heart rhythm after the episode or whether the symptoms are still happening. The AI summary reviewer's view: The independent assessment is not available, so I cannot compare it with this concern. The listed evidence says the heart rhythm afterward and whether the symptoms continue are unknown.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "A review also raised whether the high potassium result needs urgent checking. The two results do not match, and details about kidney function and when or how the samples were taken or handled are not shown. The AI summary reviewer's view: The independent assessment is not available, so I cannot compare it with this concern. The listed evidence says the potassium results do not match and details about kidney function and sample handling are missing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_6",
+       "text": "The record does not show what care or follow-up happened after the fast heart rhythm, or what medicines the person was taking. The AI summary reviewer's view: The independent assessment is not available, so I cannot compare it with this statement. The listed gap in the record is about follow-up after the fast heart rhythm and the medicines being taken.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_7",
+       "text": "No imaging report about the heart racing and feeling like you might faint is available here. The AI summary reviewer's view: My independent assessment was not completed, so I cannot compare it with this claim. The source fact is not provided here to check the claim that the report is missing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_8",
+       "text": "Not in your records: The full ECG tracing and the heart rhythm after the fast episode are not available here. The AI summary reviewer's view: My independent assessment was not completed, so I cannot compare it with this claim. The source fact is not provided here to check which ECG or heart rhythm records were available.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_8"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_9",
+       "text": "Not in your records: Details about kidney function and when and how both potassium samples were taken and handled are not shown. The AI summary reviewer's view: My independent assessment was not completed, so I cannot compare it with this claim. The source fact is not provided here to check what kidney-function or potassium-sample details were recorded.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_9"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Allergy. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "Ask a doctor urgently whether a dangerous heart rhythm linked to high potassium needs to be ruled out, because one result is 6.9 mmol/L and another result from the same date is 4.3 mmol/L.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_con2"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology and General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The fast rhythm and near-faint feeling may need urgent medical assessment, especially if they are still happening. The record does not show what the rhythm is now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_f4"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Ask a doctor urgently whether a dangerous fast heart rhythm, including supraventricular tachycardia, needs to be ruled out, because the report gives a rate of 186 per minute and you felt like you might faint.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_con1"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Ask a doctor urgently whether a fast heart rhythm that could affect blood flow (tachyarrhythmia) needs to be ruled out, because the record reports a heart rate of 186 per minute and a feeling of near-fainting.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_cns2"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "why": "When records disagree, a doctor needs to say which one is right.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "why": "They could help show the exact rhythm and whether it stopped or changed.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: the record does not show what care or follow-up happened after the fast heart rhythm, or what medicines the person was taking.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "This would help the doctor understand whether the rhythm continued, what was done, and whether medicines could be relevant.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_2e1d05cd_1",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Which one is correct for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "differing records"
+       }
+      },
+      {
+       "id": "q_2e1d05cd_2",
+       "text": "For 1 hour, I have had heart racing or fluttering and feeling like I will faint. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: heart racing or fluttering and feeling like I will faint. Background conditions in the records: probable AVNRT. Recorded symptoms: heart racing or fluttering and feeling like I will faint.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_2e1d05cd_3",
+       "text": "My records describe heart racing or fluttering and feeling like I will faint. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_2e1d05cd_4",
+       "text": "Different reviews of my records differ: the potassium results dated October 19, 2026, are different: 4.3 mmol/L and 6.9 mmol/L, with the latter marked high. How would you weigh this for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_mx_con_cardiology_card_c1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "specialist"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "3"
+       }
+      },
+      {
+       "id": "src_a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_a3c9f92b_1",
+        "ev_f_a3c9f92b_2"
+       ],
+       "meta": {
+        "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_b0bdd9c7_1",
+        "ev_f_b0bdd9c7_2"
+       ],
+       "meta": {
+        "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_4",
+       "text": "A review raised whether the fast rhythm and near-faint feeling need urgent assessment. The record does not show the rhythm after the episode or whether symptoms are still happening.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_cardiology_card_f4",
+        "cl_cardiology_card_con1",
+        "cl_general_medicine_gm_cns2",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "A review also raised whether the high potassium result needs urgent checking. The two results conflict, and kidney function and sample timing or handling details are not shown.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_cns1",
+        "cl_cardiology_card_con2",
+        "cl_general_medicine_gm_f3",
+        "cl_cardiology_card_f3",
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "I cannot identify changes to my prior assessment because it was unavailable; agreement or disagreement with the specialist findings remains unknown. What could settle it: Provide the independent assessment so it can be compared with these findings.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The reported heart-racing and near-fainting episode has an unclear date, and it is unclear whether it is still happening. What could settle it: Clarify when the episode occurred and whether the symptoms continue; a clinician can assess current symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The full rhythm tracing is unavailable, so the probable AVNRT interpretation is not confirmed by the material summarized here. What could settle it: A clinician reviewing the full rhythm tracing and relevant clinical details could clarify the rhythm.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The two potassium results dated October 19, 2026, differ, and the supplied information does not show which reflects the person's level. What could settle it: A clinician could check the original laboratory records and decide whether a repeat potassium test is needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "I cannot identify whether any synthesis item changes my assessment because the independent assessment did not complete. What could settle it: Provide the completed independent assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "It is unclear whether the fast rhythm or near-faint feeling continued, and what follow-up occurred. What could settle it: A current symptom update and the care or follow-up record after the episode; seek prompt clinical assessment if symptoms are happening now.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "5 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1",
+        "j_miss_cardiology_card_m2",
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_radiology_mi1",
+        "syn_9"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_u1",
+       "text": "The Cardiology perspective was unsure: It is not clear whether the fast rhythm report was recorded during the same hour as the symptoms, or whether the fast rhythm is still present.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_u1"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_u2",
+       "text": "The Cardiology perspective was unsure: The two potassium results from the same date disagree, so the true potassium level is unclear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_u2"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: It is unclear whether the reported one-hour episode is happening now or happened around the dated heart tracing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The records do not show which of the two potassium results is correct.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "id": "func_f_33333333_3",
+       "text": "A detail in your records is uncertain: worded as suspected or possible, not as established.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Allergy. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_2e1d05cd-aa41-407b-91fc-aec97d88134d",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 3,
+    "escalated": true,
+    "escalation_reason": "Several perspectives disagree."
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record says there was heart racing or fluttering and a feeling of near-fainting for about one hour. The date and whether this is still happening are not clear.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_cardiology_card_f1",
+      "mx_rec_8",
+      "mx_rec_9"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The rhythm report describes a regular, narrow-complex fast rhythm at 186 beats per minute, with no visible P waves. It calls AVNRT probable, not confirmed. The full tracing is not available here.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_cardiology_card_f2",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "Two potassium results dated October 19, 2026, do not match: one is 4.3 mmol/L and the other is 6.9 mmol/L, marked high. The information here does not resolve which result reflects the person's potassium level.",
+     "kind": "patient_fact",
+     "group": "disagreement",
+     "confidence": "moderate",
+     "flag": "disagreement",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_card_f3",
+      "mx_rec_4",
+      "mx_rec_6",
+      "mx_con_cardiology_card_c1",
+      "mx_con_general_medicine_gm_c1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "A review raised whether the fast rhythm and near-faint feeling need urgent assessment. The record does not show the rhythm after the episode or whether symptoms are still happening.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_cardiology_card_f4",
+      "cl_cardiology_card_con1",
+      "cl_general_medicine_gm_cns2",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "A review also raised whether the high potassium result needs urgent checking. The two results conflict, and kidney function and sample timing or handling details are not shown.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_cns1",
+      "cl_cardiology_card_con2",
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_card_f3",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record does not show what care or follow-up happened after the fast rhythm, or what medicines the person was taking.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "No imaging report related to the heart-racing and near-fainting concern is available here.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_4"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_8",
+     "text": "Not in your records: The full ECG tracing and the heart rhythm after the fast episode are not available here.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1"
+     ]
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: Kidney function and the timing and handling details for both potassium samples are not shown.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_2e1d05cd_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "differing records",
+    "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Which one is correct for me?",
+    "trigger": "Your records or lists differ",
+    "linked_item_ids": [
+     "conf_cf_1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_2e1d05cd_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "For 1 hour, I have had heart racing or fluttering and feeling like I will faint. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_2e1d05cd_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe heart racing or fluttering and feeling like I will faint. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_2e1d05cd_4",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "specialist",
+    "text": "Different reviews of my records differ: the potassium results dated October 19, 2026, are different: 4.3 mmol/L and 6.9 mmol/L, with the latter marked high. How would you weigh this for me?",
+    "trigger": "A review of your records raised this",
+    "linked_item_ids": [
+     "j_mx_con_cardiology_card_c1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "general_medicine",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_2e1d05cd",
+    "run_id": "2e1d05cd-aa41-407b-91fc-aec97d88134d",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "A rhythm report and serious symptoms are recorded, but the potassium results conflict and the full rhythm tracing and follow-up rhythm are not available."
+    },
+    "findings": [
+     {
+      "id": "card_f1",
+      "statement": "The record says you had heart racing and felt like you might faint for 1 hour.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f2",
+      "statement": "A rhythm report describes a regular, narrow-complex fast rhythm at 186 beats per minute, with no visible P waves. The report calls AVNRT probable, not confirmed.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f3",
+      "statement": "Two potassium results dated October 19, 2026, do not match: one is 4.3 mmol/L and the other is 6.9 mmol/L, marked high.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_a3c9f92b_1",
+       "f_a3c9f92b_2",
+       "f_b0bdd9c7_1",
+       "f_b0bdd9c7_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f4",
+      "statement": "The fast rhythm and near-faint feeling may need urgent medical assessment, especially if they are still happening. The record does not show what the rhythm is now.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "card_u1",
+      "text": "It is not clear whether the fast rhythm report was recorded during the same hour as the symptoms, or whether the fast rhythm is still present.",
+      "impact": "high",
+      "resolvable_by": "A current symptom and rhythm check, plus the timing of the recorded tracing."
+     },
+     {
+      "id": "card_u2",
+      "text": "The two potassium results from the same date disagree, so the true potassium level is unclear.",
+      "impact": "high",
+      "resolvable_by": "A confirmed repeat blood test and the original sample details."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "card_m1",
+      "item": "The full ECG tracing and the heart rhythm after the fast episode are not available here.",
+      "why_it_matters": "They could help show the exact rhythm and whether it stopped or changed."
+     },
+     {
+      "id": "card_m2",
+      "item": "Kidney function and the timing and handling details for both potassium samples are not shown.",
+      "why_it_matters": "These details may help explain the conflicting potassium results."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "card_c1",
+      "description": "The potassium results dated October 19, 2026, are different: 4.3 mmol/L and 6.9 mmol/L, with the latter marked high.",
+      "between": [
+       "f_a3c9f92b_1",
+       "f_b0bdd9c7_1"
+      ]
+     }
+    ],
+    "considerations": [
+     {
+      "id": "card_con1",
+      "statement": "Ask a doctor urgently whether a dangerous fast heart rhythm, including supraventricular tachycardia, needs to be ruled out, because the report gives a rate of 186 per minute and you felt like you might faint.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_con2",
+      "statement": "Ask a doctor urgently whether a dangerous heart rhythm linked to high potassium needs to be ruled out, because one result is 6.9 mmol/L and another result from the same date is 4.3 mmol/L.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_b0bdd9c7_1",
+       "f_a3c9f92b_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "card_q1",
+      "text": "With the 186-per-minute rhythm and near-faint feeling, do I need urgent assessment for a fast rhythm that is still present?",
+      "priority": 1,
+      "linked_to": [
+       "card_con1",
+       "card_u1"
+      ]
+     },
+     {
+      "id": "card_q2",
+      "text": "Should the potassium be checked again promptly to settle the difference between 4.3 and 6.9?",
+      "priority": 1,
+      "linked_to": [
+       "card_c1",
+       "card_u2"
+      ]
+     },
+     {
+      "id": "card_q3",
+      "text": "What did the rhythm show after the fast episode, and was the AVNRT impression confirmed?",
+      "priority": 2,
+      "linked_to": [
+       "card_m1",
+       "card_f2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This is a review of the available record, not a diagnosis. The full ECG tracing and the rhythm after the episode are not included.",
+     "The potassium results conflict, and the symptom timing cannot be matched with certainty to the dated rhythm report.",
+     "No medicines are listed in the available case information."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor whether a dangerous fast heart rhythm, including supraventricular tachycardia, needs to be ruled out, because the report shows 186 per minute and you felt like you might faint.",
+        "fact_refs": [
+         "f_33333333_2",
+         "f_own_desc_1",
+         "f_own_desc_2"
+        ],
+        "confidence": "high",
+        "would_change": "A current heart-rate and ECG check, and whether the near-faint feeling or fast heartbeat is continuing.",
+        "urgent": true
+       },
+       {
+        "text": "Ask a doctor whether a dangerous heart rhythm linked to high potassium needs to be ruled out, because one potassium result is 6.9 mmol/L and the other dated the same day is 4.3 mmol/L.",
+        "fact_refs": [
+         "f_b0bdd9c7_1",
+         "f_a3c9f92b_1",
+         "f_33333333_2"
+        ],
+        "confidence": "medium",
+        "would_change": "A confirmed repeat potassium result and the ECG at the time of that result.",
+        "urgent": true
+       }
+      ],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether a current ECG is needed, because the report records a fast rhythm and you felt like you might faint.",
+        "fact_refs": [
+         "f_33333333_2",
+         "f_own_desc_1",
+         "f_own_desc_2"
+        ],
+        "confidence": "high",
+        "would_change": "Whether symptoms are still present and what the current heart rhythm shows.",
+        "urgent": false
+       },
+       {
+        "text": "Ask your doctor whether a repeat potassium blood test is needed, because the two results dated the same day are 4.3 and 6.9 mmol/L.",
+        "fact_refs": [
+         "f_a3c9f92b_1",
+         "f_b0bdd9c7_1",
+         "f_a3c9f92b_2",
+         "f_b0bdd9c7_2"
+        ],
+        "confidence": "high",
+        "would_change": "A confirmed repeat result and details about the original samples.",
+        "urgent": false
+       }
+      ],
+      "med_risks": [],
+      "empty_reasons": {
+       "med_risks": "No medicines are listed in the available case information."
+      },
+      "uncertainty": {
+       "confidence": "medium",
+       "would_change": "The most important missing details are the current heart rhythm and a confirmed potassium result."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_2e1d05cd",
+    "run_id": "2e1d05cd-aa41-407b-91fc-aec97d88134d",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record shows a very fast heart rhythm, a near-faint feeling, and two different potassium results. The timing of the symptoms and which potassium result is correct are unclear."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The person reports a racing or fluttering heart and feeling close to fainting for one hour. The date and whether this is still happening are not clear.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The heart tracing dated 2026-10-19 showed a regular, narrow-complex rhythm at 186 beats per minute, with no visible P waves. The report called AVNRT probable, not confirmed.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "Two potassium reports with the same sample date, 2026-10-19, show different results: 4.3 mmol/L and 6.9 mmol/L, with the latter marked high.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_a3c9f92b_1",
+       "f_a3c9f92b_2",
+       "f_b0bdd9c7_1",
+       "f_b0bdd9c7_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "It is unclear whether the reported one-hour episode is happening now or happened around the dated heart tracing.",
+      "impact": "high",
+      "resolvable_by": "The person’s current symptoms and the date of the episode."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The records do not show which of the two potassium results is correct.",
+      "impact": "high",
+      "resolvable_by": "A confirmed potassium result and information about whether either sample had a problem."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "The record does not show what care or follow-up happened after the fast heart rhythm, or what medicines the person was taking.",
+      "why_it_matters": "This would help the doctor understand whether the rhythm continued, what was done, and whether medicines could be relevant."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "gm_c1",
+      "description": "The potassium results differ: one is 4.3 mmol/L and the other is 6.9 mmol/L, both dated 2026-10-19.",
+      "between": [
+       "f_a3c9f92b_1",
+       "f_b0bdd9c7_1"
+      ]
+     }
+    ],
+    "considerations": [
+     {
+      "id": "gm_cns1",
+      "statement": "Ask a doctor urgently whether a dangerous high potassium level (hyperkalemia) needs to be ruled out, because one report shows potassium 6.9 mmol/L, marked high, while another shows 4.3 mmol/L.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_b0bdd9c7_1",
+       "f_a3c9f92b_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_cns2",
+      "statement": "Ask a doctor urgently whether a fast heart rhythm that could affect blood flow (tachyarrhythmia) needs to be ruled out, because the record reports a heart rate of 186 per minute and a feeling of near-fainting.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Are the racing heartbeat and near-faint feeling happening now or returning, and what urgent assessment is needed?",
+      "priority": 1,
+      "linked_to": [
+       "gm_u1",
+       "gm_cns2"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "Does the potassium result need prompt confirmation, given the two different results from the same date?",
+      "priority": 1,
+      "linked_to": [
+       "gm_c1",
+       "gm_cns1"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "Should a heart-rhythm specialist review the fast rhythm, and what follow-up is planned?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f2",
+       "gm_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The symptom date and current symptom status are not clear, so this review cannot tell whether the episode is ongoing.",
+     "The two potassium results conflict, and the record does not show which one was confirmed."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor urgently whether a dangerous high potassium level (hyperkalemia) needs to be ruled out, because one report shows potassium 6.9 mmol/L and another shows 4.3 mmol/L.",
+        "fact_refs": [
+         "f_b0bdd9c7_1",
+         "f_a3c9f92b_1"
+        ],
+        "confidence": "medium",
+        "would_change": "A confirmed potassium result and details about whether the person has symptoms now.",
+        "urgent": true
+       },
+       {
+        "text": "Ask a doctor urgently whether a fast heart rhythm that could affect blood flow (tachyarrhythmia) needs to be ruled out, because the tracing shows 186 beats per minute and the person felt close to fainting.",
+        "fact_refs": [
+         "f_33333333_2",
+         "f_own_desc_2"
+        ],
+        "confidence": "medium",
+        "would_change": "Whether the racing heart or near-faint feeling is happening now or has returned, and a current heart-rhythm check.",
+        "urgent": true
+       }
+      ],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether a repeat potassium blood test is needed, because the same-date reports show 4.3 and 6.9 mmol/L.",
+        "fact_refs": [
+         "f_a3c9f92b_1",
+         "f_b0bdd9c7_1"
+        ],
+        "confidence": "high",
+        "would_change": "A confirmed potassium result and the doctor’s knowledge of any sample problem.",
+        "urgent": false
+       },
+       {
+        "text": "Ask your doctor whether a current ECG or heart-rhythm monitoring is needed, because the record shows a rate of 186 per minute and near-fainting.",
+        "fact_refs": [
+         "f_33333333_2",
+         "f_own_desc_2"
+        ],
+        "confidence": "medium",
+        "would_change": "Whether symptoms are still happening or have returned, and any more recent heart-rhythm results.",
+        "urgent": false
+       }
+      ],
+      "med_risks": [],
+      "empty_reasons": {
+       "med_risks": "No medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "medium",
+       "would_change": "The most important missing information is whether symptoms are happening now, together with a confirmed potassium result."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_2e1d05cd",
+    "run_id": "2e1d05cd-aa41-407b-91fc-aec97d88134d",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (1 matching mention)",
+    "status": "incomplete",
+    "status_note": "No radiology imaging report is included, so I cannot review imaging findings or comparisons. The available report is an ECG report, not an imaging report.",
+    "confidence": {
+     "overall": "high",
+     "reason": "The supplied records identify an ECG finding, but do not include a radiology imaging report."
+    },
+    "findings": [],
+    "uncertainties": [
+     {
+      "id": "u1",
+      "text": "There is no radiology imaging report to assess.",
+      "impact": "low",
+      "resolvable_by": "Providing any imaging report related to this concern."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "mi1",
+      "item": "Any imaging report related to the heart-racing and near-fainting concern.",
+      "why_it_matters": "Without an imaging report, this perspective cannot assess imaging findings, comparisons, or report limits."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective can be assessed from the available information because no radiology imaging report was provided. The ECG report is outside this perspective."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "No radiology findings are available to support a rule-out question from this perspective.",
+       "suggested_tests": "No imaging report or imaging question is provided.",
+       "med_risks": "No medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "high",
+       "would_change": "A radiology imaging report related to this concern."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (1 matching mention)"
+    },
+    {
+     "specialist": "allergy",
+     "priority": "optional",
+     "reason": "An allergy-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_card_f1",
+    "text": "The record says you had heart racing and felt like you might faint for 1 hour.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f2",
+    "text": "A rhythm report describes a regular, narrow-complex fast rhythm at 186 beats per minute, with no visible P waves. The report calls AVNRT probable, not confirmed.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f3",
+    "text": "Two potassium results dated October 19, 2026, do not match: one is 4.3 mmol/L and the other is 6.9 mmol/L, marked high.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_a3c9f92b_1",
+     "f_a3c9f92b_2",
+     "f_b0bdd9c7_1",
+     "f_b0bdd9c7_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f4",
+    "text": "The fast rhythm and near-faint feeling may need urgent medical assessment, especially if they are still happening. The record does not show what the rhythm is now.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_con1",
+    "text": "Ask a doctor urgently whether a dangerous fast heart rhythm, including supraventricular tachycardia, needs to be ruled out, because the report gives a rate of 186 per minute and you felt like you might faint.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_con2",
+    "text": "Ask a doctor urgently whether a dangerous heart rhythm linked to high potassium needs to be ruled out, because one result is 6.9 mmol/L and another result from the same date is 4.3 mmol/L.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_b0bdd9c7_1",
+     "f_a3c9f92b_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The person reports a racing or fluttering heart and feeling close to fainting for one hour. The date and whether this is still happening are not clear.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The heart tracing dated 2026-10-19 showed a regular, narrow-complex rhythm at 186 beats per minute, with no visible P waves. The report called AVNRT probable, not confirmed.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "Two potassium reports with the same sample date, 2026-10-19, show different results: 4.3 mmol/L and 6.9 mmol/L, with the latter marked high.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_a3c9f92b_1",
+     "f_a3c9f92b_2",
+     "f_b0bdd9c7_1",
+     "f_b0bdd9c7_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_cns1",
+    "text": "Ask a doctor urgently whether a dangerous high potassium level (hyperkalemia) needs to be ruled out, because one report shows potassium 6.9 mmol/L, marked high, while another shows 4.3 mmol/L.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_b0bdd9c7_1",
+     "f_a3c9f92b_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_cns2",
+    "text": "Ask a doctor urgently whether a fast heart rhythm that could affect blood flow (tachyarrhythmia) needs to be ruled out, because the record reports a heart rate of 186 per minute and a feeling of near-fainting.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 54,
+     "sex": "M"
+    },
+    "chief_concern": "I have had heart racing or fluttering and feeling like I will faint for 1 hour. I am 54 years old. I have uploaded my reports. No known allergies.",
+    "symptoms": [
+     {
+      "text": "heart racing or fluttering",
+      "onset": "for 1 hour",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "feeling like I will faint",
+      "onset": "for 1 hour",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Probable AVNRT",
+      "status": "suspected",
+      "fact_ref": "f_33333333_3"
+     }
+    ],
+    "history": [
+     {
+      "text": "Date",
+      "fact_ref": "f_33333333_4"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_a3c9f92b_2"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_b0bdd9c7_2"
+     },
+     {
+      "text": "I am 54 years old.",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Potassium",
+       "value": "4.3 mmol/L",
+       "fact_ref": "f_a3c9f92b_1",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Potassium",
+       "value": "6.9 H mmol/L",
+       "fact_ref": "f_b0bdd9c7_1",
+       "unit": "mmol/L"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "no visible P waves",
+       "fact_ref": "f_33333333_2"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 4 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_a3c9f92b_1",
+     "ev_f_a3c9f92b_2",
+     "ev_f_b0bdd9c7_1",
+     "ev_f_b0bdd9c7_2",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Regular narrow-complex tachycardia 186/min, no visible P waves."
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "IMPRESSION: Probable AVNRT."
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Suresh Mehta (SYNTHETIC)   Age/Sex: 54 years/M   Date: 2026-10-19"
+     }
+    },
+    {
+     "id": "ev_f_a3c9f92b_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+      "page": 1,
+      "snippet": "Potassium                                      4.3  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_a3c9f92b_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+      "page": 1,
+      "snippet": "Patient: Suresh Mehta (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2026-10-19"
+     }
+    },
+    {
+     "id": "ev_f_b0bdd9c7_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+      "page": 1,
+      "snippet": "Potassium                                    6.9 H  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_b0bdd9c7_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+      "page": 1,
+      "snippet": "Patient: Suresh Mehta (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2026-10-19"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 54 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_4",
+     "date": "2026-10-19",
+     "title": "Date",
+     "fact_id": "f_33333333_4"
+    },
+    {
+     "id": "tl_f_a3c9f92b_2",
+     "date": "2026-10-19",
+     "title": "Sample date",
+     "fact_id": "f_a3c9f92b_2"
+    },
+    {
+     "id": "tl_f_b0bdd9c7_2",
+     "date": "2026-10-19",
+     "title": "Sample date",
+     "fact_id": "f_b0bdd9c7_2"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Regular narrow-complex tachycardia 186/min, no visible P waves.",
+     "category": "imaging_finding",
+     "label": "no visible P waves",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "no visible P waves"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "IMPRESSION: Probable AVNRT.",
+     "category": "diagnosis",
+     "label": "Probable AVNRT",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "suspected",
+     "uncertainty": [
+      "worded as suspected or possible, not as established"
+     ],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Suresh Mehta (SYNTHETIC)   Age/Sex: 54 years/M   Date: 2026-10-19",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-10-19",
+     "unit": "",
+     "date": {
+      "text": "2026-10-19",
+      "start": "2026-10-19",
+      "end": "2026-10-19",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a3c9f92b_1",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "page": 1,
+     "snippet": "Potassium                                      4.3  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "4.3",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "4.3",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a3c9f92b_2",
+     "doc_id": "a3c9f92b-f9f1-7c8b-a97b-48d783b30389",
+     "page": 1,
+     "snippet": "Patient: Suresh Mehta (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2026-10-19",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-10-19",
+     "unit": "",
+     "date": {
+      "text": "2026-10-19",
+      "start": "2026-10-19",
+      "end": "2026-10-19",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b0bdd9c7_1",
+     "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+     "page": 1,
+     "snippet": "Potassium                                    6.9 H  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "6.9 H",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "6.9 H",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b0bdd9c7_2",
+     "doc_id": "b0bdd9c7-fd8f-17f8-3a38-6478b2e6a483",
+     "page": 1,
+     "snippet": "Patient: Suresh Mehta (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2026-10-19",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-10-19",
+     "unit": "",
+     "date": {
+      "text": "2026-10-19",
+      "start": "2026-10-19",
+      "end": "2026-10-19",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "category": "symptom",
+     "label": "heart racing or fluttering",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 hour",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 hour"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had heart racing or fluttering and feeling like I will faint for 1 hour.",
+     "category": "symptom",
+     "label": "feeling like I will faint",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 hour",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 hour"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 54 years old.",
+     "category": "measurement",
+     "label": "I am 54 years old.",
+     "value": "54",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-19",
+       "start": "2026-10-19",
+       "end": "2026-10-19",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-19",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a3c9f92b_2",
+      "fact_ids": [
+       "f_a3c9f92b_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-19",
+       "start": "2026-10-19",
+       "end": "2026-10-19",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-19",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b0bdd9c7_2",
+      "fact_ids": [
+       "f_b0bdd9c7_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-19",
+       "start": "2026-10-19",
+       "end": "2026-10-19",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-19",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "no visible P waves",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Probable AVNRT",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a3c9f92b_1",
+      "fact_ids": [
+       "f_a3c9f92b_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b0bdd9c7_1",
+      "fact_ids": [
+       "f_b0bdd9c7_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "heart racing or fluttering",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 hour",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "feeling like I will faint",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 hour",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "I am 54 years old.",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [
+    {
+     "id": "cf_1",
+     "kind": "lab",
+     "subject": "potassium",
+     "fact_ids": [
+      "f_a3c9f92b_1",
+      "f_b0bdd9c7_1"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Both are kept; neither has been chosen."
+    }
+   ],
+   "uncertainties": [
+    {
+     "fact_id": "f_33333333_3",
+     "text": "worded as suspected or possible, not as established"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 1 hour"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 1 hour"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000096-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6595,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15017,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 111,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9478,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8915,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 13,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10665,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3211,
+   "attempts": 1,
+   "tokens_in": 978,
+   "tokens_out": 362,
+   "cost_usd": 0.000279,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3531,
+   "attempts": 1,
+   "tokens_in": 979,
+   "tokens_out": 361,
+   "cost_usd": 0.000278,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4236,
+   "attempts": 1,
+   "tokens_in": 950,
+   "tokens_out": 553,
+   "cost_usd": 0.000372,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3376,
+   "attempts": 1,
+   "tokens_in": 887,
+   "tokens_out": 438,
+   "cost_usd": 0.000308,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M004",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22999,
+   "attempts": 1,
+   "tokens_in": 6328,
+   "tokens_out": 3467,
+   "cost_usd": 0.002156,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M005",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22386,
+   "attempts": 1,
+   "tokens_in": 6341,
+   "tokens_out": 3307,
+   "cost_usd": 0.002078,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M006",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8508,
+   "attempts": 1,
+   "tokens_in": 6033,
+   "tokens_out": 1067,
+   "cost_usd": 0.000919,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M007",
+   "node_id": "specialist.allergy",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 13629,
+   "attempts": 2,
+   "tokens_in": 12154,
+   "tokens_out": 1703,
+   "cost_usd": 0.001304,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9471,
+   "attempts": 1,
+   "tokens_in": 2175,
+   "tokens_out": 1213,
+   "cost_usd": 0.000878,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5749,
+   "attempts": 1,
+   "tokens_in": 3863,
+   "tokens_out": 775,
+   "cost_usd": 0.000687,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6458,
+   "attempts": 1,
+   "tokens_in": 3765,
+   "tokens_out": 848,
+   "cost_usd": 0.000711,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8911,
+   "attempts": 1,
+   "tokens_in": 3936,
+   "tokens_out": 1026,
+   "cost_usd": 0.000822,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000096-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10339,
+   "attempts": 1,
+   "tokens_in": 1375,
+   "tokens_out": 1481,
+   "cost_usd": 0.000912,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
@@ -37,6 +39,7 @@ const data: Record<string, unknown> = {
     red_flags: [],
     case_types: [],
     specialist_packs: [],
+    must_not_miss: [],
   },
   "admin-sample-queue": [{ run_id: "r1", created_at: "2026-10-12", title: "Fever and cough", in_short: ["Your prescription has 5 medicines."] }],
 };
@@ -86,5 +89,14 @@ describe("the clinical review page", () => {
   });
   it("offers the sample reports for rating with the three ratings", () => {
     for (const s of ["Fever and cough", "Your prescription has 5 medicines.", "Correct", "Minor error", "Major error"]) expect(t).toContain(s);
+  });
+  it("has a Must-not-miss tab, and every tab is a registry name the migration allows", () => {
+    expect(t).toContain("Must-not-miss");
+    const sql = readFileSync(resolve(process.cwd(), "../supabase/migrations/20261207000001_must_not_miss_reviews.sql"), "utf8");
+    const allowed = new Set([...(sql.match(/check \(registry in \(([^)]*)\)\)/)?.[1] ?? "").matchAll(/'(\w+)'/g)].map((m) => m[1]));
+    const tabIds = [...html.matchAll(/role="tab"/g)].length;
+    expect(allowed.has("must_not_miss")).toBe(true);
+    expect(tabIds).toBe(6);
+    for (const id of ["medicines", "lab_ranges", "red_flags", "case_types", "specialist_packs", "must_not_miss"]) expect(allowed.has(id)).toBe(true);
   });
 });

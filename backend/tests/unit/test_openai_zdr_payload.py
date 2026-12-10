@@ -14,8 +14,17 @@ from app.ai.types import ChatMessage, ImagePart, ModelRequest
 KEY = SecretStr("sk-test-" + "x" * 32)
 SCHEMA = {"type": "object", "properties": {"a": {"type": "string"}}, "required": ["a"]}
 
-RESPONSES_ALLOWED = {"model", "input", "max_output_tokens", "store", "reasoning", "text"}
-CHAT_ALLOWED = {"model", "messages", "max_completion_tokens", "store", "reasoning_effort", "response_format"}
+RESPONSES_ALLOWED = {"model", "input", "max_output_tokens", "store", "reasoning", "text", "temperature"}
+CHAT_ALLOWED = {
+    "model",
+    "messages",
+    "max_completion_tokens",
+    "store",
+    "reasoning_effort",
+    "response_format",
+    "temperature",
+    "seed",
+}
 FORBIDDEN = {
     "previous_response_id",
     "conversation",

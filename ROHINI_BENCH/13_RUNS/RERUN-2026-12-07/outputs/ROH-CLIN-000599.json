@@ -1,0 +1,6259 @@
+{
+ "case_id": "ROH-CLIN-000599",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 143.6,
+ "usage": {
+  "model_calls": 16,
+  "input_tokens": 60199,
+  "output_tokens": 29239,
+  "cost_usd": 0.020213,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    },
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "long_term",
+     "infection"
+    ],
+    "matters_most": [
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up",
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date"
+    ],
+    "question_focus": [
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets",
+     "warning_signs",
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended"
+    ],
+    "charts": [
+     "trend_lines",
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, chest pain, trouble breathing, for 1 day.",
+      "simple": "Your main problems are fever, chest pain, trouble breathing, for 1 day.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, सीने में दर्द, साँस लेने में तकलीफ़, 1 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, seene mein dard, saans lene mein takleef, 1 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_04",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "4 of your 4 results need attention: Haemoglobin, Total leucocyte count, LDH and 1 more.",
+      "simple": "4 of your 4 results need attention: Haemoglobin, Total leucocyte count, LDH and 1 more.",
+      "hi": "आपके 4 में से 4 नतीजों पर ध्यान चाहिए: Haemoglobin, Total leucocyte count, LDH and 1 more।",
+      "hinglish": "Aapke 4 mein se 4 nateejon par dhyan chahiye: Haemoglobin, Total leucocyte count, LDH and 1 more.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "सबसे पहले अपने Emergency medicine doctor से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency medicine doctor se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_04",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Chest pain, for 1 day",
+      "simple": "Chest pain, for 1 day",
+      "hi": "सीने में दर्द, 1 दिन से",
+      "hinglish": "Seene mein dard, 1 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "सीने में दर्द",
+      "hinglish": "Seene mein dard"
+     },
+     "group": "chest",
+     "key": "chest_pain",
+     "days": 1,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Trouble breathing, for 1 day",
+      "simple": "Trouble breathing, for 1 day",
+      "hi": "साँस लेने में तकलीफ़, 1 दिन से",
+      "hinglish": "Saans lene mein takleef, 1 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": 1,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Fever, for 1 day",
+      "simple": "Fever, for 1 day",
+      "hi": "बुखार, 1 दिन से",
+      "hinglish": "Bukhar, 1 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": 1,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Deep bone pain, for 1 day",
+      "simple": "Deep bone pain, for 1 day",
+      "hi": "Deep bone pain, 1 दिन से",
+      "hinglish": "Deep bone pain, 1 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Deep bone pain",
+      "simple": "Deep bone pain",
+      "hi": "Deep bone pain",
+      "hinglish": "Deep bone pain"
+     },
+     "group": "bones_joints",
+     "key": null,
+     "days": 1,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Deep bone pain",
+      "simple": "Deep bone pain",
+      "hi": "Deep bone pain",
+      "hinglish": "Deep bone pain",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Sharp chest pain when breathe",
+      "simple": "Sharp chest pain when breathe",
+      "hi": "Sharp chest pain when breathe",
+      "hinglish": "Sharp chest pain when breathe",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "Fever",
+      "hinglish": "Fever",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Short of breath",
+      "simple": "Short of breath",
+      "hi": "Short of breath",
+      "hinglish": "Short of breath",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Haemoglobin: 64 g/dL",
+      "simple": "Haemoglobin: 64 g/dL",
+      "hi": "Haemoglobin: 64 g/dL",
+      "hinglish": "Haemoglobin: 64 g/dL",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "An acute sickle-cell-related chest problem",
+      "simple": "An acute sickle-cell-related chest problem",
+      "hi": "An acute sickle-cell-related chest problem",
+      "hinglish": "An acute sickle-cell-related chest problem",
+      "translated": false
+     },
+     "short": {
+      "en": "An acute sickle-cell-related chest problem",
+      "simple": "An acute sickle-cell-related chest problem",
+      "hi": "An acute sickle-cell-related chest problem",
+      "hinglish": "An acute sickle-cell-related chest problem",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the report says acute chest syndrome is likely, with fever.",
+      "simple": "Because the report says acute chest syndrome is likely, with fever.",
+      "hi": "Because the report says acute chest syndrome is likely, with fever.",
+      "hinglish": "Because the report says acute chest syndrome is likely, with fever.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician checks symptoms, oxygen level and the chest findings.",
+      "simple": "A clinician checks symptoms, oxygen level and the chest findings.",
+      "hi": "A clinician checks symptoms, oxygen level and the chest findings.",
+      "hinglish": "A clinician checks symptoms, oxygen level and the chest findings.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "A chest infection",
+      "simple": "A chest infection",
+      "hi": "A chest infection",
+      "hinglish": "A chest infection",
+      "translated": false
+     },
+     "short": {
+      "en": "A chest infection",
+      "simple": "A chest infection",
+      "hi": "A chest infection",
+      "hinglish": "A chest infection",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever, raised white blood cells and a new lung infiltrate could fit.",
+      "simple": "Because fever, raised white blood cells and a new lung infiltrate could fit.",
+      "hi": "Because fever, raised white blood cells and a new lung infiltrate could fit.",
+      "hinglish": "Because fever, raised white blood cells and a new lung infiltrate could fit.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Clinical assessment and the reported chest findings help assess this.",
+      "simple": "Clinical assessment and the reported chest findings help assess this.",
+      "hi": "Clinical assessment and the reported chest findings help assess this.",
+      "hinglish": "Clinical assessment and the reported chest findings help assess this.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Haemoglobin: Far outside the range (64 g/dL). Carries oxygen around your body, like delivery vans.",
+       "simple": "Haemoglobin: Far outside the range (64 g/dL). Carries oxygen around your body, like delivery vans.",
+       "hi": "Haemoglobin: सीमा से बहुत दूर (64 g/dL). पूरे शरीर में ऑक्सीजन पहुँचाता है, डिलीवरी वैन की तरह।",
+       "hinglish": "Haemoglobin: Seema se bahut door (64 g/dL). Poore sharir mein oxygen pahunchata hai, delivery van ki tarah.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Total leucocyte count: High (18.2 x10^3/uL). Your body's soldiers that fight germs.",
+       "simple": "Total leucocyte count: High (18.2 x10^3/uL). Your body's soldiers that fight germs.",
+       "hi": "Total leucocyte count: ज़्यादा (18.2 x10^3/uL). आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+       "hinglish": "Total leucocyte count: Zyada (18.2 x10^3/uL). Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "LDH: High (640 U/L). The lab's range is 140-280.",
+       "simple": "LDH: High (640 U/L). The lab's range is 140-280.",
+       "hi": "LDH: ज़्यादा (640 U/L). लैब की सीमा 140-280 है।",
+       "hinglish": "LDH: Zyada (640 U/L). Lab ki seema 140-280 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Sickling test: Positive (found) (Positive).",
+       "simple": "Sickling test: Positive (found) (Positive).",
+       "hi": "Sickling test: पॉज़िटिव (मिला) (Positive).",
+       "hinglish": "Sickling test: Positive (mila) (Positive).",
+       "translated": true
+      },
+      "evidence": [
+       "obs_05"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": null,
+    "other_reports": [
+     {
+      "text": {
+       "en": "X-ray (15 May): New left lower zone infiltrate.",
+       "simple": "X-ray (15 May): New left lower zone infiltrate.",
+       "hi": "X-ray (15 May): New left lower zone infiltrate.",
+       "hinglish": "X-ray (15 May): New left lower zone infiltrate.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "2 of 2 results need attention: Haemoglobin, Total leucocyte count.",
+      "simple": "2 of 2 results need attention: Haemoglobin, Total leucocyte count.",
+      "hi": "2 में से 2 नतीजों पर ध्यान चाहिए: Haemoglobin, Total leucocyte count।",
+      "hinglish": "2 mein se 2 nateejon par dhyan chahiye: Haemoglobin, Total leucocyte count.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Haemoglobin",
+       "value": "64 g/dL",
+       "range": "13.0-17.0",
+       "date": "2026-05-15",
+       "status": "critical",
+       "status_word": {
+        "en": "Far outside the range",
+        "simple": "Far outside the range",
+        "hi": "सीमा से बहुत दूर",
+        "hinglish": "Seema se bahut door",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Carries oxygen around your body, like delivery vans.",
+        "simple": "Carries oxygen around your body, like delivery vans.",
+        "hi": "पूरे शरीर में ऑक्सीजन पहुँचाता है, डिलीवरी वैन की तरह।",
+        "hinglish": "Poore sharir mein oxygen pahunchata hai, delivery van ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (64 g/dL) is far above the lab range (13.0-17.0). Please contact your doctor soon.",
+        "simple": "Your result (64 g/dL) is far above the lab range (13.0-17.0). Please contact your doctor soon.",
+        "hi": "आपका नतीजा (64 g/dL) सीमा से बहुत ऊपर है। कृपया जल्द डॉक्टर से संपर्क करें।",
+        "hinglish": "Aapka nateeja (64 g/dL) seema se bahut upar hai. Kripya jaldi doctor se sampark karein.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "18.2 x10^3/uL",
+       "range": "4.0-11.0",
+       "date": "2026-05-15",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Your body's soldiers that fight germs.",
+        "simple": "Your body's soldiers that fight germs.",
+        "hi": "आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+        "hinglish": "Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (18.2 x10^3/uL) is above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "simple": "Your result (18.2 x10^3/uL) is above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "hi": "आपका नतीजा (18.2 x10^3/uL) लैब की सीमा (4.0-11.0) से ऊपर है। कीटाणुओं से लड़ने वाली कोशिकाएँ ज़्यादा हैं, अक्सर संक्रमण से लड़ते समय।",
+        "hinglish": "Aapka nateeja (18.2 x10^3/uL) lab ki seema (4.0-11.0) se upar hai. Keetanuon se ladne wali cells zyada hain, aksar infection se ladte samay.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "2 of 2 results need attention: LDH, Sickling test.",
+      "simple": "2 of 2 results need attention: LDH, Sickling test.",
+      "hi": "2 में से 2 नतीजों पर ध्यान चाहिए: LDH, Sickling test।",
+      "hinglish": "2 mein se 2 nateejon par dhyan chahiye: LDH, Sickling test.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "LDH",
+       "value": "640 U/L",
+       "range": "140-280",
+       "date": "2026-05-15",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (640 U/L) is above the lab's range (140-280).",
+        "simple": "Your result (640 U/L) is above the lab's range (140-280).",
+        "hi": "आपका नतीजा (640 U/L) लैब की सीमा (140-280) से ऊपर है।",
+        "hinglish": "Aapka nateeja (640 U/L) lab ki seema (140-280) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      },
+      {
+       "name": "Sickling test",
+       "value": "Positive",
+       "range": null,
+       "date": "2026-05-15",
+       "status": "positive",
+       "status_word": {
+        "en": "Positive (found)",
+        "simple": "Positive (found)",
+        "hi": "पॉज़िटिव (मिला)",
+        "hinglish": "Positive (mila)",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "This test found a sign of what it looks for.",
+        "simple": "This test found a sign of what it looks for.",
+        "hi": "इस जाँच में वह निशान मिला जिसे यह ढूँढती है।",
+        "hinglish": "Is jaanch mein woh nishaan mila jise yeh dhundhti hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": [
+     "Haemoglobin",
+     "Total leucocyte count",
+     "LDH",
+     "Sickling test"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "Start with your Emergency medicine doctor.",
+      "hinglish": "Start with your Emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about oxygen saturation measurement.",
+      "simple": "Ask about oxygen saturation measurement.",
+      "hi": "Ask about oxygen saturation measurement.",
+      "hinglish": "Ask about oxygen saturation measurement.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_oxygen_saturation_measurement"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "simple": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "hi": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "hinglish": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_repeat_or_verify_the_blood_cou"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Acute chest syndrome likely.",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "3 points to check",
+      "simple": "3 points to check",
+      "hi": "3 बातें जाँचने की हैं",
+      "hinglish": "3 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R09_01",
+      "obs_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "A value to repeat"
+     ]
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "5",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R09_01",
+      "obs_01",
+      "R10_01",
+      "R10_02",
+      "sym_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "A value to repeat",
+      "Follow-up",
+      "Warning signs",
+      "Oxygen saturation measurement",
+      "Repeat or verify the blood count, including haemoglobin"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 0 of 4 are in the normal range.",
+      "simple": "Blood values: 0 of 4 are in the normal range.",
+      "hi": "खून की जाँच: 4 में से 0 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 4 mein se 0 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "One number looks impossible and may be a typing mistake.",
+      "simple": "One number looks impossible and may be a typing mistake.",
+      "hi": "एक संख्या असंभव लगती है, शायद टाइपिंग की ग़लती है।",
+      "hinglish": "Ek number asambhav lagta hai, shayad typing ki galti hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R09_01",
+      "obs_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Haemoglobin is raised: 64 g/dL.",
+      "simple": "Haemoglobin is raised: 64 g/dL.",
+      "hi": "Haemoglobin is raised: 64 g/dL.",
+      "hinglish": "Haemoglobin is raised: 64 g/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Haemoglobin"
+     ]
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count is raised: 18.2 x10^3/uL.",
+      "simple": "Total leucocyte count is raised: 18.2 x10^3/uL.",
+      "hi": "Total leucocyte count is raised: 18.2 x10^3/uL.",
+      "hinglish": "Total leucocyte count is raised: 18.2 x10^3/uL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "items": [
+      "Total leucocyte count"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: sharp chest pain when breathe in, short of breath, deep bone pain, fever.",
+      "simple": "You told us about: sharp chest pain when breathe in, short of breath, deep bone pain, fever.",
+      "hi": "आपने बताया: sharp chest pain when breathe in, short of breath, deep bone pain, fever।",
+      "hinglish": "Aapne bataya: sharp chest pain when breathe in, short of breath, deep bone pain, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "sharp chest pain when breathe in",
+      "short of breath",
+      "deep bone pain",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02",
+     "sym_03",
+     "sym_04",
+     "obs_01"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "Haemoglobin is low: 64 g/dL (the lab's range is 13.0-17.0). Total leucocyte count is raised: 18.2 x10^3/uL (the lab's range is 4.0-11.0). LDH is raised: 640 U/L (the lab's range is 140-280). Sickling test is raised: Positive. Reticu1ocyte count: 12 %.",
+      "simple": "Haemoglobin is low: 64 g/dL (the lab's range is 13.0-17.0). Total leucocyte count is raised: 18.2 x10^3/uL (the lab's range is 4.0-11.0). LDH is raised: 640 U/L (the lab's range is 140-280). Sickling test is raised: Positive. Reticu1ocyte count: 12 %.",
+      "hi": "Haemoglobin is low: 64 g/dL (the lab's range is 13.0-17.0). Total leucocyte count is raised: 18.2 x10^3/uL (the lab's range is 4.0-11.0). LDH is raised: 640 U/L (the lab's range is 140-280). Sickling test is raised: Positive. Reticu1ocyte count: 12 %.",
+      "hinglish": "Haemoglobin is low: 64 g/dL (the lab's range is 13.0-17.0). Total leucocyte count is raised: 18.2 x10^3/uL (the lab's range is 4.0-11.0). LDH is raised: 640 U/L (the lab's range is 140-280). Sickling test is raised: Positive. Reticu1ocyte count: 12 %.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "title": "What your tests show (15 May 2026)",
+     "items": [
+      "Haemoglobin",
+      "Reticu1ocyte count",
+      "Total leucocyte count",
+      "LDH",
+      "Sickling test"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "Your X-ray report (15 May 2026): FINDINGS: New left lower zone infiltrate.",
+      "simple": "Your X-ray report (15 May 2026): FINDINGS: New left lower zone infiltrate.",
+      "hi": "Your X-ray report (15 May 2026): FINDINGS: New left lower zone infiltrate.",
+      "hinglish": "Your X-ray report (15 May 2026): FINDINGS: New left lower zone infiltrate.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "X-ray report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "simple": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hi": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "Start with your Emergency medicine doctor.",
+      "hinglish": "Start with your Emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about oxygen saturation measurement.",
+      "simple": "Ask about oxygen saturation measurement.",
+      "hi": "Ask about oxygen saturation measurement.",
+      "hinglish": "Ask about oxygen saturation measurement.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_oxygen_saturation_measurement"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "simple": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "hi": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "hinglish": "Ask about repeat or verify the blood count, including haemoglobin.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_repeat_or_verify_the_blood_cou"
+    },
+    {
+     "text": {
+      "en": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "simple": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hi": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hinglish": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Acute chest syndrome likely..",
+      "simple": "Records mention: Acute chest syndrome likely..",
+      "hi": "Records mention: Acute chest syndrome likely..",
+      "hinglish": "Records mention: Acute chest syndrome likely..",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Records mention: sickle cell disease.",
+      "simple": "Records mention: sickle cell disease.",
+      "hi": "Records mention: sickle cell disease.",
+      "hinglish": "Records mention: sickle cell disease.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: deep bone pain.",
+      "simple": "Reported symptom: deep bone pain.",
+      "hi": "Reported symptom: deep bone pain.",
+      "hinglish": "Reported symptom: deep bone pain.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: sharp chest pain when breathe in.",
+      "simple": "Reported symptom: sharp chest pain when breathe in.",
+      "hi": "Reported symptom: sharp chest pain when breathe in.",
+      "hinglish": "Reported symptom: sharp chest pain when breathe in.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: short of breath.",
+      "simple": "Reported symptom: short of breath.",
+      "hi": "Reported symptom: short of breath.",
+      "hinglish": "Reported symptom: short of breath.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R09_01",
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [
+    {
+     "text": {
+      "en": "Haemoglobin is printed as 64 g/dL: a value outside what a person can have. It may be a typing or unit error in the document; it has not been changed.",
+      "simple": "Haemoglobin is printed as 64 g/dL. a value outside what a person can have. It may be a typing or unit mistake in the document. We did not change it.",
+      "hi": "Haemoglobin 64 g/dL छपा है: a value outside what a person can have। यह दस्तावेज़ में टाइपिंग या इकाई की ग़लती हो सकती है; इसे बदला नहीं गया है।",
+      "hinglish": "Haemoglobin 64 g/dL chhapa hai: a value outside what a person can have. Yeh document mein typing ya unit ki galti ho sakti hai; ise badla nahin gaya hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R09_01",
+      "obs_01"
+     ],
+     "badge": null,
+     "severity": "high",
+     "rule": "R09"
+    }
+   ],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date: 2026-05-15",
+      "simple": "Sample date: 2026-05-15",
+      "hi": "Sample date: 2026-05-15",
+      "hinglish": "Sample date: 2026-05-15",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-05-15",
+     "date_label": "15 May 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-05-15",
+     "date_label": "15 May 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Acute chest syndrome likely.",
+      "simple": "Acute chest syndrome likely.",
+      "hi": "Acute chest syndrome likely.",
+      "hinglish": "Acute chest syndrome likely.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "suspected",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "sickle cell disease",
+      "simple": "sickle cell disease",
+      "hi": "sickle cell disease",
+      "hinglish": "sickle cell disease",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "deep bone pain",
+      "simple": "deep bone pain",
+      "hi": "deep bone pain",
+      "hinglish": "deep bone pain",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "sharp chest pain when breathe in",
+      "simple": "sharp chest pain when breathe in",
+      "hi": "sharp chest pain when breathe in",
+      "hinglish": "sharp chest pain when breathe in",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "short of breath",
+      "simple": "short of breath",
+      "hi": "short of breath",
+      "hinglish": "short of breath",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Acute chest syndrome likely.",
+        "simple": "Acute chest syndrome likely.",
+        "hi": "Acute chest syndrome likely.",
+        "hinglish": "Acute chest syndrome likely.",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "suspected",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "sickle cell disease",
+        "simple": "sickle cell disease",
+        "hi": "sickle cell disease",
+        "hinglish": "sickle cell disease",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "deep bone pain",
+        "simple": "deep bone pain",
+        "hi": "deep bone pain",
+        "hinglish": "deep bone pain",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "sharp chest pain when breathe in",
+        "simple": "sharp chest pain when breathe in",
+        "hi": "sharp chest pain when breathe in",
+        "hinglish": "sharp chest pain when breathe in",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "short of breath",
+        "simple": "short of breath",
+        "hi": "short of breath",
+        "hinglish": "short of breath",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: New left lower zone infiltrate",
+      "simple": "FINDINGS: New left lower zone infiltrate",
+      "hi": "FINDINGS: New left lower zone infiltrate",
+      "hinglish": "FINDINGS: New left lower zone infiltrate",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "X-ray",
+     "date": "2026-05-15"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "Haemoglobin: 64 g/dL",
+      "simple": "Haemoglobin: 64 g/dL",
+      "hi": "Haemoglobin: 64 g/dL",
+      "hinglish": "Haemoglobin: 64 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "13.0-17.0",
+     "date": "2026-05-15",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Reticu1ocyte count: 12 %",
+      "simple": "Reticu1ocyte count: 12 %",
+      "hi": "Reticu1ocyte count: 12 %",
+      "hinglish": "Reticu1ocyte count: 12 %",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-05-15",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count: 18.2 x10^3/uL",
+      "simple": "Total leucocyte count: 18.2 x10^3/uL",
+      "hi": "Total leucocyte count: 18.2 x10^3/uL",
+      "hinglish": "Total leucocyte count: 18.2 x10^3/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.0-11.0",
+     "date": "2026-05-15",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "LDH: 640 U/L",
+      "simple": "LDH: 640 U/L",
+      "hi": "LDH: 640 U/L",
+      "hinglish": "LDH: 640 U/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "140-280",
+     "date": "2026-05-15",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Sickling test: Positive",
+      "simple": "Sickling test: Positive",
+      "hi": "Sickling test: Positive",
+      "hinglish": "Sickling test: Positive",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": null,
+     "date": "2026-05-15",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "26 years old: 26 years",
+      "simple": "26 years old: 26 years",
+      "hi": "26 years old: 26 years",
+      "hinglish": "26 years old: 26 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [
+    {
+     "text": {
+      "en": "X-ray report present",
+      "simple": "X-ray report present",
+      "hi": "X-ray report present",
+      "hinglish": "X-ray report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "simple": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hi": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hinglish": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "topic": "First tests",
+     "usual": "A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+     "records_show": "The records do not say.",
+     "question": "Which heart tests were done, and which, if any, are still planned?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency medicine doctor",
+      "why": "",
+      "reviewed": false
+     },
+     {
+      "who": "Cardiologist",
+      "why": "They interpret the heart tracing and decide which heart tests are needed.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "The ECG tracing itself, not only the report",
+     "Blood test reports and any scan reports",
+     "A list of medicines, especially blood thinners",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no heart tracing (ECG) result was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the X-ray (film, CD or digital copy)",
+      "simple": "The pictures of the X-ray (film, CD or a digital copy)",
+      "hi": "X-ray की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "X-ray ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have a repeat or verify the blood count, including haemoglobin?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 27.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Should I have an oxygen saturation measurement?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my deep bone pain, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "My Total leucocyte count was 18.2 x10^3/uL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which risks should I watch for with my acute chest syndrome likely. over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Could my raised Total leucocyte count (18.2) point to something that needs treatment?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my sharp chest pain when breathe in?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "In your view, my haemoglobin reads 64 g/dL. Should this test be repeated?",
+      "evidence": [
+       "R09_01",
+       "obs_01"
+      ],
+      "trigger": "discrepancy",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "conflict_cards",
+     "title": "Where the records do not agree",
+     "takeaway": "1 point(s) where documents differ. Each is a question for a clinician, not a conclusion.",
+     "series": [
+      {
+       "entity_ids": [
+        "R09_01"
+       ],
+       "label": "Differences"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 1,
+     "alt_text": "Haemoglobin is printed as 64 g/dL: a value outside what a person can have. It may be a typing or unit error in the document; it has not been changed",
+     "data": {
+      "cards": [
+       {
+        "id": "R09_01",
+        "rule_id": "R09",
+        "severity": "high",
+        "text": "Haemoglobin is printed as 64 g/dL: a value outside what a person can have. It may be a typing or unit error in the document; it has not been changed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-05-15",
+     "takeaway": "3 of 4 results are outside the laboratory's printed range: Haemoglobin, Total leucocyte count, LDH.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_03",
+        "obs_04",
+        "obs_02"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Haemoglobin 64 g/dL (above range); Total leucocyte count 18.2 x10^3/uL (above range); LDH 640 U/L (above range); Reticu1ocyte count 12 % (not classifiable)",
+     "data": {
+      "date": "2026-05-15",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "Haemoglobin",
+        "value": 64.0,
+        "unit": "g/dL",
+        "low": 13.0,
+        "high": 17.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_03",
+        "name": "Total leucocyte count",
+        "value": 18.2,
+        "unit": "x10^3/uL",
+        "low": 4.0,
+        "high": 11.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_04",
+        "name": "LDH",
+        "value": 640.0,
+        "unit": "U/L",
+        "low": 140.0,
+        "high": 280.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "Reticu1ocyte count",
+        "value": 12.0,
+        "unit": "%",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_01",
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "X-ray report (2026-05-15): in records; No heart tracing (ECG) result was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_01",
+        "item": "X-ray report (2026-05-15)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No heart tracing (ECG) result was found.",
+        "status": "not found",
+        "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v4",
+     "type": "body_map",
+     "title": "Where on the body the records point",
+     "takeaway": "1 area(s) mentioned: chest.",
+     "series": [
+      {
+       "entity_ids": [
+        "cond_01",
+        "sym_02"
+       ],
+       "label": "Areas"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Areas named in the records: chest",
+     "data": {
+      "areas": [
+       {
+        "region": "chest",
+        "side": "both",
+        "entity_ids": [
+         "cond_01",
+         "sym_02"
+        ],
+        "labels": [
+         "Acute chest syndrome likely.",
+         "sharp chest pain when breathe in"
+        ]
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v5",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "0 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "high: 4 (80.0%); no range: 1 (20.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "high",
+        "status": "high",
+        "count": 4,
+        "pct": 80.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_03",
+         "obs_04",
+         "obs_05"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_02"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Acute chest syndrome likely."
+     },
+     {
+      "id": "cond_02",
+      "text": "sickle cell disease"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-05-15: Sample date: 2026-05-15"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-05-15: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "deep bone pain"
+     },
+     {
+      "id": "sym_02",
+      "text": "sharp chest pain when breathe in"
+     },
+     {
+      "id": "sym_03",
+      "text": "fever"
+     },
+     {
+      "id": "sym_04",
+      "text": "short of breath"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Haemoglobin 64 g/dL (high)"
+     },
+     {
+      "id": "obs_03",
+      "text": "Total leucocyte count 18.2 x10^3/uL (high)"
+     },
+     {
+      "id": "obs_04",
+      "text": "LDH 640 U/L (high)"
+     },
+     {
+      "id": "obs_05",
+      "text": "Sickling test Positive (high)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "X-ray report 2026-05-15: FINDINGS: New left lower zone infiltrate"
+     }
+    ],
+    "medicines": [],
+    "discrepancies": [
+     {
+      "id": "R09_01",
+      "text": "Haemoglobin is printed as 64 g/dL: a value outside what a person can have. It may be a typing or unit error in the document; it has not been changed."
+     }
+    ],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No heart tracing (ECG) result was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Cardiologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed_with_removals",
+    "removed": {
+     "conditions:new_diagnosis": 1
+    },
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "An acute sickle-cell-related chest problem (7 Dec)",
+   "default_words": 240,
+   "evidence_map": {
+    "R09_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Haemoglobin  64 L  g/dL  13.0-17.0",
+     "confidence": 0.9,
+     "extractor": "rule_R09"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Acute chest syndrome likely.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Known sickle cell disease (tribal belt of central India).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Joshi (SYNTHETIC)    Age/Sex: 26 years/M    Sample date: 2026-05-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Joshi (SYNTHETIC)   Age/Sex: 26 years/M   Date: 2026-05-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: New left lower zone infiltrate.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Haemoglobin  64 L  g/dL  13.0-17.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Reticu1ocyte count  12 H  %  O.5-2.5",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Total leucocyte count  18.2 H  x10^3/uL  4.0-11.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "LDH  640 H  U/L  140-280",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Sickling test  Positive *  Negative",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 26 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "You report sharp chest pain when breathing in and shortness of breath, along with fever and deep bone pain, for one day.",
+       "simple": "You report sharp chest pain when breathing in and shortness of breath, along with fever and deep bone pain, for one day.",
+       "hi": "You report sharp chest pain when breathing in and shortness of breath, along with fever and deep bone pain, for one day.",
+       "hinglish": "You report sharp chest pain when breathing in and shortness of breath, along with fever and deep bone pain, for one day.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date for these symptoms.",
+       "simple": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date for these symptoms.",
+       "hi": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date for these symptoms.",
+       "hinglish": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date for these symptoms.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report deep bone pain for 1 day.",
+       "simple": "You report deep bone pain for 1 day.",
+       "hi": "You report deep bone pain for 1 day.",
+       "hinglish": "You report deep bone pain for 1 day.",
+       "translated": false
+      },
+      "specialist": "Orthopedics",
+      "importance": "medium",
+      "evidence": [
+       "sym_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+   "generated_at": "2026-12-07T09:30:48Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: deep bone pain (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "deep bone pain"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: fever (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: short of breath (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "short of breath"
+       }
+      },
+      {
+       "id": "fact_f_89db48c9_3",
+       "text": "Your records mention acute chest syndrome likely. as a possibility.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_89db48c9_3"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "acute chest syndrome likely."
+       }
+      },
+      {
+       "id": "fact_f_own_desc_6",
+       "text": "You describe: sickle cell disease.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_6",
+        "syn_3"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "sickle cell disease"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_6",
+       "text": "A visit in your records: Sample date: 2026-05-15 (2026-05-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_89db48c9_1",
+       "text": "A visit in your records: Date (2026-05-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_89db48c9_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_89db48c9_2",
+       "text": "Your imaging report states: new left lower zone infiltrate.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_89db48c9_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date or say how severe the breathing problem is.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_general_medicine_gm_f6",
+        "cl_cardiology_cardio_f1",
+        "cl_infectious_disease_F1",
+        "mx_rec_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The 2026-05-15 blood report lists reticulocytes at 12%, white blood cells at 18.2 x10^3/uL, and LDH at 640 U/L, each marked high.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f4",
+        "cl_cardiology_cardio_f4",
+        "cl_infectious_disease_F2",
+        "mx_rec_2",
+        "mx_rec_3",
+        "mx_rec_4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "test_f_33333333_1",
+       "text": "Haemoglobin: 64 L g/dL.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "test": "Haemoglobin",
+        "result": "64 L g/dL",
+        "date": "2026-05-15 (the sample date written in the same document)",
+        "why": "It measures the part of the blood that carries oxygen.",
+        "quote": "Haemoglobin                                   64 L  g/dL          13.0-17.0",
+        "kind": "lab",
+        "relation": "You describe breathlessness. Doctors look at it when a person feels tired or breathless, because a low level can be one reason.",
+        "value": "64 L g/dL",
+        "unit": "g/dL"
+       }
+      },
+      {
+       "id": "tests_not_shown",
+       "text": "4 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_cardiology_cardio_m1",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_cardio_m1"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "These results could help the treating team assess whether the chest pain or breathlessness involves the heart.",
+        "decision": "How your doctor understands breathlessness and chest discomfort.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Vital signs and oxygen level are not included and are not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "Vital signs and oxygen level are not included",
+        "short": "vital signs and oxygen level are not included",
+        "why": "They would help describe the current severity of fever and shortness of breath.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: vital signs and oxygen level are not included?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "Your records do not list any medicines, past treatments, or recommendations.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "No medicines, treatment history, or recommendations are recorded",
+        "short": "no medicines, treatment history, or recommendations are recorded",
+        "why": "The available information does not show what care has already been given or what follow-up is planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no medicines, treatment history, or recommendations are recorded?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_M1",
+       "text": "Your records do not include culture results or any infection tests that are still waiting for results.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_M1"
+       ],
+       "meta": {
+        "item": "Culture results and any infection tests that are pending are not included",
+        "short": "culture results and any infection tests that are pending are not included",
+        "why": "These could help show whether a germ was found as a cause.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: culture results and any infection tests that are pending are not included?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_M2",
+       "text": "Your records do not say what antibiotic or antiviral treatment was given, the dates it was given, or how well it worked.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_M2"
+       ],
+       "meta": {
+        "item": "No antibiotic or antiviral treatment, course dates, or response is documented",
+        "short": "no antibiotic or antiviral treatment, course dates, or response is documented",
+        "why": "This leaves unclear what infection treatment has been given and how the symptoms have changed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no antibiotic or antiviral treatment, course dates, or response is documented?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: deep bone pain, fever and short of breath.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_test_f_33333333_1",
+       "text": "Haemoglobin (64 L g/dL) is a result doctors look at when a person has breathlessness. This is general background; the records do not say how it relates to your symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ]
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were asked and 5 completed. 5 raised a material concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_22e9382c",
+        "sr_general_medicine_22e9382c",
+        "sr_infectious_disease_22e9382c",
+        "sr_orthopedics_22e9382c",
+        "sr_radiology_22e9382c"
+       ],
+       "meta": {
+        "material_concern": "5",
+        "asked": "5",
+        "completed": "5"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_cardio_f5",
+       "text": "The chest pain and shortness of breath matter for a heart review, but the records provided do not show a heart test that explains them. The lung finding and suspected acute chest syndrome may also be relevant; the record does not settle whether there is a heart cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_cardio_f5",
+        "syn_7"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f5",
+       "text": "You report known sickle cell disease. The chest symptoms, fever, new lung shadow, and report wording of likely acute chest syndrome occur in the same episode, but the exact link between them is not confirmed in the record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f5"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f6",
+       "text": "A general-medicine reference lists chest pain and severe shortness of breath as warning symptoms. Your record reports chest pain and shortness of breath, but does not say how severe the breathing problem is.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f6"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "The combination of sickle cell disease, breathing-related chest pain, shortness of breath, fever, and a new lung shadow makes this episode important to discuss promptly with the treating team. The general review can also be supported by hematology and lung/chest perspectives.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_F3",
+       "text": "Fever, breathing symptoms, the lung finding, and the high white blood cell count may point to an infection, but the records do not confirm its cause. The report describes acute chest syndrome as likely, not confirmed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_F3"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_orthopedics_ortho_c1",
+       "text": "The record's main documented concern is fever, shortness of breath, and a new lung finding, with acute chest syndrome described as likely. This is outside orthopedic assessment and is important for an acute medical or sickle-cell team to address.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_orthopedics_ortho_c1"
+       ],
+       "meta": {
+        "by": "Orthopedics",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_radiology_rad_c1",
+       "text": "The reported infiltrate and the impression are relevant to the reported fever, pain with breathing, shortness of breath, and known sickle cell disease. The report alone does not confirm the suspected condition.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_radiology_rad_c1"
+       ],
+       "meta": {
+        "by": "Radiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_mx_con_cardiology_cardio_c1",
+       "text": "A review found a conflict in your records: the hemoglobin is printed as 64 g/dL and marked low, but the printed range is 13.0–17.0 g/dL. The value and the low flag do not match on the face of the…. Both views are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_cardiology_cardio_c1"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "The hemoglobin is printed as 64 g/dL and marked low, but the printed range is 13.0–17.0 g/dL. The value and the low flag do not match on the face of the…",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The 2026-05-15 chest report describes a new left lower lung infiltrate and says acute chest syndrome is likely. The report does not confirm it.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_cardiology_cardio_f2",
+        "cl_radiology_rad_f1",
+        "cl_infectious_disease_F1",
+        "cl_radiology_rad_c1",
+        "mx_rec_8",
+        "mx_rec_9"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "agreement"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report deep bone pain, sharp pain when breathing in, fever and shortness of breath for one day.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_sickle_cell",
+       "text": "You report known sickle cell disease, and the sickling test is positive.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_6",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_chest_report",
+       "text": "The chest report describes a new left lower zone infiltrate and says acute chest syndrome is likely; this is the report's impression, not a confirmed diagnosis.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_89db48c9_2",
+        "f_89db48c9_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_blood_results",
+       "text": "The report gives haemoglobin as 64 g/dL, below its printed range of 13.0–17.0; reticulocytes, white blood cells and LDH are above their printed ranges.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_interpretation",
+       "text": "The symptoms, sickle cell disease and new chest finding together raise concern for an acute sickle-cell-related chest problem.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4",
+        "f_own_desc_6",
+        "f_89db48c9_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_dates",
+       "text": "The reports are dated 2026-05-15, but the symptom account has no calendar date, so their timing relative to the symptoms is unclear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_33333333_6",
+        "f_89db48c9_1",
+        "f_own_desc_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Shortness of breath, pain with breathing, fever and a new lung finding in someone with sickle cell disease need urgent assessment if these symptoms are happening now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4",
+        "f_own_desc_6",
+        "f_89db48c9_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "5 of 51 specialist reviews finished. The other 46 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 5 agreed, 4 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "5",
+        "partially_agrees": "4",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Change the statement that haemoglobin 64 g/dL is below the printed range. The report marks it low, but 64 is numerically above the printed range of 13.0–17.0 g/dL. Reason: The specialist finding highlighted this mismatch, which the assessment did not describe accurately.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "I would no longer list an ECG as not relevant. The records do not show a heart test that explains the chest pain or shortness of breath, so a heart cause remains unsettled. Reason: The specialist finding identifies a gap in the assessment of these symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "I would also note the gaps in medicine and treatment history, infection-test results, exposure and vaccination history, and imaging details. Reason: These details were not included in my assessment and may help clinicians assess the fever and chest finding.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "I would add that the bone pain is not located more specifically in the record, and no focused bone or joint exam, related imaging, or treatment is described. Reason: This is relevant to assessing the reported deep bone pain.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The chest pain and shortness of breath matter for a heart review, but the records provided do not show a heart test that explains them. The lung finding and suspected acute chest syndrome may also be relevant; the record does not settle whether there is a heart cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_cardio_f5"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "You report known sickle cell disease. The chest symptoms, fever, new lung shadow, and report wording of likely acute chest syndrome occur in the same episode, but the exact link between them is not confirmed in the record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f5"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "A general-medicine reference lists chest pain and severe shortness of breath as warning symptoms. Your record reports chest pain and shortness of breath, but does not say how severe the breathing problem is.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f6"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "The combination of sickle cell disease, breathing-related chest pain, shortness of breath, fever, and a new lung shadow makes this episode important to discuss promptly with the treating team. The general review can also be supported by hematology and lung/chest perspectives.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Fever, breathing symptoms, the lung finding, and the high white blood cell count may point to an infection, but the records do not confirm its cause. The report describes acute chest syndrome as likely, not confirmed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_infectious_disease_F3"
+       ],
+       "meta": {
+        "why": "Raised by Infectious Disease.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "The record's main documented concern is fever, shortness of breath, and a new lung finding, with acute chest syndrome described as likely. This is outside orthopedic assessment and is important for an acute medical or sickle-cell team to address.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_orthopedics_ortho_c1"
+       ],
+       "meta": {
+        "why": "Raised by Orthopedics.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "The reported infiltrate and the impression are relevant to the reported fever, pain with breathing, shortness of breath, and known sickle cell disease. The report alone does not confirm the suspected condition.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_radiology_rad_c1"
+       ],
+       "meta": {
+        "why": "Raised by Radiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m1"
+       ],
+       "meta": {
+        "why": "These results could help the treating team assess whether the chest pain or breathlessness involves the heart.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_9",
+       "text": "Your vital signs and oxygen level are not included are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "They would help describe the current severity of fever and shortness of breath.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_10",
+       "text": "Not in your records: no medicines, treatment history, or recommendations are recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "The available information does not show what care has already been given or what follow-up is planned.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_11",
+       "text": "Your culture results and any infection tests that are pending are not included are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_M1"
+       ],
+       "meta": {
+        "why": "These could help show whether a germ was found as a cause.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_22e9382c_1",
+       "text": "My chest is still painful; I also have fever and short of breath. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: acute chest syndrome likely. Recorded symptoms: deep bone pain, fever and short of breath.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_22e9382c_2",
+       "text": "My records describe deep bone pain, fever and short of breath. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_22e9382c_3",
+       "text": "Different reviews of my records differ: the hemoglobin is printed as 64 g/dL and marked low, but the printed range is 13.0–17.0 g/dL. The value and the low flag do not match on the face of the…. How would you weigh this for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_mx_con_cardiology_cardio_c1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "specialist"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_89db48c9-7cc2-9418-dd52-f6805d7c3033",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_89db48c9_1",
+        "ev_f_89db48c9_2",
+        "ev_f_89db48c9_3"
+       ],
+       "meta": {
+        "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+        "pages": "1",
+        "facts": "3"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_6",
+       "text": "Infection may be one explanation for the fever, breathing symptoms, lung finding, and high white blood cell count. The record does not confirm infection or its cause.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_infectious_disease_F2",
+        "cl_infectious_disease_F3",
+        "cl_radiology_rad_c1",
+        "mx_gap_4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The record does not show whether the symptoms are happening now or whether they belong to the episode described in the reports dated 2026-05-15. What could settle it: Clarify the symptom dates and have a clinician assess the current symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not give oxygen level or other vital signs, so the current severity of the breathing problem is unclear. What could settle it: Current vital signs and an in-person clinical assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "Acute chest syndrome is reported as likely but is not confirmed. The haemoglobin is recorded as 64 g/dL, and the record does not clarify the value or unit. What could settle it: A clinician should assess the chest findings and symptoms and verify the haemoglobin against the original laboratory result.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The haemoglobin value and the report's low flag do not match the printed range. What could settle it: Check the original laboratory result with the laboratory or a clinician and confirm the value, unit, and reference range.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The symptom account has no calendar date, so it is unclear whether the symptoms and reports dated 2026-05-15 describe the same episode. What could settle it: Confirm when the symptoms began and whether they were present on the report date.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The record does not give an oxygen level or other vital signs, so current breathing severity cannot be assessed from it. What could settle it: If symptoms are current, have a clinician assess the person and measure oxygen level and vital signs.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m1",
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_infectious_disease_M1",
+        "j_miss_infectious_disease_M2",
+        "syn_8",
+        "syn_9"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_cardio_u1",
+       "text": "The Cardiology perspective was unsure: The imaging report says acute chest syndrome is likely, so the record does not establish it as certain or show whether a heart cause was also checked.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_cardio_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The symptoms are described as lasting one day, but their calendar start date is not recorded, so their timing against the reports dated 2026-05-15 is unclear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The haemoglobin result is marked low, but the printed number, unit, and range do not fit that flag. The record does not show whether this is a reporting or transcription issue.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_U1",
+       "text": "The Infectious Disease perspective was unsure: The symptom account says the symptoms lasted one day, but it does not give a date. It is unclear how that timing relates to the reports dated 2026-05-15.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_U1"
+       ]
+      },
+      {
+       "id": "func_f_89db48c9_3",
+       "text": "A detail in your records is uncertain: worded as suspected or possible, not as established.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_89db48c9_3"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date or say how severe the breathing problem is.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_general_medicine_gm_f6",
+      "cl_cardiology_cardio_f1",
+      "cl_infectious_disease_F1",
+      "mx_rec_10"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The 2026-05-15 chest report describes a new left lower lung infiltrate and says acute chest syndrome is likely. The report does not confirm it.",
+     "kind": "patient_fact",
+     "group": "agreement",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_cardiology_cardio_f2",
+      "cl_radiology_rad_f1",
+      "cl_infectious_disease_F1",
+      "cl_radiology_rad_c1",
+      "mx_rec_8",
+      "mx_rec_9"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record says you have sickle cell disease. A sickling test is reported as positive.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_general_medicine_gm_f5",
+      "cl_cardiology_cardio_f3",
+      "mx_rec_5",
+      "mx_rec_14"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The 2026-05-15 blood report lists reticulocytes at 12%, white blood cells at 18.2 x10^3/uL, and LDH at 640 U/L, each marked high.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_cardiology_cardio_f4",
+      "cl_infectious_disease_F2",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The blood report lists haemoglobin as 64 g/dL and marks it low, but gives a range of 13.0–17.0 g/dL. These details do not match, and the record does not explain the mismatch.",
+     "kind": "patient_fact",
+     "group": "disagreement",
+     "confidence": "moderate",
+     "flag": "disagreement",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_cardio_f3",
+      "mx_rec_1",
+      "mx_con_cardiology_cardio_c1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "Infection may be one explanation for the fever, breathing symptoms, lung finding, and high white blood cell count. The record does not confirm infection or its cause.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_infectious_disease_F2",
+      "cl_infectious_disease_F3",
+      "cl_radiology_rad_c1",
+      "mx_gap_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The records do not show a heart test that explains the chest pain or shortness of breath. A heart cause is not settled.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_cardiology_cardio_f5",
+      "mx_gap_1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "The records do not include vital signs or oxygen level, medicines or treatment history, culture or pending infection-test results, or travel, exposure, and vaccination history. They also do not state the imaging method or name an earlier image for comparison.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2",
+      "mx_gap_3",
+      "mx_gap_4",
+      "mx_gap_5",
+      "mx_gap_6",
+      "mx_gap_9"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_9",
+     "text": "The record does not describe where the bone pain is, a focused bone or joint exam, skeletal imaging, or bone or joint treatment.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_7",
+      "mx_gap_8"
+     ],
+     "impact": "low"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_22e9382c_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "My chest is still painful; I also have fever and short of breath. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_22e9382c_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe deep bone pain, fever and short of breath. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_22e9382c_3",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "specialist",
+    "text": "Different reviews of my records differ: the hemoglobin is printed as 64 g/dL and marked low, but the printed range is 13.0–17.0 g/dL. The value and the low flag do not match on the face of the…. How would you weigh this for me?",
+    "trigger": "A review of your records raised this",
+    "linked_item_ids": [
+     "j_mx_con_cardiology_cardio_c1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "general_medicine",
+   "infectious_disease",
+   "orthopedics",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_22e9382c",
+    "run_id": "22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record documents chest and breathing symptoms and a new lung finding, but it has no ECG or other heart test results. The hemoglobin result also has a mismatch between its value and its low flag."
+    },
+    "findings": [
+     {
+      "id": "cardio_f1",
+      "statement": "You report sharp chest pain when breathing in and shortness of breath, along with fever and deep bone pain, for one day.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f2",
+      "statement": "The chest imaging report dated 2026-05-15 describes a new left lower lung-zone infiltrate. Its impression says acute chest syndrome is likely.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_89db48c9_1",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f3",
+      "statement": "The record states that you have sickle cell disease. A sickling test is positive. The blood test lists hemoglobin as 64 g/dL, marked low, with a printed range of 13.0–17.0 g/dL.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_6",
+       "f_33333333_5",
+       "f_33333333_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f4",
+      "statement": "The same blood report lists a high reticulocyte count of 12%, high white blood cell count of 18.2 x10^3/uL, and high LDH of 640 U/L, dated 2026-05-15.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f5",
+      "statement": "The chest pain and shortness of breath matter for a heart review, but the records provided do not show a heart test that explains them. The lung finding and suspected acute chest syndrome may also be relevant; the record does not settle whether there is a heart cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_4",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "cardio_u1",
+      "text": "The imaging report says acute chest syndrome is likely, so the record does not establish it as certain or show whether a heart cause was also checked.",
+      "impact": "high",
+      "resolvable_by": "The treating team’s assessment and any heart test results."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "cardio_m1",
+      "item": "No ECG, troponin result, or heart-function result is shown in the records provided.",
+      "why_it_matters": "These results could help the treating team assess whether the chest pain or breathlessness involves the heart."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "cardio_c1",
+      "description": "The hemoglobin is printed as 64 g/dL and marked low, but the printed range is 13.0–17.0 g/dL. The value and the low flag do not match on the face of the report; the correct value and units are unclear.",
+      "between": [
+       "f_33333333_1"
+      ]
+     }
+    ],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "cardio_q1",
+      "text": "What heart checks are needed for this chest pain and shortness of breath, given the lung finding?",
+      "priority": 1,
+      "linked_to": [
+       "cardio_m1",
+       "cardio_u1"
+      ]
+     },
+     {
+      "id": "cardio_q2",
+      "text": "Can you confirm the hemoglobin value and units, since 64 g/dL is marked low against a range of 13.0–17.0 g/dL?",
+      "priority": 1,
+      "linked_to": [
+       "cardio_c1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to heart and blood-vessel findings in the records provided.",
+     "No ECG, troponin result, or heart-function result is shown, and the hemoglobin value needs clarification."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_22e9382c",
+    "run_id": "22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The dated reports and symptoms show an important current concern, but the symptom dates, vital signs, and care plan are not recorded."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date for these symptoms.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The chest report dated 2026-05-15 says there is a new shadow in the lower left lung area and says acute chest syndrome is likely. This is recorded as likely, not confirmed.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_89db48c9_1",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The blood report gives haemoglobin as 64 g/dL and marks it low, but its printed range is 13.0–17.0 g/dL. The number and the low flag do not agree; the record does not explain why.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The 2026-05-15 blood report also shows reticulocytes 12% (marked high), white blood cells 18.2 x10^3/uL (marked high), LDH 640 U/L (marked high), and a positive sickling test.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f5",
+      "statement": "You report known sickle cell disease. The chest symptoms, fever, new lung shadow, and report wording of likely acute chest syndrome occur in the same episode, but the exact link between them is not confirmed in the record.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_6",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f6",
+      "statement": "A general-medicine reference lists chest pain and severe shortness of breath as warning symptoms. Your record reports chest pain and shortness of breath, but does not say how severe the breathing problem is.",
+      "kind": "external_evidence",
+      "importance": "high",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-general_medicine-red-flags#1"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The symptoms are described as lasting one day, but their calendar start date is not recorded, so their timing against the reports dated 2026-05-15 is unclear.",
+      "impact": "high",
+      "resolvable_by": "The treating doctor can confirm when the symptoms began and how they have changed."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The haemoglobin result is marked low, but the printed number, unit, and range do not fit that flag. The record does not show whether this is a reporting or transcription issue.",
+      "impact": "high",
+      "resolvable_by": "The treating team can check the result against the original lab record."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "Vital signs and oxygen level are not included.",
+      "why_it_matters": "They would help describe the current severity of fever and shortness of breath."
+     },
+     {
+      "id": "gm_m2",
+      "item": "No medicines, treatment history, or recommendations are recorded.",
+      "why_it_matters": "The available information does not show what care has already been given or what follow-up is planned."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "The combination of sickle cell disease, breathing-related chest pain, shortness of breath, fever, and a new lung shadow makes this episode important to discuss promptly with the treating team. The general review can also be supported by hematology and lung/chest perspectives.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_6",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Given your chest pain, shortness of breath, fever, and new lung shadow, what urgent assessment and monitoring do you need?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f1",
+       "gm_f2",
+       "gm_f6"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "How should the haemoglobin result be understood when the number, unit, range, and low flag do not agree?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f3",
+       "gm_u2"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "What treatment and follow-up are planned for these symptoms and findings?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m2",
+       "gm_f2",
+       "gm_f4"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-general_medicine-red-flags#1",
+      "title": "General medicine red flags",
+      "section": "Chest pain and severe breathlessness"
+     }
+    ],
+    "limitations": [
+     "This broad review cannot confirm the cause of the symptoms or the suspected chest diagnosis.",
+     "The symptom start date, vital signs, oxygen level, and care already given are not available in the record."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_22e9382c",
+    "run_id": "22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record shows fever, breathing symptoms, a new lung finding, and a high white blood cell count. It does not show culture results or infection treatment."
+    },
+    "findings": [
+     {
+      "id": "F1",
+      "statement": "You report fever, sharp pain when breathing in, shortness of breath, and deep bone pain for one day. The lung report notes a new left lower lung infiltrate and says acute chest syndrome is likely.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F2",
+      "statement": "The blood test dated 2026-05-15 shows a high white blood cell count of 18.2 x10^3/uL.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_3",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F3",
+      "statement": "Fever, breathing symptoms, the lung finding, and the high white blood cell count may point to an infection, but the records do not confirm its cause. The report describes acute chest syndrome as likely, not confirmed.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_89db48c9_2",
+       "f_89db48c9_3",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "U1",
+      "text": "The symptom account says the symptoms lasted one day, but it does not give a date. It is unclear how that timing relates to the reports dated 2026-05-15.",
+      "impact": "medium",
+      "resolvable_by": "The patient or treating team may be able to confirm when the symptoms began."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "M1",
+      "item": "Culture results and any infection tests that are pending are not included.",
+      "why_it_matters": "These could help show whether a germ was found as a cause."
+     },
+     {
+      "id": "M2",
+      "item": "No antibiotic or antiviral treatment, course dates, or response is documented.",
+      "why_it_matters": "This leaves unclear what infection treatment has been given and how the symptoms have changed."
+     },
+     {
+      "id": "M3",
+      "item": "Travel, exposure, and vaccination history are not included.",
+      "why_it_matters": "This history may help the treating team decide which infections to consider."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "Q1",
+      "text": "Were blood or sputum cultures taken, and did they find a germ?",
+      "priority": 1,
+      "linked_to": [
+       "M1"
+      ]
+     },
+     {
+      "id": "Q2",
+      "text": "Which infection tests are pending, and how will their results guide the next steps?",
+      "priority": 2,
+      "linked_to": [
+       "M1"
+      ]
+     },
+     {
+      "id": "Q3",
+      "text": "What infection treatment has been given, and how have your fever and breathing symptoms changed?",
+      "priority": 2,
+      "linked_to": [
+       "M2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review covers infection-related information only. The available records do not include cultures, infection test results, treatment details, or exposure history."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_orthopedics_22e9382c",
+    "run_id": "22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "orthopedics",
+    "name": "Orthopedics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Bone or joint findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "low",
+     "reason": "The record reports bone pain but gives no body location, bone or joint exam, or skeletal imaging."
+    },
+    "findings": [
+     {
+      "id": "ortho_f1",
+      "statement": "You report deep bone pain for 1 day.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [],
+    "missing_info": [
+     {
+      "id": "ortho_m1",
+      "item": "The location of the bone pain, a focused bone or joint exam, and any skeletal imaging are not documented.",
+      "why_it_matters": "These details would help the doctor assess whether there is a separate bone or joint problem."
+     },
+     {
+      "id": "ortho_m2",
+      "item": "No bone or joint treatment is documented.",
+      "why_it_matters": "The record does not show what has been tried for the bone pain or how it affected the pain."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "ortho_c1",
+      "statement": "The record's main documented concern is fever, shortness of breath, and a new lung finding, with acute chest syndrome described as likely. This is outside orthopedic assessment and is important for an acute medical or sickle-cell team to address.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "ortho_q1",
+      "text": "Where is the bone pain, and does your exam suggest a separate bone or joint problem?",
+      "priority": 2,
+      "linked_to": [
+       "ortho_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This orthopedic view is limited because the record does not describe the bone pain's location or include a bone or joint exam or skeletal imaging."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_22e9382c",
+    "run_id": "22e9382c-3ca3-4214-ab33-06bf5fcb6915",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The written report gives a finding and an impression, but the available text does not include the imaging method or a named comparison study. I have not reviewed the images."
+    },
+    "findings": [
+     {
+      "id": "rad_f1",
+      "statement": "The report dated 2026-05-15 says there is a new left lower-zone infiltrate. Its impression says acute chest syndrome is likely.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_89db48c9_1",
+       "f_89db48c9_2",
+       "f_89db48c9_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "rad_u1",
+      "text": "The report uses the word “likely,” so its impression is not stated as certain.",
+      "impact": "high",
+      "resolvable_by": "The treating doctor can relate the report to the symptoms and other test results."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "rad_m1",
+      "item": "The available report text does not state the imaging method or name an earlier image used for comparison.",
+      "why_it_matters": "This limits what can be said about how the infiltrate was assessed and what the report means by “new.”"
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "rad_c1",
+      "statement": "The reported infiltrate and the impression are relevant to the reported fever, pain with breathing, shortness of breath, and known sickle cell disease. The report alone does not confirm the suspected condition.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_89db48c9_2",
+       "f_89db48c9_3",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "rad_q1",
+      "text": "Was the left lower-zone infiltrate compared with an earlier chest image, and is follow-up imaging needed?",
+      "priority": 1,
+      "linked_to": [
+       "rad_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the written report text. The images and any fuller report were not available for review."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "orthopedics",
+     "priority": "mandatory",
+     "reason": "Bone or joint findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (1 matching mention)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_cardio_f1",
+    "text": "You report sharp chest pain when breathing in and shortness of breath, along with fever and deep bone pain, for one day.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f2",
+    "text": "The chest imaging report dated 2026-05-15 describes a new left lower lung-zone infiltrate. Its impression says acute chest syndrome is likely.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_89db48c9_1",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f3",
+    "text": "The record states that you have sickle cell disease. A sickling test is positive. The blood test lists hemoglobin as 64 g/dL, marked low, with a printed range of 13.0–17.0 g/dL.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6",
+     "f_33333333_5",
+     "f_33333333_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f4",
+    "text": "The same blood report lists a high reticulocyte count of 12%, high white blood cell count of 18.2 x10^3/uL, and high LDH of 640 U/L, dated 2026-05-15.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f5",
+    "text": "The chest pain and shortness of breath matter for a heart review, but the records provided do not show a heart test that explains them. The lung finding and suspected acute chest syndrome may also be relevant; the record does not settle whether there is a heart cause.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_4",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "You report deep bone pain, sharp chest pain when breathing in, fever, and shortness of breath for one day. The record does not give a calendar start date for these symptoms.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The chest report dated 2026-05-15 says there is a new shadow in the lower left lung area and says acute chest syndrome is likely. This is recorded as likely, not confirmed.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_89db48c9_1",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The blood report gives haemoglobin as 64 g/dL and marks it low, but its printed range is 13.0–17.0 g/dL. The number and the low flag do not agree; the record does not explain why.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The 2026-05-15 blood report also shows reticulocytes 12% (marked high), white blood cells 18.2 x10^3/uL (marked high), LDH 640 U/L (marked high), and a positive sickling test.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f5",
+    "text": "You report known sickle cell disease. The chest symptoms, fever, new lung shadow, and report wording of likely acute chest syndrome occur in the same episode, but the exact link between them is not confirmed in the record.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f6",
+    "text": "A general-medicine reference lists chest pain and severe shortness of breath as warning symptoms. Your record reports chest pain and shortness of breath, but does not say how severe the breathing problem is.",
+    "kind": "external_evidence",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited reference passage shares little with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#1"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "The combination of sickle cell disease, breathing-related chest pain, shortness of breath, fever, and a new lung shadow makes this episode important to discuss promptly with the treating team. The general review can also be supported by hematology and lung/chest perspectives.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_F1",
+    "text": "You report fever, sharp pain when breathing in, shortness of breath, and deep bone pain for one day. The lung report notes a new left lower lung infiltrate and says acute chest syndrome is likely.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_F2",
+    "text": "The blood test dated 2026-05-15 shows a high white blood cell count of 18.2 x10^3/uL.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_F3",
+    "text": "Fever, breathing symptoms, the lung finding, and the high white blood cell count may point to an infection, but the records do not confirm its cause. The report describes acute chest syndrome as likely, not confirmed.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_89db48c9_2",
+     "f_89db48c9_3",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_orthopedics_ortho_f1",
+    "text": "You report deep bone pain for 1 day.",
+    "kind": "patient_fact",
+    "agent": "orthopedics",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_orthopedics_ortho_c1",
+    "text": "The record's main documented concern is fever, shortness of breath, and a new lung finding, with acute chest syndrome described as likely. This is outside orthopedic assessment and is important for an acute medical or sickle-cell team to address.",
+    "kind": "interpretation",
+    "agent": "orthopedics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_f1",
+    "text": "The report dated 2026-05-15 says there is a new left lower-zone infiltrate. Its impression says acute chest syndrome is likely.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_89db48c9_1",
+     "f_89db48c9_2",
+     "f_89db48c9_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_c1",
+    "text": "The reported infiltrate and the impression are relevant to the reported fever, pain with breathing, shortness of breath, and known sickle cell disease. The report alone does not confirm the suspected condition.",
+    "kind": "interpretation",
+    "agent": "radiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_89db48c9_2",
+     "f_89db48c9_3",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 26,
+     "sex": "M"
+    },
+    "chief_concern": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day. I am 26 years old. I have uploaded my reports. My history: Known sickle cell disease (tribal belt of central India).",
+    "symptoms": [
+     {
+      "text": "deep bone pain",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "sharp chest pain when I breathe in",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "fever",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "short of breath",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Acute chest syndrome likely.",
+      "status": "suspected",
+      "fact_ref": "f_89db48c9_3"
+     },
+     {
+      "name": "sickle cell disease",
+      "status": "documented",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date: 2026-05-15",
+      "fact_ref": "f_33333333_6"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_89db48c9_1"
+     },
+     {
+      "text": "26 years old",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Haemoglobin",
+       "value": "64 L g/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "g/dL"
+      },
+      {
+       "name": "Reticu1ocyte count",
+       "value": "12 H %",
+       "fact_ref": "f_33333333_2",
+       "unit": "%"
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "18.2 H x10^3/uL",
+       "fact_ref": "f_33333333_3",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "LDH",
+       "value": "640 H U/L",
+       "fact_ref": "f_33333333_4",
+       "unit": "U/L"
+      },
+      {
+       "name": "Sickling test",
+       "value": "Positive *",
+       "fact_ref": "f_33333333_5"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "New left lower zone infiltrate.",
+       "fact_ref": "f_89db48c9_2"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 7 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_89db48c9_1",
+     "ev_f_89db48c9_2",
+     "ev_f_89db48c9_3",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemoglobin                                   64 L  g/dL          13.0-17.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Reticu1ocyte count                            12 H  %             O.5-2.5"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       18.2 H  x10^3/uL      4.0-11.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "LDH                                          640 H  U/L           140-280"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Sickling test                           Positive *                Negative"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Naveen Joshi (SYNTHETIC)    Age/Sex: 26 years/M    Sample date: 2026-05-15"
+     }
+    },
+    {
+     "id": "ev_f_89db48c9_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+      "page": 1,
+      "snippet": "Patient: Naveen Joshi (SYNTHETIC)   Age/Sex: 26 years/M   Date: 2026-05-15"
+     }
+    },
+    {
+     "id": "ev_f_89db48c9_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+      "page": 1,
+      "snippet": "FINDINGS: New left lower zone infiltrate."
+     }
+    },
+    {
+     "id": "ev_f_89db48c9_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+      "page": 1,
+      "snippet": "IMPRESSION: Acute chest syndrome likely."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 26 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Known sickle cell disease (tribal belt of central India)."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_6",
+     "date": "2026-05-15",
+     "title": "Sample date: 2026-05-15",
+     "fact_id": "f_33333333_6"
+    },
+    {
+     "id": "tl_f_89db48c9_1",
+     "date": "2026-05-15",
+     "title": "Date",
+     "fact_id": "f_89db48c9_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemoglobin                                   64 L  g/dL          13.0-17.0",
+     "category": "lab_result",
+     "label": "Haemoglobin",
+     "value": "64 L",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemoglobin",
+      "value": "64 L",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Reticu1ocyte count                            12 H  %             O.5-2.5",
+     "category": "lab_result",
+     "label": "Reticu1ocyte count",
+     "value": "12 H",
+     "unit": "%",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Reticu1ocyte count",
+      "value": "12 H",
+      "unit": "%",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       18.2 H  x10^3/uL      4.0-11.0",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "18.2 H",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "18.2 H",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "LDH                                          640 H  U/L           140-280",
+     "category": "lab_result",
+     "label": "LDH",
+     "value": "640 H",
+     "unit": "U/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "LDH",
+      "value": "640 H",
+      "unit": "U/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Sickling test                           Positive *                Negative",
+     "category": "lab_result",
+     "label": "Sickling test",
+     "value": "Positive *",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sickling test",
+      "value": "Positive *",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Naveen Joshi (SYNTHETIC)    Age/Sex: 26 years/M    Sample date: 2026-05-15",
+     "category": "encounter",
+     "label": "Sample date: 2026-05-15",
+     "value": "2026-05-15",
+     "unit": "",
+     "date": {
+      "text": "2026-05-15",
+      "start": "2026-05-15",
+      "end": "2026-05-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_89db48c9_1",
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "page": 1,
+     "snippet": "Patient: Naveen Joshi (SYNTHETIC)   Age/Sex: 26 years/M   Date: 2026-05-15",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-05-15",
+     "unit": "",
+     "date": {
+      "text": "2026-05-15",
+      "start": "2026-05-15",
+      "end": "2026-05-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_89db48c9_2",
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "page": 1,
+     "snippet": "FINDINGS: New left lower zone infiltrate.",
+     "category": "imaging_finding",
+     "label": "New left lower zone infiltrate.",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "New left lower zone infiltrate."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_89db48c9_3",
+     "doc_id": "89db48c9-7cc2-9418-dd52-f6805d7c3033",
+     "page": 1,
+     "snippet": "IMPRESSION: Acute chest syndrome likely.",
+     "category": "diagnosis",
+     "label": "Acute chest syndrome likely.",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "suspected",
+     "uncertainty": [
+      "worded as suspected or possible, not as established"
+     ],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "category": "symptom",
+     "label": "deep bone pain",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "category": "symptom",
+     "label": "sharp chest pain when I breathe in",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had deep bone pain, sharp chest pain when I breathe in, fever and short of breath for 1 day.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 26 years old.",
+     "category": "measurement",
+     "label": "26 years old",
+     "value": "26",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Known sickle cell disease (tribal belt of central India).",
+     "category": "diagnosis",
+     "label": "sickle cell disease",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Sample date: 2026-05-15",
+      "category": "encounter",
+      "date": {
+       "text": "2026-05-15",
+       "start": "2026-05-15",
+       "end": "2026-05-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-05-15",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_89db48c9_1",
+      "fact_ids": [
+       "f_89db48c9_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-05-15",
+       "start": "2026-05-15",
+       "end": "2026-05-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-05-15",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Haemoglobin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Reticu1ocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "LDH",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Sickling test",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_89db48c9_2",
+      "fact_ids": [
+       "f_89db48c9_2"
+      ],
+      "title": "New left lower zone infiltrate.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_89db48c9_3",
+      "fact_ids": [
+       "f_89db48c9_3"
+      ],
+      "title": "Acute chest syndrome likely.",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "deep bone pain",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "sharp chest pain when I breathe in",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "26 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "sickle cell disease",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_89db48c9_3",
+     "text": "worded as suspected or possible, not as established"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: for 1 day"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000599-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 123,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 14,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6263,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 21297,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 828,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 393,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 12900,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 21471,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 13,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 9447,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5983,
+   "attempts": 1,
+   "tokens_in": 905,
+   "tokens_out": 637,
+   "cost_usd": 0.000409,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6111,
+   "attempts": 1,
+   "tokens_in": 937,
+   "tokens_out": 600,
+   "cost_usd": 0.000394,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6235,
+   "attempts": 1,
+   "tokens_in": 1048,
+   "tokens_out": 682,
+   "cost_usd": 0.000472,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M003",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 20922,
+   "attempts": 1,
+   "tokens_in": 6113,
+   "tokens_out": 3438,
+   "cost_usd": 0.002483,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M004",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19209,
+   "attempts": 1,
+   "tokens_in": 5847,
+   "tokens_out": 3305,
+   "cost_usd": 0.002121,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M005",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16547,
+   "attempts": 1,
+   "tokens_in": 5867,
+   "tokens_out": 2756,
+   "cost_usd": 0.001849,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M006",
+   "node_id": "specialist.orthopedics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11182,
+   "attempts": 1,
+   "tokens_in": 5636,
+   "tokens_out": 1740,
+   "cost_usd": 0.001312,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M007",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12199,
+   "attempts": 1,
+   "tokens_in": 5812,
+   "tokens_out": 1955,
+   "cost_usd": 0.001441,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M008",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11655,
+   "attempts": 1,
+   "tokens_in": 5553,
+   "tokens_out": 1819,
+   "cost_usd": 0.001341,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M009",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12887,
+   "attempts": 1,
+   "tokens_in": 3347,
+   "tokens_out": 2168,
+   "cost_usd": 0.001502,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9943,
+   "attempts": 1,
+   "tokens_in": 5666,
+   "tokens_out": 1506,
+   "cost_usd": 0.001278,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16005,
+   "attempts": 1,
+   "tokens_in": 5675,
+   "tokens_out": 2402,
+   "cost_usd": 0.001727,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M012",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21441,
+   "attempts": 1,
+   "tokens_in": 5589,
+   "tokens_out": 3169,
+   "cost_usd": 0.0021,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M013",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2596,
+   "attempts": 1,
+   "tokens_in": 305,
+   "tokens_out": 286,
+   "cost_usd": 0.000174,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M014",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7061,
+   "attempts": 1,
+   "tokens_in": 588,
+   "tokens_out": 1167,
+   "cost_usd": 0.000642,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000599-M015",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9336,
+   "attempts": 1,
+   "tokens_in": 1311,
+   "tokens_out": 1609,
+   "cost_usd": 0.000968,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

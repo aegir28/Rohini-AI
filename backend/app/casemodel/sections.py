@@ -176,14 +176,30 @@ def red_flag_items(case: CaseModel) -> list[dict[str, Any]]:
                     "badge": None,
                 }
             )
+            continue
+        o = next((x for x in case.observations if x.id == sid), None)
+        if o is not None:  # a critical result or a dangerous vital sign
+            shown = f"{o.name}: {o.value}{' ' + o.unit if o.unit else ''}"
+            out.append({"text": tx(shown), "action": _SEE_URGENT, "evidence": [o.id], "badge": None})
+            continue
+        c = next((x for x in case.conditions if x.id == sid), None)
+        if c is not None:  # a time-critical condition written in the records
+            out.append(
+                {
+                    "text": tx(brief.clean_phrase(c.name)),
+                    "action": _SEE_URGENT,
+                    "evidence": [c.id],
+                    "badge": None,
+                }
+            )
     return out
 
 
 def condition_items(
-    case: CaseModel, today: date, interim: list[dict[str, Any]] | None, neuro: bool
+    case: CaseModel, today: date, interim: list[dict[str, Any]] | None, neuro: bool, urgent: bool = False
 ) -> list[dict[str, Any]]:
     out = []
-    for rank, c in enumerate(conditions.possible_conditions(case, today, interim, neuro), start=1):
+    for rank, c in enumerate(conditions.possible_conditions(case, today, interim, neuro, urgent), start=1):
         ev = c.get("_ev") or [s.id for s in case.symptoms[:2]]
         out.append(
             {
@@ -194,6 +210,7 @@ def condition_items(
                 "rank": rank,
                 "evidence": list(dict.fromkeys(ev)),
                 "badge": None,
+                "must_not_miss": bool(c.get("must_not_miss")),
             }
         )
     return out
@@ -478,7 +495,9 @@ def build(
     keys = {s.key for s in case.symptoms if s.key}
     rx = cards.prescription_section(case, {k for k in keys if k}, today)
     tc = cards.test_cards(case, today, adv.onset)
-    conds = condition_items(case, today, interim_notes.get("conditions"), adv.red_flags_neuro)
+    conds = condition_items(
+        case, today, interim_notes.get("conditions"), adv.red_flags_neuro, adv.red_flags_any
+    )
     flags = red_flag_items(case)
     unreadable = sum(1 for m in case.medications if m.name == "UNREADABLE")
     rx_lines, rx_status = rx_section(rx["cards"] if rx else [], unreadable)

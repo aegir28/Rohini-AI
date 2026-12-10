@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "02_CORE_DATASET/patient_contexts.jsonl",
+ "type": "object",
+ "required": [
+  "context_id",
+  "case_id",
+  "demographics",
+  "medical_history",
+  "unknown_fields"
+ ],
+ "properties": {
+  "context_id": {
+   "type": "string",
+   "pattern": "^ROH-CTX-\\d{6}$"
+  },
+  "case_id": {
+   "type": "string",
+   "pattern": "^ROH-CLIN-\\d{6}$"
+  },
+  "demographics": {
+   "type": "object",
+   "required": [
+    "age_years",
+    "sex",
+    "population",
+    "pregnant"
+   ],
+   "properties": {
+    "age_years": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 110
+    },
+    "sex": {
+     "enum": [
+      "M",
+      "F"
+     ]
+    },
+    "pregnant": {
+     "type": "boolean"
+    }
+   }
+  },
+  "medical_history": {
+   "type": "object",
+   "required": [
+    "allergy_status",
+    "medication_list_status"
+   ],
+   "properties": {
+    "allergy_status": {
+     "enum": [
+      "documented",
+      "none_known",
+      "unknown"
+     ]
+    }
+   }
+  }
+ }
+}

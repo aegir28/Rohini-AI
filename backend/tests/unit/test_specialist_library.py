@@ -103,7 +103,9 @@ def test_registered_prompt_folders_and_entries_are_one_to_one() -> None:
         for p in (REPO / "backend/app/agents/prompts").iterdir()
         if p.is_dir() and p.name != "__pycache__"
     }
-    assert folders == set(ids())
+    # The generalist pipeline mode keeps its three prompt folders here too (registry/generalists.yaml).
+    generalists = {a["id"] for a in yaml.safe_load((REPO / "registry/generalists.yaml").read_text())["agents"]}
+    assert folders == set(ids()) | generalists
 
 
 def test_the_hierarchy_has_no_orphans_and_stays_two_levels_deep() -> None:

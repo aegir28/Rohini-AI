@@ -1,0 +1,1670 @@
+{
+ "case_id": "ROH-CLIN-001376",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 378.3,
+ "usage": {
+  "model_calls": 7,
+  "input_tokens": 51336,
+  "output_tokens": 30098,
+  "cost_usd": 0.025831,
+  "retries": 3,
+  "failed_calls": 3
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "interventional_cardiology",
+     "priority": "optional",
+     "reason": "A heart procedure is documented as proposed. (2 matching mentions)"
+    },
+    {
+     "specialist": "anesthesiology",
+     "priority": "optional",
+     "reason": "An operation is documented as proposed. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (9 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 54,
+     "sex": "M"
+    },
+    "chief_concern": "I have had heavy pressure in the middle of my chest (surgery planned next week). I am 54 years old. I take 8 regular medicines. I have uploaded my reports. My history: Drug-eluting stent 3 months ago; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease. No known allergies.",
+    "symptoms": [
+     {
+      "text": "heavy pressure in the middle of my chest",
+      "onset": "",
+      "fact_ref": "f_own_desc_1"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Ischaemic heart disease",
+      "status": "documented",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_5"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_de3b49f9_1"
+     },
+     {
+      "text": "54 years old",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_8"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Ecosprin",
+      "dose": "75 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_2"
+     },
+     {
+      "name": "Clopilet (clopidogrel)",
+      "dose": "75 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_3"
+     },
+     {
+      "name": "Atorvastatin (atorvastatin)",
+      "dose": "40 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_4"
+     },
+     {
+      "name": "Lasix (furosemide)",
+      "dose": "40 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_5"
+     },
+     {
+      "name": "Cardace (ramipril)",
+      "dose": "5 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_6"
+     },
+     {
+      "name": "Aldactone (spironolactone)",
+      "dose": "25 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_7"
+     },
+     {
+      "name": "Concor (bisoprolol)",
+      "dose": "5 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_8"
+     },
+     {
+      "name": "Dapagliflozin (dapagliflozin)",
+      "dose": "10 mg",
+      "freq": "OD",
+      "fact_ref": "f_de3b49f9_9"
+     },
+     {
+      "name": "8 regular medicines",
+      "dose": "8 regular medicines",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Potassium",
+       "value": "5.0 mmol/L",
+       "fact_ref": "f_33333333_1",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.3 mg/dL",
+       "fact_ref": "f_33333333_2",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "65 mL/min/1.73m2",
+       "fact_ref": "f_33333333_3",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "1450 pg/mL",
+       "fact_ref": "f_33333333_4",
+       "unit": "pg/mL"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [
+     {
+      "text": "Drug-eluting stent",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "surgeries": [
+     {
+      "text": "surgery planned next week",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 4 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Aldactone (spironolactone), Atorvastatin (atorvastatin), Cardace (ramipril), Clopilet (clopidogrel) and 4 more",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_de3b49f9_1",
+     "ev_f_de3b49f9_2",
+     "ev_f_de3b49f9_3",
+     "ev_f_de3b49f9_4",
+     "ev_f_de3b49f9_5",
+     "ev_f_de3b49f9_6",
+     "ev_f_de3b49f9_7",
+     "ev_f_de3b49f9_8",
+     "ev_f_de3b49f9_9",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_7",
+     "ev_f_own_desc_8"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             65  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Rahul Verma (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2025-06-07"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "Date: 2025-06-07"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "1. Ecosprin 75 (aspirin) 75 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "2. Clopilet (clopidogrel) 75 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "3. Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "4. Lasix (furosemide) 40 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "5. Cardace (ramipril) 5 mg - capsule - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "6. Aldactone (spironolactone) 25 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "7. Concor (bisoprolol) 5 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_de3b49f9_9",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+      "page": 1,
+      "snippet": "8. Dapagliflozin (dapagliflozin) 10 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "heavy pressure in the middle of my chest"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "surgery planned next week"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 54 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I take 8 regular medicines."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Drug-eluting stent 3 months ago"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Ischaemic heart disease."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_5",
+     "date": "2025-06-07",
+     "title": "Sample date",
+     "fact_id": "f_33333333_5"
+    },
+    {
+     "id": "tl_f_de3b49f9_1",
+     "date": "2025-06-07",
+     "title": "Date",
+     "fact_id": "f_de3b49f9_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "5.0",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "5.0",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.3",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.3",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             65  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "65",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "65",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "1450",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "1450",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Rahul Verma (SYNTHETIC)    Age/Sex: 54 years/M    Sample date: 2025-06-07",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-06-07",
+     "unit": "",
+     "date": {
+      "text": "2025-06-07",
+      "start": "2025-06-07",
+      "end": "2025-06-07",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_1",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "Date: 2025-06-07",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-06-07",
+     "unit": "",
+     "date": {
+      "text": "2025-06-07",
+      "start": "2025-06-07",
+      "end": "2025-06-07",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_2",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "1. Ecosprin 75 (aspirin) 75 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Ecosprin 75 (aspirin)",
+     "value": "75",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Ecosprin",
+      "dose": "75",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_3",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "2. Clopilet (clopidogrel) 75 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Clopilet (clopidogrel)",
+     "value": "75",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Clopilet (clopidogrel)",
+      "dose": "75",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_4",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "3. Atorvastatin (atorvastatin) 40 mg - tablet - oral - OD at night",
+     "category": "medication",
+     "label": "Atorvastatin (atorvastatin)",
+     "value": "40",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Atorvastatin (atorvastatin)",
+      "dose": "40",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_5",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "4. Lasix (furosemide) 40 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Lasix (furosemide)",
+     "value": "40",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Lasix (furosemide)",
+      "dose": "40",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_6",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "5. Cardace (ramipril) 5 mg - capsule - oral - OD",
+     "category": "medication",
+     "label": "Cardace (ramipril)",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Cardace (ramipril)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_7",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "6. Aldactone (spironolactone) 25 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Aldactone (spironolactone)",
+     "value": "25",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Aldactone (spironolactone)",
+      "dose": "25",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_8",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "7. Concor (bisoprolol) 5 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Concor (bisoprolol)",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Concor (bisoprolol)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_de3b49f9_9",
+     "doc_id": "de3b49f9-1888-5a4a-486b-e1c738d3f413",
+     "page": 1,
+     "snippet": "8. Dapagliflozin (dapagliflozin) 10 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Dapagliflozin (dapagliflozin)",
+     "value": "10",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Dapagliflozin (dapagliflozin)",
+      "dose": "10",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "heavy pressure in the middle of my chest",
+     "category": "symptom",
+     "label": "heavy pressure in the middle of my chest",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "surgery planned next week",
+     "category": "surgery",
+     "label": "surgery planned next week",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "next week",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: next week"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 54 years old.",
+     "category": "measurement",
+     "label": "54 years old",
+     "value": "54",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I take 8 regular medicines.",
+     "category": "medication",
+     "label": "8 regular medicines",
+     "value": "8",
+     "unit": "regular medicines",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "8 regular medicines",
+      "dose": "8",
+      "unit": "regular medicines",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "frequency",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Drug-eluting stent 3 months ago",
+     "category": "procedure",
+     "label": "Drug-eluting stent",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "3 months ago",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 3 months ago"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Ischaemic heart disease.",
+     "category": "diagnosis",
+     "label": "Ischaemic heart disease",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_8",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-06-07",
+       "start": "2025-06-07",
+       "end": "2025-06-07",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-06-07",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_1",
+      "fact_ids": [
+       "f_de3b49f9_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-06-07",
+       "start": "2025-06-07",
+       "end": "2025-06-07",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-06-07",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_2",
+      "fact_ids": [
+       "f_de3b49f9_2"
+      ],
+      "title": "Ecosprin 75 (aspirin)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_3",
+      "fact_ids": [
+       "f_de3b49f9_3"
+      ],
+      "title": "Clopilet (clopidogrel)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_4",
+      "fact_ids": [
+       "f_de3b49f9_4"
+      ],
+      "title": "Atorvastatin (atorvastatin)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_5",
+      "fact_ids": [
+       "f_de3b49f9_5"
+      ],
+      "title": "Lasix (furosemide)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_6",
+      "fact_ids": [
+       "f_de3b49f9_6"
+      ],
+      "title": "Cardace (ramipril)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_7",
+      "fact_ids": [
+       "f_de3b49f9_7"
+      ],
+      "title": "Aldactone (spironolactone)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_8",
+      "fact_ids": [
+       "f_de3b49f9_8"
+      ],
+      "title": "Concor (bisoprolol)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_de3b49f9_9",
+      "fact_ids": [
+       "f_de3b49f9_9"
+      ],
+      "title": "Dapagliflozin (dapagliflozin)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "heavy pressure in the middle of my chest",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "surgery planned next week",
+      "category": "surgery",
+      "date": {
+       "text": "next week",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "54 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "8 regular medicines",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Drug-eluting stent",
+      "category": "procedure",
+      "date": {
+       "text": "3 months ago",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "Ischaemic heart disease",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_8",
+      "fact_ids": [
+       "f_own_desc_8"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: next week"
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "text": "the date could not be read without guessing: 3 months ago"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-001376-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8752,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 11,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15018,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 494,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 50004,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5058,
+   "attempts": 1,
+   "tokens_in": 1047,
+   "tokens_out": 647,
+   "cost_usd": 0.000454,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5763,
+   "attempts": 1,
+   "tokens_in": 1082,
+   "tokens_out": 822,
+   "cost_usd": 0.000546,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8744,
+   "attempts": 1,
+   "tokens_in": 925,
+   "tokens_out": 1207,
+   "cost_usd": 0.000696,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 49708,
+   "attempts": 2,
+   "tokens_in": 15220,
+   "tokens_out": 6886,
+   "cost_usd": 0.004102,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-M004",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 49533,
+   "attempts": 2,
+   "tokens_in": 15220,
+   "tokens_out": 7212,
+   "cost_usd": 0.004265,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-M005",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 83207,
+   "attempts": 2,
+   "tokens_in": 17842,
+   "tokens_out": 13324,
+   "cost_usd": 0.007431,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001376-M006",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "ambiguous_provider_connection_lost",
+   "kind": "model_call",
+   "duration_ms": 21408,
+   "attempts": 1,
+   "tokens_in": 0,
+   "tokens_out": 0,
+   "cost_usd": 0.008337,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}

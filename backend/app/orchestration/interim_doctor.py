@@ -324,3 +324,21 @@ def balanced_chunks[T](items: Sequence[T], max_size: int, target_size: int, para
 
 def failed_specialists(execution: Iterable[ExecutionRecord]) -> list[ExecutionRecord]:
     return [e for e in execution if e.status != "completed"]
+
+
+class StepTrace(WireModel):
+    """Time and tokens of one pipeline step, kept in the case trace (artifact kind `step_trace`, key = step).
+    Numbers and fixed codes only: no patient or medical content."""
+
+    schema_version: Literal["step_trace.v1"] = "step_trace.v1"
+    step: NonEmpty
+    status: Literal["ok", "partial", "unavailable"] = "ok"
+    reason_code: str | None = None
+    budget_seconds: int = 0
+    duration_ms: int = 0
+    calls: int = 0
+    calls_failed: int = 0
+    calls_timed_out: int = 0
+    tokens_in: int = 0
+    cached_in: int = 0
+    tokens_out: int = 0

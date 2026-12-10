@@ -9,13 +9,15 @@ import { AdminNav } from "@/components/layout/admin-nav";
 import { useIsAdmin } from "@/features/case/hooks";
 import type { RegistryName, SampleRating } from "@/lib/api/types";
 import { t } from "@/i18n";
+import { ts } from "@/i18n/staff";
 
 const tabs = (): { id: RegistryName; label: string }[] => [
   { id: "medicines", label: t("acr.medicines") },
   { id: "lab_ranges", label: t("acr.labs") },
   { id: "red_flags", label: t("acr.warning") },
   { id: "case_types", label: t("acr.rules") },
-  { id: "specialist_packs", label: t("acr.packs") },
+  { id: "specialist_packs", label: ts("acr.packs") },
+  { id: "must_not_miss", label: t("acr.mustNotMiss") },
 ];
 
 /** Administrators only: a doctor approves registry items one by one, and rates sample reports. */

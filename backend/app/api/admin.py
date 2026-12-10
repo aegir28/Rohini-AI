@@ -343,7 +343,10 @@ class RegistryReviewIn(WireModel):
 )
 async def review_registry_item(
     registry: Annotated[
-        str, Path(pattern=r"^(medicines|lab_ranges|red_flags|case_types|conditions|specialist_packs)$")
+        str,
+        Path(
+            pattern=r"^(medicines|lab_ranges|red_flags|case_types|conditions|specialist_packs|must_not_miss)$"
+        ),
     ],
     item: Annotated[str, Path(pattern=r"^[A-Za-z0-9_.+ -]{1,120}$")],
     body: RegistryReviewIn,

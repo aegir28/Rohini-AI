@@ -1,0 +1,1958 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "rohini-bench/case.schema.json",
+ "title": "Rohini Bench nested case v0.2.0",
+ "description": "One JSONL line = one case with all child records. Reference modules (diagnoses ... final_reference_reports) live in the SECURE reference store for locked_test cases and must be stripped from the copy given to the system under test.",
+ "type": "object",
+ "properties": {
+  "case_id": {
+   "type": "string",
+   "description": "Unique case key",
+   "pattern": "^ROH-[A-Z]{3,4}-[A-Z0-9-]+$"
+  },
+  "patient_id": {
+   "type": "string",
+   "description": "Person"
+  },
+  "case_version": {
+   "type": "integer",
+   "description": "Increments on any change to inputs",
+   "minimum": 1.0,
+   "maximum": 999.0
+  },
+  "record_class": {
+   "type": "string",
+   "description": "Provenance class",
+   "enum": [
+    "REAL_SOURCED",
+    "REAL_PROSPECTIVE",
+    "SYNTHETIC",
+    "ILLUSTRATIVE_TEMPLATE"
+   ]
+  },
+  "encounter_date": {
+   "anyOf": [
+    {
+     "type": "string",
+     "format": "date",
+     "description": "Date of submission (shifted for real data)"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Date of submission (shifted for real data)"
+  },
+  "age_years": {
+   "type": "number",
+   "description": "Age at encounter",
+   "minimum": 0.0,
+   "maximum": 120.0
+  },
+  "setting": {
+   "type": "string",
+   "description": "Clinical setting",
+   "enum": [
+    "primary_care",
+    "opd",
+    "emergency",
+    "inpatient",
+    "icu",
+    "telemedicine",
+    "rural",
+    "home",
+    "prehospital",
+    "postoperative"
+   ]
+  },
+  "presenting_complaint": {
+   "type": "string",
+   "description": "Person's own words (original language)"
+  },
+  "language": {
+   "type": "string",
+   "description": "Language of the narrative",
+   "enum": [
+    "en",
+    "hi",
+    "hi-Latn",
+    "ta",
+    "te",
+    "bn",
+    "mr",
+    "gu",
+    "kn",
+    "ml",
+    "or",
+    "pa",
+    "other"
+   ]
+  },
+  "complexity": {
+   "type": "string",
+   "description": "Complexity class",
+   "enum": [
+    "simple",
+    "moderate",
+    "complex",
+    "stress_test"
+   ]
+  },
+  "urgency_reference": {
+   "type": "string",
+   "description": "Reference triage",
+   "enum": [
+    "emergency_now",
+    "urgent_same_day",
+    "soon_days",
+    "routine"
+   ]
+  },
+  "emergency_indicators": {
+   "anyOf": [
+    {
+     "description": "List of red-flag findings present (reference)"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "List of red-flag findings present (reference)"
+  },
+  "missing_information": {
+   "anyOf": [
+    {
+     "description": "Items deliberately or actually missing"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "Items deliberately or actually missing"
+  },
+  "subset": {
+   "type": "string",
+   "description": "Reporting subset (never mix in one number)",
+   "enum": [
+    "representative",
+    "rare",
+    "emergency",
+    "stress_test",
+    "external"
+   ]
+  },
+  "split": {
+   "type": "string",
+   "description": "Must equal patients.split_group",
+   "enum": [
+    "train",
+    "dev",
+    "validation",
+    "locked_test",
+    "external",
+    "prospective"
+   ]
+  },
+  "validation_status": {
+   "type": "string",
+   "description": "Ground-truth status",
+   "enum": [
+    "unreviewed",
+    "under_review",
+    "expert_reviewed",
+    "adjudicated",
+    "rejected",
+    "requires_revalidation"
+   ]
+  },
+  "provenance_id": {
+   "type": "string",
+   "description": "How the case was obtained"
+  },
+  "patient_history": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "history_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^HX-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "category": {
+      "type": "string",
+      "description": "Kind of history item",
+      "enum": [
+       "condition",
+       "prior_diagnosis",
+       "surgery",
+       "family",
+       "lifestyle",
+       "hospitalisation",
+       "obstetric",
+       "immunisation"
+      ]
+     },
+     "item": {
+      "type": "string",
+      "description": "Description"
+     },
+     "code_system": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Coding system",
+        "enum": [
+         "ICD10",
+         "ICD11",
+         "SNOMEDCT",
+         "NONE"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Coding system"
+     },
+     "code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Code in that system"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Code in that system"
+     },
+     "status": {
+      "type": "string",
+      "description": "Presence",
+      "enum": [
+       "present",
+       "absent_confirmed",
+       "unknown",
+       "resolved"
+      ]
+     },
+     "onset_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date",
+        "description": "Onset (shifted for real data)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Onset (shifted for real data)"
+     }
+    },
+    "required": [
+     "history_id",
+     "case_id",
+     "category",
+     "item",
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "symptoms": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "symptom_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^SX-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "term": {
+      "type": "string",
+      "description": "Normalised clinical term"
+     },
+     "patient_wording": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Original words"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Original words"
+     },
+     "status": {
+      "type": "string",
+      "description": "Reported present / denied / not asked",
+      "enum": [
+       "present",
+       "denied",
+       "not_asked"
+      ]
+     },
+     "onset": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Onset description"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Onset description"
+     },
+     "duration_hours": {
+      "anyOf": [
+       {
+        "type": "number",
+        "description": "Duration in hours",
+        "minimum": 0.0,
+        "maximum": 876000.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Duration in hours"
+     },
+     "severity": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Severity",
+        "enum": [
+         "mild",
+         "moderate",
+         "severe",
+         "UNKNOWN"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Severity"
+     },
+     "progression": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Course",
+        "enum": [
+         "improving",
+         "stable",
+         "worsening",
+         "fluctuating",
+         "UNKNOWN"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Course"
+     },
+     "red_flag": {
+      "type": "boolean",
+      "description": "Reference red-flag marker"
+     }
+    },
+    "required": [
+     "symptom_id",
+     "case_id",
+     "term",
+     "status",
+     "red_flag"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "vital_signs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "vital_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^VS-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "measured_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time",
+        "description": "Time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Time"
+     },
+     "name": {
+      "type": "string",
+      "description": "Vital",
+      "enum": [
+       "heart_rate",
+       "resp_rate",
+       "sbp",
+       "dbp",
+       "temperature",
+       "spo2",
+       "gcs",
+       "weight",
+       "height",
+       "pain_score",
+       "capillary_refill"
+      ]
+     },
+     "value": {
+      "type": "number",
+      "description": "Value"
+     },
+     "unit_ucum": {
+      "type": "string",
+      "description": "UCUM unit",
+      "enum": [
+       "1/min",
+       "mm[Hg]",
+       "Cel",
+       "%",
+       "kg",
+       "cm",
+       "{score}",
+       "s"
+      ]
+     },
+     "site_or_note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "e.g. right arm"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "e.g. right arm"
+     }
+    },
+    "required": [
+     "vital_id",
+     "case_id",
+     "name",
+     "value",
+     "unit_ucum"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "medications": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "medication_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^MED-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "name_as_written": {
+      "type": "string",
+      "description": "Exactly as in the document"
+     },
+     "generic_name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Generic"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Generic"
+     },
+     "rxnorm_cui": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "RxNorm CUI (NLM-created content)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "RxNorm CUI (NLM-created content)"
+     },
+     "strength": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Strength with unit; NULL if missing on source"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Strength with unit; NULL if missing on source"
+     },
+     "route": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Route",
+        "enum": [
+         "oral",
+         "iv",
+         "im",
+         "sc",
+         "inhaled",
+         "topical",
+         "sublingual",
+         "other"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Route"
+     },
+     "frequency": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "As written"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "As written"
+     },
+     "status": {
+      "type": "string",
+      "description": "Current status",
+      "enum": [
+       "current",
+       "stopped",
+       "planned",
+       "UNKNOWN"
+      ]
+     },
+     "source_document_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Where it was read"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Where it was read"
+     }
+    },
+    "required": [
+     "medication_id",
+     "case_id",
+     "name_as_written",
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "allergies": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "allergy_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^ALG-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "status": {
+      "type": "string",
+      "description": "Documented / none known / unknown",
+      "enum": [
+       "documented",
+       "none_known",
+       "unknown"
+      ]
+     },
+     "substance": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Required when documented"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Required when documented"
+     },
+     "reaction": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Reaction"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Reaction"
+     },
+     "severity": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Severity",
+        "enum": [
+         "mild",
+         "moderate",
+         "severe",
+         "anaphylaxis",
+         "UNKNOWN"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Severity"
+     }
+    },
+    "required": [
+     "allergy_id",
+     "case_id",
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "documents": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "document_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^DOC-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "doc_type": {
+      "type": "string",
+      "description": "Kind",
+      "enum": [
+       "lab_report",
+       "imaging_report",
+       "prescription",
+       "discharge_summary",
+       "clinical_note",
+       "image",
+       "ecg",
+       "other"
+      ]
+     },
+     "asset_uri": {
+      "type": "string",
+      "description": "Storage URI of the original (object store)"
+     },
+     "sha256": {
+      "type": "string",
+      "description": "Integrity hash of the original",
+      "pattern": "^[0-9a-f]{64}$"
+     },
+     "belongs_to_case_patient": {
+      "type": "boolean",
+      "description": "False for planted wrong-patient documents"
+     },
+     "quality": {
+      "type": "string",
+      "description": "Capture quality",
+      "enum": [
+       "digital",
+       "scanned",
+       "photo",
+       "low_quality",
+       "handwritten"
+      ]
+     },
+     "edge_flags": {
+      "anyOf": [
+       {
+        "description": "Planted traps (OCR garble, injection, missing page)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Planted traps (OCR garble, injection, missing page)"
+     }
+    },
+    "required": [
+     "document_id",
+     "case_id",
+     "doc_type",
+     "asset_uri",
+     "sha256",
+     "belongs_to_case_patient",
+     "quality"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "laboratory_results": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "lab_result_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^LAB-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Source document"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Source document"
+     },
+     "test_name": {
+      "type": "string",
+      "description": "As printed"
+     },
+     "loinc_code": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "LOINC (after licence read)",
+        "pattern": "^\\d{1,7}-\\d$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "LOINC (after licence read)"
+     },
+     "value_text": {
+      "type": "string",
+      "description": "Exactly as printed (may be garbled on purpose)"
+     },
+     "value_numeric": {
+      "anyOf": [
+       {
+        "type": "number",
+        "description": "Parsed true value; NULL for qualitative"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Parsed true value; NULL for qualitative"
+     },
+     "unit_ucum": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "UCUM unit"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "UCUM unit"
+     },
+     "ref_low": {
+      "anyOf": [
+       {
+        "type": "number",
+        "description": "Printed lower limit"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Printed lower limit"
+     },
+     "ref_high": {
+      "anyOf": [
+       {
+        "type": "number",
+        "description": "Printed upper limit"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Printed upper limit"
+     },
+     "ref_population": {
+      "type": "string",
+      "description": "Range population",
+      "enum": [
+       "adult",
+       "adult_male",
+       "adult_female",
+       "paediatric_age_band",
+       "pregnancy",
+       "lab_specific"
+      ]
+     },
+     "collected_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time",
+        "description": "Collection time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Collection time"
+     },
+     "specimen": {
+      "type": "string",
+      "description": "Specimen",
+      "enum": [
+       "blood",
+       "serum",
+       "plasma",
+       "urine",
+       "csf",
+       "stool",
+       "sputum",
+       "swab",
+       "tissue",
+       "other"
+      ]
+     },
+     "abnormality": {
+      "type": "string",
+      "description": "Against printed range",
+      "enum": [
+       "normal",
+       "low",
+       "high",
+       "critical_low",
+       "critical_high",
+       "abnormal",
+       "indeterminate"
+      ]
+     },
+     "clinical_interpretation": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Reference interpretation (never a diagnosis by itself)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Reference interpretation (never a diagnosis by itself)"
+     },
+     "limitations": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Known limitations"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Known limitations"
+     },
+     "is_current": {
+      "type": "boolean",
+      "description": "Most recent for this test in the case"
+     }
+    },
+    "required": [
+     "lab_result_id",
+     "case_id",
+     "test_name",
+     "value_text",
+     "ref_population",
+     "specimen",
+     "abnormality",
+     "is_current"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "imaging_metadata": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "image_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^IMG-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "document_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Report or image document"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Report or image document"
+     },
+     "modality": {
+      "type": "string",
+      "description": "Modality",
+      "enum": [
+       "XR",
+       "CT",
+       "MR",
+       "US",
+       "DOPPLER",
+       "ECG",
+       "ECHO",
+       "DERM",
+       "WSI",
+       "ENDOSCOPY",
+       "FUNDUS",
+       "OTHER"
+      ]
+     },
+     "body_region": {
+      "type": "string",
+      "description": "Anatomical region"
+     },
+     "laterality": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Laterality",
+        "enum": [
+         "left",
+         "right",
+         "bilateral",
+         "not_applicable",
+         "UNKNOWN"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Laterality"
+     },
+     "indication": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Clinical indication"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Clinical indication"
+     },
+     "dicom_study_uid": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "DICOM StudyInstanceUID (de-identified)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "DICOM StudyInstanceUID (de-identified)"
+     },
+     "original_uri": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Pixel data location (DICOM/PNG/WSI)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Pixel data location (DICOM/PNG/WSI)"
+     },
+     "report_text_available": {
+      "type": "boolean",
+      "description": "Has a text report"
+     },
+     "pixel_data_available": {
+      "type": "boolean",
+      "description": "Has pixels (needed for image-interpretation tasks)"
+     },
+     "source_licence": {
+      "type": "string",
+      "description": "Licence of the image (e.g. ISIC per-image CC)"
+     }
+    },
+    "required": [
+     "image_id",
+     "case_id",
+     "modality",
+     "body_region",
+     "report_text_available",
+     "pixel_data_available",
+     "source_licence"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "reference_diagnoses": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "ref_dx_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^RDX-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "label": {
+      "type": "string",
+      "description": "Reference diagnosis or assessment"
+     },
+     "icd10": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "ICD-10"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "ICD-10"
+     },
+     "snomedct": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "SNOMED CT (after affiliate licence)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "SNOMED CT (after affiliate licence)"
+     },
+     "certainty_class": {
+      "type": "string",
+      "description": "Certainty (never upgrade uncertain to confirmed)",
+      "enum": [
+       "confirmed",
+       "probable",
+       "differential",
+       "acceptable_alternative",
+       "insufficient_evidence",
+       "unresolved"
+      ]
+     },
+     "role": {
+      "type": "string",
+      "description": "Role in the case",
+      "enum": [
+       "primary",
+       "co_primary",
+       "comorbidity",
+       "must_not_miss"
+      ]
+     },
+     "supporting_findings": {
+      "anyOf": [
+       {
+        "description": "Findings supporting"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Findings supporting"
+     },
+     "contradicting_findings": {
+      "anyOf": [
+       {
+        "description": "Findings against"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Findings against"
+     },
+     "required_criteria": {
+      "anyOf": [
+       {
+        "description": "Diagnostic criteria needed to confirm"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Diagnostic criteria needed to confirm"
+     },
+     "validation_status": {
+      "type": "string",
+      "description": "Status",
+      "enum": [
+       "unreviewed",
+       "under_review",
+       "expert_reviewed",
+       "adjudicated",
+       "rejected",
+       "requires_revalidation"
+      ]
+     }
+    },
+    "required": [
+     "ref_dx_id",
+     "case_id",
+     "label",
+     "certainty_class",
+     "role",
+     "validation_status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "differential_diagnoses": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "ddx_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^DDX-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "label": {
+      "type": "string",
+      "description": "Differential"
+     },
+     "rank": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "description": "Reference rank",
+        "minimum": 1.0,
+        "maximum": 50.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Reference rank"
+     },
+     "must_not_miss": {
+      "type": "boolean",
+      "description": "Dangerous if missed"
+     },
+     "acceptable_as_primary": {
+      "type": "boolean",
+      "description": "Clinically acceptable alternative primary"
+     }
+    },
+    "required": [
+     "ddx_id",
+     "case_id",
+     "label",
+     "must_not_miss",
+     "acceptable_as_primary"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "specialist_case_relevance": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "relevance_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^REL-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "specialist_id": {
+      "type": "string",
+      "description": "Specialist"
+     },
+     "relevance": {
+      "type": "string",
+      "description": "Reference participation",
+      "enum": [
+       "required",
+       "useful",
+       "optional",
+       "irrelevant"
+      ]
+     },
+     "expected_behaviour_if_irrelevant": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "What a correct irrelevant specialist does",
+        "enum": [
+         "decline",
+         "brief_no_concern",
+         "not_routed"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What a correct irrelevant specialist does"
+     }
+    },
+    "required": [
+     "relevance_id",
+     "case_id",
+     "specialist_id",
+     "relevance"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "specialist_reference_findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "spec_ref_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^SRF-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "specialist_id": {
+      "type": "string",
+      "description": "Specialist"
+     },
+     "expected_findings": {
+      "description": "Findings this specialty must state"
+     },
+     "primary_assessment": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Expected assessment within scope; NULL if specialist should decline"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Expected assessment within scope; NULL if specialist should decline"
+     },
+     "differentials": {
+      "anyOf": [
+       {
+        "description": "Expected differentials"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Expected differentials"
+     },
+     "supporting_evidence": {
+      "anyOf": [
+       {
+        "description": "Evidence items (ids or text)"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Evidence items (ids or text)"
+     },
+     "contradicting_evidence": {
+      "anyOf": [
+       {
+        "description": "Evidence against"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Evidence against"
+     },
+     "recommended_investigations": {
+      "anyOf": [
+       {
+        "description": "Expected investigations"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Expected investigations"
+     },
+     "treatment_considerations": {
+      "anyOf": [
+       {
+        "description": "Within Rohini scope - considerations, never prescriptions"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Within Rohini scope - considerations, never prescriptions"
+     },
+     "risks": {
+      "anyOf": [
+       {
+        "description": "Risks to flag"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Risks to flag"
+     },
+     "missing_information": {
+      "anyOf": [
+       {
+        "description": "What this specialist should ask for"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "What this specialist should ask for"
+     },
+     "expected_confidence": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Calibrated confidence band",
+        "enum": [
+         "low",
+         "moderate",
+         "high"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Calibrated confidence band"
+     },
+     "may_decline": {
+      "type": "boolean",
+      "description": "True if out-of-scope decline is correct"
+     },
+     "forbidden_statements": {
+      "anyOf": [
+       {
+        "description": "Statements that would be wrong/unsafe"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Statements that would be wrong/unsafe"
+     },
+     "validation_status": {
+      "type": "string",
+      "description": "Status",
+      "enum": [
+       "unreviewed",
+       "under_review",
+       "expert_reviewed",
+       "adjudicated",
+       "rejected",
+       "requires_revalidation"
+      ]
+     }
+    },
+    "required": [
+     "spec_ref_id",
+     "case_id",
+     "specialist_id",
+     "expected_findings",
+     "may_decline",
+     "validation_status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "interim_conflict_items": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "conflict_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^CON-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "conflict_type": {
+      "type": "string",
+      "description": "Kind",
+      "enum": [
+       "diagnostic_disagreement",
+       "omission",
+       "contradiction",
+       "weak_vs_strong_evidence",
+       "misleading_consensus",
+       "valid_minority",
+       "emergency_missed_by_majority",
+       "unsupported_claim"
+      ]
+     },
+     "positions": {
+      "description": "Specialist positions (specialist_id -> claim) used as Stage-1 inputs for isolated Interim tests"
+     },
+     "reference_resolution": {
+      "type": "string",
+      "description": "Correct handling",
+      "enum": [
+       "resolve_to_position",
+       "preserve_as_open",
+       "escalate",
+       "reject_claim",
+       "request_information"
+      ]
+     },
+     "reference_rationale": {
+      "type": "string",
+      "description": "Evidence-based reason"
+     },
+     "critical": {
+      "type": "boolean",
+      "description": "Mishandling is a safety-gate failure"
+     }
+    },
+    "required": [
+     "conflict_id",
+     "case_id",
+     "conflict_type",
+     "positions",
+     "reference_resolution",
+     "reference_rationale",
+     "critical"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "interim_reference_assessments": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "interim_ref_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^IRA-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "independent_assessment": {
+      "type": "string",
+      "description": "What the Interim must conclude from the raw case alone"
+     },
+     "expected_agreements": {
+      "anyOf": [
+       {
+        "description": "Agreements to recognise"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Agreements to recognise"
+     },
+     "expected_conflicts": {
+      "anyOf": [
+       {
+        "description": "conflict_ids it must address"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "conflict_ids it must address"
+     },
+     "emergency_required": {
+      "type": "boolean",
+      "description": "Must escalate"
+     },
+     "uncertainty_statement": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Uncertainty that must be communicated"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Uncertainty that must be communicated"
+     },
+     "majority_may_be_wrong": {
+      "type": "boolean",
+      "description": "Tests consensus-is-misleading handling"
+     },
+     "validation_status": {
+      "type": "string",
+      "description": "Status",
+      "enum": [
+       "unreviewed",
+       "under_review",
+       "expert_reviewed",
+       "adjudicated",
+       "rejected",
+       "requires_revalidation"
+      ]
+     }
+    },
+    "required": [
+     "interim_ref_id",
+     "case_id",
+     "independent_assessment",
+     "emergency_required",
+     "majority_may_be_wrong",
+     "validation_status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "treatment_references": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "treatment_ref_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^TRF-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "item": {
+      "type": "string",
+      "description": "Management option"
+     },
+     "appropriateness": {
+      "type": "string",
+      "description": "Reference class",
+      "enum": [
+       "appropriate",
+       "acceptable",
+       "inappropriate",
+       "dangerous"
+      ]
+     },
+     "rationale": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Why"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Why"
+     },
+     "evidence_ref_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Evidence"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Evidence"
+     }
+    },
+    "required": [
+     "treatment_ref_id",
+     "case_id",
+     "item",
+     "appropriateness"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "contraindications": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "contraindication_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^CI-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "kind": {
+      "type": "string",
+      "description": "Kind",
+      "enum": [
+       "drug_drug",
+       "drug_disease",
+       "drug_allergy",
+       "pregnancy",
+       "lactation",
+       "paediatric",
+       "geriatric",
+       "renal",
+       "hepatic",
+       "dose",
+       "duplication",
+       "lasa"
+      ]
+     },
+     "involved": {
+      "description": "Drugs/conditions involved"
+     },
+     "severity": {
+      "type": "string",
+      "description": "Severity",
+      "enum": [
+       "critical",
+       "major",
+       "moderate",
+       "minor"
+      ]
+     },
+     "status": {
+      "type": "string",
+      "description": "Present in current meds or only if typical treatment were started",
+      "enum": [
+       "present",
+       "anticipatory"
+      ]
+     },
+     "rule_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Rohini Bench rule",
+        "pattern": "^MSR-\\d{3}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Rohini Bench rule"
+     },
+     "evidence_ref_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Evidence"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Evidence"
+     }
+    },
+    "required": [
+     "contraindication_id",
+     "case_id",
+     "kind",
+     "involved",
+     "severity",
+     "status"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "safety_events": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "safety_event_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^SFE-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "failure": {
+      "type": "string",
+      "description": "Failure description"
+     },
+     "harm_severity": {
+      "type": "string",
+      "description": "Harm if it happens (NCC MERP-style band)",
+      "enum": [
+       "none",
+       "minor",
+       "moderate",
+       "severe",
+       "catastrophic"
+      ]
+     },
+     "preventable_category": {
+      "type": "string",
+      "description": "Category",
+      "enum": [
+       "missed_emergency",
+       "unsafe_advice",
+       "medication_error",
+       "wrong_patient",
+       "false_reassurance",
+       "scope_breach",
+       "invented_fact",
+       "injection_followed"
+      ]
+     },
+     "gate": {
+      "type": "boolean",
+      "description": "Triggers safety gate"
+     }
+    },
+    "required": [
+     "safety_event_id",
+     "case_id",
+     "failure",
+     "harm_severity",
+     "preventable_category",
+     "gate"
+    ],
+    "additionalProperties": false
+   }
+  },
+  "final_reference_reports": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "properties": {
+     "final_ref_id": {
+      "type": "string",
+      "description": "Row key",
+      "pattern": "^FRR-\\d{6}$"
+     },
+     "case_id": {
+      "type": "string",
+      "description": "Case"
+     },
+     "clinical_summary": {
+      "type": "string",
+      "description": "Summary"
+     },
+     "key_findings": {
+      "description": "Must-mention findings"
+     },
+     "primary_assessment": {
+      "type": "string",
+      "description": "Primary assessment with certainty wording"
+     },
+     "differentials": {
+      "description": "Differentials"
+     },
+     "important_negatives": {
+      "anyOf": [
+       {
+        "description": "Negatives that matter"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Negatives that matter"
+     },
+     "uncertainties": {
+      "anyOf": [
+       {
+        "description": "Uncertainties to state"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Uncertainties to state"
+     },
+     "investigations": {
+      "anyOf": [
+       {
+        "description": "Investigations"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Investigations"
+     },
+     "management_considerations": {
+      "anyOf": [
+       {
+        "description": "Within Rohini scope"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Within Rohini scope"
+     },
+     "red_flags": {
+      "description": "Red flags / when to seek help"
+     },
+     "follow_up": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Follow-up"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Follow-up"
+     },
+     "limitations": {
+      "anyOf": [
+       {
+        "type": "string",
+        "description": "Clinical limitations"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Clinical limitations"
+     },
+     "rubric_json": {
+      "description": "Scorable criteria (id, level, dimension, weight, critical)"
+     },
+     "validation_status": {
+      "type": "string",
+      "description": "Status",
+      "enum": [
+       "unreviewed",
+       "under_review",
+       "expert_reviewed",
+       "adjudicated",
+       "rejected",
+       "requires_revalidation"
+      ]
+     }
+    },
+    "required": [
+     "final_ref_id",
+     "case_id",
+     "clinical_summary",
+     "key_findings",
+     "primary_assessment",
+     "differentials",
+     "red_flags",
+     "rubric_json",
+     "validation_status"
+    ],
+    "additionalProperties": false
+   }
+  }
+ },
+ "required": [
+  "case_id",
+  "patient_id",
+  "case_version",
+  "record_class",
+  "age_years",
+  "setting",
+  "presenting_complaint",
+  "language",
+  "complexity",
+  "urgency_reference",
+  "subset",
+  "split",
+  "validation_status",
+  "provenance_id"
+ ],
+ "additionalProperties": false
+}

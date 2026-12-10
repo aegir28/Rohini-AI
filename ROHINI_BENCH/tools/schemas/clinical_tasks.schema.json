@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "02_CORE_DATASET/clinical_tasks.jsonl",
+ "type": "object",
+ "required": [
+  "task_id",
+  "case_id",
+  "task_type",
+  "instruction",
+  "rubric_criterion_ids",
+  "dataset_partition",
+  "gt_ref"
+ ],
+ "properties": {
+  "task_id": {
+   "type": "string",
+   "pattern": "^ROH-TASK-\\d{6}$"
+  },
+  "case_id": {
+   "type": "string",
+   "pattern": "^ROH-CLIN-\\d{6}$"
+  },
+  "gt_ref": {
+   "type": "string",
+   "pattern": "^ROH-GT-\\d{6}$"
+  },
+  "rubric_criterion_ids": {
+   "type": "array",
+   "minItems": 1
+  }
+ }
+}

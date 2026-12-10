@@ -178,7 +178,7 @@ export interface AdminAccuracy {
   runs: AdminAccuracyRun[];
   ratings: { day: string; rating: "correct" | "minor_error" | "major_error"; count: number }[];
 }
-export type RegistryName = "medicines" | "lab_ranges" | "red_flags" | "case_types" | "specialist_packs";
+export type RegistryName = "medicines" | "lab_ranges" | "red_flags" | "case_types" | "specialist_packs" | "must_not_miss";
 export interface RegistryItem {
   key: string;
   name: string;

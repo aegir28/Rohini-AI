@@ -304,6 +304,45 @@ class FactsModelOutput(ModelOutput):
     facts: list[ModelFact]
 
 
+class TriageItem(BaseModel):
+    """One possibility for the doctor to consider (specialist_base_v5): a rule-out question, a test to discuss or a
+    medicine risk, citing the record. Never a diagnosis."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    text: str = Field(min_length=1, max_length=400)
+    fact_refs: list[str] = Field(min_length=1, max_length=8)
+    confidence: Literal["low", "medium", "high"]
+    would_change: str = Field(default="", max_length=300)
+    urgent: bool = False
+
+
+class TriageUncertainty(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    confidence: Literal["low", "medium", "high"]
+    would_change: str = Field(min_length=1, max_length=400)
+
+
+class SpecialistTriage(BaseModel):
+    """The structured part of a v5 specialist answer. An empty list needs a one-line reason in `empty_reasons`."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    must_rule_out: list[TriageItem] = Field(default_factory=list, max_length=5)
+    suggested_tests: list[TriageItem] = Field(default_factory=list, max_length=6)
+    med_risks: list[TriageItem] = Field(default_factory=list, max_length=5)
+    empty_reasons: dict[str, str] = Field(default_factory=dict)
+    uncertainty: TriageUncertainty
+
+    @model_validator(mode="after")
+    def _empty_list_has_a_reason(self) -> "SpecialistTriage":
+        for name in ("must_rule_out", "suggested_tests", "med_risks"):
+            if not getattr(self, name) and not (self.empty_reasons.get(name) or "").strip():
+                raise ValueError(f"{name} is empty without a one-line reason in empty_reasons")
+        return self
+
+
 class SpecialistModelOutput(ModelOutput):
     """What a specialist model returns. The backend adds identity, version, tier, priority and routing."""
 
@@ -320,6 +359,8 @@ class SpecialistModelOutput(ModelOutput):
     limitations: list[str]
     # For capability agents with a structured extension (medication_safety -> medication_review.v1).
     medication_review: dict[str, object] | None = None
+    # specialist_base_v5: possibilities for the doctor to consider (optional so a v4 answer still validates).
+    triage: SpecialistTriage | None = None
 
 
 class ChallengerModelFinding(BaseModel):

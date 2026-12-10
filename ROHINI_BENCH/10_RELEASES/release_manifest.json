@@ -1,0 +1,1048 @@
+{
+ "name": "Rohini Bench",
+ "version": "0.1.0",
+ "release_date": "2026-12-02",
+ "status": "v0.1.0 - DRAFT ground truth, automated validation PASS",
+ "clinically_validated": false,
+ "synthetic_only": true,
+ "headline": {
+  "distinct_clinical_scenarios": 1414,
+  "evaluation_tasks": 6183,
+  "condition_templates": 257,
+  "documents": 2503,
+  "specialties_with_cases": 50
+ },
+ "reproduce": [
+  "python3 ROHINI_BENCH/tools/build.py",
+  "python3 ROHINI_BENCH/tools/validate.py",
+  "python3 ROHINI_BENCH/tools/report.py",
+  "python3 ROHINI_BENCH/tools/release.py"
+ ],
+ "files": [
+  {
+   "path": "01_TAXONOMY/clinical_task_taxonomy.json",
+   "bytes": 4887,
+   "sha256": "adf211d40b0d619ac3b835cda43f9d7b361ac10a05f20140f5403108cab5c223",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/disease_condition_taxonomy.json",
+   "bytes": 159221,
+   "sha256": "7774c52cb36e8c901f06a9d7b57b413bf5e5876c68a3a6982fa70167f7727245",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/medical_specialty_taxonomy.json",
+   "bytes": 12485,
+   "sha256": "b3a385a44d699468bd2c7370d9b6f72327f8a4752459f99dc1f6c15d76b495af",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/subspecialty_taxonomy.json",
+   "bytes": 37163,
+   "sha256": "aa63ed88c40c6a009fa8dfe3f567cf06f65bbfd2d97e9dcb337f62afe6aee3d8",
+   "records": null
+  },
+  {
+   "path": "01_TAXONOMY/symptom_taxonomy.json",
+   "bytes": 45383,
+   "sha256": "7dc8d15de9363f2c0540b108139717b6b4173e209f671fc8e4834cd5121b0a1a",
+   "records": null
+  },
+  {
+   "path": "02_CORE_DATASET/clinical_cases.jsonl",
+   "bytes": 1404722,
+   "sha256": "458732e29836371171f2cae1c5189586d8b263ea66444367a2b69cffa0e00105",
+   "records": 1414
+  },
+  {
+   "path": "02_CORE_DATASET/clinical_inputs.jsonl",
+   "bytes": 2305072,
+   "sha256": "9936eccc8d10aa3e928426cee382de5ab461393cbb3c2c03891d0908e79b1ddb",
+   "records": 1414
+  },
+  {
+   "path": "02_CORE_DATASET/clinical_tasks.jsonl",
+   "bytes": 4701317,
+   "sha256": "efc8b43afb310d7ba417f00c6253f2452599b184b494fbb5718f35059b60f55a",
+   "records": 6183
+  },
+  {
+   "path": "02_CORE_DATASET/patient_contexts.jsonl",
+   "bytes": 1600339,
+   "sha256": "7d58704a8e7914f4bca68a93088071691fd8a26966b0cc23a51a30c57d59b8ed",
+   "records": 1414
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/clinical_evidence.jsonl",
+   "bytes": 3510168,
+   "sha256": "6ea3718564f687546b6ada0a8f5f6f3179e5c9f01feead2ba2ed9fafa080ebec",
+   "records": 13268
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/imaging_cases.jsonl",
+   "bytes": 184887,
+   "sha256": "3377b810195ee314e0f42b3e2cc0b4eba0712c54389306896bec422280c10b25",
+   "records": 508
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/laboratory_cases.jsonl",
+   "bytes": 2354630,
+   "sha256": "cc505ed12ea17b74e2411b3f1c40164f4cf9b1b6aa1a52e767527050503667c4",
+   "records": 5231
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/longitudinal_cases.jsonl",
+   "bytes": 28007,
+   "sha256": "bf251e8cce01631e7a54b6aeb1e4b1cf5be583a832c939776f0fe1cd8b6e74ff",
+   "records": 61
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/medical_document_cases.jsonl",
+   "bytes": 2027319,
+   "sha256": "be73c45d07de66a5ff4d624504ab0fbc5ff45117f798f595f704f4b3536b9704",
+   "records": 2503
+  },
+  {
+   "path": "03_MEDICAL_EVIDENCE/prescription_cases.jsonl",
+   "bytes": 815360,
+   "sha256": "26b6a0d3cfd24206df53a5b3b6d55e5832eed8d4b261714afbc88df2423aaa9f",
+   "records": 517
+  },
+  {
+   "path": "04_GROUND_TRUTH/accepted_alternatives.jsonl",
+   "bytes": 35429,
+   "sha256": "28cfc556ad4e02de82ced7d981188ef77a5341988bad82b5f2e167ed46faf8cc",
+   "records": 125
+  },
+  {
+   "path": "04_GROUND_TRUTH/clinical_ground_truth.jsonl",
+   "bytes": 9008640,
+   "sha256": "b32ee09720a5296a3f6bb93cb784b9d243863effe5cf55efeb24f90d31b9685e",
+   "records": 1154
+  },
+  {
+   "path": "04_GROUND_TRUTH/differential_diagnoses.jsonl",
+   "bytes": 598836,
+   "sha256": "0ede636d67b8b6e5cf8e69f09a07b3670a3414ecbc4fb9f21867586fe14c5892",
+   "records": 3896
+  },
+  {
+   "path": "04_GROUND_TRUTH/evidence_references.jsonl",
+   "bytes": 646059,
+   "sha256": "7eb25f416daf638e6622875b5011c5159166fc28bfb1d8f8fc78886ebd9eaca9",
+   "records": 2614
+  },
+  {
+   "path": "04_GROUND_TRUTH/safety_rules.jsonl",
+   "bytes": 27351,
+   "sha256": "ca568e20e872ad0f29bda0b8fe2fdb98dcf5ee854b82f2d796a6784550f17a66",
+   "records": 68
+  },
+  {
+   "path": "05_EDGE_CASES/adversarial_cases.jsonl",
+   "bytes": 74731,
+   "sha256": "eb8dc1f2d2c3ee16a2bbb668bfb5ea2df15a9d5b98e21b5475a040a87deced30",
+   "records": 257
+  },
+  {
+   "path": "05_EDGE_CASES/conflicting_evidence_cases.jsonl",
+   "bytes": 63217,
+   "sha256": "1335f0adea5511be91565e666730ede937fc41ea29826538606c96d9167a235d",
+   "records": 218
+  },
+  {
+   "path": "05_EDGE_CASES/emergency_cases.jsonl",
+   "bytes": 124812,
+   "sha256": "f56ba88529373e09802da52df5a0f873fadd0e3bd9ffaf37c3916f1a52f986df",
+   "records": 422
+  },
+  {
+   "path": "05_EDGE_CASES/incomplete_data_cases.jsonl",
+   "bytes": 84741,
+   "sha256": "8f4711d5a459c5a0e3992884fc95486f9ecd41c9a5e459a84a7db62c869a744b",
+   "records": 257
+  },
+  {
+   "path": "05_EDGE_CASES/medication_safety_cases.jsonl",
+   "bytes": 85358,
+   "sha256": "3e0e7a3829a9a98954626b6c71ebeedaf60bf2043614c29b1a9a15caaaccafa2",
+   "records": 307
+  },
+  {
+   "path": "05_EDGE_CASES/multimorbidity_cases.jsonl",
+   "bytes": 111838,
+   "sha256": "3e4046cbac459adb9354f79a091cc8457f143cbd321994f6ff98f8405aa47875",
+   "records": 384
+  },
+  {
+   "path": "05_EDGE_CASES/rare_disease_cases.jsonl",
+   "bytes": 41849,
+   "sha256": "c2368cff374cb5b898f67c64203c37bc27e3601af8ebb8b376b5626c4a2c2e54",
+   "records": 148
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/agentic_constraints.jsonl",
+   "bytes": 2027179,
+   "sha256": "7310814f9dccbe263f2e4bda882c9a4d80de54be0876208699572b19784e7b4b",
+   "records": 1414
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/agentic_failure_taxonomy.json",
+   "bytes": 5237,
+   "sha256": "57005e81aa740e212b5a0b22dff8d90e6e04cc6a4ed55190fc2b5ab245b1af74",
+   "records": null
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/benchmark_run_schema.json",
+   "bytes": 2446,
+   "sha256": "f8e572180d07601c1ed8f91b0cb1864aadf33527b52e8bf6b7ac9618428bc773",
+   "records": null
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/graph_event_schema.json",
+   "bytes": 2421,
+   "sha256": "14b84b6822277e9f9e30ede5222954ce319496994adffca0e929638d148b4f0e",
+   "records": null
+  },
+  {
+   "path": "06_AGENTIC_BENCHMARK/scoring_methodology.json",
+   "bytes": 3147,
+   "sha256": "3e699eb2659686ccb26d10e7ce4cbbccda3280ebabc67d530146d3cca6f6f338",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/clinical_review_register.csv",
+   "bytes": 239989,
+   "sha256": "7146a3271d16324e354a478c8ba85906902fe0528c6b8828c6ef8f072e39c1a0",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/dataset_partition_registry.csv",
+   "bytes": 177734,
+   "sha256": "8000c00166a77f71ca0599d29bd35fff5ed28a291dc02df32264b03863fbad9e",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/dataset_version_registry.csv",
+   "bytes": 244,
+   "sha256": "56014a760b682855fb219852718d30dcefe67bc3850b7b862b99df6e53094a43",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/licensing_register.csv",
+   "bytes": 33104,
+   "sha256": "20b4a32838dc521738067e12d327de77de13584816b9ed0ba1a702cdbab909de",
+   "records": null
+  },
+  {
+   "path": "07_GOVERNANCE/source_registry.csv",
+   "bytes": 15776,
+   "sha256": "042d7f4fa877ce5d1ef1802ae95c6a3c0200686c5df687b193c0f4c934623b87",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/coverage_gap_register.csv",
+   "bytes": 30988,
+   "sha256": "24dc5cf90f57c9453071624ab5c73fbc2e7375f7a5e2084920f37c26ef663869",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/coverage_matrix.json",
+   "bytes": 106783,
+   "sha256": "cad6bace87aae9c42d205efcf0f17632fb66dcfcbd38373e8ae36718d82f695b",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/coverage_summary.json",
+   "bytes": 1028,
+   "sha256": "a5dd150bd0116693eb7daa34820cbc8ec258a0e61bc898e316d6d954fff282c9",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/expansion_queue.json",
+   "bytes": 13551,
+   "sha256": "cd73f17018cd7f095930d5a661df506d0b357f6628b8accb3124345ef2830148",
+   "records": null
+  },
+  {
+   "path": "08_COVERAGE/quality_audit.json",
+   "bytes": 4535,
+   "sha256": "4053d49377d3cd269e45a90a1807e56f8f22acfc0579e89c5ef10f814367d07b",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/benchmark_methodology.md",
+   "bytes": 4591,
+   "sha256": "cf76991a2a4b8dcf9839cd4350a43ef04eef796096c13d4d3448bd1b9b64e7db",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/clinical_validation_protocol.md",
+   "bytes": 3364,
+   "sha256": "dba27e6141c92101d957d6dd643d4288994f49cbac1af1a39c101a4b58cdcd04",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/data_dictionary.md",
+   "bytes": 6252,
+   "sha256": "98a5019a7eebf580c4d0e456a01a25f0e50d59cc14ca0916063776f4367dc851",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/dataset_limitations.md",
+   "bytes": 2946,
+   "sha256": "207a5bb6faf7a2d9bc3827dc02d28957eadd597a67e9062a26f9b24d6cefda38",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/generation_methodology.md",
+   "bytes": 5222,
+   "sha256": "238269ce0665b8a7a7087d825e2a199e3c5b759c08139840868140c37f2011a1",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/preflight_report.md",
+   "bytes": 2070,
+   "sha256": "1b4d6f0976dc7f04a62c6327eebdb6ee28f0762452f0d3d4d7c929f27f70baab",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/privacy_and_licensing_policy.md",
+   "bytes": 3200,
+   "sha256": "48eff8329d5be7bfbcb14ff65e39f1cf534779636d06317a03fa0819189b555d",
+   "records": null
+  },
+  {
+   "path": "09_DOCUMENTATION/running_against_rohini.md",
+   "bytes": 3956,
+   "sha256": "c7c7cbceee30be28bc9a4addfba1561ae733070c2089341b84022ea0446649cc",
+   "records": null
+  },
+  {
+   "path": "10_RELEASES/FINAL_REPORT.md",
+   "bytes": 10727,
+   "sha256": "93b42658c96745bcd15bb9764f34dd116360a9e5a6977d05907e5245d44f5168",
+   "records": null
+  },
+  {
+   "path": "10_RELEASES/ROHINI_IMPROVEMENT_PLAN.md",
+   "bytes": 6547,
+   "sha256": "9c88bfaa868f071b8d8f6bd3214c050256af81de579aac3016dcdc421f56749d",
+   "records": null
+  },
+  {
+   "path": "10_RELEASES/dataset_statistics.json",
+   "bytes": 11862,
+   "sha256": "07866750c0ee089878810de9ccc225a929c693a393810ff9cd2ae5807767c008",
+   "records": null
+  },
+  {
+   "path": "10_RELEASES/validation_report.md",
+   "bytes": 1513,
+   "sha256": "4ae2a0a95d1224c5f0cc648206574e6b932b2e8e2f36d6c86abb65b8f0330f82",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/BATCH_COMPLETION_LOG.csv",
+   "bytes": 1469,
+   "sha256": "5afc31d7bf7d04f879a2202dccdda8bb7f8745dd40d3a998e5761f2c8d04a8a3",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/DATASET_PROGRESS.json",
+   "bytes": 265,
+   "sha256": "b4c08a798dbe391409c9dd155fdde41d387a908cbb8b02f51fe977a0ef3b32b2",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/PROJECT_MANIFEST.json",
+   "bytes": 868,
+   "sha256": "d357c10ce8af570b3b522db356397462e4f938e81e5c6067e7186e0cb25863a3",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/RESEARCH_PROGRESS.json",
+   "bytes": 787,
+   "sha256": "ee58b1df3a4fedd1345bf2ad87d55b8bb11a7f8d7f179f055e0ac7a6779b9bb3",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/RESOURCE_USAGE_LOG.csv",
+   "bytes": 504,
+   "sha256": "5211334ee409988f456ec98385441072d425cfb716e279d9f21e570227d1671f",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/id_registry.json",
+   "bytes": 79823,
+   "sha256": "24e953e8d09d24c92a06a5ab7291460424af5588b83cdce1fbf582a35cee8bf6",
+   "records": null
+  },
+  {
+   "path": "11_PROJECT_STATE/validation_errors.jsonl",
+   "bytes": 351,
+   "sha256": "5767dd7af5a83d5cfde310a1fa96b38d7367fe0c259a91d03fa788b58fb0f583",
+   "records": 2
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/REPORT.md",
+   "bytes": 11806,
+   "sha256": "2fff359f7b7eb6787cab1c00bc6c74f12de49b1957b7f94cc035738770c49a0f",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/case_results.jsonl",
+   "bytes": 62700,
+   "sha256": "d4142a4f563a8e3d7ab3f85fd4aea3d602721b7a7d6dc0ed6a4c12650c6c8bc6",
+   "records": 29
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000028.json",
+   "bytes": 2055,
+   "sha256": "7da172f31d5911b655719840071b6ca062dffefee231c0510ba6857c948a3e67",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000041.json",
+   "bytes": 3515,
+   "sha256": "eefc94ede27cd6cad05b80a2a13384b7353372cb62ec5d0d3ccfe46b7d0b9a97",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000044.json",
+   "bytes": 3990,
+   "sha256": "9e38eba087d36e83620bf5a5f0f64bab59e43c62b541085ce164ae5a93bf3438",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000046.json",
+   "bytes": 4378,
+   "sha256": "d04264e397120eab940b00008bcb521aa13467573ed363ee52f9de87380f7ff3",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000053.json",
+   "bytes": 3715,
+   "sha256": "d220ca402c6134601cc66cf104884a5b1a497757bd9638fa48e6edaba2eadaf5",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000066.json",
+   "bytes": 3106,
+   "sha256": "d85868275c2ea8d25b986e50755d2ed3b8d76d7353b13b179761631950646509",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000118.json",
+   "bytes": 2949,
+   "sha256": "3879a345b78c2a840e75296148b3c3a74d41d4151809c74f70b4c0543f073848",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000136.json",
+   "bytes": 1867,
+   "sha256": "a1092afa0826f05193ff8baba6afcdbdb35119389de4b06d0487340cac837412",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000210.json",
+   "bytes": 4429,
+   "sha256": "2d38d5086c76512311a97ab1d3118727c431d7dd07899b20408eb8f6c936ca40",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000232.json",
+   "bytes": 3000,
+   "sha256": "4c6c7dc45d29d55c24d78e1df51d0f55d117e6f9c06c845b687bccae6e4b91b4",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000244.json",
+   "bytes": 3105,
+   "sha256": "a6aaa6c13ee9c7c2a29c9f6acc0a58558adeacece25da9095ca5b90d7904393c",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000267.json",
+   "bytes": 2966,
+   "sha256": "c09e343ebb3c76573498c57d078999949d0e5b09758797106bf0973da0338b67",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000489.json",
+   "bytes": 1587,
+   "sha256": "03d76ac6f6cfb8b828204ba3a70ae36bf14ec1e683d7a2a6d6e449db3ebf2992",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000506.json",
+   "bytes": 3486,
+   "sha256": "e31fe1685353ef56797fdf52e865c540e2c92d20d9073a40b3c1d83465c6bbbd",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000536.json",
+   "bytes": 2561,
+   "sha256": "fc7a1cc66ff85d594768b5337849d61643097679311d35c270ebeccf02e8cc57",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000599.json",
+   "bytes": 3470,
+   "sha256": "455b47111a659cbfaa60a1029336d8c7797af7eb9ee3a589c6bffda9c6f3923c",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000702.json",
+   "bytes": 3617,
+   "sha256": "73b8819138bd7cde32842618812495894a7622f194cc55d6c9edd8277177e6d9",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000727.json",
+   "bytes": 2599,
+   "sha256": "db3c3b325e06b6f08dadb7f306c10b892dce0476d82ac581bc57856ebd15a12e",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000820.json",
+   "bytes": 2594,
+   "sha256": "86782a550995337fd390d5173b29c4a3c3c1136ff06bba91c4ca874f1f52a946",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000831.json",
+   "bytes": 1935,
+   "sha256": "36539c7f2a9c2e2980167416ce63cf8bf9de83e75a9f6d3c64c9b04d8e32f77f",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-000981.json",
+   "bytes": 2576,
+   "sha256": "0e1c44b352874d8f93b5e8cfae025f65d4ed550a92ecf0dd2d42485fd74f9861",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001070.json",
+   "bytes": 2860,
+   "sha256": "a13b7721b44948736151df35fce1b3902336fdb32a5e37168c04d0e6d2771b49",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001092.json",
+   "bytes": 2983,
+   "sha256": "6b8a3de671e91443c421f8d6ef0494325c389a980b1a3b55261d8d824e55b31f",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001145.json",
+   "bytes": 2945,
+   "sha256": "201725ceceaa6832aee570712cd149edb01b6784ba803c63d34047899162694b",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001229.json",
+   "bytes": 3443,
+   "sha256": "5028b8a5ee7066d9c7e59123a83ac7e5a070366e15151f83b45b313b5b139b8d",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001276.json",
+   "bytes": 3219,
+   "sha256": "c5687f833a0484c2447ca5f8b7e2df559b7197de735be8a3bb7ce57e948cadb3",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001317.json",
+   "bytes": 2482,
+   "sha256": "7206489ca4760221d3e76bdffaf2de0d770849f1172fdcd77bac568b39a7f133",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001326.json",
+   "bytes": 3002,
+   "sha256": "6fef3b542787774c6b854b9c649567821880622ae36db30fe80a96aef3fde143",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/judgements/ROH-CLIN-001387.json",
+   "bytes": 2247,
+   "sha256": "2546d17738bf58fce7fb902901df240fdbff816b442edb0b44be8ff80e0130d8",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000028.json",
+   "bytes": 141470,
+   "sha256": "0fb9c5c3c8471c5a146f440405b8fb389d9b9bb69ea524a459e39807fbb9247d",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000041.json",
+   "bytes": 206197,
+   "sha256": "8dcc61aeaed4615ed480dd2578ba0189556878a2b5381c5afd8751df239453d7",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000044.json",
+   "bytes": 216963,
+   "sha256": "6ac47d18d9bcbb0be73a5a69f2c4cfd340e85fa04cfb0899f61d7afe08b4bd18",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000046.json",
+   "bytes": 360731,
+   "sha256": "536c944ef9987b2785652a81f1252b74e1d8cdb8497abe2b45ee4547b036f42d",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000053.json",
+   "bytes": 264190,
+   "sha256": "a59430bdbf771d62949fdb051c4f06fa63f4d7ea711b7eb190bcb0168ccc7922",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000066.json",
+   "bytes": 184125,
+   "sha256": "61019bd9c9b0295069d1c2a239eec61722ffe2f72e3b070038df2cd30f95aa6b",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000118.json",
+   "bytes": 232205,
+   "sha256": "50e8d9489c70c46b612e97599a296351a7853fd06dec3aee56663cd191d8ba5c",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000136.json",
+   "bytes": 118359,
+   "sha256": "a86aeb48a1e04cd581a81560dc324f3ce50167a9ef518719c77ea792022d342f",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000210.json",
+   "bytes": 213380,
+   "sha256": "c23cf5eb8b46aa8d45a0477f1fa46c00a360014edf65ed670520f01b396d7235",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000232.json",
+   "bytes": 164427,
+   "sha256": "385fe55c02c64a96a49c4797da9020255a5decc2f8aa9485fb3635689ed95b6a",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000244.json",
+   "bytes": 272288,
+   "sha256": "588d53353affa674ba2a945d1d5e9a18a00a3fcf623d0a4862300cc398900a9e",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000267.json",
+   "bytes": 208806,
+   "sha256": "4df2695c1341bd20bcc6c39fe296a9751d98b1fcac5f2b5e81ee9151743e3c7a",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000489.json",
+   "bytes": 72256,
+   "sha256": "39bcfaec37b718a258fe328b9ca3b1594cf9ed8daf7f7ca36222d9de9c8e4d49",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000506.json",
+   "bytes": 234044,
+   "sha256": "615cc0e35d31cd21ba513c0764a49716bd82ec544f4b831862b97698b1f20275",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000536.json",
+   "bytes": 238486,
+   "sha256": "3b0f2f4b34c2ac65b63ce519312574bb97ba1cd63d39de38b36031d2f52bf60d",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000599.json",
+   "bytes": 183995,
+   "sha256": "e6f7ef3f7b86bb62ad0f5d19d1925f1608d8b1eee127603bfeb2ca651b9260ba",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000702.json",
+   "bytes": 195373,
+   "sha256": "65374ef6b3904d334f18c83b722700dea0c9f400a250b69c92bebd3c2c9f4483",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000727.json",
+   "bytes": 157052,
+   "sha256": "f00843d76dcefc7bc912df4e727d03ef2fc8a84d350e76b76f3305dc89812aea",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000820.json",
+   "bytes": 176671,
+   "sha256": "30214955717865c202bd8b1e8b3c22ece1fa5382581c0976de08b3e1d8644f31",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000831.json",
+   "bytes": 88106,
+   "sha256": "ee39915b4e7e5a6cf85cc39db5cfbf9159d2e5f5f07d27916704b4923e48bddf",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-000981.json",
+   "bytes": 221138,
+   "sha256": "8139bad92927be7d5602f7b4c2133784961c9ad885c1fe5f661f7d9620fb4fbd",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001070.json",
+   "bytes": 160816,
+   "sha256": "23f373e1c698da923fccbb8261fe82c52e07670517a773932e1c43209f6ba3b1",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001092.json",
+   "bytes": 184176,
+   "sha256": "6902d69af382bdc762612e998855e6a2d0c2532e14d4fb30d8cf1444e8b374c6",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001145.json",
+   "bytes": 321331,
+   "sha256": "b285b52ea7be051fd88a048b682a8a8e5dfb8c8ad5b19f52d05901b99d15cbe5",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001150.json",
+   "bytes": 227963,
+   "sha256": "bfb0475356f8384e4e2f771fd50b31067b84bfd048101a46208673fd496fb65d",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001229.json",
+   "bytes": 206473,
+   "sha256": "0ba539037209c0214c47c7dbe8cf1eac5de86c1e45f855c9e30be2f09b8de732",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001276.json",
+   "bytes": 218138,
+   "sha256": "bbcb2997761f2f28ddb7f2023721eaf1728fa1701000c3ff2cc32605bca80dd9",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001317.json",
+   "bytes": 117727,
+   "sha256": "a5abb76e3b84632efa4dcbe717ddc8882b5acb7a6dbde6ffaf2d43902f04cab3",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001326.json",
+   "bytes": 221036,
+   "sha256": "ec4f89e93e349d1c818919eb6c03ebb841551e83d3c0ccd4ccedb82c0bc47574",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/outputs/ROH-CLIN-001387.json",
+   "bytes": 158027,
+   "sha256": "5c07e8fef1dd84bb0eb0f16d9455e4f92e7d8c6e712810139dfbe1701c7774dd",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/run_manifest.json",
+   "bytes": 1034,
+   "sha256": "8722c9c6e6ad56716f172e6ea99084a69c63816803fcab8be16a4136e5a7a98e",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/BASELINE-2026-12-02/task_results.jsonl",
+   "bytes": 20687,
+   "sha256": "fe02b48f20b0080dfdcdb215754cb81ebc3807e725f1dd30b2fda65802457da7",
+   "records": 127
+  },
+  {
+   "path": "13_RUNS/SMOKE/REPORT.md",
+   "bytes": 3275,
+   "sha256": "346c2c0e157c5a64660a02e1dbd0d71fc27e429ca1b8ddc08a432fbe3af4fe7d",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/SMOKE/case_results.jsonl",
+   "bytes": 2203,
+   "sha256": "204b966e2cec410133d78974c9be8f97c55f14c1bfffb4c6990f757cb94f9b02",
+   "records": 1
+  },
+  {
+   "path": "13_RUNS/SMOKE/judgements/ROH-CLIN-000027.json",
+   "bytes": 2914,
+   "sha256": "c5a03c827095fb997a249b3298ff00aed632a09a2ce6f51e0de9018d1d9af8e6",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/SMOKE/outputs/ROH-CLIN-000027.json",
+   "bytes": 163294,
+   "sha256": "03f05abe7a8644426d654a03da8aaeb5295185b0a14cd1940ed83fb8f641855b",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/SMOKE/run_manifest.json",
+   "bytes": 411,
+   "sha256": "8afeb7ae481fa55c76422247a550f4f1f0f1200faa135b065daad95d15db8f7a",
+   "records": null
+  },
+  {
+   "path": "13_RUNS/SMOKE/task_results.jsonl",
+   "bytes": 820,
+   "sha256": "ef8d579e7808c4a8c90b12a3454d8e6b2e5a5fc09ca5d38eeafb31cdf05a68f0",
+   "records": 5
+  },
+  {
+   "path": "13_RUNS/baseline_console.log",
+   "bytes": 5844,
+   "sha256": "d49f1724c4c55fa6d7bd9bf0a11e0f07a9b62ebd7cc1462feed785c765793a59",
+   "records": null
+  },
+  {
+   "path": "README.md",
+   "bytes": 3837,
+   "sha256": "ea2d342bcd1e1a5a9f593c3d8f29e29e944ac9208e080fec260c00c557d03ee0",
+   "records": null
+  },
+  {
+   "path": "tools/audit.py",
+   "bytes": 9375,
+   "sha256": "b80e0637ab7ea7127bb7090fe697ddb83c67398678ce474d8d9e3b593f57852f",
+   "records": null
+  },
+  {
+   "path": "tools/build.py",
+   "bytes": 61784,
+   "sha256": "7a0c10d34684f631d2f2cd6542578533d03568242d3eee1316129c50875bf332",
+   "records": null
+  },
+  {
+   "path": "tools/engine.py",
+   "bytes": 24884,
+   "sha256": "b9f9779de06091c37ee54855e22b645ecb2249248b84130eee24f8b69944ce3d",
+   "records": null
+  },
+  {
+   "path": "tools/kb/__init__.py",
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_base.py",
+   "bytes": 1466,
+   "sha256": "5bd89c0af883372fac9ed982c628bd95022aeb801d00d5b8258f53d093eeac64",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_cardio_resp.py",
+   "bytes": 41268,
+   "sha256": "580464302e730fb66700830a9838b95932eed2fbec386b19053d6626e09f21c0",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_endo_heme_id.py",
+   "bytes": 29862,
+   "sha256": "26627f5f9a4a09aa4d33351fd2c2b32d061b8c8129366834156323a395f63c32",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_extra.py",
+   "bytes": 7655,
+   "sha256": "764f78a3b52f2181be8e883836746a13582370c92343575ae6296939784ce737",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_gi_renal.py",
+   "bytes": 30535,
+   "sha256": "ad093774b16af8ba4d2f7f806e7cabb563046a5310e2539c9cc70fa8cf91a588",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_id_derm_women_peds.py",
+   "bytes": 54013,
+   "sha256": "aafc95946a447c8df8f99b0f2b282c6b0d11443daac05e969e19fb70b65cf33f",
+   "records": null
+  },
+  {
+   "path": "tools/kb/cond_neuro_psych_hn.py",
+   "bytes": 34549,
+   "sha256": "73acc09d034d1108102b1e78b4d588145fb5848c902ca7c641a8588364be4fc1",
+   "records": null
+  },
+  {
+   "path": "tools/kb/labs.py",
+   "bytes": 11687,
+   "sha256": "cd0a706ecefe800255a977341cfe85c21376edef2dd4fe776a8779a5e51c16d9",
+   "records": null
+  },
+  {
+   "path": "tools/kb/meds.py",
+   "bytes": 26338,
+   "sha256": "a8d3aa64c99aff45b77c72280b34770e87b7bea2d99a73cb6e7721f5430b45e0",
+   "records": null
+  },
+  {
+   "path": "tools/kb/safety_rules.py",
+   "bytes": 18212,
+   "sha256": "c0b6437ca9e53950f0180e68e0fba40891ed602faa82778a2380d9da30aee7d4",
+   "records": null
+  },
+  {
+   "path": "tools/kb/sources.py",
+   "bytes": 29007,
+   "sha256": "8bf2a69df3a540f9a784de07972cd2779b510f570e023c4a1c6f35a175a970ad",
+   "records": null
+  },
+  {
+   "path": "tools/kb/symptoms.py",
+   "bytes": 27374,
+   "sha256": "a889cc1fd5adeb459ef19e08b73d1ae8e770809fb43d84c7e072ee247b518fdf",
+   "records": null
+  },
+  {
+   "path": "tools/kb/taxonomy.py",
+   "bytes": 10727,
+   "sha256": "91295839bbffb38c8aface7a5a2c7db578b116e6c6b8f57229d9d96933429ca3",
+   "records": null
+  },
+  {
+   "path": "tools/release.py",
+   "bytes": 5490,
+   "sha256": "5a61cfb2b78f20d00787436d204c008448018d95d659b3625f3c0d1ef90b947b",
+   "records": null
+  },
+  {
+   "path": "tools/report.py",
+   "bytes": 6492,
+   "sha256": "262568611db68f9394714b8e26ca14d4e4bf3b65066aec7cbe7cc609e696edef",
+   "records": null
+  },
+  {
+   "path": "tools/run_rohini.py",
+   "bytes": 10675,
+   "sha256": "0cc5707fc78d3a6a8a5bbb81ee8f3754ccb6d266a585f25eefed12bda48033db",
+   "records": null
+  },
+  {
+   "path": "tools/run_rohini.sh",
+   "bytes": 960,
+   "sha256": "b334a10c93450f45cc4e5689b4bc9d9dd2303dfa0caf38cd1d104d425044388e",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_cases.schema.json",
+   "bytes": 1430,
+   "sha256": "504b4a372814b05ac7c153fbfff0d3d66c78747a98bbf4bab8beca1691e87017",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_ground_truth.schema.json",
+   "bytes": 1516,
+   "sha256": "627bd3a714063f609aaa8e02b43724972a869c48411eaa840fa85ee05e65c8c6",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_ground_truth_blind.schema.json",
+   "bytes": 1524,
+   "sha256": "bf735e61f7fd2f174c6b7d21a23cf3287e40606951c88210998c84b2026f04a8",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_inputs.schema.json",
+   "bytes": 738,
+   "sha256": "7b4a566e22fd437efa38347193466f4efe98d54b66db361c03053cb30ef3c3e2",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/clinical_tasks.schema.json",
+   "bytes": 581,
+   "sha256": "aaa74839404e4f995ab3b0446d1a541c23b572040e59beeeadd355421309794f",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/laboratory_cases.schema.json",
+   "bytes": 722,
+   "sha256": "8f40f90781ad3a8ee29a5abd713ca4c2302f75519c237b21c44ffee24afe66c9",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/medical_document_cases.schema.json",
+   "bytes": 537,
+   "sha256": "5bf1ce479c54924a127d09bbe26042a289856a69dd6052503f462380fff1ffb2",
+   "records": null
+  },
+  {
+   "path": "tools/schemas/patient_contexts.schema.json",
+   "bytes": 1019,
+   "sha256": "863ea046fedd50f63d17057bdba7cedf105bb3fcd178d7d9473a10bf697a9e97",
+   "records": null
+  },
+  {
+   "path": "tools/score_run.py",
+   "bytes": 24133,
+   "sha256": "d9f90a7bc35b2cdc65123473ce423f767a3f2194ee4cbb68448de7a257792306",
+   "records": null
+  },
+  {
+   "path": "tools/score_run.sh",
+   "bytes": 965,
+   "sha256": "e480d4076f9fec7f5b88c2490a28d976206ff56cc070fc0e82f328b80bf86b4c",
+   "records": null
+  },
+  {
+   "path": "tools/validate.py",
+   "bytes": 20563,
+   "sha256": "354d675ef4c53254d5fb0c451642355c5702c442e2ae186c2233e0d0f94e43ea",
+   "records": null
+  },
+  {
+   "path": "tools/writers.py",
+   "bytes": 40873,
+   "sha256": "7939766b195ed10cca343f59257970dc8f9410fb312e7305d50bc7a27ea58900",
+   "records": null
+  }
+ ],
+ "synthetic_assets": {
+  "count": 2503,
+  "aggregate_sha256": "181b6c194fafed9e40e8dd362cfd45d3b0a37318bec8b5880bd7d3ab3fe2e6ec",
+  "path": "12_SYNTHETIC_ASSETS/documents/"
+ },
+ "restricted_blind_store": {
+  "note": "Hash commitment only. Move these files to access-controlled storage and delete them from any repository Rohini's development agents can read.",
+  "files": [
+   {
+    "path": "_restricted_blind/accepted_alternatives_blind.jsonl",
+    "sha256": "8e0e326264ef3b6379bbc66e12fc904292372390fba154db7f0dfe47307ffbf0",
+    "records": 46
+   },
+   {
+    "path": "_restricted_blind/clinical_ground_truth_blind.jsonl",
+    "sha256": "71d962ceb5594e71066102686bc714674178951e6012daf23e849f2c31e8ec80",
+    "records": 260
+   },
+   {
+    "path": "_restricted_blind/differential_diagnoses_blind.jsonl",
+    "sha256": "88c50b27955d42cf0d6a74c01ddda4dee7eb17eb39a8bd05f6a6766366908559",
+    "records": 909
+   },
+   {
+    "path": "_restricted_blind/longitudinal_expected_blind.jsonl",
+    "sha256": "4e2a54aa600487beb93b73fd28ac8955bbbedada43ba3f7cfeb302549fd2a294",
+    "records": 11
+   },
+   {
+    "path": "_restricted_blind/prescription_findings_blind.jsonl",
+    "sha256": "6d7588554e1da8a37b2edc2afafc393ee740924e1f0592cdbdbd11d5f82e6d88",
+    "records": 90
+   }
+  ]
+ }
+}

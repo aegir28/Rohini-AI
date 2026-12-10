@@ -1,0 +1,6468 @@
+{
+ "case_id": "ROH-CLIN-000025",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 132.7,
+ "usage": {
+  "model_calls": 14,
+  "input_tokens": 56376,
+  "output_tokens": 29165,
+  "cost_usd": 0.019612,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    },
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart",
+     "long_term"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines",
+     "trend_over_time",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs",
+     "trend",
+     "complication_screening",
+     "targets"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are sudden tearing pain going to, cold and runny nose.",
+      "simple": "Your main problems are sudden tearing pain going to, cold and runny nose.",
+      "hi": "आपकी मुख्य परेशानियाँ: Sudden tearing pain going to, जुकाम, बहती नाक।",
+      "hinglish": "Aapki mukhya pareshaniyan: sudden tearing pain going to, zukam, behti naak.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "1 of your 3 results needs attention: D-dimer.",
+      "simple": "1 of your 3 results needs attention: D-dimer.",
+      "hi": "1 of your 3 results needs attention: D-dimer.",
+      "hinglish": "1 of your 3 results needs attention: D-dimer.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency physician.",
+      "simple": "Start with your Emergency physician.",
+      "hi": "सबसे पहले अपने Emergency physician से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency physician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Cold and runny nose",
+      "simple": "Cold and runny nose",
+      "hi": "जुकाम, बहती नाक",
+      "hinglish": "Zukam, behti naak",
+      "translated": true
+     },
+     "label": {
+      "en": "Cold and runny nose",
+      "simple": "Cold and runny nose",
+      "hi": "जुकाम, बहती नाक",
+      "hinglish": "Zukam, behti naak"
+     },
+     "group": "nose_throat",
+     "key": "cold",
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Sudden tearing pain going to",
+      "simple": "Sudden tearing pain going to",
+      "hi": "Sudden tearing pain going to",
+      "hinglish": "Sudden tearing pain going to",
+      "translated": false
+     },
+     "label": {
+      "en": "Sudden tearing pain going to",
+      "simple": "Sudden tearing pain going to",
+      "hi": "Sudden tearing pain going to",
+      "hinglish": "Sudden tearing pain going to"
+     },
+     "group": "nose_throat",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "nose_throat",
+     "title": {
+      "en": "Nose and throat",
+      "simple": "Nose and throat",
+      "hi": "नाक और गला",
+      "hinglish": "Naak aur gala",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A tear in the main artery (aortic dissection)",
+      "simple": "A tear in the main artery (aortic dissection)",
+      "hi": "A tear in the main artery (aortic dissection)",
+      "hinglish": "A tear in the main artery (aortic dissection)",
+      "translated": false
+     },
+     "short": {
+      "en": "A tear in the main artery (aortic dissection)",
+      "simple": "A tear in the main artery (aortic dissection)",
+      "hi": "A tear in the main artery (aortic dissection)",
+      "hinglish": "A tear in the main artery (aortic dissection)",
+      "translated": false
+     },
+     "why": {
+      "en": "Because sudden tearing pain going to the back and widened mediastinum are recorded.",
+      "simple": "Because sudden tearing pain going to the back and widened mediastinum are recorded.",
+      "hi": "Because sudden tearing pain going to the back and widened mediastinum are recorded.",
+      "hinglish": "Because sudden tearing pain going to the back and widened mediastinum are recorded.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A CT scan of the aorta can check for this.",
+      "simple": "A CT scan of the aorta can check for this.",
+      "hi": "A CT scan of the aorta can check for this.",
+      "hinglish": "A CT scan of the aorta can check for this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "A heart blood-flow problem",
+      "simple": "A heart blood-flow problem",
+      "hi": "A heart blood-flow problem",
+      "hinglish": "A heart blood-flow problem",
+      "translated": false
+     },
+     "short": {
+      "en": "A heart blood-flow problem",
+      "simple": "A heart blood-flow problem",
+      "hi": "A heart blood-flow problem",
+      "hinglish": "A heart blood-flow problem",
+      "translated": false
+     },
+     "why": {
+      "en": "Because sudden pain and cold sweat are reported; the recorded troponin is within range.",
+      "simple": "Because sudden pain and cold sweat are reported; the recorded troponin is within range.",
+      "hi": "Because sudden pain and cold sweat are reported; the recorded troponin is within range.",
+      "hinglish": "Because sudden pain and cold sweat are reported; the recorded troponin is within range.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An ECG and blood tests over time can help assess this.",
+      "simple": "An ECG and blood tests over time can help assess this.",
+      "hi": "An ECG and blood tests over time can help assess this.",
+      "hinglish": "An ECG and blood tests over time can help assess this.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "A blood clot in the lungs",
+      "simple": "A blood clot in the lungs",
+      "hi": "A blood clot in the lungs",
+      "hinglish": "A blood clot in the lungs",
+      "translated": false
+     },
+     "short": {
+      "en": "A blood clot in the lungs",
+      "simple": "A blood clot in the lungs",
+      "hi": "A blood clot in the lungs",
+      "hinglish": "A blood clot in the lungs",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the D-dimer is high, though no breathing symptoms are recorded.",
+      "simple": "Because the D-dimer is high, though no breathing symptoms are recorded.",
+      "hi": "Because the D-dimer is high, though no breathing symptoms are recorded.",
+      "hinglish": "Because the D-dimer is high, though no breathing symptoms are recorded.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor can decide whether lung imaging is needed.",
+      "simple": "A doctor can decide whether lung imaging is needed.",
+      "hi": "A doctor can decide whether lung imaging is needed.",
+      "hinglish": "A doctor can decide whether lung imaging is needed.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "D-dimer: High (4200 ng/mL). The lab's range is 0-500.",
+       "simple": "D-dimer: High (4200 ng/mL). The lab's range is 0-500.",
+       "hi": "D-dimer: ज़्यादा (4200 ng/mL). लैब की सीमा 0-500 है।",
+       "hinglish": "D-dimer: Zyada (4200 ng/mL). Lab ki seema 0-500 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 2 results are normal.",
+     "simple": "All your other 2 results are normal.",
+     "hi": "आपके बाक़ी सभी 2 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 2 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": [
+     {
+      "text": {
+       "en": "X-ray (24 Mar): Widened mediastinum.",
+       "simple": "X-ray (24 Mar): Widened mediastinum.",
+       "hi": "X-ray (24 Mar): Widened mediastinum.",
+       "hinglish": "X-ray (24 Mar): Widened mediastinum.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 2 results needs attention: D-dimer.",
+      "simple": "1 of 2 results needs attention: D-dimer.",
+      "hi": "2 में से 1 नतीजों पर ध्यान चाहिए: D-dimer।",
+      "hinglish": "2 mein se 1 nateejon par dhyan chahiye: D-dimer.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "D-dimer",
+       "value": "4200 ng/mL",
+       "range": "0-500",
+       "date": "2025-03-24",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (4200 ng/mL) is above the lab's range (0-500).",
+        "simple": "Your result (4200 ng/mL) is above the lab's range (0-500).",
+        "hi": "आपका नतीजा (4200 ng/mL) लैब की सीमा (0-500) से ऊपर है।",
+        "hinglish": "Aapka nateeja (4200 ng/mL) lab ki seema (0-500) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "18 ng/L",
+       "range": "0-26",
+       "date": "2025-03-24",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (18 ng/L) is inside the lab's normal range (0-26).",
+        "simple": "Your result (18 ng/L) is inside the lab's normal range (0-26).",
+        "hi": "आपका नतीजा (18 ng/L) लैब की सामान्य सीमा में है (0-26)।",
+        "hinglish": "Aapka nateeja (18 ng/L) lab ki normal seema mein hai (0-26).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "kidney",
+     "title": {
+      "en": "Kidney tests",
+      "simple": "Kidney tests",
+      "hi": "किडनी की जाँच",
+      "hinglish": "Kidney ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum creatinine",
+       "value": "1.2 mg/dL",
+       "range": "0.7-1.3",
+       "date": "2025-03-24",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Shows how well your kidneys, your body's filters, are working.",
+        "simple": "Shows how well your kidneys, your body's filters, are working.",
+        "hi": "दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+        "hinglish": "Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (1.2 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "simple": "Your result (1.2 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "hi": "आपका नतीजा (1.2 mg/dL) लैब की सामान्य सीमा में है (0.7-1.3)।",
+        "hinglish": "Aapka nateeja (1.2 mg/dL) lab ki normal seema mein hai (0.7-1.3).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "hs-Troponin I",
+     "Serum creatinine"
+    ],
+    "attention": [
+     "D-dimer"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency physician.",
+      "simple": "Start with your Emergency physician.",
+      "hi": "Start with your Emergency physician.",
+      "hinglish": "Start with your Emergency physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat potassium blood test.",
+      "simple": "Ask about repeat potassium blood test.",
+      "hi": "Ask about repeat potassium blood test.",
+      "hinglish": "Ask about repeat potassium blood test.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_repeat_potassium_blood_test"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Long-standing uncontrolled hypertension",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "3 points to check",
+      "simple": "3 points to check",
+      "hi": "3 बातें जाँचने की हैं",
+      "hinglish": "3 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R12_01",
+      "obs_05",
+      "obs_06",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Two different values"
+     ]
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "6",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R12_01",
+      "obs_05",
+      "obs_06",
+      "R05_01",
+      "evt_03",
+      "R10_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Two different values",
+      "A test result that is not in the records",
+      "Follow-up",
+      "Warning signs",
+      "ECG",
+      "Repeat potassium blood test"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "1",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R05_01",
+      "evt_03"
+     ],
+     "items": [
+      "A test result that is not in the records"
+     ]
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 2 of 4 are in the normal range.",
+      "simple": "Blood values: 2 of 4 are in the normal range.",
+      "hi": "खून की जाँच: 4 में से 2 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 4 mein se 2 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_06"
+     ],
+     "badge": null,
+     "items": [
+      "hs-Troponin I",
+      "Serum creatinine"
+     ]
+    },
+    {
+     "text": {
+      "en": "A test was advised, but its result is missing.",
+      "simple": "A test was advised, but its result is missing.",
+      "hi": "एक जाँच की सलाह दी गई थी, पर उसका नतीजा नहीं है।",
+      "hinglish": "Ek jaanch ki salah di gayi thi, par uska nateeja nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R05_01",
+      "evt_03"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "The same test has two different numbers on one day.",
+      "simple": "The same test has two different numbers on one day.",
+      "hi": "एक ही दिन एक ही जाँच के दो अलग नंबर हैं।",
+      "hinglish": "Ek hi din ek hi jaanch ke do alag number hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R12_01",
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "D-dimer is raised: 4200 ng/mL.",
+      "simple": "D-dimer is raised: 4200 ng/mL.",
+      "hi": "D-dimer is raised: 4200 ng/mL.",
+      "hinglish": "D-dimer is raised: 4200 ng/mL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "D-dimer"
+     ]
+    },
+    {
+     "text": {
+      "en": "Potassium is raised: 6.9 mmol/L.",
+      "simple": "Potassium is raised: 6.9 mmol/L.",
+      "hi": "Potassium is raised: 6.9 mmol/L.",
+      "hinglish": "Potassium is raised: 6.9 mmol/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "items": [
+      "Potassium"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: sudden tearing pain going to back, breaking into a cold sweat.",
+      "simple": "You told us about: sudden tearing pain going to back, breaking into a cold sweat.",
+      "hi": "आपने बताया: sudden tearing pain going to back, breaking into a cold sweat।",
+      "hinglish": "Aapne bataya: sudden tearing pain going to back, breaking into a cold sweat.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "sudden tearing pain going to back",
+      "breaking into a cold sweat"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03",
+      "auth_04",
+      "auth_06"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02",
+      "auth_05",
+      "auth_07"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "2 of 4 results are in the normal range: hs-Troponin I and Serum creatinine. D-dimer is raised: 4200 ng/mL (the lab's range is 0-500). Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "simple": "2 of 4 results are in the normal range: hs-Troponin I and Serum creatinine. D-dimer is raised: 4200 ng/mL (the lab's range is 0-500). Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "hi": "2 of 4 results are in the normal range: hs-Troponin I and Serum creatinine. D-dimer is raised: 4200 ng/mL (the lab's range is 0-500). Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "hinglish": "2 of 4 results are in the normal range: hs-Troponin I and Serum creatinine. D-dimer is raised: 4200 ng/mL (the lab's range is 0-500). Potassium is low: 6.9 mmol/L (the lab's range is 3.5-5.1).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_06"
+     ],
+     "badge": null,
+     "title": "What your tests show (24 Mar 2025)",
+     "items": [
+      "D-dimer",
+      "hs-Troponin I",
+      "Serum creatinine",
+      "Potassium"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "Your X-ray report (24 Mar 2025): FINDINGS: Widened mediastinum.",
+      "simple": "Your X-ray report (24 Mar 2025): FINDINGS: Widened mediastinum.",
+      "hi": "Your X-ray report (24 Mar 2025): FINDINGS: Widened mediastinum.",
+      "hinglish": "Your X-ray report (24 Mar 2025): FINDINGS: Widened mediastinum.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "X-ray report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "A CT aorta was advised, but no result for it is in the records. No written treatment or follow-up plan was found.",
+      "simple": "A CT aorta was advised, but no result for it is in the records. No written treatment or follow-up plan was found.",
+      "hi": "A CT aorta was advised, but no result for it is in the records. No written treatment or follow-up plan was found.",
+      "hinglish": "A CT aorta was advised, but no result for it is in the records. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R05_01",
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency physician.",
+      "simple": "Start with your Emergency physician.",
+      "hi": "Start with your Emergency physician.",
+      "hinglish": "Start with your Emergency physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat potassium blood test.",
+      "simple": "Ask about repeat potassium blood test.",
+      "hi": "Ask about repeat potassium blood test.",
+      "hinglish": "Ask about repeat potassium blood test.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_repeat_potassium_blood_test"
+    }
+   ],
+   "notes": [
+    {
+     "text": {
+      "en": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "simple": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "hi": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "hinglish": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": "uncertain",
+     "note": "n_unreadable_lab"
+    }
+   ],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Long-standing uncontrolled hypertension.",
+      "simple": "Records mention: Long-standing uncontrolled hypertension.",
+      "hi": "Records mention: Long-standing uncontrolled hypertension.",
+      "hinglish": "Records mention: Long-standing uncontrolled hypertension.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: sudden tearing pain going to back.",
+      "simple": "Reported symptom: sudden tearing pain going to back.",
+      "hi": "Reported symptom: sudden tearing pain going to back.",
+      "hinglish": "Reported symptom: sudden tearing pain going to back.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: breaking into a cold sweat.",
+      "simple": "Reported symptom: breaking into a cold sweat.",
+      "hi": "Reported symptom: breaking into a cold sweat.",
+      "hinglish": "Reported symptom: breaking into a cold sweat.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 1 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R12_01",
+      "R05_01",
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [
+    {
+     "text": {
+      "en": "Potassium appears more than once on 2025-03-24 with different values (4.3 mmol/L; 6.9 mmol/L).",
+      "simple": "Potassium appears twice on 2025-03-24 with different numbers (4.3 mmol/L; 6.9 mmol/L).",
+      "hi": "Potassium 2025-03-24 को एक से ज़्यादा बार अलग-अलग मान (4.3 mmol/L; 6.9 mmol/L) के साथ आया है।",
+      "hinglish": "Potassium 2025-03-24 ko ek se zyada baar alag-alag value (4.3 mmol/L; 6.9 mmol/L) ke saath aaya hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R12_01",
+      "obs_05",
+      "obs_06"
+     ],
+     "badge": null,
+     "severity": "high",
+     "rule": "R12"
+    }
+   ],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2025-03-24",
+     "date_label": "24 Mar 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date: 2025-03-24",
+      "simple": "Date: 2025-03-24",
+      "hi": "Date: 2025-03-24",
+      "hinglish": "Date: 2025-03-24",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2025-03-24",
+     "date_label": "24 Mar 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_04"
+     ],
+     "badge": null,
+     "date": "2025-03-24",
+     "date_label": "24 Mar 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_05"
+     ],
+     "badge": null,
+     "date": "2025-03-24",
+     "date_label": "24 Mar 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Long-standing uncontrolled hypertension",
+      "simple": "Long-standing uncontrolled hypertension",
+      "hi": "Long-standing uncontrolled hypertension",
+      "hinglish": "Long-standing uncontrolled hypertension",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "sudden tearing pain going to back",
+      "simple": "sudden tearing pain going to back",
+      "hi": "sudden tearing pain going to back",
+      "hinglish": "sudden tearing pain going to back",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "breaking into a cold sweat",
+      "simple": "breaking into a cold sweat",
+      "hi": "breaking into a cold sweat",
+      "hinglish": "breaking into a cold sweat",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Long-standing uncontrolled hypertension",
+        "simple": "Long-standing uncontrolled hypertension",
+        "hi": "Long-standing uncontrolled hypertension",
+        "hinglish": "Long-standing uncontrolled hypertension",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "sudden tearing pain going to back",
+        "simple": "sudden tearing pain going to back",
+        "hi": "sudden tearing pain going to back",
+        "hinglish": "sudden tearing pain going to back",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "breaking into a cold sweat",
+        "simple": "breaking into a cold sweat",
+        "hi": "breaking into a cold sweat",
+        "hinglish": "breaking into a cold sweat",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Widened mediastinum",
+      "simple": "FINDINGS: Widened mediastinum",
+      "hi": "FINDINGS: Widened mediastinum",
+      "hinglish": "FINDINGS: Widened mediastinum",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "X-ray",
+     "date": "2025-03-24"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "D-dimer: 4200 ng/mL",
+      "simple": "D-dimer: 4200 ng/mL",
+      "hi": "D-dimer: 4200 ng/mL",
+      "hinglish": "D-dimer: 4200 ng/mL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-500",
+     "date": "2025-03-24",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "hs-Troponin I: 18 ng/L",
+      "simple": "hs-Troponin I: 18 ng/L",
+      "hi": "hs-Troponin I: 18 ng/L",
+      "hinglish": "hs-Troponin I: 18 ng/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0-26",
+     "date": "2025-03-24",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Serum creatinine: 1.2 mg/dL",
+      "simple": "Serum creatinine: 1.2 mg/dL",
+      "hi": "Serum creatinine: 1.2 mg/dL",
+      "hinglish": "Serum creatinine: 1.2 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0.7-1.3",
+     "date": "2025-03-24",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI: UNREADABLE",
+      "simple": "eGFR (CKD-EPI: UNREADABLE",
+      "hi": "eGFR (CKD-EPI: UNREADABLE",
+      "hinglish": "eGFR (CKD-EPI: UNREADABLE",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": "uncertain",
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2025-03-24",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Potassium: 4.3 mmol/L",
+      "simple": "Potassium: 4.3 mmol/L",
+      "hi": "Potassium: 4.3 mmol/L",
+      "hinglish": "Potassium: 4.3 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "3.5-5.1",
+     "date": "2025-03-24",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Potassium: 6.9 mmol/L",
+      "simple": "Potassium: 6.9 mmol/L",
+      "hi": "Potassium: 6.9 mmol/L",
+      "hinglish": "Potassium: 6.9 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "3.5-5.1",
+     "date": "2025-03-24",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Age/Sex: 75 years",
+      "simple": "Age/Sex: 75 years",
+      "hi": "Age/Sex: 75 years",
+      "hinglish": "Age/Sex: 75 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_07"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "75 years: 75 years",
+      "simple": "75 years: 75 years",
+      "hi": "75 years: 75 years",
+      "hinglish": "75 years: 75 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_08"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "75 years old: 75 years old",
+      "simple": "75 years old: 75 years old",
+      "hi": "75 years old: 75 years old",
+      "hinglish": "75 years old: 75 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_09"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [
+    {
+     "text": {
+      "en": "A CT aorta was advised, but no result for it is in the records.",
+      "simple": "A CT aorta was advised, but its result is not in the records.",
+      "hi": "CT aorta की सलाह दी गई थी, पर उसका नतीजा रिकॉर्ड में नहीं है।",
+      "hinglish": "CT aorta ki salah di gayi thi, par uska nateeja record mein nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R05_01",
+      "evt_03"
+     ],
+     "badge": null,
+     "status": "not_done"
+    },
+    {
+     "text": {
+      "en": "X-ray report present",
+      "simple": "X-ray report present",
+      "hi": "X-ray report present",
+      "hinglish": "X-ray report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency physician",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "The result of every test that was advised",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "A CT aorta was advised, but no result for it is in the records.",
+      "simple": "A CT aorta was advised, but its result is not in the records.",
+      "hi": "CT aorta की सलाह दी गई थी, पर उसका नतीजा रिकॉर्ड में नहीं है।",
+      "hinglish": "CT aorta ki salah di gayi thi, par uska nateeja record mein nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R05_01",
+      "evt_03"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "Without the result, the assessment cannot take it into account."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The result of the CT aorta",
+      "simple": "The result of the CT aorta",
+      "hi": "CT aorta का नतीजा",
+      "hinglish": "CT aorta ka nateeja",
+      "translated": true
+     },
+     "kind": "result",
+     "evidence": [
+      "R05_01",
+      "evt_03"
+     ]
+    },
+    {
+     "text": {
+      "en": "The images of the X-ray (film, CD or digital copy)",
+      "simple": "The pictures of the X-ray (film, CD or a digital copy)",
+      "hi": "X-ray की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "X-ray ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "33333333-3333-4333-8333-333333333333"
+      ],
+      "trigger": "advice",
+      "score": 25.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have a repeat potassium blood test?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 25.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Should I have an eCG?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my sudden tearing pain going to back, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my breaking into a cold sweat, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [
+       "33333333-3333-4333-8333-333333333333"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "33333333-3333-4333-8333-333333333333"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Could my raised D-dimer (4200) point to something that needs treatment?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "In your view, my Potassium result from 24 Mar 2025 appears with two different values. Should the test be repeated?",
+      "evidence": [
+       "R12_01",
+       "obs_05",
+       "obs_06"
+      ],
+      "trigger": "discrepancy",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which risks should I watch for with my long-standing uncontrolled hypertension over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "conflict_cards",
+     "title": "Where the records do not agree",
+     "takeaway": "1 point(s) where documents differ. Each is a question for a clinician, not a conclusion.",
+     "series": [
+      {
+       "entity_ids": [
+        "R12_01"
+       ],
+       "label": "Differences"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 1,
+     "alt_text": "Potassium appears more than once on 2025-03-24 with different values (4.3 mmol/L; 6.9 mmol/L)",
+     "data": {
+      "cards": [
+       {
+        "id": "R12_01",
+        "rule_id": "R12",
+        "severity": "high",
+        "text": "Potassium appears more than once on 2025-03-24 with different values (4.3 mmol/L; 6.9 mmol/L)."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2025-03-24",
+     "takeaway": "2 of 5 results are outside the laboratory's printed range: D-dimer, Potassium.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_06",
+        "obs_02",
+        "obs_03",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "D-dimer 4200 ng/mL (above range); Potassium 6.9 mmol/L (above range); hs-Troponin I 18 ng/L (in range); Serum creatinine 1.2 mg/dL (in range); Potassium 4.3 mmol/L (in range)",
+     "data": {
+      "date": "2025-03-24",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "D-dimer",
+        "value": 4200.0,
+        "unit": "ng/mL",
+        "low": 0.0,
+        "high": 500.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_06",
+        "name": "Potassium",
+        "value": 6.9,
+        "unit": "mmol/L",
+        "low": 3.5,
+        "high": 5.1,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "hs-Troponin I",
+        "value": 18.0,
+        "unit": "ng/L",
+        "low": 0.0,
+        "high": 26.0,
+        "status": "normal"
+       },
+       {
+        "id": "obs_03",
+        "name": "Serum creatinine",
+        "value": 1.2,
+        "unit": "mg/dL",
+        "low": 0.7,
+        "high": 1.3,
+        "status": "normal"
+       },
+       {
+        "id": "obs_05",
+        "name": "Potassium",
+        "value": 4.3,
+        "unit": "mmol/L",
+        "low": 3.5,
+        "high": 5.1,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v5",
+     "type": "bar_compare",
+     "title": "Potassium: two results on one day",
+     "takeaway": "Potassium has different numbers on 2025-03-24.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_05",
+        "obs_06"
+       ],
+       "label": "Potassium"
+      }
+     ],
+     "reference_band": null,
+     "unit": "mmol/L",
+     "priority": 2,
+     "alt_text": "4.3 mmol/L; 6.9 mmol/L",
+     "data": {
+      "bars": [
+       {
+        "id": "obs_05",
+        "label": "blood test report",
+        "value": 4.3,
+        "entity_ids": [
+         "obs_05",
+         "R12_01"
+        ]
+       },
+       {
+        "id": "obs_06",
+        "label": "blood test report",
+        "value": 6.9,
+        "entity_ids": [
+         "obs_06",
+         "R12_01"
+        ]
+       }
+      ],
+      "unit": "mmol/L"
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_01",
+        "R05_01",
+        "R10_01"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "X-ray report (2025-03-24): in records; A CT aorta was advised, but no result for it is in the records.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_01",
+        "item": "X-ray report (2025-03-24)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R05_01",
+        "item": "A CT aorta was advised, but no result for it is in the records.",
+        "status": "not found",
+        "why": "Without the result, the assessment cannot take it into account."
+       },
+       {
+        "id": "R10_01",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v4",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "3 of 6 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05",
+        "obs_06"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 3 (50.0%); high: 2 (33.3%); no range: 1 (16.7%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 3,
+        "pct": 50.0,
+        "entity_ids": [
+         "obs_02",
+         "obs_03",
+         "obs_05"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 2,
+        "pct": 33.3,
+        "entity_ids": [
+         "obs_01",
+         "obs_06"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 16.7,
+        "entity_ids": [
+         "obs_04"
+        ]
+       }
+      ],
+      "total": 6
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Long-standing uncontrolled hypertension"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2025-03-24: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2025-03-24: Date: 2025-03-24"
+     },
+     {
+      "id": "evt_04",
+      "text": "2025-03-24: Sample date"
+     },
+     {
+      "id": "evt_05",
+      "text": "2025-03-24: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "sudden tearing pain going to back"
+     },
+     {
+      "id": "sym_02",
+      "text": "breaking into a cold sweat"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "D-dimer 4200 ng/mL (high)"
+     },
+     {
+      "id": "obs_06",
+      "text": "Potassium 6.9 mmol/L (high)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "X-ray report 2025-03-24: FINDINGS: Widened mediastinum"
+     }
+    ],
+    "medicines": [],
+    "discrepancies": [
+     {
+      "id": "R12_01",
+      "text": "Potassium appears more than once on 2025-03-24 with different values (4.3 mmol/L; 6.9 mmol/L)."
+     }
+    ],
+    "gaps": [
+     {
+      "id": "R05_01",
+      "text": "A CT aorta was advised, but no result for it is in the records."
+     },
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "A tear in the main artery (aortic dissection) (10 Dec)",
+   "default_words": 212,
+   "evidence_map": {
+    "33333333-3333-4333-8333-333333333333": {
+     "kind": "Document",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "date: 2025-03-24",
+     "confidence": 0.9,
+     "extractor": "docmeta_v1"
+    },
+    "R05_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "doc_label": "your X-ray report",
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R05"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R12_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  4.3  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "rule_R12"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_05": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_06": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_07": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Long-standing uncontrolled hypertension.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Das (SYNTHETIC)   Age/Sex: 75 years/M   Date: 2025-03-24",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Mediastinal widening - needs CT aorta.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_04": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_05": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Widened mediastinum.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "D-dimer  4200 H  ng/mL FEU  0-500",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "hs-Troponin I  18  ng/L  0-26",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum creatinine  1.2  mg/dL  0.7-1.3",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)  63  mL/min/1.73m2 60-200",
+     "confidence": 0.0,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  4.3  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  6.9 H  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_07": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_08": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Naveen Das (SYNTHETIC)   Age/Sex: 75 years/M   Date: 2025-03-24",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_09": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 75 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had sudden tearing pain going to my back and breaking into a cold sweat for 40 minutes.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had sudden tearing pain going to my back and breaking into a cold sweat for 40 minutes.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "You report long-standing uncontrolled high blood pressure and that you are 75 years old.",
+       "simple": "You report long-standing uncontrolled high blood pressure and that you are 75 years old.",
+       "hi": "You report long-standing uncontrolled high blood pressure and that you are 75 years old.",
+       "hinglish": "You report long-standing uncontrolled high blood pressure and that you are 75 years old.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "obs_09",
+       "cond_01"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report sudden tearing pain that goes to your back, with cold sweating, lasting 40 minutes. The date of these symptoms is not clear in the record.",
+       "simple": "You report sudden tearing pain that goes to your back, with cold sweating, lasting 40 minutes. The date of these symptoms is not clear in the record.",
+       "hi": "You report sudden tearing pain that goes to your back, with cold sweating, lasting 40 minutes. The date of these symptoms is not clear in the record.",
+       "hinglish": "You report sudden tearing pain that goes to your back, with cold sweating, lasting 40 minutes. The date of these symptoms is not clear in the record.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report sudden tearing pain going to your back and cold sweats for 40 minutes. You also report long-standing uncontrolled high blood pressure.",
+       "simple": "You report sudden tearing pain going to your back and cold sweats for 40 minutes. You also report long-standing uncontrolled high blood pressure.",
+       "hi": "You report sudden tearing pain going to your back and cold sweats for 40 minutes. You also report long-standing uncontrolled high blood pressure.",
+       "hinglish": "You report sudden tearing pain going to your back and cold sweats for 40 minutes. You also report long-standing uncontrolled high blood pressure.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "cond_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The person reports long-standing uncontrolled high blood pressure. The available record does not show blood pressure readings over time.",
+       "simple": "The person reports long-standing uncontrolled high blood pressure. The available record does not show blood pressure readings over time.",
+       "hi": "The person reports long-standing uncontrolled high blood pressure. The available record does not show blood pressure readings over time.",
+       "hinglish": "The person reports long-standing uncontrolled high blood pressure. The available record does not show blood pressure readings over time.",
+       "translated": false
+      },
+      "specialist": "Nephrology",
+      "importance": "medium",
+      "evidence": [
+       "cond_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report sudden tearing pain going to your back and cold sweats for 40 minutes, and a history of long-standing uncontrolled high blood pressure. The record does not date these symptoms, so I cannot tell if they occurred on the imaging date.",
+       "simple": "You report sudden tearing pain going to your back and cold sweats for 40 minutes, and a history of long-standing uncontrolled high blood pressure. The record does not date these symptoms, so I cannot tell if they occurred on the imaging date.",
+       "hi": "You report sudden tearing pain going to your back and cold sweats for 40 minutes, and a history of long-standing uncontrolled high blood pressure. The record does not date these symptoms, so I cannot tell if they occurred on the imaging date.",
+       "hinglish": "You report sudden tearing pain going to your back and cold sweats for 40 minutes, and a history of long-standing uncontrolled high blood pressure. The record does not date these symptoms, so I cannot tell if they occurred on the imaging date.",
+       "translated": false
+      },
+      "specialist": "Radiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "cond_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_904412aa-e214-4c01-a87f-a0891cb9f131",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "904412aa-e214-4c01-a87f-a0891cb9f131",
+   "generated_at": "2026-12-10T11:57:15Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: sudden tearing pain going to your back (for 40 minutes).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "syn_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "sudden tearing pain going to my back"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: breaking into a cold sweat (for 40 minutes).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "breaking into a cold sweat"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: long-standing uncontrolled hypertension.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "long-standing uncontrolled hypertension"
+       }
+      },
+      {
+       "id": "rec_f_80bd84b0_4",
+       "text": "Your records say: needs CT aorta.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_4"
+       ],
+       "meta": {
+        "role": "recommendation",
+        "label": "needs CT aorta"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_5",
+       "text": "A visit in your records: Sample date (2025-03-24).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_80bd84b0_2",
+       "text": "A visit in your records: Date: 2025-03-24 (2025-03-24).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_80bd84b0_3",
+       "text": "Your imaging report states: widened mediastinum.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_80bd84b0_4",
+       "text": "A recommendation in your records: needs CT aorta.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_4"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_9cce8151_2",
+       "text": "A visit in your records: Sample date (2025-03-24).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_9cce8151_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_e5065fb4_2",
+       "text": "A visit in your records: Sample date (2025-03-24).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_e5065fb4_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: 75 years 75 years; Age/Sex 75 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_1",
+        "ev_f_e5065fb4_1"
+       ]
+      },
+      {
+       "id": "conf_cf_1",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_9cce8151_1",
+        "ev_f_e5065fb4_3"
+       ],
+       "meta": {
+        "priority": "high"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "A chest report dated March 24, 2025, says the mediastinum is widened and recommends a CT scan of the aorta. The records provided do not show a CT result.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_cardiology_card_fact_imaging",
+        "cl_radiology_F1",
+        "cl_radiology_F3",
+        "mx_rec_7",
+        "mx_rec_8",
+        "mx_gap_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The lab report lists D-dimer at 4200 ng/mL FEU, above its printed range, and hs-Troponin I at 18 ng/L, within its printed range. The results alone do not explain the symptoms. No repeat troponin result is documented.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_cardiology_card_fact_labs",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "6 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_9cce8151_1",
+        "ev_f_e5065fb4_3"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      },
+      {
+       "id": "test_measurements",
+       "text": "Measurements: 75 years 75 years; Age/Sex 75 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_1",
+        "ev_f_e5065fb4_1"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "75 years 75 years; Age/Sex 75 years",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "Patient: Naveen Das (SYNTHETIC)   Age/Sex: 75 years/M   Date: 2025-03-24",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_cardiology_card_missing_ecg",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_missing_ecg"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "An ECG result could add information about the heart during these symptoms.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_missing_repeat_troponin",
+       "text": "No repeat troponin result is documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_missing_repeat_troponin",
+        "syn_10"
+       ],
+       "meta": {
+        "item": "No repeat troponin result is documented",
+        "short": "no repeat troponin result is documented",
+        "why": "The record has only one troponin value, so it does not show how that result changed over time.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no repeat troponin result is documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_missing_bp_meds",
+       "text": "Blood pressure: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_missing_bp_meds",
+        "miss_general_medicine_gm_m1",
+        "miss_nephrology_kidney_missing_5",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "These details would help the doctor understand the reported long-standing high blood pressure.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "Cardiology, General Medicine and Nephrology",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_miss_nephrology_kidney_missing_2",
+       "text": "Urine protein or albumin and blood test results: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_nephrology_kidney_missing_2"
+       ],
+       "meta": {
+        "item": "Urine protein or albumin and blood test results",
+        "short": "urine protein or albumin and blood test results",
+        "why": "These are not shown and may add information about kidney health.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find urine protein or albumin and blood test results in my records. Are they available, and what do they show?",
+        "raised_by": "Nephrology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_nephrology_kidney_missing_3",
+       "text": "Kidney imaging results: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_nephrology_kidney_missing_3",
+        "syn_8"
+       ],
+       "meta": {
+        "item": "Kidney imaging results",
+        "short": "kidney imaging results",
+        "why": "The available imaging note describes the chest area, not the kidneys.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find kidney imaging results in my records. Are they available, and what do they show?",
+        "raised_by": "Nephrology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_11",
+       "text": "Not in your records: Older or later creatinine and eGFR results.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: Older or later creatinine and eGFR results",
+        "short": "not in your records: Older or later creatinine and eGFR results",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: Older or later creatinine and eGFR results. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_12",
+       "text": "Not in your records: The result and date of any CT scan of the aorta.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: The result and date of any CT scan of the aorta",
+        "short": "not in your records: The result and date of any CT scan of the aorta",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: The result and date of any CT scan of the aorta. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: sudden tearing pain going to your back and breaking into a cold sweat.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_plan_f_80bd84b0_4",
+       "text": "The plan in your records is needs CT aorta.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_4"
+       ]
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 4 raised a material concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_904412aa",
+        "sr_general_medicine_904412aa",
+        "sr_nephrology_904412aa",
+        "sr_radiology_904412aa"
+       ],
+       "meta": {
+        "material_concern": "4",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_interp_concern",
+       "text": "The sudden pain, sweating, high blood pressure history, and widened mediastinum together are concerning for a serious heart or blood-vessel problem. These records do not show what is causing the symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_interp_concern"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_cons1",
+       "text": "The sudden pain, cold sweats, high blood pressure history, and widened mediastinum make an urgent heart and aorta-focused review relevant. This broad review cannot tell what is causing the symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_cons1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_kidney_consideration_2",
+       "text": "The sudden tearing pain going to the back and cold sweat are serious concerns beyond kidney care. An emergency and heart/aorta perspective is also important.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_kidney_consideration_2"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_radiology_F3",
+       "text": "The report's recommendation for a CT of the aorta is important to clarify alongside the symptoms you describe. The available records do not show a CT result.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_radiology_F3"
+       ],
+       "meta": {
+        "by": "Radiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_kidney_finding_2",
+       "text": "These results are from one date, so they do not show whether kidney function has changed over time or is stable.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_kidney_finding_2"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_kidney_consideration_1",
+       "text": "The chest report says a CT of the aorta is needed. If a contrast scan is planned, kidney results may be part of the discussion.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_kidney_consideration_1"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_mx_con_cardiology_card_contradiction_potassium",
+       "text": "A review found a conflict in your records: two results give different potassium values: 4.3 mmol/L and 6.9 mmol/L. Both views are kept.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "mx_con_cardiology_card_contradiction_potassium"
+       ],
+       "meta": {
+        "outcome": "disagreement",
+        "topic": "Two results give different potassium values: 4.3 mmol/L and 6.9 mmol/L",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The reported pain and sweating, high blood pressure history, and widened mediastinum make a heart and aorta-focused review relevant. These records do not show what is causing the symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_cons1",
+        "cl_cardiology_card_interp_concern",
+        "cl_nephrology_kidney_consideration_2",
+        "cl_radiology_F3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "agreement"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_1",
+       "text": "You reported sudden tearing pain going to your back and cold sweat for 40 minutes.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_2",
+       "text": "You report long-standing uncontrolled hypertension and are 75 years old.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_3",
+       "text": "The imaging report states that the mediastinum is widened and recommends a CT of the aorta.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_80bd84b0_3",
+        "f_80bd84b0_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_4",
+       "text": "The D-dimer is high at 4200 ng/mL FEU; the printed range is 0–500.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_5",
+       "text": "The hs-troponin I is 18 ng/L, within the printed range of 0–26.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_6",
+       "text": "Two potassium results are recorded for the same sample date: 4.3, within range, and 6.9, above range.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_9cce8151_1",
+        "f_e5065fb4_3",
+        "f_9cce8151_2",
+        "f_e5065fb4_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Sudden tearing pain going to the back with cold sweat, alongside widened mediastinum and long-standing uncontrolled hypertension, needs urgent human assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_4",
+        "f_80bd84b0_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 12 specialist findings with its own assessment: 8 agreed, 4 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "8",
+        "partially_agrees": "4",
+        "total": "12"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "State explicitly that no repeat troponin result is documented. Reason: The specialist synthesis identifies this documentation limit, which my assessment did not state directly.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Clarify that the uncontrolled high blood pressure is reported, while the records do not document blood-pressure readings over time or current blood-pressure medicines. Reason: The verified review identified these limits in the blood-pressure and medicine records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that creatinine is 1.2 mg/dL and eGFR is 63 on March 24, 2025, both within the printed ranges; these single-date results do not show a trend. Reason: The kidney findings add limited clinical context that was not included in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that no repeat troponin result is documented; the recorded in-range result alone does not settle the cause of the pain. Reason: The verified finding adds a specific gap that my assessment did not state explicitly.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "Add that older or later creatinine and eGFR results are not documented. Reason: The verified finding adds kidney-function context that my assessment overlooked, alongside the conflicting potassium results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The sudden pain, sweating, high blood pressure history, and widened mediastinum together are concerning for a serious heart or blood-vessel problem. These records do not show what is causing the symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_interp_concern"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The sudden pain, cold sweats, high blood pressure history, and widened mediastinum make an urgent heart and aorta-focused review relevant. This broad review cannot tell what is causing the symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_cons1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The sudden tearing pain going to the back and cold sweat are serious concerns beyond kidney care. An emergency and heart/aorta perspective is also important.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_nephrology_kidney_consideration_2"
+       ],
+       "meta": {
+        "why": "Raised by Nephrology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "The report's recommendation for a CT of the aorta is important to clarify alongside the symptoms you describe. The available records do not show a CT result.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_radiology_F3"
+       ],
+       "meta": {
+        "why": "Raised by Radiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "why": "When records disagree, a doctor needs to say which one is right.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_missing_ecg"
+       ],
+       "meta": {
+        "why": "An ECG result could add information about the heart during these symptoms.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Your urine protein or albumin and blood test results are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_nephrology_kidney_missing_2"
+       ],
+       "meta": {
+        "why": "These are not shown and may add information about kidney health.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Your kidney imaging results are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_nephrology_kidney_missing_3"
+       ],
+       "meta": {
+        "why": "The available imaging note describes the chest area, not the kidneys.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_904412aa_1",
+       "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Which one is correct for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "differing records"
+       }
+      },
+      {
+       "id": "q_904412aa_2",
+       "text": "I still have painful; I also have breaking into a cold sweat. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: sudden tearing pain going to my back and breaking into a cold sweat. Background conditions in the records: long-standing uncontrolled hypertension. Advice or proposed treatment in the records: needs CT aorta. Recorded symptoms: sudden tearing pain going to my back and breaking into a cold sweat.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "rec_f_80bd84b0_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_904412aa_3",
+       "text": "My records describe sudden tearing pain going to my back and breaking into a cold sweat. The advice in my records is: needs CT aorta. Could you independently assess whether the findings support the current assessment, review the treatment actually documented so far, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "rec_f_80bd84b0_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_904412aa_4",
+       "text": "Different reviews of my records differ: two results give different potassium values: 4.3 mmol/L and 6.9 mmol/L. How would you weigh this for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_mx_con_cardiology_card_contradiction_potassium"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "specialist"
+       }
+      },
+      {
+       "id": "q_904412aa_5",
+       "text": "I could not find blood pressure in my records. Which of these would you need to see to give a reliable second opinion?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_missing_bp_meds"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "records needed"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_80bd84b0_1",
+        "ev_f_80bd84b0_2",
+        "ev_f_80bd84b0_3",
+        "ev_f_80bd84b0_4"
+       ],
+       "meta": {
+        "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_9cce8151_1",
+        "ev_f_9cce8151_2"
+       ],
+       "meta": {
+        "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_e5065fb4-4239-259c-b93d-f79f90b260ee",
+       "text": "Your uploaded document 4 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_e5065fb4_1",
+        "ev_f_e5065fb4_2",
+        "ev_f_e5065fb4_3"
+       ],
+       "meta": {
+        "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+        "pages": "1",
+        "facts": "3"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_6",
+       "text": "Creatinine is listed as 1.2 mg/dL and eGFR as 63 on March 24, 2025, both within the printed lab ranges. These results are from one date and do not show a trend. Older or later kidney results are not documented.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_nephrology_kidney_finding_1",
+        "cl_nephrology_kidney_finding_2",
+        "mx_gap_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_9",
+       "text": "The report date is March 24, 2025, but the symptom date is unclear. It is not clear whether the symptoms and test results are from the same time.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f4",
+        "cl_cardiology_card_fact_symptoms",
+        "cl_radiology_F2",
+        "mx_rec_5",
+        "mx_rec_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The records do not establish whether the reported pain is current or whether an aortic or heart problem caused it. What could settle it: Human emergency assessment, including review of the timing and current symptoms, the CT result of the aorta if performed, an ECG, and any repeat heart blood tests.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "Potassium is recorded as both 4.3 and 6.9 mmol/L, and the reason for the difference is unclear. What could settle it: Confirm the sample times and whether one result was repeated; a clinician can decide whether another potassium test is needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The reason for the two different potassium results remains unclear. What could settle it: A clinician can check the original result records and review a repeat potassium test.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The record does not show blood-pressure readings over time or the current blood-pressure medicines and doses. What could settle it: Current clinical records, blood-pressure measurements, and a verified medicine list would clarify these details.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "It remains unclear whether the March 24, 2025 reports relate to the sudden pain episode. What could settle it: Confirm the episode date and compare it with the dates of the reports and tests.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_missing_ecg",
+        "j_miss_cardiology_card_missing_repeat_troponin",
+        "j_miss_cardiology_card_missing_bp_meds",
+        "j_miss_nephrology_kidney_missing_2",
+        "j_miss_nephrology_kidney_missing_3",
+        "syn_11",
+        "syn_12"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_uncertainty_timing",
+       "text": "The Cardiology perspective was unsure: It is unclear whether the blood tests and the 2025-03-24 imaging report relate to the current 40-minute episode.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_uncertainty_timing"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: It is unclear when the sudden pain and cold sweats happened in relation to the reports dated March 24, 2025.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_nephrology_kidney_uncertainty_1",
+       "text": "The Nephrology perspective was unsure: It is not clear which potassium result reflects the person's level on 2025-03-24.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_nephrology_kidney_uncertainty_1"
+       ]
+      },
+      {
+       "id": "j_unc_radiology_U1",
+       "text": "The Radiology perspective was unsure: The date of the sudden pain and cold sweats is not stated, so it is unclear how these symptoms line up with the imaging report dated 2025-03-24.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_radiology_U1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_904412aa-e214-4c01-a87f-a0891cb9f131",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report sudden tearing pain going to your back and cold sweats for 40 minutes. You also report long-standing high blood pressure. The date of these symptoms is not clear.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_cardiology_card_fact_symptoms",
+      "cl_cardiology_card_fact_hypertension",
+      "cl_radiology_F2",
+      "mx_rec_13",
+      "mx_rec_16"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "A chest report dated March 24, 2025, says the mediastinum is widened and recommends a CT scan of the aorta. The records provided do not show a CT result.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_cardiology_card_fact_imaging",
+      "cl_radiology_F1",
+      "cl_radiology_F3",
+      "mx_rec_7",
+      "mx_rec_8",
+      "mx_gap_10"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The reported pain and sweating, high blood pressure history, and widened mediastinum make a heart and aorta-focused review relevant. These records do not show what is causing the symptoms.",
+     "kind": "interpretation",
+     "group": "agreement",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_cons1",
+      "cl_cardiology_card_interp_concern",
+      "cl_nephrology_kidney_consideration_2",
+      "cl_radiology_F3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The lab report lists D-dimer at 4200 ng/mL FEU, above its printed range, and hs-Troponin I at 18 ng/L, within its printed range. The results alone do not explain the symptoms. No repeat troponin result is documented.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_card_fact_labs",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_gap_2"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "Two potassium results are listed for March 24, 2025: 4.3 and 6.9 mmol/L. The records do not resolve which result is correct.",
+     "kind": "patient_fact",
+     "group": "disagreement",
+     "confidence": "moderate",
+     "flag": "disagreement",
+     "derived_from": [
+      "cl_nephrology_kidney_finding_3",
+      "mx_con_cardiology_card_contradiction_potassium",
+      "mx_con_general_medicine_gm_c1",
+      "mx_con_nephrology_kidney_contradiction_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "Creatinine is listed as 1.2 mg/dL and eGFR as 63 on March 24, 2025, both within the printed lab ranges. These results are from one date and do not show a trend. Older or later kidney results are not documented.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_nephrology_kidney_finding_1",
+      "cl_nephrology_kidney_finding_2",
+      "mx_gap_5"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not document an ECG result, blood-pressure readings over time, or current blood-pressure medicines. It also does not list a current medicine list with doses.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_3",
+      "mx_gap_4",
+      "mx_gap_8",
+      "mx_gap_9",
+      "cl_nephrology_kidney_finding_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "The records do not include urine protein or albumin results, kidney imaging results, or the chest imaging method and comparison with earlier scans.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_6",
+      "mx_gap_7",
+      "mx_gap_11"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_9",
+     "text": "The report date is March 24, 2025, but the symptom date is unclear. It is not clear whether the symptoms and test results are from the same time.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_cardiology_card_fact_symptoms",
+      "cl_radiology_F2",
+      "mx_rec_5",
+      "mx_rec_6"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_10",
+     "text": "Not in your records: No repeat troponin result is documented.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ]
+    },
+    {
+     "id": "syn_11",
+     "text": "Not in your records: Older or later creatinine and eGFR results.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_5"
+     ]
+    },
+    {
+     "id": "syn_12",
+     "text": "Not in your records: The result and date of any CT scan of the aorta.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_10"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_904412aa_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "differing records",
+    "text": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Which one is correct for me?",
+    "trigger": "Your records or lists differ",
+    "linked_item_ids": [
+     "conf_cf_1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_904412aa_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I still have painful; I also have breaking into a cold sweat. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_904412aa_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe sudden tearing pain going to my back and breaking into a cold sweat. The advice in my records is: needs CT aorta. Could you independently assess whether the findings support the current assessment, review the treatment actually documented so far, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "rec_f_80bd84b0_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_904412aa_4",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "specialist",
+    "text": "Different reviews of my records differ: two results give different potassium values: 4.3 mmol/L and 6.9 mmol/L. How would you weigh this for me?",
+    "trigger": "A review of your records raised this",
+    "linked_item_ids": [
+     "j_mx_con_cardiology_card_contradiction_potassium"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_904412aa_5",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "records needed",
+    "text": "I could not find blood pressure in my records. Which of these would you need to see to give a reliable second opinion?",
+    "trigger": "A doctor will need more records",
+    "linked_item_ids": [
+     "j_miss_cardiology_card_missing_bp_meds"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "general_medicine",
+   "nephrology",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_904412aa",
+    "run_id": "904412aa-e214-4c01-a87f-a0891cb9f131",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptoms and blood-vessel imaging report raise a clear concern, but the symptom date and timing of several test results are unclear, and key heart tests are not documented."
+    },
+    "findings": [
+     {
+      "id": "card_fact_symptoms",
+      "statement": "You report sudden tearing pain that goes to your back, with cold sweating, lasting 40 minutes. The date of these symptoms is not clear in the record.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_fact_imaging",
+      "statement": "A report dated 2025-03-24 says the mediastinum is widened and recommends a CT of the aorta.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_80bd84b0_2",
+       "f_80bd84b0_3",
+       "f_80bd84b0_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_fact_hypertension",
+      "statement": "You report long-standing uncontrolled high blood pressure and that you are 75 years old.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_fact_labs",
+      "statement": "The lab report lists D-dimer as 4200 ng/mL FEU, above its printed range of 0–500. It lists hs-Troponin I as 18 ng/L, within its printed range of 0–26. The record does not show repeat troponin results.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_interp_concern",
+      "statement": "The sudden pain, sweating, high blood pressure history, and widened mediastinum together are concerning for a serious heart or blood-vessel problem. These records do not show what is causing the symptoms.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4",
+       "f_80bd84b0_3",
+       "f_80bd84b0_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "card_uncertainty_timing",
+      "text": "It is unclear whether the blood tests and the 2025-03-24 imaging report relate to the current 40-minute episode.",
+      "impact": "high",
+      "resolvable_by": "Clarifying when the symptoms began and when each test was done."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "card_missing_ecg",
+      "item": "No ECG result is documented.",
+      "why_it_matters": "An ECG result could add information about the heart during these symptoms."
+     },
+     {
+      "id": "card_missing_repeat_troponin",
+      "item": "No repeat troponin result is documented.",
+      "why_it_matters": "The record has only one troponin value, so it does not show how that result changed over time."
+     },
+     {
+      "id": "card_missing_bp_meds",
+      "item": "Blood-pressure readings over time and current blood-pressure medicines are not documented.",
+      "why_it_matters": "These details would help the doctor understand the reported long-standing high blood pressure."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "card_contradiction_potassium",
+      "description": "Two results give different potassium values: 4.3 mmol/L and 6.9 mmol/L.",
+      "between": [
+       "f_9cce8151_1",
+       "f_e5065fb4_3"
+      ]
+     }
+    ],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "card_question_urgent",
+      "text": "Given the sudden tearing pain, sweating, and widened mediastinum, what urgent assessment is needed now?",
+      "priority": 1,
+      "linked_to": [
+       "card_interp_concern",
+       "card_uncertainty_timing"
+      ]
+     },
+     {
+      "id": "card_question_potassium",
+      "text": "How should the two different potassium results be understood, and is there a later result?",
+      "priority": 2,
+      "linked_to": [
+       "card_contradiction_potassium"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record does not establish the cause of the pain. The dates of the symptoms and several test results are unclear. No ECG result or repeat troponin result is shown."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_904412aa",
+    "run_id": "904412aa-e214-4c01-a87f-a0891cb9f131",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record includes sudden severe symptoms and concerning test and X-ray findings, but the date of the symptoms and whether they occurred with the dated reports are unclear."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "You report sudden tearing pain going to your back and cold sweats for 40 minutes. You also report long-standing uncontrolled high blood pressure.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The X-ray report says the middle area of the chest looks widened. It recommends a CT scan of the aorta. Together with the sudden pain and sweating, this is concerning and may need urgent medical attention.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_80bd84b0_3",
+       "f_80bd84b0_4",
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The D-dimer is marked high at 4200. The troponin result is within the lab's printed range. These results do not, by themselves, explain the cause of your symptoms.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The reports show a sample date of March 24, 2025. The symptom date is not clear, so it is uncertain whether the symptoms and test results describe the same time.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_5",
+       "f_80bd84b0_2",
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "It is unclear when the sudden pain and cold sweats happened in relation to the reports dated March 24, 2025.",
+      "impact": "high",
+      "resolvable_by": "Confirming the symptom start date and when the tests and X-ray were done."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "The record does not list current medicines or treatment for high blood pressure.",
+      "why_it_matters": "This limits review of the person's current treatment and blood pressure follow-up."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "gm_c1",
+      "description": "The records give two different potassium values: 4.3 mmol/L and 6.9 mmol/L, with 6.9 marked high. The record does not resolve which result is correct.",
+      "between": [
+       "f_9cce8151_1",
+       "f_e5065fb4_3"
+      ]
+     }
+    ],
+    "considerations": [
+     {
+      "id": "gm_cons1",
+      "statement": "The sudden pain, cold sweats, high blood pressure history, and widened mediastinum make an urgent heart and aorta-focused review relevant. This broad review cannot tell what is causing the symptoms.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4",
+       "f_80bd84b0_3",
+       "f_80bd84b0_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Given the sudden tearing pain, cold sweats, and widened mediastinum, what urgent assessment is planned now?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f2",
+       "gm_cons1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "How will the different potassium results be checked and considered?",
+      "priority": 2,
+      "linked_to": [
+       "gm_c1"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "When were these tests done compared with the start of the pain?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This broad review cannot diagnose the cause of the pain or decide what treatment is needed.",
+     "The symptom date is unclear, and the potassium results conflict."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_nephrology_904412aa",
+    "run_id": "904412aa-e214-4c01-a87f-a0891cb9f131",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "nephrology",
+    "name": "Nephrology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A kidney finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives kidney blood tests, but only one date is available and the potassium results conflict."
+    },
+    "findings": [
+     {
+      "id": "kidney_finding_1",
+      "statement": "The recorded creatinine is 1.2 mg/dL, within the lab range of 0.7–1.3. The eGFR is 63, within the lab range of 60–200. The sample date shown is 2025-03-24.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "kidney_finding_2",
+      "statement": "These results are from one date, so they do not show whether kidney function has changed over time or is stable.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": [
+       "kp-nephrology-checklist#0",
+       "kp-nephrology-pitfalls#0"
+      ]
+     },
+     {
+      "id": "kidney_finding_3",
+      "statement": "Two potassium results are recorded for 2025-03-24: 4.3 mmol/L and 6.9 mmol/L. The lab range shown is 3.5–5.1 mmol/L.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_9cce8151_1",
+       "f_9cce8151_2",
+       "f_e5065fb4_3",
+       "f_e5065fb4_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "kidney_finding_4",
+      "statement": "The person reports long-standing uncontrolled high blood pressure. The available record does not show blood pressure readings over time.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "kidney_uncertainty_1",
+      "text": "It is not clear which potassium result reflects the person's level on 2025-03-24.",
+      "impact": "high",
+      "resolvable_by": "The treating team can compare the results with any repeat or related tests."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "kidney_missing_1",
+      "item": "Older or later creatinine and eGFR results.",
+      "why_it_matters": "They would show whether kidney function has changed or stayed similar."
+     },
+     {
+      "id": "kidney_missing_2",
+      "item": "Urine protein or albumin and blood test results.",
+      "why_it_matters": "These are not shown and may add information about kidney health."
+     },
+     {
+      "id": "kidney_missing_3",
+      "item": "Kidney imaging results.",
+      "why_it_matters": "The available imaging note describes the chest area, not the kidneys."
+     },
+     {
+      "id": "kidney_missing_4",
+      "item": "A current medicine list, including doses.",
+      "why_it_matters": "The record has no medicines listed, so kidney-relevant medicines cannot be reviewed."
+     },
+     {
+      "id": "kidney_missing_5",
+      "item": "Blood pressure readings over time.",
+      "why_it_matters": "The history reports uncontrolled high blood pressure but gives no readings or trend."
+     }
+    ],
+    "contradictions": [
+     {
+      "id": "kidney_contradiction_1",
+      "description": "The records give different potassium values for the same sample date: 4.3 mmol/L and 6.9 mmol/L. Neither value is chosen here.",
+      "between": [
+       "f_9cce8151_1",
+       "f_e5065fb4_3"
+      ]
+     }
+    ],
+    "considerations": [
+     {
+      "id": "kidney_consideration_1",
+      "statement": "The chest report says a CT of the aorta is needed. If a contrast scan is planned, kidney results may be part of the discussion.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_80bd84b0_4",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": [
+       "kp-nephrology-checklist#3"
+      ]
+     },
+     {
+      "id": "kidney_consideration_2",
+      "statement": "The sudden tearing pain going to the back and cold sweat are serious concerns beyond kidney care. An emergency and heart/aorta perspective is also important.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_80bd84b0_3",
+       "f_80bd84b0_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "kidney_question_1",
+      "text": "Could we compare this creatinine and eGFR with older results to see whether kidney function has changed?",
+      "priority": 2,
+      "linked_to": [
+       "kidney_missing_1"
+      ]
+     },
+     {
+      "id": "kidney_question_2",
+      "text": "What explains the potassium results of 4.3 and 6.9 on the same date, and is another result available?",
+      "priority": 1,
+      "linked_to": [
+       "kidney_contradiction_1",
+       "kidney_uncertainty_1"
+      ]
+     },
+     {
+      "id": "kidney_question_3",
+      "text": "How will the kidney results be considered if the recommended aorta CT uses contrast?",
+      "priority": 2,
+      "linked_to": [
+       "kidney_consideration_1"
+      ]
+     },
+     {
+      "id": "kidney_question_4",
+      "text": "Which medicines are currently being used, and do any need kidney-function checks?",
+      "priority": 3,
+      "linked_to": [
+       "kidney_missing_4"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-nephrology-checklist#0",
+      "title": "Nephrology checklist",
+      "section": "Creatinine and eGFR over time"
+     },
+     {
+      "source_id": "kp-nephrology-pitfalls#0",
+      "title": "Nephrology pitfalls",
+      "section": "A single result and chronic kidney disease"
+     },
+     {
+      "source_id": "kp-nephrology-checklist#3",
+      "title": "Nephrology checklist",
+      "section": "Contrast scans"
+     }
+    ],
+    "limitations": [
+     "This kidney-focused review cannot assess the cause of the sudden pain or cold sweat.",
+     "There is only one dated set of kidney blood tests, and the potassium values conflict."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_904412aa",
+    "run_id": "904412aa-e214-4c01-a87f-a0891cb9f131",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The written report gives a clear finding and recommendation, but the supplied records do not show whether the recommended CT was done or what it showed."
+    },
+    "findings": [
+     {
+      "id": "F1",
+      "statement": "The imaging report dated 2025-03-24 says there is a widened mediastinum and recommends a CT of the aorta.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_80bd84b0_2",
+       "f_80bd84b0_3",
+       "f_80bd84b0_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F2",
+      "statement": "You report sudden tearing pain going to your back and cold sweats for 40 minutes, and a history of long-standing uncontrolled high blood pressure. The record does not date these symptoms, so I cannot tell if they occurred on the imaging date.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F3",
+      "statement": "The report's recommendation for a CT of the aorta is important to clarify alongside the symptoms you describe. The available records do not show a CT result.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_80bd84b0_3",
+       "f_80bd84b0_4",
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "U1",
+      "text": "The date of the sudden pain and cold sweats is not stated, so it is unclear how these symptoms line up with the imaging report dated 2025-03-24.",
+      "impact": "high",
+      "resolvable_by": "The treating team can confirm when these symptoms began."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "M1",
+      "item": "The result and date of any CT scan of the aorta.",
+      "why_it_matters": "The imaging report recommends this scan, but the available records do not show whether it was done or what it found."
+     },
+     {
+      "id": "M2",
+      "item": "The imaging report's technique and any comparison with earlier scans.",
+      "why_it_matters": "These details are not included in the supplied report text and could help explain the finding."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "Q1",
+      "text": "Has a CT of the aorta been done, and what did it show given the widened mediastinum and sudden tearing pain?",
+      "priority": 1,
+      "linked_to": [
+       "F3",
+       "M1"
+      ]
+     },
+     {
+      "id": "Q2",
+      "text": "Do the imaging records include the scan technique or comparison with any earlier scans?",
+      "priority": 2,
+      "linked_to": [
+       "M2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the written report text provided; I did not review the images."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_card_fact_symptoms",
+    "text": "You report sudden tearing pain that goes to your back, with cold sweating, lasting 40 minutes. The date of these symptoms is not clear in the record.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_fact_imaging",
+    "text": "A report dated 2025-03-24 says the mediastinum is widened and recommends a CT of the aorta.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_80bd84b0_2",
+     "f_80bd84b0_3",
+     "f_80bd84b0_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_fact_hypertension",
+    "text": "You report long-standing uncontrolled high blood pressure and that you are 75 years old.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_fact_labs",
+    "text": "The lab report lists D-dimer as 4200 ng/mL FEU, above its printed range of 0–500. It lists hs-Troponin I as 18 ng/L, within its printed range of 0–26. The record does not show repeat troponin results.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_interp_concern",
+    "text": "The sudden pain, sweating, high blood pressure history, and widened mediastinum together are concerning for a serious heart or blood-vessel problem. These records do not show what is causing the symptoms.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4",
+     "f_80bd84b0_3",
+     "f_80bd84b0_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "You report sudden tearing pain going to your back and cold sweats for 40 minutes. You also report long-standing uncontrolled high blood pressure.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The X-ray report says the middle area of the chest looks widened. It recommends a CT scan of the aorta. Together with the sudden pain and sweating, this is concerning and may need urgent medical attention.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_80bd84b0_3",
+     "f_80bd84b0_4",
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The D-dimer is marked high at 4200. The troponin result is within the lab's printed range. These results do not, by themselves, explain the cause of your symptoms.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The reports show a sample date of March 24, 2025. The symptom date is not clear, so it is uncertain whether the symptoms and test results describe the same time.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_5",
+     "f_80bd84b0_2",
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_cons1",
+    "text": "The sudden pain, cold sweats, high blood pressure history, and widened mediastinum make an urgent heart and aorta-focused review relevant. This broad review cannot tell what is causing the symptoms.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4",
+     "f_80bd84b0_3",
+     "f_80bd84b0_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_finding_1",
+    "text": "The recorded creatinine is 1.2 mg/dL, within the lab range of 0.7–1.3. The eGFR is 63, within the lab range of 60–200. The sample date shown is 2025-03-24.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_finding_2",
+    "text": "These results are from one date, so they do not show whether kidney function has changed over time or is stable.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": [
+     "kp-nephrology-checklist#0",
+     "kp-nephrology-pitfalls#0"
+    ]
+   },
+   {
+    "id": "cl_nephrology_kidney_finding_3",
+    "text": "Two potassium results are recorded for 2025-03-24: 4.3 mmol/L and 6.9 mmol/L. The lab range shown is 3.5–5.1 mmol/L.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_9cce8151_1",
+     "f_9cce8151_2",
+     "f_e5065fb4_3",
+     "f_e5065fb4_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_finding_4",
+    "text": "The person reports long-standing uncontrolled high blood pressure. The available record does not show blood pressure readings over time.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_consideration_1",
+    "text": "The chest report says a CT of the aorta is needed. If a contrast scan is planned, kidney results may be part of the discussion.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_80bd84b0_4",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": [
+     "kp-nephrology-checklist#3"
+    ]
+   },
+   {
+    "id": "cl_nephrology_kidney_consideration_2",
+    "text": "The sudden tearing pain going to the back and cold sweat are serious concerns beyond kidney care. An emergency and heart/aorta perspective is also important.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_80bd84b0_3",
+     "f_80bd84b0_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_F1",
+    "text": "The imaging report dated 2025-03-24 says there is a widened mediastinum and recommends a CT of the aorta.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_80bd84b0_2",
+     "f_80bd84b0_3",
+     "f_80bd84b0_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_F2",
+    "text": "You report sudden tearing pain going to your back and cold sweats for 40 minutes, and a history of long-standing uncontrolled high blood pressure. The record does not date these symptoms, so I cannot tell if they occurred on the imaging date.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_F3",
+    "text": "The report's recommendation for a CT of the aorta is important to clarify alongside the symptoms you describe. The available records do not show a CT result.",
+    "kind": "interpretation",
+    "agent": "radiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_80bd84b0_3",
+     "f_80bd84b0_4",
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 75,
+     "sex": "M"
+    },
+    "chief_concern": "I have had sudden tearing pain going to my back and breaking into a cold sweat for 40 minutes. I am 75 years old. I have uploaded my reports. My history: Long-standing uncontrolled hypertension.",
+    "symptoms": [
+     {
+      "text": "sudden tearing pain going to my back",
+      "onset": "for 40 minutes",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "breaking into a cold sweat",
+      "onset": "for 40 minutes",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_5"
+     },
+     {
+      "text": "75 years",
+      "fact_ref": "f_80bd84b0_1"
+     },
+     {
+      "text": "Date: 2025-03-24",
+      "fact_ref": "f_80bd84b0_2"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_9cce8151_2"
+     },
+     {
+      "text": "Age/Sex",
+      "fact_ref": "f_e5065fb4_1"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_e5065fb4_2"
+     },
+     {
+      "text": "75 years old",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Long-standing uncontrolled hypertension",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "D-dimer",
+       "value": "4200 ng/mL FEU",
+       "fact_ref": "f_33333333_1",
+       "unit": "ng/mL FEU"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "18 ng/L",
+       "fact_ref": "f_33333333_2",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.2 mg/dL",
+       "fact_ref": "f_33333333_3",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "63 mL/min/1.73m2",
+       "fact_ref": "f_33333333_4",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "Potassium",
+       "value": "4.3 mmol/L",
+       "fact_ref": "f_9cce8151_1",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Potassium",
+       "value": "6.9 H mmol/L",
+       "fact_ref": "f_e5065fb4_3",
+       "unit": "mmol/L"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Widened mediastinum",
+       "fact_ref": "f_80bd84b0_3"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [
+     {
+      "by": "document",
+      "text": "needs CT aorta",
+      "fact_ref": "f_80bd84b0_4"
+     }
+    ],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 9 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_80bd84b0_1",
+     "ev_f_80bd84b0_2",
+     "ev_f_80bd84b0_3",
+     "ev_f_80bd84b0_4",
+     "ev_f_9cce8151_1",
+     "ev_f_9cce8151_2",
+     "ev_f_e5065fb4_1",
+     "ev_f_e5065fb4_2",
+     "ev_f_e5065fb4_3",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "D-dimer                                     4200 H  ng/mL FEU     0-500"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                   18  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                               1.2  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             63  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24"
+     }
+    },
+    {
+     "id": "ev_f_80bd84b0_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+      "page": 1,
+      "snippet": "Patient: Naveen Das (SYNTHETIC)   Age/Sex: 75 years/M   Date: 2025-03-24"
+     }
+    },
+    {
+     "id": "ev_f_80bd84b0_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+      "page": 1,
+      "snippet": "Patient: Naveen Das (SYNTHETIC)   Age/Sex: 75 years/M   Date: 2025-03-24"
+     }
+    },
+    {
+     "id": "ev_f_80bd84b0_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+      "page": 1,
+      "snippet": "FINDINGS: Widened mediastinum."
+     }
+    },
+    {
+     "id": "ev_f_80bd84b0_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+      "page": 1,
+      "snippet": "IMPRESSION: Mediastinal widening - needs CT aorta."
+     }
+    },
+    {
+     "id": "ev_f_9cce8151_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+      "page": 1,
+      "snippet": "Potassium                                      4.3  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_9cce8151_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+      "page": 1,
+      "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24"
+     }
+    },
+    {
+     "id": "ev_f_e5065fb4_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+      "page": 1,
+      "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24"
+     }
+    },
+    {
+     "id": "ev_f_e5065fb4_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+      "page": 1,
+      "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24"
+     }
+    },
+    {
+     "id": "ev_f_e5065fb4_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+      "page": 1,
+      "snippet": "Potassium                                    6.9 H  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had sudden tearing pain going to my back and breaking into a cold sweat for 40 minutes."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had sudden tearing pain going to my back and breaking into a cold sweat for 40 minutes."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 75 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Long-standing uncontrolled hypertension."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_5",
+     "date": "2025-03-24",
+     "title": "Sample date",
+     "fact_id": "f_33333333_5"
+    },
+    {
+     "id": "tl_f_80bd84b0_2",
+     "date": "2025-03-24",
+     "title": "Date: 2025-03-24",
+     "fact_id": "f_80bd84b0_2"
+    },
+    {
+     "id": "tl_f_9cce8151_2",
+     "date": "2025-03-24",
+     "title": "Sample date",
+     "fact_id": "f_9cce8151_2"
+    },
+    {
+     "id": "tl_f_e5065fb4_2",
+     "date": "2025-03-24",
+     "title": "Sample date",
+     "fact_id": "f_e5065fb4_2"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "D-dimer                                     4200 H  ng/mL FEU     0-500",
+     "category": "lab_result",
+     "label": "D-dimer",
+     "value": "4200",
+     "unit": "ng/mL FEU",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "D-dimer",
+      "value": "4200",
+      "unit": "ng/mL FEU",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                   18  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "18",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "18",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                               1.2  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.2",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.2",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             63  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "63",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "63",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-03-24",
+     "unit": "",
+     "date": {
+      "text": "2025-03-24",
+      "start": "2025-03-24",
+      "end": "2025-03-24",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_80bd84b0_1",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "page": 1,
+     "snippet": "Patient: Naveen Das (SYNTHETIC)   Age/Sex: 75 years/M   Date: 2025-03-24",
+     "category": "measurement",
+     "label": "75 years",
+     "value": "75",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_80bd84b0_2",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "page": 1,
+     "snippet": "Patient: Naveen Das (SYNTHETIC)   Age/Sex: 75 years/M   Date: 2025-03-24",
+     "category": "encounter",
+     "label": "Date: 2025-03-24",
+     "value": "2025-03-24",
+     "unit": "",
+     "date": {
+      "text": "2025-03-24",
+      "start": "2025-03-24",
+      "end": "2025-03-24",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_80bd84b0_3",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "page": 1,
+     "snippet": "FINDINGS: Widened mediastinum.",
+     "category": "imaging_finding",
+     "label": "Widened mediastinum",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Widened mediastinum"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_80bd84b0_4",
+     "doc_id": "80bd84b0-ce7d-eeb2-f92e-3dd41bdebef4",
+     "page": 1,
+     "snippet": "IMPRESSION: Mediastinal widening - needs CT aorta.",
+     "category": "recommendation",
+     "label": "needs CT aorta",
+     "value": "CT aorta",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_9cce8151_1",
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "page": 1,
+     "snippet": "Potassium                                      4.3  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "4.3",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "4.3",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_9cce8151_2",
+     "doc_id": "9cce8151-e14b-3f3f-c6a8-5f26492b3960",
+     "page": 1,
+     "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-03-24",
+     "unit": "",
+     "date": {
+      "text": "2025-03-24",
+      "start": "2025-03-24",
+      "end": "2025-03-24",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e5065fb4_1",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "page": 1,
+     "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "category": "measurement",
+     "label": "Age/Sex",
+     "value": "75",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e5065fb4_2",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "page": 1,
+     "snippet": "Patient: Naveen Das (SYNTHETIC)    Age/Sex: 75 years/M    Sample date: 2025-03-24",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-03-24",
+     "unit": "",
+     "date": {
+      "text": "2025-03-24",
+      "start": "2025-03-24",
+      "end": "2025-03-24",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e5065fb4_3",
+     "doc_id": "e5065fb4-4239-259c-b93d-f79f90b260ee",
+     "page": 1,
+     "snippet": "Potassium                                    6.9 H  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "6.9 H",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "6.9 H",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had sudden tearing pain going to my back and breaking into a cold sweat for 40 minutes.",
+     "category": "symptom",
+     "label": "sudden tearing pain going to my back",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 40 minutes",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 40 minutes"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had sudden tearing pain going to my back and breaking into a cold sweat for 40 minutes.",
+     "category": "symptom",
+     "label": "breaking into a cold sweat",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 40 minutes",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 40 minutes"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 75 years old.",
+     "category": "measurement",
+     "label": "75 years old",
+     "value": "75",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Long-standing uncontrolled hypertension.",
+     "category": "condition",
+     "label": "Long-standing uncontrolled hypertension",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-03-24",
+       "start": "2025-03-24",
+       "end": "2025-03-24",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-03-24",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_80bd84b0_2",
+      "fact_ids": [
+       "f_80bd84b0_2"
+      ],
+      "title": "Date: 2025-03-24",
+      "category": "encounter",
+      "date": {
+       "text": "2025-03-24",
+       "start": "2025-03-24",
+       "end": "2025-03-24",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-03-24",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_9cce8151_2",
+      "fact_ids": [
+       "f_9cce8151_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-03-24",
+       "start": "2025-03-24",
+       "end": "2025-03-24",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-03-24",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e5065fb4_2",
+      "fact_ids": [
+       "f_e5065fb4_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-03-24",
+       "start": "2025-03-24",
+       "end": "2025-03-24",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-03-24",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "D-dimer",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_80bd84b0_1",
+      "fact_ids": [
+       "f_80bd84b0_1"
+      ],
+      "title": "75 years",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_80bd84b0_3",
+      "fact_ids": [
+       "f_80bd84b0_3"
+      ],
+      "title": "Widened mediastinum",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_80bd84b0_4",
+      "fact_ids": [
+       "f_80bd84b0_4"
+      ],
+      "title": "needs CT aorta",
+      "category": "recommendation",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_9cce8151_1",
+      "fact_ids": [
+       "f_9cce8151_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e5065fb4_1",
+      "fact_ids": [
+       "f_e5065fb4_1"
+      ],
+      "title": "Age/Sex",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e5065fb4_3",
+      "fact_ids": [
+       "f_e5065fb4_3"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "sudden tearing pain going to my back",
+      "category": "symptom",
+      "date": {
+       "text": "for 40 minutes",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "breaking into a cold sweat",
+      "category": "symptom",
+      "date": {
+       "text": "for 40 minutes",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "75 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "Long-standing uncontrolled hypertension",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [
+    {
+     "id": "cf_1",
+     "kind": "lab",
+     "subject": "potassium",
+     "fact_ids": [
+      "f_9cce8151_1",
+      "f_e5065fb4_3"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (potassium). The records say: value: 4.3 mmol/L and 6.9 H mmol/L. Both are kept; neither has been chosen."
+    }
+   ],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 40 minutes"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 40 minutes"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000025-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7291,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 26176,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 152,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9057,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 24705,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 20,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 44,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3159,
+   "attempts": 1,
+   "tokens_in": 1047,
+   "tokens_out": 471,
+   "cost_usd": 0.000366,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3283,
+   "attempts": 1,
+   "tokens_in": 976,
+   "tokens_out": 456,
+   "cost_usd": 0.000326,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3699,
+   "attempts": 1,
+   "tokens_in": 977,
+   "tokens_out": 533,
+   "cost_usd": 0.000364,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6879,
+   "attempts": 1,
+   "tokens_in": 941,
+   "tokens_out": 1052,
+   "cost_usd": 0.00062,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M004",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4001,
+   "attempts": 1,
+   "tokens_in": 893,
+   "tokens_out": 560,
+   "cost_usd": 0.000369,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M005",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 26171,
+   "attempts": 1,
+   "tokens_in": 6457,
+   "tokens_out": 4026,
+   "cost_usd": 0.0025,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M006",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16587,
+   "attempts": 1,
+   "tokens_in": 6342,
+   "tokens_out": 2473,
+   "cost_usd": 0.001766,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M007",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14195,
+   "attempts": 1,
+   "tokens_in": 6346,
+   "tokens_out": 2140,
+   "cost_usd": 0.0016,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M008",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22829,
+   "attempts": 1,
+   "tokens_in": 6163,
+   "tokens_out": 3619,
+   "cost_usd": 0.002317,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M009",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11577,
+   "attempts": 1,
+   "tokens_in": 5924,
+   "tokens_out": 1729,
+   "cost_usd": 0.001342,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M010",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9045,
+   "attempts": 1,
+   "tokens_in": 3143,
+   "tokens_out": 1505,
+   "cost_usd": 0.001145,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19860,
+   "attempts": 1,
+   "tokens_in": 5804,
+   "tokens_out": 3125,
+   "cost_usd": 0.002105,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M012",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 24303,
+   "attempts": 1,
+   "tokens_in": 5761,
+   "tokens_out": 3751,
+   "cost_usd": 0.002412,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000025-M013",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 24676,
+   "attempts": 1,
+   "tokens_in": 5602,
+   "tokens_out": 3725,
+   "cost_usd": 0.00238,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}
