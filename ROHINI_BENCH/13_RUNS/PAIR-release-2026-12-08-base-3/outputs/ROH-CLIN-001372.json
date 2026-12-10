@@ -1,0 +1,4348 @@
+{
+ "case_id": "ROH-CLIN-001372",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 115.6,
+ "usage": {
+  "model_calls": 12,
+  "input_tokens": 51261,
+  "output_tokens": 22283,
+  "cost_usd": 0.015249,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    },
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection",
+     "long_term"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up",
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs",
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets"
+    ],
+    "charts": [
+     "tests_at_a_glance",
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "prescription",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [],
+   "symptoms": [],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": null,
+    "vitals": [],
+    "doctor_wrote": {
+     "text": {
+      "en": "Your doctor wrote: Asthma",
+      "simple": "Your doctor wrote: Asthma",
+      "hi": "आपके डॉक्टर ने लिखा: Asthma",
+      "hinglish": "Aapke doctor ne likha: Asthma",
+      "translated": true
+     },
+     "fits": null,
+     "fit_line": null,
+     "evidence": [
+      "cond_01"
+     ]
+    },
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Foracort 200/6 mcg: keeps the airways open and calm, for asthma and COPD; twice a day.",
+      "simple": "Foracort 200/6 mcg: keeps the airways open and calm, for asthma and COPD; twice a day.",
+      "hi": "Foracort 200/6 mcg: Keeps the airways open and calm, for asthma and COPD; दिन में 2 बार.",
+      "hinglish": "Foracort 200/6 mcg: Keeps the airways open and calm, for asthma and COPD; din mein 2 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Foracort"
+    },
+    {
+     "text": {
+      "en": "Asthalin (salbutamol inh) 100 mcg/puff: opens the airways quickly in wheezing and asthma; only if needed.",
+      "simple": "Asthalin (salbutamol inh) 100 mcg/puff: opens the airways quickly in wheezing and asthma; only if needed.",
+      "hi": "Asthalin (salbutamol inh) 100 mcg/puff: Opens the airways quickly in wheezing and asthma; ज़रूरत पड़ने पर ही.",
+      "hinglish": "Asthalin (salbutamol inh) 100 mcg/puff: Opens the airways quickly in wheezing and asthma; zaroorat padne par hi.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "name": "Asthalin (salbutamol inh)"
+    },
+    {
+     "text": {
+      "en": "Montelukast (montelukast) 10 mg: helps the airways stay open, for allergy and wheezing; once a day.",
+      "simple": "Montelukast (montelukast) 10 mg: helps the airways stay open, for allergy and wheezing; once a day.",
+      "hi": "Montelukast (montelukast) 10 mg: साँस की नलियों को खुला रखने में मदद करती है, एलर्जी और घरघराहट के लिए।; दिन में 1 बार.",
+      "hinglish": "Montelukast (montelukast) 10 mg: Saans ki nalion ko khula rakhne mein madad karti hai, allergy aur gharghrahat ke liye; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "name": "Montelukast (montelukast)"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Foracort 200/6 mcg",
+      "simple": "Foracort 200/6 mcg",
+      "hi": "Foracort 200/6 mcg",
+      "hinglish": "Foracort 200/6 mcg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Foracort",
+     "dose": "200/6 mcg",
+     "how_short": {
+      "en": "twice a day",
+      "simple": "twice a day",
+      "hi": "दिन में 2 बार",
+      "hinglish": "din mein 2 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": null,
+     "purpose": {
+      "en": "Keeps the airways open and calm, for asthma and COPD.",
+      "simple": "Keeps the airways open and calm, for asthma and COPD.",
+      "hi": "Keeps the airways open and calm, for asthma and COPD.",
+      "hinglish": "Keeps the airways open and calm, for asthma and COPD.",
+      "translated": true
+     },
+     "how": {
+      "en": "200/6 mcg, twice a day",
+      "simple": "200/6 mcg, twice a day",
+      "hi": "200/6 mcg, दिन में 2 बार",
+      "hinglish": "200/6 mcg, din mein 2 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Rinse your mouth after using it.",
+      "simple": "Rinse your mouth after using it.",
+      "hi": "Rinse your mouth after using it.",
+      "hinglish": "Rinse your mouth after using it.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 3 results are fine.",
+      "simple": "All 3 results are fine.",
+      "hi": "सभी 3 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 3 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Foracort",
+       "value": "200",
+       "range": null,
+       "date": "2026-03-20",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 200. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 200. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 200 है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 200 hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "Asthalin (salbutamol inh)",
+       "value": "100 mcg/puff",
+       "range": null,
+       "date": "2026-03-20",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 100 mcg/puff. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 100 mcg/puff. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 100 mcg/puff है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 100 mcg/puff hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      },
+      {
+       "name": "Montelukast (montelukast)",
+       "value": "10 mg",
+       "range": null,
+       "date": "2026-03-20",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 10 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 10 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 10 mg है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 10 mg hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": []
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your A general physician.",
+      "simple": "Start with your A general physician.",
+      "hi": "Start with your A general physician.",
+      "hinglish": "Start with your A general physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Asthma",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R06_01",
+      "med_01",
+      "med_02",
+      "med_03",
+      "R10_01"
+     ],
+     "items": [
+      "Prescription",
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "Medicines are mentioned, but there is no prescription.",
+      "simple": "Medicines are mentioned, but there is no prescription.",
+      "hi": "दवाइयों का ज़िक्र है, पर पर्ची नहीं है।",
+      "hinglish": "Dawaiyon ka zikr hai, par prescription nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R06_01",
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: कुर्सी से उठने में दिक्कत.",
+      "simple": "You told us about: कुर्सी से उठने में दिक्कत.",
+      "hi": "आपने बताया: कुर्सी से उठने में दिक्कत।",
+      "hinglish": "Aapne bataya: कुर्सी से उठने में दिक्कत.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "कुर्सी से उठने में दिक्कत"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your A general physician.",
+      "simple": "Start with your A general physician.",
+      "hi": "Start with your A general physician.",
+      "hinglish": "Start with your A general physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Asthma.",
+      "simple": "Records mention: Asthma.",
+      "hi": "Records mention: Asthma.",
+      "hinglish": "Records mention: Asthma.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: बुखार.",
+      "simple": "Reported symptom: बुखार.",
+      "hi": "Reported symptom: बुखार.",
+      "hinglish": "Reported symptom: बुखार.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: कुर्सी से उठने में दिक्कत.",
+      "simple": "Reported symptom: कुर्सी से उठने में दिक्कत.",
+      "hi": "Reported symptom: कुर्सी से उठने में दिक्कत.",
+      "hinglish": "Reported symptom: कुर्सी से उठने में दिक्कत.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R06_01",
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date: 2026-03-20",
+      "simple": "Date: 2026-03-20",
+      "hi": "Date: 2026-03-20",
+      "hinglish": "Date: 2026-03-20",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-03-20",
+     "date_label": "20 Mar 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Asthma",
+      "simple": "Asthma",
+      "hi": "Asthma",
+      "hinglish": "Asthma",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "बुखार",
+      "simple": "बुखार",
+      "hi": "बुखार",
+      "hinglish": "बुखार",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "कुर्सी से उठने में दिक्कत",
+      "simple": "कुर्सी से उठने में दिक्कत",
+      "hi": "कुर्सी से उठने में दिक्कत",
+      "hinglish": "कुर्सी से उठने में दिक्कत",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Asthma",
+        "simple": "Asthma",
+        "hi": "Asthma",
+        "hinglish": "Asthma",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "बुखार",
+        "simple": "बुखार",
+        "hi": "बुखार",
+        "hinglish": "बुखार",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "कुर्सी से उठने में दिक्कत",
+        "simple": "कुर्सी से उठने में दिक्कत",
+        "hi": "कुर्सी से उठने में दिक्कत",
+        "hinglish": "कुर्सी से उठने में दिक्कत",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Foracort: 200",
+      "simple": "Foracort: 200",
+      "hi": "Foracort: 200",
+      "hinglish": "Foracort: 200",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-03-20",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "उम्र: 20 साल",
+      "simple": "उम्र: 20 साल",
+      "hi": "उम्र: 20 साल",
+      "hinglish": "उम्र: 20 साल",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Foracort 200/6 mcg",
+      "simple": "Foracort 200/6 mcg",
+      "hi": "Foracort 200/6 mcg",
+      "hinglish": "Foracort 200/6 mcg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "200/6 mcg",
+     "frequency": "BD",
+     "has_prescription": false,
+     "effect": null
+    }
+   ],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "A general physician",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "The prescription, or the medicine packs and strips themselves",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The prescription for the medicines",
+      "simple": "The prescription (doctor's slip) for the medicines",
+      "hi": "दवाइयों की पर्ची (प्रिस्क्रिप्शन)",
+      "hinglish": "Dawaiyon ki parchi (prescription)",
+      "translated": true
+     },
+     "kind": "prescription",
+     "evidence": [
+      "R06_01",
+      "med_01",
+      "med_02",
+      "med_03"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c5",
+      "text": "What recovery plan do you advise for my asthma, and what should I avoid?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 9.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s2",
+      "text": "How long until my asthma settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my asthma over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my asthma, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Is my foracort (200) reassuring, or would you look into it further?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 11.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-03-20",
+     "takeaway": "All 0 results with a printed range are within it; 3 cannot be classified (Foracort, Asthalin (salbutamol inh), Montelukast (montelukast)).",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Foracort 200  (not classifiable); Asthalin (salbutamol inh) 100 mcg/puff (not classifiable); Montelukast (montelukast) 10 mg (not classifiable)",
+     "data": {
+      "date": "2026-03-20",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "Foracort",
+        "value": 200.0,
+        "unit": null,
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       },
+       {
+        "id": "obs_02",
+        "name": "Asthalin (salbutamol inh)",
+        "value": 100.0,
+        "unit": "mcg/puff",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       },
+       {
+        "id": "obs_03",
+        "name": "Montelukast (montelukast)",
+        "value": 10.0,
+        "unit": "mg",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       }
+      ]
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Asthma"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-03-20: Date: 2026-03-20"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "बुखार"
+     },
+     {
+      "id": "sym_02",
+      "text": "कुर्सी से उठने में दिक्कत"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Foracort 200/6 mcg"
+     },
+     {
+      "id": "med_02",
+      "text": "Asthalin (salbutamol inh) 100 mcg/puff"
+     },
+     {
+      "id": "med_03",
+      "text": "Montelukast (montelukast) 10 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R06_01",
+      "text": "Medicines are mentioned (Foracort, Asthalin (salbutamol inh), Montelukast (montelukast)), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed."
+     },
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed_with_removals",
+    "removed": {
+     "in_short:unknown_medicine": 1,
+     "prescription_cards:unknown_medicine": 2,
+     "understanding:unknown_medicine": 3,
+     "labs:unknown_medicine": 2,
+     "medicines:unknown_medicine": 2,
+     "gaps:unknown_medicine": 1,
+     "questions:unknown_medicine": 5
+    },
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Health review (10 Dec)",
+   "default_words": 68,
+   "evidence_map": {
+    "R06_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R06"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Asthma since childhood.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-03-20",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "1. Foracort 200 (budesonide formoterol) 200/6 mcg - inhaler - inhaled - BD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_02": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "2. Asthalin (salbutamol inh) 100 mcg/puff - inhaler - inhaled - PRN",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_03": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "3. Montelukast (montelukast) 10 mg - tablet - oral - OD at night",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Foracort 200 (budesonide formoterol) 200/6 mcg - inhaler - inhaled - BD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Asthalin (salbutamol inh) 100 mcg/puff - inhaler - inhaled - PRN",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Montelukast (montelukast) 10 mg - tablet - oral - OD at night",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "मेरी उम्र 20 साल है।",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "मुझे बुखार",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "कुर्सी से उठने में दिक्कत है",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "The record does not state why each medicine was prescribed or how long it is meant to be used.",
+       "simple": "The record does not state why each medicine was prescribed or how long it is meant to be used.",
+       "hi": "The record does not state why each medicine was prescribed or how long it is meant to be used.",
+       "hinglish": "The record does not state why each medicine was prescribed or how long it is meant to be used.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "low",
+      "evidence": [
+       "med_01",
+       "med_02",
+       "med_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record lists Foracort 200 (budesonide formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol inh) 100 mcg/puff by inhaler as needed, and Montelukast (montelukast) 10 mg by mouth at night.",
+       "simple": "The record lists Foracort 200 (budesonide formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol inh) 100 mcg/puff by inhaler as needed, and Montelukast (montelukast) 10 mg by mouth at night.",
+       "hi": "The record lists Foracort 200 (budesonide formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol inh) 100 mcg/puff by inhaler as needed, and Montelukast (montelukast) 10 mg by mouth at night.",
+       "hinglish": "The record lists Foracort 200 (budesonide formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol inh) 100 mcg/puff by inhaler as needed, and Montelukast (montelukast) 10 mg by mouth at night.",
+       "translated": false
+      },
+      "specialist": "Medication Safety",
+      "importance": "medium",
+      "evidence": [
+       "med_01",
+       "med_02",
+       "med_03"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_fed24864-9767-48f1-9e9b-cad5c6e3982e",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "fed24864-9767-48f1-9e9b-cad5c6e3982e",
+   "generated_at": "2026-12-10T14:23:31Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: बुखार.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "बुखार"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: कुर्सी से उठने में दिक्कत.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "कुर्सी से उठने में दिक्कत"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: asthma.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "asthma"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Foracort 200/6 mcg bd, Asthalin (salbutamol inh) 100 mcg/puff prn and Montelukast (montelukast) 10 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_4",
+       "text": "A visit in your records: Date: 2026-03-20 (2026-03-20).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "You report fever and trouble getting up from a chair. The record does not say when these began, how often they happen, or how severe they are.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The record lists Foracort 200 (budesonide/formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol) 100 mcg per puff as needed, and montelukast 10 mg by mouth at night.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_medication_safety_f1",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "You report asthma since childhood. The record also says there are no known allergies; these details have only partial support in the review.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_medication_safety_f3",
+        "mx_rec_8",
+        "mx_rec_9"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_33333333_1",
+       "text": "Foracort 200/6 mcg bd.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "medicine": "Foracort",
+        "dose": "200/6 mcg",
+        "frequency": "BD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1. Foracort 200 (budesonide formoterol) 200/6 mcg - inhaler - inhaled - BD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_33333333_2",
+       "text": "Asthalin (salbutamol inh) 100 mcg/puff prn.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "medicine": "Asthalin (salbutamol inh)",
+        "dose": "100 mcg/puff",
+        "frequency": "PRN",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "2. Asthalin (salbutamol inh) 100 mcg/puff - inhaler - inhaled - PRN",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_33333333_3",
+       "text": "Montelukast (montelukast) 10 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "medicine": "Montelukast (montelukast)",
+        "dose": "10 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "3. Montelukast (montelukast) 10 mg - tablet - oral - OD at night",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No test results were found in your records.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Details about the fever and difficulty rising, including when they began and how they affect daily activity: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "syn_10"
+       ],
+       "meta": {
+        "item": "Details about the fever and difficulty rising, including when they began and how they affect daily activity",
+        "short": "details about the fever and difficulty rising, including when they began and how they affect daily activity",
+        "why": "These details help your doctor judge how the symptoms relate to the pre-op visit.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that details about the fever and difficulty rising, including when they began and how they affect daily activity. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "The planned procedure and its timing are not stated: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "The planned procedure and its timing are not stated",
+        "short": "the planned procedure and its timing are not stated",
+        "why": "This context may help the care team connect your symptoms with the pre-op plan.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the planned procedure and its timing are not stated. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m3",
+       "text": "No diagnosis, test results, or care plan is recorded for these concerns: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m3"
+       ],
+       "meta": {
+        "item": "No diagnosis, test results, or care plan is recorded for these concerns",
+        "short": "no diagnosis, test results, or care plan is recorded for these concerns",
+        "why": "The available record does not show what was found or what follow-up was planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no diagnosis, test results, or care plan is recorded for these concerns. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_mi1",
+       "text": "The reason for each medicine and how long each is intended to be used are not documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_mi1",
+        "syn_11"
+       ],
+       "meta": {
+        "item": "The reason for each medicine and how long each is intended to be used are not documented",
+        "short": "the reason for each medicine and how long each is intended to be used are not documented",
+        "why": "This would help clarify the intended medicine plan, including for the pre-op visit.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the reason for each medicine and how long each is intended to be used are not documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_mi2",
+       "text": "The record does not list start dates, the prescriber, or any over-the-counter or herbal products: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_mi2",
+        "syn_9"
+       ],
+       "meta": {
+        "item": "The record does not list start dates, the prescriber, or any over-the-counter or herbal products",
+        "short": "the record does not list start dates, the prescriber, or any over-the-counter or herbal products",
+        "why": "These details can help the care team understand the full current medicine list.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not list start dates, the prescriber, or any over-the-counter or herbal products. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: बुखार and कुर्सी से उठने में दिक्कत.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "You describe asthma. Your records list Foracort, Asthalin (salbutamol inh) and Montelukast (montelukast). They do not say what each one is for. So they do not show which medicine is for which condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_plan_f_own_desc_4",
+       "text": "You say that treatment was given: रोज़ 3 दवाइयाँ लेता हूँ.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ]
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list three medicines: Foracort, Asthalin (salbutamol inh) and Montelukast (montelukast). For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 3 completed. 1 raised a material concern, 1 raised a point to discuss, 0 needed more information, 1 found nothing to raise and 1 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_allergy_fed24864",
+        "sr_general_medicine_fed24864",
+        "sr_medication_safety_fed24864"
+       ],
+       "meta": {
+        "no_material_concern": "1",
+        "material_concern": "1",
+        "discussion_point": "1",
+        "unable_to_complete": "1",
+        "asked": "4",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f2",
+       "text": "The record is dated March 20, 2026, and mentions a pre-op visit. It does not show whether the fever and trouble rising were present on that date or are happening now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f2",
+        "syn_2"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "Because the symptoms are undated and this is described as a pre-op visit, it is not clear whether they were assessed as part of that visit. A general medical and pre-op team perspective may help connect these concerns with the planned procedure.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f4",
+       "text": "The record does not state why each medicine was prescribed or how long it is meant to be used.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f4"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "discussion_point",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c1",
+       "text": "Ask the prescriber what each listed medicine is for, as the record does not state its purpose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c2",
+       "text": "Ask the prescriber how long each listed medicine is intended to be used; no duration is recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 reviews found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_allergy_fed24864"
+       ],
+       "meta": {
+        "names": "Allergy",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_fever",
+       "text": "You report a fever.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_rising",
+       "text": "You report difficulty getting up from a chair.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_asthma",
+       "text": "You report asthma since childhood.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_medicines",
+       "text": "The record lists Foracort 200/6 mcg inhaled twice daily, Asthalin 100 mcg per puff as needed, and montelukast 10 mg by mouth at night.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_preop",
+       "text": "You describe this as a pre-operative visit.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_limit",
+       "text": "The record does not describe the fever's cause or what makes getting up difficult.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews finished. The other 48 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 11 specialist findings with its own assessment: 6 agreed, 5 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "partially_agrees": "5",
+        "agrees": "6",
+        "total": "11"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "I would qualify that the symptoms occurred during the pre-operative visit: the record is dated March 20, 2026, but does not establish whether they were present then, are current, or were assessed at that visit. Reason: The specialist findings identify this timing uncertainty, which the original assessment did not address.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "I would also state that how often the symptoms happen and how severe they are are not recorded. Reason: The specialist review identifies these additional gaps beyond the missing fever duration and temperature.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that the record says there are no known allergies, while noting that this detail has only partial support in the review. Reason: The verified findings include this detail, which the independent assessment did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Clarify that the medicine list does not show whether Asthalin is actually taken, and does not state why each medicine was prescribed, how long it should be used, or who prescribed it. Reason: The medication findings identify uncertainty and prescription details not covered in the independent assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "Clarify that the record gives no diagnosis or care plan for the fever and difficulty rising. Reason: The verified findings add these gaps; the independent assessment noted missing test results but did not mention diagnosis or care plan.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_6",
+       "text": "Add that no over-the-counter or herbal products are listed in the records; this does not establish whether you use any. Reason: The verified finding adds a medication-reconciliation detail that was not included in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Pulmonology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The record is dated March 20, 2026, and mentions a pre-op visit. It does not show whether the fever and trouble rising were present on that date or are happening now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f2"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Because the symptoms are undated and this is described as a pre-op visit, it is not clear whether they were assessed as part of that visit. A general medical and pre-op team perspective may help connect these concerns with the planned procedure.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "No reason is written in your records for Foracort, Asthalin (salbutamol inh) and Montelukast (montelukast).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Not in your records: details about the fever and difficulty rising, including when they began and how they affect daily activity.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details help your doctor judge how the symptoms relate to the pre-op visit.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "The planned procedure and its timing are not stated is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "This context may help the care team connect your symptoms with the pre-op plan.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: no diagnosis, test results, or care plan is recorded for these concerns.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m3"
+       ],
+       "meta": {
+        "why": "The available record does not show what was found or what follow-up was planned.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "The reason for each medicine and how long each is intended to be used are not documented is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_medication_safety_mi1"
+       ],
+       "meta": {
+        "why": "This would help clarify the intended medicine plan, including for the pre-op visit.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_9",
+       "text": "Not in your records: the record does not list start dates, the prescriber, or any over-the-counter or herbal products.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_medication_safety_mi2"
+       ],
+       "meta": {
+        "why": "These details can help the care team understand the full current medicine list.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_fed24864_1",
+       "text": "I have बुखार and कुर्सी से उठने में दिक्कत. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_fed24864_2",
+       "text": "I am taking Foracort 200/6 mcg bd, Asthalin (salbutamol inh) 100 mcg/puff prn and Montelukast (montelukast) 10 mg od. My conditions include asthma. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my asthma and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_33333333_1",
+        "med_f_33333333_2",
+        "med_f_33333333_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: बुखार and कुर्सी से उठने में दिक्कत. Background conditions in the records: asthma. Recorded symptoms: बुखार and कुर्सी से उठने में दिक्कत. Medicines identified in the records: Foracort 200/6 mcg bd, Asthalin (salbutamol inh) 100 mcg/puff prn and Montelukast (montelukast) 10 mg od.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_fed24864_3",
+       "text": "My conditions include asthma. I take Foracort 200/6 mcg bd, Asthalin (salbutamol inh) 100 mcg/puff prn and Montelukast (montelukast) 10 mg od. I also have बुखार and कुर्सी से उठने में दिक्कत. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_33333333_1",
+        "med_f_33333333_2",
+        "med_f_33333333_3",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_6",
+       "text": "You report taking three medicines daily, but the list says Asthalin is used as needed. It is unclear whether all three are taken every day.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_medication_safety_f2",
+        "cl_medication_safety_f1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "It remains unclear whether the fever and difficulty rising were present at the March 20, 2026 pre-operative visit, are happening now, or were assessed then. What could settle it: Confirm when the symptoms occurred and whether they were assessed at that visit.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The cause of the fever and the reason rising is difficult remain unknown from the record. What could settle it: A clinician’s assessment with the symptom history and examination findings.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "It is unclear whether all three listed medicines are taken every day, and the record does not explain the reason or intended duration for each. What could settle it: Confirm the actual use with the person and the prescriber, using the prescription or medication history.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The cause and seriousness of the fever and difficulty rising remain unknown, as do the fever duration, measured temperature, and planned operation and timing. What could settle it: A clinician's history and examination, with any targeted tests they consider appropriate, and confirmation of the pre-operative plan.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "It is unknown whether you take any over-the-counter or herbal products that are not listed. What could settle it: Ask you to provide a full list of medicines, supplements, and herbal products you currently use.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The cause and seriousness of the fever and difficulty rising remain unclear, and the records do not establish readiness for the planned operation. What could settle it: A clinician should ask about the timing and effects of the symptoms, check your temperature, examine you, and review the planned operation and its timing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_general_medicine_gm_m3",
+        "j_miss_medication_safety_mi1",
+        "j_miss_medication_safety_mi2",
+        "syn_3",
+        "syn_8"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: It is unclear when the fever and trouble rising began, how severe they are, and whether they are still happening.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_medication_safety_u1",
+       "text": "The Medication Safety perspective was unsure: It is unclear whether the person currently uses all three listed medicines every day, especially since Asthalin is listed as needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_medication_safety_u1"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Pulmonology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_fed24864-9767-48f1-9e9b-cad5c6e3982e",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report fever and trouble getting up from a chair. The record does not say when these began, how often they happen, or how severe they are.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The record is dated March 20, 2026, and calls the visit pre-op. It is not clear whether the fever and trouble rising were present then or are happening now, or whether they were assessed at that visit.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_general_medicine_gm_c1",
+      "mx_rec_4",
+      "mx_rec_10"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record does not name the planned procedure or say when it is planned.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record lists Foracort 200 (budesonide/formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol) 100 mcg per puff as needed, and montelukast 10 mg by mouth at night.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_medication_safety_f1",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "You report asthma since childhood. The record also says there are no known allergies; these details have only partial support in the review.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_medication_safety_f3",
+      "mx_rec_8",
+      "mx_rec_9"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "You report taking three medicines daily, but the list says Asthalin is used as needed. It is unclear whether all three are taken every day.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_medication_safety_f2",
+      "cl_medication_safety_f1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not state why each medicine was prescribed, how long it is meant to be used, or who prescribed it. These are points to discuss with the prescriber.",
+     "kind": "interpretation",
+     "group": "medication",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_medication_safety_f4",
+      "cl_medication_safety_c1",
+      "cl_medication_safety_c2",
+      "mx_gap_4",
+      "mx_gap_5"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "The record does not include a diagnosis, test results, or a care plan for the fever and trouble rising. It also does not include kidney or liver test results.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_9",
+     "text": "The record does not list any over-the-counter or herbal products.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_5"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_10",
+     "text": "Not in your records: Details about the fever and difficulty rising, including when they began and how they affect daily activity.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1"
+     ]
+    },
+    {
+     "id": "syn_11",
+     "text": "Not in your records: The reason for each medicine and how long each is intended to be used are not documented.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_4"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_fed24864_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I have बुखार and कुर्सी से उठने में दिक्कत. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_fed24864_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Foracort 200/6 mcg bd, Asthalin (salbutamol inh) 100 mcg/puff prn and Montelukast (montelukast) 10 mg od. My conditions include asthma. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my asthma and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_33333333_1",
+     "med_f_33333333_2",
+     "med_f_33333333_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_fed24864_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My conditions include asthma. I take Foracort 200/6 mcg bd, Asthalin (salbutamol inh) 100 mcg/puff prn and Montelukast (montelukast) 10 mg od. I also have बुखार and कुर्सी से उठने में दिक्कत. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_33333333_1",
+     "med_f_33333333_2",
+     "med_f_33333333_3",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "allergy",
+   "general_medicine",
+   "medication_safety"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_allergy_fed24864",
+    "run_id": "fed24864-9767-48f1-9e9b-cad5c6e3982e",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "allergy",
+    "name": "Allergy",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "An allergy-related finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record states no known allergies, but it gives little detail about any past allergy checks."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The record states no known allergies; it does not include allergy test results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_fed24864",
+    "run_id": "fed24864-9767-48f1-9e9b-cad5c6e3982e",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record lists the main concerns and medicines, but gives little detail about the symptoms or the planned procedure."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "You report fever and difficulty getting up from a chair. The record does not give their start date, pattern, or severity.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The record is dated March 20, 2026, and mentions a pre-op visit. It does not show whether the fever and trouble rising were present on that date or are happening now.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_4",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "You report asthma since childhood and no known allergies. The record lists Foracort 200, Asthalin, and montelukast, with doses and how often they are used.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The record does not state why each medicine was prescribed or how long it is meant to be used.",
+      "kind": "interpretation",
+      "importance": "low",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "It is unclear when the fever and trouble rising began, how severe they are, and whether they are still happening.",
+      "impact": "high",
+      "resolvable_by": "Your treating doctor can ask about the timing and details of these symptoms."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "Details about the fever and difficulty rising, including when they began and how they affect daily activity.",
+      "why_it_matters": "These details help your doctor judge how the symptoms relate to the pre-op visit."
+     },
+     {
+      "id": "gm_m2",
+      "item": "The planned procedure and its timing are not stated.",
+      "why_it_matters": "This context may help the care team connect your symptoms with the pre-op plan."
+     },
+     {
+      "id": "gm_m3",
+      "item": "No diagnosis, test results, or care plan is recorded for these concerns.",
+      "why_it_matters": "The available record does not show what was found or what follow-up was planned."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "Because the symptoms are undated and this is described as a pre-op visit, it is not clear whether they were assessed as part of that visit. A general medical and pre-op team perspective may help connect these concerns with the planned procedure.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_7",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "For my pre-op visit, how should the fever and trouble rising from a chair be assessed before the planned procedure?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f1",
+       "gm_m2",
+       "gm_m3"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What details about when these symptoms began or how they affect me would help guide the next steps?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1",
+       "gm_m1"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "What is the reason for each of my three listed medicines, and how long is each meant to be used?",
+      "priority": 3,
+      "linked_to": [
+       "gm_f4"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record has no symptom dates or details, test results, diagnosis, or care plan for the fever and trouble rising.",
+     "The record does not name the planned procedure, so this review cannot assess its specific pre-op needs."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_medication_safety_fed24864",
+    "run_id": "fed24864-9767-48f1-9e9b-cad5c6e3982e",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "medication_safety",
+    "name": "Medication Safety",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A medicine list is present, so it is always reviewed. (3 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record lists three medicines and their strengths and directions, but does not give their purpose or duration."
+    },
+    "findings": [
+     {
+      "id": "f1",
+      "statement": "The record lists Foracort 200 (budesonide formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol inh) 100 mcg/puff by inhaler as needed, and Montelukast (montelukast) 10 mg by mouth at night.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "f2",
+      "statement": "The person reports asthma since childhood and says they take three medicines daily. The medicine list says Asthalin is taken as needed, so it is unclear whether all three are used daily.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "f3",
+      "statement": "The record says there are no known allergies.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "f4",
+      "statement": "The medicine list is dated 2026-03-20 and the visit is described as pre-op. The list does not say who prescribed the medicines or how long they are intended to be used.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_4",
+       "f_own_desc_7",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "u1",
+      "text": "It is unclear whether the person currently uses all three listed medicines every day, especially since Asthalin is listed as needed.",
+      "impact": "medium",
+      "resolvable_by": "Confirm the current use of each medicine with the person and prescriber."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "mi1",
+      "item": "The reason for each medicine and how long each is intended to be used are not documented.",
+      "why_it_matters": "This would help clarify the intended medicine plan, including for the pre-op visit."
+     },
+     {
+      "id": "mi2",
+      "item": "The record does not list start dates, the prescriber, or any over-the-counter or herbal products.",
+      "why_it_matters": "These details can help the care team understand the full current medicine list."
+     },
+     {
+      "id": "mi3",
+      "item": "No kidney or liver test results are included.",
+      "why_it_matters": "The available record does not allow review of these results as part of medicine safety."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "q1",
+      "text": "What is each listed medicine intended to treat, and how long is each meant to be used?",
+      "priority": 2,
+      "linked_to": [
+       "mi1"
+      ]
+     },
+     {
+      "id": "q2",
+      "text": "Is Asthalin currently used only as needed, or is it being used daily?",
+      "priority": 2,
+      "linked_to": [
+       "u1"
+      ]
+     },
+     {
+      "id": "q3",
+      "text": "Are any details about these medicines needed for the planned procedure?",
+      "priority": 2,
+      "linked_to": [
+       "f4"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the medicine list and history provided. It cannot confirm what the person currently takes or whether the list is complete."
+    ],
+    "extensions": {
+     "medication_review": {
+      "schema_version": "medication_review.v1",
+      "medicines": [
+       {
+        "id": "m1",
+        "medication": "Foracort 200 (budesonide formoterol)",
+        "fact_refs": [
+         "f_33333333_1"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "200/6 mcg"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "BD"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       },
+       {
+        "id": "m2",
+        "medication": "Asthalin (salbutamol inh)",
+        "fact_refs": [
+         "f_33333333_2"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "100 mcg/puff"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "PRN"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       },
+       {
+        "id": "m3",
+        "medication": "Montelukast (montelukast)",
+        "fact_refs": [
+         "f_33333333_3"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "10 mg"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "OD at night"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       }
+      ],
+      "concerns": [
+       {
+        "id": "c1",
+        "kind": "purpose_not_documented",
+        "statement": "Ask the prescriber what each listed medicine is for, as the record does not state its purpose.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1",
+         "m2",
+         "m3"
+        ],
+        "fact_refs": [
+         "f_33333333_1",
+         "f_33333333_2",
+         "f_33333333_3"
+        ],
+        "source_ids": []
+       },
+       {
+        "id": "c2",
+        "kind": "duration_not_documented",
+        "statement": "Ask the prescriber how long each listed medicine is intended to be used; no duration is recorded.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1",
+         "m2",
+         "m3"
+        ],
+        "fact_refs": [
+         "f_33333333_1",
+         "f_33333333_2",
+         "f_33333333_3"
+        ],
+        "source_ids": []
+       }
+      ],
+      "discussion_points": [
+       {
+        "id": "d1",
+        "text": "What is this medicine for, and how long is it intended to be used?",
+        "linked_to": [
+         "m1"
+        ]
+       },
+       {
+        "id": "d2",
+        "text": "Is this medicine currently used only as needed, or is it being used daily?",
+        "linked_to": [
+         "m2"
+        ]
+       },
+       {
+        "id": "d3",
+        "text": "Are there any medicine details the care team needs for the planned procedure?",
+        "linked_to": [
+         "m1",
+         "m2",
+         "m3"
+        ]
+       }
+      ],
+      "missing_information": [
+       "The purpose and intended duration of each medicine are not documented.",
+       "Medicine start dates, who prescribed them, and any over-the-counter or herbal products are not documented.",
+       "No kidney or liver test results are included."
+      ],
+      "limitations": [
+       "This review is limited to the listed medicines and the history provided. It cannot confirm whether the list is complete or what the person currently takes."
+      ]
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "pulmonology",
+     "priority": "mandatory",
+     "reason": "A lung or breathing finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "allergy",
+     "priority": "optional",
+     "reason": "An allergy-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (3 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "You report fever and difficulty getting up from a chair. The record does not give their start date, pattern, or severity.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The record is dated March 20, 2026, and mentions a pre-op visit. It does not show whether the fever and trouble rising were present on that date or are happening now.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "You report asthma since childhood and no known allergies. The record lists Foracort 200, Asthalin, and montelukast, with doses and how often they are used.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The record does not state why each medicine was prescribed or how long it is meant to be used.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "Because the symptoms are undated and this is described as a pre-op visit, it is not clear whether they were assessed as part of that visit. A general medical and pre-op team perspective may help connect these concerns with the planned procedure.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_7",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f1",
+    "text": "The record lists Foracort 200 (budesonide formoterol) 200/6 mcg by inhaler twice daily, Asthalin (salbutamol inh) 100 mcg/puff by inhaler as needed, and Montelukast (montelukast) 10 mg by mouth at night.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f2",
+    "text": "The person reports asthma since childhood and says they take three medicines daily. The medicine list says Asthalin is taken as needed, so it is unclear whether all three are used daily.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f3",
+    "text": "The record says there are no known allergies.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f4",
+    "text": "The medicine list is dated 2026-03-20 and the visit is described as pre-op. The list does not say who prescribed the medicines or how long they are intended to be used.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4",
+     "f_own_desc_7",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c1",
+    "text": "Ask the prescriber what each listed medicine is for, as the record does not state its purpose.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c2",
+    "text": "Ask the prescriber how long each listed medicine is intended to be used; no duration is recorded.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 20,
+     "sex": "M"
+    },
+    "chief_concern": "मुझे बुखार और कुर्सी से उठने में दिक्कत है (pre-op visit)। मेरी उम्र 20 साल है। मैं रोज़ 3 दवाइयाँ लेता हूँ। मैंने अपनी रिपोर्ट अपलोड की हैं। My history: Asthma since childhood. No known allergies.",
+    "symptoms": [
+     {
+      "text": "बुखार",
+      "onset": "",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "कुर्सी से उठने में दिक्कत",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Date: 2026-03-20",
+      "fact_ref": "f_33333333_4"
+     },
+     {
+      "text": "उम्र",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Asthma",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "pre-op visit",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Foracort",
+      "dose": "200/6 mcg",
+      "freq": "BD",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "name": "Asthalin (salbutamol inh)",
+      "dose": "100 mcg/puff",
+      "freq": "PRN",
+      "fact_ref": "f_33333333_2"
+     },
+     {
+      "name": "Montelukast (montelukast)",
+      "dose": "10 mg",
+      "freq": "OD",
+      "fact_ref": "f_33333333_3"
+     }
+    ],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [
+     {
+      "text": "रोज़ 3 दवाइयाँ लेता हूँ",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "The documented purpose of: Asthalin (salbutamol inh), Foracort, Montelukast (montelukast)",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "1. Foracort 200 (budesonide formoterol) 200/6 mcg - inhaler - inhaled - BD"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "2. Asthalin (salbutamol inh) 100 mcg/puff - inhaler - inhaled - PRN"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "3. Montelukast (montelukast) 10 mg - tablet - oral - OD at night"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Date: 2026-03-20"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "मुझे बुखार"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "कुर्सी से उठने में दिक्कत है"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "मेरी उम्र 20 साल है।"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "मैं रोज़ 3 दवाइयाँ लेता हूँ।"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Asthma since childhood."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "(pre-op visit)"
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_4",
+     "date": "2026-03-20",
+     "title": "Date: 2026-03-20",
+     "fact_id": "f_33333333_4"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "1. Foracort 200 (budesonide formoterol) 200/6 mcg - inhaler - inhaled - BD",
+     "category": "medication",
+     "label": "Foracort 200 (budesonide formoterol)",
+     "value": "200/6",
+     "unit": "mcg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Foracort",
+      "dose": "200/6",
+      "unit": "mcg",
+      "frequency": "BD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "2. Asthalin (salbutamol inh) 100 mcg/puff - inhaler - inhaled - PRN",
+     "category": "medication",
+     "label": "Asthalin (salbutamol inh)",
+     "value": "100",
+     "unit": "mcg/puff",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Asthalin (salbutamol inh)",
+      "dose": "100",
+      "unit": "mcg/puff",
+      "frequency": "PRN",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "3. Montelukast (montelukast) 10 mg - tablet - oral - OD at night",
+     "category": "medication",
+     "label": "Montelukast (montelukast)",
+     "value": "10",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Montelukast (montelukast)",
+      "dose": "10",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Date: 2026-03-20",
+     "category": "encounter",
+     "label": "Date: 2026-03-20",
+     "value": "2026-03-20",
+     "unit": "",
+     "date": {
+      "text": "2026-03-20",
+      "start": "2026-03-20",
+      "end": "2026-03-20",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "मुझे बुखार",
+     "category": "symptom",
+     "label": "बुखार",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "कुर्सी से उठने में दिक्कत है",
+     "category": "symptom",
+     "label": "कुर्सी से उठने में दिक्कत",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "मेरी उम्र 20 साल है।",
+     "category": "measurement",
+     "label": "उम्र",
+     "value": "20",
+     "unit": "साल",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "मैं रोज़ 3 दवाइयाँ लेता हूँ।",
+     "category": "treatment_history",
+     "label": "रोज़ 3 दवाइयाँ लेता हूँ",
+     "value": "3",
+     "unit": "दवाइयाँ",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Asthma since childhood.",
+     "category": "condition",
+     "label": "Asthma",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "since childhood",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: since childhood"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "(pre-op visit)",
+     "category": "encounter",
+     "label": "pre-op visit",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Date: 2026-03-20",
+      "category": "encounter",
+      "date": {
+       "text": "2026-03-20",
+       "start": "2026-03-20",
+       "end": "2026-03-20",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Foracort 200 (budesonide formoterol)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Asthalin (salbutamol inh)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Montelukast (montelukast)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "बुखार",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "कुर्सी से उठने में दिक्कत",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "उम्र",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "रोज़ 3 दवाइयाँ लेता हूँ",
+      "category": "treatment_history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Asthma",
+      "category": "condition",
+      "date": {
+       "text": "since childhood",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "pre-op visit",
+      "category": "encounter",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_5",
+     "text": "the date could not be read without guessing: since childhood"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-001372-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5825,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16274,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 142,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7287,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 26754,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 33,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 69,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3594,
+   "attempts": 1,
+   "tokens_in": 996,
+   "tokens_out": 515,
+   "cost_usd": 0.000357,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5821,
+   "attempts": 1,
+   "tokens_in": 914,
+   "tokens_out": 814,
+   "cost_usd": 0.000498,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16270,
+   "attempts": 1,
+   "tokens_in": 5671,
+   "tokens_out": 2158,
+   "cost_usd": 0.001467,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14738,
+   "attempts": 1,
+   "tokens_in": 5270,
+   "tokens_out": 2136,
+   "cost_usd": 0.001464,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M004",
+   "node_id": "specialist.pulmonology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10328,
+   "attempts": 1,
+   "tokens_in": 5163,
+   "tokens_out": 1447,
+   "cost_usd": 0.001106,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M005",
+   "node_id": "specialist.pulmonology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9985,
+   "attempts": 1,
+   "tokens_in": 5481,
+   "tokens_out": 1262,
+   "cost_usd": 0.001053,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M006",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17799,
+   "attempts": 1,
+   "tokens_in": 6410,
+   "tokens_out": 2954,
+   "cost_usd": 0.001948,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M007",
+   "node_id": "specialist.allergy",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6310,
+   "attempts": 1,
+   "tokens_in": 5033,
+   "tokens_out": 706,
+   "cost_usd": 0.000719,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7280,
+   "attempts": 1,
+   "tokens_in": 1945,
+   "tokens_out": 1159,
+   "cost_usd": 0.000823,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14149,
+   "attempts": 1,
+   "tokens_in": 4852,
+   "tokens_out": 2058,
+   "cost_usd": 0.001452,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 23118,
+   "attempts": 1,
+   "tokens_in": 4854,
+   "tokens_out": 3256,
+   "cost_usd": 0.002052,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001372-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 26736,
+   "attempts": 1,
+   "tokens_in": 4672,
+   "tokens_out": 3818,
+   "cost_usd": 0.00231,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

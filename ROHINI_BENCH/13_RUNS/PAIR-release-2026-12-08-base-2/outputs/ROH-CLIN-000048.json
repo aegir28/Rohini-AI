@@ -1,0 +1,4248 @@
+{
+ "case_id": "ROH-CLIN-000048",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 106.6,
+ "usage": {
+  "model_calls": 9,
+  "input_tokens": 31528,
+  "output_tokens": 19589,
+  "cost_usd": 0.012481,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are vomiting, headache, confused hai.",
+      "simple": "Your main problems are vomiting, headache, confused hai.",
+      "hi": "आपकी मुख्य परेशानियाँ: उल्टी, सिरदर्द, Confused hai।",
+      "hinglish": "Aapki mukhya pareshaniyan: ulti, sirdard, confused hai.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_04",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "2 of your 4 results need attention: Serum creatinine and Urine RBC.",
+      "simple": "2 of your 4 results need attention: Serum creatinine and Urine RBC.",
+      "hi": "आपके 4 में से 2 नतीजों पर ध्यान चाहिए: Serum creatinine and Urine RBC।",
+      "hinglish": "Aapke 4 mein se 2 nateejon par dhyan chahiye: Serum creatinine and Urine RBC.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_04",
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "सबसे पहले अपने Emergency medicine doctor से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency medicine doctor se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_04",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Confused hai",
+      "simple": "Confused hai",
+      "hi": "Confused hai",
+      "hinglish": "Confused hai",
+      "translated": false
+     },
+     "label": {
+      "en": "Confused hai",
+      "simple": "Confused hai",
+      "hi": "Confused hai",
+      "hinglish": "Confused hai"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Dhundhla dikhna",
+      "simple": "Dhundhla dikhna",
+      "hi": "Dhundhla dikhna",
+      "hinglish": "Dhundhla dikhna",
+      "translated": false
+     },
+     "label": {
+      "en": "Dhundhla dikhna",
+      "simple": "Dhundhla dikhna",
+      "hi": "Dhundhla dikhna",
+      "hinglish": "Dhundhla dikhna"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Headache",
+      "simple": "Headache",
+      "hi": "सिरदर्द",
+      "hinglish": "Sirdard",
+      "translated": true
+     },
+     "label": {
+      "en": "Headache",
+      "simple": "Headache",
+      "hi": "सिरदर्द",
+      "hinglish": "Sirdard"
+     },
+     "group": "head",
+     "key": "headache",
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Vomiting",
+      "simple": "Vomiting",
+      "hi": "उल्टी",
+      "hinglish": "Ulti",
+      "translated": true
+     },
+     "label": {
+      "en": "Vomiting",
+      "simple": "Vomiting",
+      "hi": "उल्टी",
+      "hinglish": "Ulti"
+     },
+     "group": "stomach",
+     "key": "vomiting",
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "head",
+     "title": {
+      "en": "Head",
+      "simple": "Head",
+      "hi": "सिर",
+      "hinglish": "Sir",
+      "translated": true
+     }
+    },
+    {
+     "id": "stomach",
+     "title": {
+      "en": "Stomach and gut",
+      "simple": "Stomach and gut",
+      "hi": "पेट",
+      "hinglish": "Pet",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A kidney-related body-chemistry problem",
+      "simple": "A kidney-related body-chemistry problem",
+      "hi": "A kidney-related body-chemistry problem",
+      "hinglish": "A kidney-related body-chemistry problem",
+      "translated": false
+     },
+     "short": {
+      "en": "A kidney-related body-chemistry problem",
+      "simple": "A kidney-related body-chemistry problem",
+      "hi": "A kidney-related body-chemistry problem",
+      "hinglish": "A kidney-related body-chemistry problem",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the dated report shows creatinine 2.1 and eGFR 27.",
+      "simple": "Because the dated report shows creatinine 2.1 and eGFR 27.",
+      "hi": "Because the dated report shows creatinine 2.1 and eGFR 27.",
+      "hinglish": "Because the dated report shows creatinine 2.1 and eGFR 27.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Current kidney blood tests and other blood tests would help check this.",
+      "simple": "Current kidney blood tests and other blood tests would help check this.",
+      "hi": "Current kidney blood tests and other blood tests would help check this.",
+      "hinglish": "Current kidney blood tests and other blood tests would help check this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Serum creatinine: High (2.1 mg/dL). Shows how well your kidneys, your body's filters, are working.",
+       "simple": "Serum creatinine: High (2.1 mg/dL). Shows how well your kidneys, your body's filters, are working.",
+       "hi": "Serum creatinine: ज़्यादा (2.1 mg/dL). दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+       "hinglish": "Serum creatinine: Zyada (2.1 mg/dL). Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Urine RBC: High (12 /hpf). The red cells that carry oxygen, like many small delivery vans.",
+       "simple": "Urine RBC: High (12 /hpf). The red cells that carry oxygen, like many small delivery vans.",
+       "hi": "Urine RBC: ज़्यादा (12 /hpf). ऑक्सीजन ले जाने वाली लाल कोशिकाएँ, छोटी-छोटी डिलीवरी वैन की तरह।",
+       "hinglish": "Urine RBC: Zyada (12 /hpf). Oxygen le jaane wali laal cells, chhoti-chhoti delivery van ki tarah.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 2 results are normal.",
+     "simple": "All your other 2 results are normal.",
+     "hi": "आपके बाक़ी सभी 2 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 2 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "kidney",
+     "title": {
+      "en": "Kidney tests",
+      "simple": "Kidney tests",
+      "hi": "किडनी की जाँच",
+      "hinglish": "Kidney ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Serum creatinine.",
+      "simple": "1 of 1 result needs attention: Serum creatinine.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Serum creatinine।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Serum creatinine.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum creatinine",
+       "value": "2.1 mg/dL",
+       "range": "0.6-1.1",
+       "date": "2025-09-12",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Shows how well your kidneys, your body's filters, are working.",
+        "simple": "Shows how well your kidneys, your body's filters, are working.",
+        "hi": "दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+        "hinglish": "Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (2.1 mg/dL) is above the lab's range (0.6-1.1).",
+        "simple": "Your result (2.1 mg/dL) is above the lab's range (0.6-1.1).",
+        "hi": "आपका नतीजा (2.1 mg/dL) लैब की सीमा (0.6-1.1) से ऊपर है।",
+        "hinglish": "Aapka nateeja (2.1 mg/dL) lab ki seema (0.6-1.1) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 2 results are fine.",
+      "simple": "All 2 results are fine.",
+      "hi": "सभी 2 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 2 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "dipstick",
+       "value": "2",
+       "range": null,
+       "date": "2025-09-12",
+       "status": "negative",
+       "status_word": {
+        "en": "Negative (not found)",
+        "simple": "Negative (not found)",
+        "hi": "नेगेटिव (नहीं मिला)",
+        "hinglish": "Negative (nahin mila)",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Nothing was found in this test.",
+        "simple": "Nothing was found in this test.",
+        "hi": "इस जाँच में कुछ नहीं मिला।",
+        "hinglish": "Is jaanch mein kuch nahin mila.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "22 ng/L",
+       "range": "0-26",
+       "date": "2025-09-12",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (22 ng/L) is inside the lab's normal range (0-26).",
+        "simple": "Your result (22 ng/L) is inside the lab's normal range (0-26).",
+        "hi": "आपका नतीजा (22 ng/L) लैब की सामान्य सीमा में है (0-26)।",
+        "hinglish": "Aapka nateeja (22 ng/L) lab ki normal seema mein hai (0-26).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02",
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Urine RBC.",
+      "simple": "1 of 1 result needs attention: Urine RBC.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Urine RBC।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Urine RBC.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Urine RBC",
+       "value": "12 /hpf",
+       "range": "0-2",
+       "date": "2025-09-12",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "The red cells that carry oxygen, like many small delivery vans.",
+        "simple": "The red cells that carry oxygen, like many small delivery vans.",
+        "hi": "ऑक्सीजन ले जाने वाली लाल कोशिकाएँ, छोटी-छोटी डिलीवरी वैन की तरह।",
+        "hinglish": "Oxygen le jaane wali laal cells, chhoti-chhoti delivery van ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (12 /hpf) is above the lab's range (0-2).",
+        "simple": "Your result (12 /hpf) is above the lab's range (0-2).",
+        "hi": "आपका नतीजा (12 /hpf) लैब की सीमा (0-2) से ऊपर है।",
+        "hinglish": "Aapka nateeja (12 /hpf) lab ki seema (0-2) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "dipstick",
+     "hs-Troponin I"
+    ],
+    "attention": [
+     "Serum creatinine",
+     "Urine RBC"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "Start with your Emergency medicine doctor.",
+      "hinglish": "Start with your Emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about kidney blood tests and urine test.",
+      "simple": "Ask about kidney blood tests and urine test.",
+      "hi": "Ask about kidney blood tests and urine test.",
+      "hinglish": "Ask about kidney blood tests and urine test.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_kidney_blood_tests_and_urine_t"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Vomiting and headache",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "1 points to check",
+      "simple": "1 points to check",
+      "hi": "1 बातें जाँचने की हैं",
+      "hinglish": "1 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Kidney blood tests and urine test"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 2 of 4 are in the normal range.",
+      "simple": "Blood values: 2 of 4 are in the normal range.",
+      "hi": "खून की जाँच: 4 में से 2 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 4 mein se 2 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "items": [
+      "dipstick",
+      "hs-Troponin I"
+     ]
+    },
+    {
+     "text": {
+      "en": "Serum creatinine is raised: 2.1 mg/dL.",
+      "simple": "Serum creatinine is raised: 2.1 mg/dL.",
+      "hi": "Serum creatinine is raised: 2.1 mg/dL.",
+      "hinglish": "Serum creatinine is raised: 2.1 mg/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Serum creatinine"
+     ]
+    },
+    {
+     "text": {
+      "en": "Urine RBC is raised: 12 /hpf.",
+      "simple": "Urine RBC is raised: 12 /hpf.",
+      "hi": "Urine RBC is raised: 12 /hpf.",
+      "hinglish": "Urine RBC is raised: 12 /hpf.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "items": [
+      "Urine RBC"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: dhundhla dikhna, confused hai, sar dard, ulti.",
+      "simple": "You told us about: dhundhla dikhna, confused hai, sar dard, ulti.",
+      "hi": "आपने बताया: dhundhla dikhna, confused hai, sar dard, ulti।",
+      "hinglish": "Aapne bataya: dhundhla dikhna, confused hai, sar dard, ulti.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "dhundhla dikhna",
+      "confused hai",
+      "sar dard",
+      "ulti"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "2 of 4 results are in the normal range: dipstick and hs-Troponin I. Serum creatinine is raised: 2.1 mg/dL (the lab's range is 0.6-1.1). Urine RBC is raised: 12 /hpf (the lab's range is 0-2).",
+      "simple": "2 of 4 results are in the normal range: dipstick and hs-Troponin I. Serum creatinine is raised: 2.1 mg/dL (the lab's range is 0.6-1.1). Urine RBC is raised: 12 /hpf (the lab's range is 0-2).",
+      "hi": "2 of 4 results are in the normal range: dipstick and hs-Troponin I. Serum creatinine is raised: 2.1 mg/dL (the lab's range is 0.6-1.1). Urine RBC is raised: 12 /hpf (the lab's range is 0-2).",
+      "hinglish": "2 of 4 results are in the normal range: dipstick and hs-Troponin I. Serum creatinine is raised: 2.1 mg/dL (the lab's range is 0.6-1.1). Urine RBC is raised: 12 /hpf (the lab's range is 0-2).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "title": "What your tests show (12 Sep 2025)",
+     "items": [
+      "Serum creatinine",
+      "dipstick",
+      "Urine RBC",
+      "hs-Troponin I"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "Start with your Emergency medicine doctor.",
+      "hinglish": "Start with your Emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about kidney blood tests and urine test.",
+      "simple": "Ask about kidney blood tests and urine test.",
+      "hi": "Ask about kidney blood tests and urine test.",
+      "hinglish": "Ask about kidney blood tests and urine test.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_kidney_blood_tests_and_urine_t"
+    }
+   ],
+   "notes": [
+    {
+     "text": {
+      "en": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "simple": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "hi": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "hinglish": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": "uncertain",
+     "note": "n_unreadable_lab"
+    }
+   ],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: sar dard.",
+      "simple": "Reported symptom: sar dard.",
+      "hi": "Reported symptom: sar dard.",
+      "hinglish": "Reported symptom: sar dard.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: confused hai.",
+      "simple": "Reported symptom: confused hai.",
+      "hi": "Reported symptom: confused hai.",
+      "hinglish": "Reported symptom: confused hai.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: ulti.",
+      "simple": "Reported symptom: ulti.",
+      "hi": "Reported symptom: ulti.",
+      "hinglish": "Reported symptom: ulti.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: dhundhla dikhna.",
+      "simple": "Reported symptom: dhundhla dikhna.",
+      "hi": "Reported symptom: dhundhla dikhna.",
+      "hinglish": "Reported symptom: dhundhla dikhna.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2025-09-12",
+     "date_label": "12 Sep 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "sar dard",
+      "simple": "sar dard",
+      "hi": "sar dard",
+      "hinglish": "sar dard",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "confused hai",
+      "simple": "confused hai",
+      "hi": "confused hai",
+      "hinglish": "confused hai",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "ulti",
+      "simple": "ulti",
+      "hi": "ulti",
+      "hinglish": "ulti",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "dhundhla dikhna",
+      "simple": "dhundhla dikhna",
+      "hi": "dhundhla dikhna",
+      "hinglish": "dhundhla dikhna",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "sar dard",
+        "simple": "sar dard",
+        "hi": "sar dard",
+        "hinglish": "sar dard",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "confused hai",
+        "simple": "confused hai",
+        "hi": "confused hai",
+        "hinglish": "confused hai",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "ulti",
+        "simple": "ulti",
+        "hi": "ulti",
+        "hinglish": "ulti",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "dhundhla dikhna",
+        "simple": "dhundhla dikhna",
+        "hi": "dhundhla dikhna",
+        "hinglish": "dhundhla dikhna",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Serum creatinine: 2.1 mg/dL",
+      "simple": "Serum creatinine: 2.1 mg/dL",
+      "hi": "Serum creatinine: 2.1 mg/dL",
+      "hinglish": "Serum creatinine: 2.1 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0.6-1.1",
+     "date": "2025-09-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Urine protein (dipstick): 2",
+      "simple": "Urine protein (dipstick): 2",
+      "hi": "Urine protein (dipstick): 2",
+      "hinglish": "Urine protein (dipstick): 2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": null,
+     "date": "2025-09-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Urine RBC: 12 /hpf",
+      "simple": "Urine RBC: 12 /hpf",
+      "hi": "Urine RBC: 12 /hpf",
+      "hinglish": "Urine RBC: 12 /hpf",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-2",
+     "date": "2025-09-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "hs-Troponin I: 22 ng/L",
+      "simple": "hs-Troponin I: 22 ng/L",
+      "hi": "hs-Troponin I: 22 ng/L",
+      "hinglish": "hs-Troponin I: 22 ng/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0-26",
+     "date": "2025-09-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI: UNREADABLE",
+      "simple": "eGFR (CKD-EPI: UNREADABLE",
+      "hi": "eGFR (CKD-EPI: UNREADABLE",
+      "hinglish": "eGFR (CKD-EPI: UNREADABLE",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": "uncertain",
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2025-09-12",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "umar: 54 saal",
+      "simple": "umar: 54 saal",
+      "hi": "umar: 54 saal",
+      "hinglish": "umar: 54 saal",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency medicine doctor",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have a kidney blood tests and urine test?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 25.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "My Serum creatinine was 2.1 mg/dL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my sar dard, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "My Urine RBC was 12 /hpf (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my confused hai, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my sar dard settles, and which signs should worry me?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my raised Serum creatinine (2.1) point to something that needs treatment?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which tests would you do to find the cause of my confused hai?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which risks should I watch for with my sar dard over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Do you agree with the treatment for my sar dard, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2025-09-12",
+     "takeaway": "2 of 4 results are outside the laboratory's printed range: Serum creatinine, Urine RBC.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_03",
+        "obs_02",
+        "obs_04"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Serum creatinine 2.1 mg/dL (above range); Urine RBC 12 /hpf (above range); Urine protein (dipstick) 2  (in range); hs-Troponin I 22 ng/L (in range)",
+     "data": {
+      "date": "2025-09-12",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "Serum creatinine",
+        "value": 2.1,
+        "unit": "mg/dL",
+        "low": 0.6,
+        "high": 1.1,
+        "status": "high"
+       },
+       {
+        "id": "obs_03",
+        "name": "Urine RBC",
+        "value": 12.0,
+        "unit": "/hpf",
+        "low": 0.0,
+        "high": 2.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "Urine protein (dipstick)",
+        "value": 2.0,
+        "unit": null,
+        "low": null,
+        "high": null,
+        "status": "normal"
+       },
+       {
+        "id": "obs_04",
+        "name": "hs-Troponin I",
+        "value": 22.0,
+        "unit": "ng/L",
+        "low": 0.0,
+        "high": 26.0,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "2 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 2 (40.0%); high: 2 (40.0%); no range: 1 (20.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 2,
+        "pct": 40.0,
+        "entity_ids": [
+         "obs_02",
+         "obs_04"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 2,
+        "pct": 40.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_03"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_05"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2025-09-12: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "sar dard"
+     },
+     {
+      "id": "sym_02",
+      "text": "confused hai"
+     },
+     {
+      "id": "sym_03",
+      "text": "ulti"
+     },
+     {
+      "id": "sym_04",
+      "text": "dhundhla dikhna"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Serum creatinine 2.1 mg/dL (high)"
+     },
+     {
+      "id": "obs_03",
+      "text": "Urine RBC 12 /hpf (high)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Vomiting and headache (10 Dec)",
+   "default_words": 180,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Pooja Joshi (SYNTHETIC)    Age/Sex: 54 years/F    Sample date: 2025-09-12",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum creatinine  2.1 H  mg/dL  0.6-1.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Urine protein (dipstick)  2+ *  Nil",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Urine RBC  12 H /hpf  0-2",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "hs-Troponin I  22  ng/L  0-26",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)  27 L  mL/min/1.73m2 60-200",
+     "confidence": 0.0,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Meri umar 54 saal hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "The patient reports one day of headache, confusion, vomiting, and blurred vision.",
+       "simple": "The patient reports one day of headache, confusion, vomiting, and blurred vision.",
+       "hi": "The patient reports one day of headache, confusion, vomiting, and blurred vision.",
+       "hinglish": "The patient reports one day of headache, confusion, vomiting, and blurred vision.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "Interpretation: Headache with confusion and blurred vision, along with vomiting, is concerning and needs urgent in-person medical assessment. The record does not show the cause.",
+       "simple": "Interpretation: Headache with confusion and blurred vision, along with vomiting, is concerning and needs urgent in-person medical assessment. The record does not show the cause.",
+       "hi": "Interpretation: Headache with confusion and blurred vision, along with vomiting, is concerning and needs urgent in-person medical assessment. The record does not show the cause.",
+       "hinglish": "Interpretation: Headache with confusion and blurred vision, along with vomiting, is concerning and needs urgent in-person medical assessment. The record does not show the cause.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_3340ffe1-9e94-4feb-8100-9e8de4cbcb23",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "3340ffe1-9e94-4feb-8100-9e8de4cbcb23",
+   "generated_at": "2026-12-10T13:26:26Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: sar dard (1 din se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "sar dard"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: confused hai (1 din se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "confused hai"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: ulti (1 din se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "ulti"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: dhundhla dikhna (1 din se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "dhundhla dikhna"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_6",
+       "text": "A visit in your records: Sample date (2025-09-12).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The kidney report lists creatinine 2.1 mg/dL, eGFR 27, urine protein 2+, and urine red blood cells 12 per high-power field. Each is outside the range printed on the report. The sample date is 2025-09-12. These results are only partly verified.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_nephrology_kidney_finding_1",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The reported hs-troponin I is 22 ng/L, within the lab's stated range of 0–26 ng/L. The report of this result is unclear.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "5 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Blood pressure: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "miss_nephrology_kidney_missing_2",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "These details may help the treating team assess the new symptoms and interpret the lab results.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "General Medicine and Nephrology",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "syn_7",
+       "text": "Not in your records: Earlier or later creatinine and eGFR results.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: Earlier or later creatinine and eGFR results",
+        "short": "not in your records: Earlier or later creatinine and eGFR results",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: Earlier or later creatinine and eGFR results. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: sar dard, confused hai, ulti and dhundhla dikhna.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "2 reviews were requested, and 2 were completed. 2 raised a serious concern, 0 raised a point for discussion, 0 needed more information, 0 found nothing to raise, and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_general_medicine_3340ffe1",
+        "sr_nephrology_3340ffe1"
+       ],
+       "meta": {
+        "material_concern": "2",
+        "asked": "2",
+        "completed": "2"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f4",
+       "text": "Meaning: Headache, confusion, blurred vision, and vomiting are concerning and need urgent in-person medical care. The record does not show what caused them.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f4"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_kidney_finding_2",
+       "text": "These kidney test results are outside the ranges printed by the lab. One set of results cannot show whether the change lasts or what caused it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_kidney_finding_2",
+        "syn_2"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "Based on what you described, headache, confusion, vomiting, and blurred vision have lasted one day.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_kidney",
+       "text": "The report dated 2025-09-12 shows creatinine 2.1 mg/dL, eGFR 27, urine protein 2+, and urine red blood cells 12/hpf. All are marked outside the printed range.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_5",
+        "f_33333333_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_troponin",
+       "text": "Troponin I is 22 ng/L, within the report’s printed range of 0–26.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_urgent",
+       "text": "Confusion and blurred vision along with headache and vomiting need urgent assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_timing",
+       "text": "The kidney and urine results are from a report with a date, but the symptom description has no calendar date. So, their timing cannot be matched.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_33333333_6",
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Confusion and blurred vision with a new headache and vomiting need urgent assessment now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "2 of 51 specialist reviews were completed. The other 49 were not completed, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 7 specialist findings with its own assessment: 3 agreed, 4 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "3",
+        "partially_agrees": "4",
+        "total": "7"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "The review suggests making clear that no earlier or later kidney results are recorded. Reason: The nephrology finding points out this missing information. It makes it even harder to judge whether the kidney changes in the dated report lasted.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "The review suggests saying that the symptom report is unclear, while keeping its reported one-day length and the unknown calendar date. Reason: The specialist finding says the symptom report is unclear. My assessment noted the missing date but not this caution.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "The review suggests noting that the record also lacks examination findings, current medicines and relevant history, diabetes history, electrolyte results, kidney imaging, and earlier or later creatinine and eGFR results. Reason: The completed specialist reviews found these gaps. My assessment had only named missing blood pressure and blood sugar readings and noted the dated kidney report.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "The review suggests saying that the recorded troponin value is within the stated range, but the report about the result is described as unclear. Reason: The specialist finding adds a limit about the report that my assessment did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_4",
+       "text": "One review described these reported symptoms as concerning and said urgent in-person assessment was needed. The record does not show the cause. This review is marked unclear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f4",
+        "cl_general_medicine_gm_f1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "interpretation",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "Interpretation: Headache with confusion and blurred vision, along with vomiting, is concerning and needs urgent in-person medical assessment. The record does not show the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f4"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "These kidney results are outside the lab’s printed ranges. One set of results cannot show whether the change is lasting or what caused it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_nephrology_kidney_finding_2"
+       ],
+       "meta": {
+        "why": "Raised by Nephrology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Your blood pressure is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details may help the treating team assess the new symptoms and interpret the lab results.",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_3340ffe1_2",
+       "text": "Has my blood pressure been checked recently, and what did it show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: sar dard and confused hai. Recorded symptoms: sar dard, confused hai, ulti and dhundhla dikhna.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_3340ffe1_1",
+       "text": "My records describe sar dard, confused hai, ulti and dhundhla dikhna. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_3340ffe1_3",
+       "text": "I could not find blood pressure in my records. Which of these would you need to see to give a reliable second opinion?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "records needed"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_3",
+       "text": "The record reports one day of headache, confusion, vomiting, and blurred vision. This report is unclear, and it is not known whether these symptoms happened near the kidney test date.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_nephrology_kidney_finding_3",
+        "mx_rec_7",
+        "mx_rec_8",
+        "mx_rec_9",
+        "mx_rec_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "It is not known whether the symptoms occurred near the 2025-09-12 kidney test, or whether the kidney findings remain present or caused the symptoms. What could settle it: A clear symptom timeline, earlier or later kidney results, and current clinical assessment with updated tests.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The cause of the headache, confusion, vomiting, and blurred vision is not established. What could settle it: Urgent in-person assessment to examine the person and decide what current checks are needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The troponin value and printed range are clear in the prior assessment, but the specialist finding says the report of the result is unclear. What could settle it: Evidence clarifying the context of the troponin result would show what part of its reporting is unclear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "It remains unknown whether the dated kidney and urine abnormalities are still present or related to the reported symptoms. What could settle it: Current clinical assessment and updated kidney, electrolyte and urine results would help establish their present status and relevance.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "2 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "syn_7"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The report gives a sample date of 2025-09-12, but the lab results are not placed on the timeline. It is unclear how close they are to the current symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_nephrology_kidney_uncertainty_1",
+       "text": "The Nephrology perspective was unsure: It is unclear whether the kidney results are still present or have changed since the report dated 2025-09-12.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_nephrology_kidney_uncertainty_1"
+       ]
+      },
+      {
+       "id": "j_unc_nephrology_kidney_uncertainty_2",
+       "text": "The Nephrology perspective was unsure: The record does not establish the cause of the urine protein and blood, or whether they continued.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_nephrology_kidney_uncertainty_2"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_3340ffe1-9e94-4feb-8100-9e8de4cbcb23",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The kidney report lists creatinine 2.1 mg/dL, eGFR 27, urine protein 2+, and urine red blood cells 12 per high-power field. Each is outside the range printed on the report. The sample date is 2025-09-12. These results are only partly verified.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_nephrology_kidney_finding_1",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "One set of kidney results cannot show whether the change is lasting or what caused it. Earlier or later kidney results are not recorded.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_nephrology_kidney_finding_2",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record reports one day of headache, confusion, vomiting, and blurred vision. This report is unclear, and it is not known whether these symptoms happened near the kidney test date.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_nephrology_kidney_finding_3",
+      "mx_rec_7",
+      "mx_rec_8",
+      "mx_rec_9",
+      "mx_rec_10"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "One review described these reported symptoms as concerning and said urgent in-person assessment was needed. The record does not show the cause. This review is marked unclear.",
+     "kind": "interpretation",
+     "group": "interpretation",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_general_medicine_gm_f1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The reported hs-troponin I is 22 ng/L, within the lab's stated range of 0–26 ng/L. The report of this result is unclear.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record does not include blood pressure, examination findings, current medicines, or relevant medical history. It also does not include diabetes history, electrolyte results, or kidney imaging.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "Not in your records: Earlier or later creatinine and eGFR results.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_3340ffe1_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe sar dard, confused hai, ulti and dhundhla dikhna. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_3340ffe1_2",
+    "audience": "current_doctor",
+    "priority": 2,
+    "category": "missing information",
+    "text": "Has my blood pressure been checked recently, and what did it show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_3340ffe1_3",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "records needed",
+    "text": "I could not find blood pressure in my records. Which of these would you need to see to give a reliable second opinion?",
+    "trigger": "A doctor will need more records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "general_medicine",
+   "nephrology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_3340ffe1",
+    "run_id": "3340ffe1-9e94-4feb-8100-9e8de4cbcb23",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptom details and lab values are clear, but the lab dates, examination findings, and medical history are not clear."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The patient reports one day of headache, confusion, vomiting, and blurred vision.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The lab report lists creatinine 2.1 mg/dL, eGFR 27, urine protein 2+, and urine red blood cells 12/hpf; each is marked outside the lab's stated range.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The reported hs-troponin I is 22 ng/L, within the lab's stated range of 0–26 ng/L.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "Interpretation: Headache with confusion and blurred vision, along with vomiting, is concerning and needs urgent in-person medical assessment. The record does not show the cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The report gives a sample date of 2025-09-12, but the lab results are not placed on the timeline. It is unclear how close they are to the current symptoms.",
+      "impact": "high",
+      "resolvable_by": "The treating doctor can check when these results were taken and whether newer results are available."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No blood pressure, examination findings, current medicines, or relevant medical history are recorded.",
+      "why_it_matters": "These details may help the treating team assess the new symptoms and interpret the lab results."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Given one day of headache, confusion, vomiting, and blurred vision, can I be assessed urgently today?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f4"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "How do the creatinine, eGFR, and urine results affect the assessment, given that their timing is unclear?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1",
+       "gm_f2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record does not show an examination or explain whether the lab results are from the same time as the symptoms.",
+     "This broad review cannot determine the cause of the symptoms."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_nephrology_3340ffe1",
+    "run_id": "3340ffe1-9e94-4feb-8100-9e8de4cbcb23",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "nephrology",
+    "name": "Nephrology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A kidney finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record includes several kidney-related test results, but there are no earlier results to show a trend and it is unclear how these tests relate in time to the current symptoms."
+    },
+    "findings": [
+     {
+      "id": "kidney_finding_1",
+      "statement": "The kidney report lists creatinine 2.1 mg/dL (lab range 0.6–1.1), eGFR 27 (range 60–200), urine protein 2+ (expected Nil), and urine red blood cells 12/hpf (range 0–2). The report gives a sample date of 2025-09-12.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "kidney_finding_2",
+      "statement": "These kidney results are outside the lab’s printed ranges. One set of results cannot show whether the change is lasting or what caused it.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_5"
+      ],
+      "source_ids": [
+       "kp-nephrology-pitfalls#0"
+      ]
+     },
+     {
+      "id": "kidney_finding_3",
+      "statement": "You report one day of headache, confusion, vomiting, and blurred vision. The record does not show whether these symptoms occurred near the kidney test date.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "kidney_uncertainty_1",
+      "text": "It is unclear whether the kidney results are still present or have changed since the report dated 2025-09-12.",
+      "impact": "high",
+      "resolvable_by": "Comparing with current and earlier kidney blood tests."
+     },
+     {
+      "id": "kidney_uncertainty_2",
+      "text": "The record does not establish the cause of the urine protein and blood, or whether they continued.",
+      "impact": "medium",
+      "resolvable_by": "The treating clinician can assess the urine findings alongside other tests and health history."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "kidney_missing_1",
+      "item": "Earlier or later creatinine and eGFR results.",
+      "why_it_matters": "They would help show whether kidney function is stable, improving, or worsening."
+     },
+     {
+      "id": "kidney_missing_2",
+      "item": "Blood pressure and diabetes history, electrolyte results, kidney imaging, and a list of medicines.",
+      "why_it_matters": "These details can help the clinician assess kidney health and possible contributing factors."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "kidney_question_1",
+      "text": "Are my creatinine 2.1 and eGFR 27 still present on a current test, and how do they compare with earlier results?",
+      "priority": 1,
+      "linked_to": [
+       "kidney_uncertainty_1",
+       "kidney_missing_1"
+      ]
+     },
+     {
+      "id": "kidney_question_2",
+      "text": "What might explain the urine protein and blood, and what follow-up urine tests or kidney imaging are needed?",
+      "priority": 2,
+      "linked_to": [
+       "kidney_uncertainty_2",
+       "kidney_missing_2"
+      ]
+     },
+     {
+      "id": "kidney_question_3",
+      "text": "With one day of confusion, headache, vomiting, and blurred vision, what urgent assessment is needed today?",
+      "priority": 1,
+      "linked_to": [
+       "kidney_finding_3"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-nephrology-pitfalls#0",
+      "title": "Nephrology pitfalls",
+      "section": "Single raised creatinine"
+     }
+    ],
+    "limitations": [
+     "This kidney-focused review cannot determine the cause or duration of the abnormal kidney results. The record does not show a trend, and the timing of the results relative to the current symptoms is unclear."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The patient reports one day of headache, confusion, vomiting, and blurred vision.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The lab report lists creatinine 2.1 mg/dL, eGFR 27, urine protein 2+, and urine red blood cells 12/hpf; each is marked outside the lab's stated range.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The reported hs-troponin I is 22 ng/L, within the lab's stated range of 0–26 ng/L.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "Interpretation: Headache with confusion and blurred vision, along with vomiting, is concerning and needs urgent in-person medical assessment. The record does not show the cause.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_finding_1",
+    "text": "The kidney report lists creatinine 2.1 mg/dL (lab range 0.6–1.1), eGFR 27 (range 60–200), urine protein 2+ (expected Nil), and urine red blood cells 12/hpf (range 0–2). The report gives a sample date of 2025-09-12.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_finding_2",
+    "text": "These kidney results are outside the lab’s printed ranges. One set of results cannot show whether the change is lasting or what caused it.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_5"
+    ],
+    "external_source_ids": [
+     "kp-nephrology-pitfalls#0"
+    ]
+   },
+   {
+    "id": "cl_nephrology_kidney_finding_3",
+    "text": "You report one day of headache, confusion, vomiting, and blurred vision. The record does not show whether these symptoms occurred near the kidney test date.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record does not clearly contain the stated numbers.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 54,
+     "sex": "F"
+    },
+    "chief_concern": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai. Meri umar 54 saal hai. Maine reports upload ki hain. Please batao kya karna chahiye.",
+    "symptoms": [
+     {
+      "text": "sar dard",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "confused hai",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "ulti",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "dhundhla dikhna",
+      "onset": "1 din se",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_6"
+     },
+     {
+      "text": "umar",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Serum creatinine",
+       "value": "2.1 H mg/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "Urine protein (dipstick)",
+       "value": "2+ *",
+       "fact_ref": "f_33333333_2"
+      },
+      {
+       "name": "Urine RBC",
+       "value": "12 H /hpf",
+       "fact_ref": "f_33333333_3",
+       "unit": "/hpf"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "22 ng/L",
+       "fact_ref": "f_33333333_4",
+       "unit": "ng/L"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "27 L mL/min/1.73m2",
+       "fact_ref": "f_33333333_5",
+       "unit": "mL/min/1.73m2"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 5 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                             2.1 H  mg/dL         0.6-1.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Urine protein (dipstick)                      2+ *                Nil"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Urine RBC                                     12 H  /hpf          0-2"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                   22  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                           27 L  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Pooja Joshi (SYNTHETIC)    Age/Sex: 54 years/F    Sample date: 2025-09-12"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Meri umar 54 saal hai."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_6",
+     "date": "2025-09-12",
+     "title": "Sample date",
+     "fact_id": "f_33333333_6"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                             2.1 H  mg/dL         0.6-1.1",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "2.1 H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "2.1 H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Urine protein (dipstick)                      2+ *                Nil",
+     "category": "lab_result",
+     "label": "Urine protein (dipstick)",
+     "value": "2+ *",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Urine protein (dipstick)",
+      "value": "2+ *",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Urine RBC                                     12 H  /hpf          0-2",
+     "category": "lab_result",
+     "label": "Urine RBC",
+     "value": "12 H",
+     "unit": "/hpf",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Urine RBC",
+      "value": "12 H",
+      "unit": "/hpf",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                   22  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "22",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "22",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                           27 L  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "27 L",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "27 L",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Pooja Joshi (SYNTHETIC)    Age/Sex: 54 years/F    Sample date: 2025-09-12",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-09-12",
+     "unit": "",
+     "date": {
+      "text": "2025-09-12",
+      "start": "2025-09-12",
+      "end": "2025-09-12",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "category": "symptom",
+     "label": "sar dard",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "category": "symptom",
+     "label": "confused hai",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "category": "symptom",
+     "label": "ulti",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 1 din se sar dard, confused hai, ulti aur dhundhla dikhna hai.",
+     "category": "symptom",
+     "label": "dhundhla dikhna",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "1 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 1 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Meri umar 54 saal hai.",
+     "category": "measurement",
+     "label": "umar",
+     "value": "54",
+     "unit": "saal",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-09-12",
+       "start": "2025-09-12",
+       "end": "2025-09-12",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Urine protein (dipstick)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Urine RBC",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "sar dard",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "confused hai",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "ulti",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "dhundhla dikhna",
+      "category": "symptom",
+      "date": {
+       "text": "1 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "umar",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: 1 din se"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: 1 din se"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: 1 din se"
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: 1 din se"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000048-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7151,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 18844,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 138,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6641,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 26456,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7598,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5293,
+   "attempts": 1,
+   "tokens_in": 901,
+   "tokens_out": 684,
+   "cost_usd": 0.000432,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7147,
+   "attempts": 1,
+   "tokens_in": 1061,
+   "tokens_out": 695,
+   "cost_usd": 0.00048,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18840,
+   "attempts": 1,
+   "tokens_in": 5784,
+   "tokens_out": 2816,
+   "cost_usd": 0.001811,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19787,
+   "attempts": 1,
+   "tokens_in": 5423,
+   "tokens_out": 2908,
+   "cost_usd": 0.001869,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M004",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19920,
+   "attempts": 1,
+   "tokens_in": 5156,
+   "tokens_out": 3086,
+   "cost_usd": 0.001925,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M005",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6632,
+   "attempts": 1,
+   "tokens_in": 1652,
+   "tokens_out": 937,
+   "cost_usd": 0.000675,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M006",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 23140,
+   "attempts": 1,
+   "tokens_in": 5472,
+   "tokens_out": 3440,
+   "cost_usd": 0.002221,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M007",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 26440,
+   "attempts": 1,
+   "tokens_in": 5272,
+   "tokens_out": 3824,
+   "cost_usd": 0.002388,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000048-M008",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7561,
+   "attempts": 1,
+   "tokens_in": 807,
+   "tokens_out": 1199,
+   "cost_usd": 0.00068,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

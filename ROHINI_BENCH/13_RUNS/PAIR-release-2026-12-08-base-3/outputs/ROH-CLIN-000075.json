@@ -1,0 +1,4970 @@
+{
+ "case_id": "ROH-CLIN-000075",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 131.8,
+ "usage": {
+  "model_calls": 15,
+  "input_tokens": 55988,
+  "output_tokens": 23908,
+  "cost_usd": 0.016702,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    },
+    {
+     "type": "pregnancy",
+     "label": {
+      "en": "A pregnancy",
+      "simple": "A pregnancy",
+      "hi": "गर्भावस्था",
+      "hinglish": "Garbhavastha"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart",
+     "pregnancy"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines",
+     "week_of_pregnancy",
+     "scans",
+     "routine_tests_by_week"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs",
+     "scan_schedule",
+     "routine_tests",
+     "medicines_in_pregnancy"
+    ],
+    "charts": [
+     "trend_lines",
+     "timeline"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are trouble breathing, can't breathe lying flat, joint pain, for about 14 days.",
+      "simple": "Your main problems are trouble breathing, can't breathe lying flat, joint pain, for about 14 days.",
+      "hi": "आपकी मुख्य परेशानियाँ: साँस लेने में तकलीफ़, Can't breathe lying flat, जोड़ों में दर्द, लगभग 14 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: saans lene mein takleef, can't breathe lying flat, jodon mein dard, lagbhag 14 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "simple": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "hi": "सबसे पहले अपने A cardiologist, with urgent coordination with your obstetric team से मिलें।",
+      "hinglish": "Sabse pehle apne A cardiologist, with urgent coordination with your obstetric team se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Trouble breathing, for about 14 days",
+      "simple": "Trouble breathing, for about 14 days",
+      "hi": "साँस लेने में तकलीफ़, लगभग 14 दिन से",
+      "hinglish": "Saans lene mein takleef, lagbhag 14 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": 14,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Heart beating fast, for about 14 days",
+      "simple": "Heart beating fast, for about 14 days",
+      "hi": "दिल तेज़ धड़कना, लगभग 14 दिन से",
+      "hinglish": "Dil tez dhadakna, lagbhag 14 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Heart beating fast",
+      "simple": "Heart beating fast",
+      "hi": "दिल तेज़ धड़कना",
+      "hinglish": "Dil tez dhadakna"
+     },
+     "group": "chest",
+     "key": "palpitations",
+     "days": 14,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Can't breathe lying flat, for about 14 days",
+      "simple": "Can't breathe lying flat, for about 14 days",
+      "hi": "Can't breathe lying flat, लगभग 14 दिन से",
+      "hinglish": "Can't breathe lying flat, lagbhag 14 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Can't breathe lying flat",
+      "simple": "Can't breathe lying flat",
+      "hi": "Can't breathe lying flat",
+      "hinglish": "Can't breathe lying flat"
+     },
+     "group": "chest",
+     "key": null,
+     "days": 14,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Joint pain",
+      "simple": "Joint pain",
+      "hi": "जोड़ों में दर्द",
+      "hinglish": "Jodon mein dard",
+      "translated": true
+     },
+     "label": {
+      "en": "Joint pain",
+      "simple": "Joint pain",
+      "hi": "जोड़ों में दर्द",
+      "hinglish": "Jodon mein dard"
+     },
+     "group": "bones_joints",
+     "key": "joint_pain",
+     "days": null,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Short of breath",
+      "simple": "Short of breath",
+      "hi": "Short of breath",
+      "hinglish": "Short of breath",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Heart racing or fluttering",
+      "simple": "Heart racing or fluttering",
+      "hi": "Heart racing or fluttering",
+      "hinglish": "Heart racing or fluttering",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Can't breathe lying flat",
+      "simple": "Can't breathe lying flat",
+      "hi": "Can't breathe lying flat",
+      "hinglish": "Can't breathe lying flat",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "An abnormal heart rhythm",
+      "simple": "An abnormal heart rhythm",
+      "hi": "An abnormal heart rhythm",
+      "hinglish": "An abnormal heart rhythm",
+      "translated": false
+     },
+     "short": {
+      "en": "An abnormal heart rhythm",
+      "simple": "An abnormal heart rhythm",
+      "hi": "An abnormal heart rhythm",
+      "hinglish": "An abnormal heart rhythm",
+      "translated": false
+     },
+     "why": {
+      "en": "Because you report heart racing or fluttering for two weeks.",
+      "simple": "Because you report heart racing or fluttering for two weeks.",
+      "hi": "Because you report heart racing or fluttering for two weeks.",
+      "hinglish": "Because you report heart racing or fluttering for two weeks.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An ECG can check the heart rhythm.",
+      "simple": "An ECG can check the heart rhythm.",
+      "hi": "An ECG can check the heart rhythm.",
+      "hinglish": "An ECG can check the heart rhythm.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Breathlessness related to late pregnancy",
+      "simple": "Breathlessness related to late pregnancy",
+      "hi": "Breathlessness related to late pregnancy",
+      "hinglish": "Breathlessness related to late pregnancy",
+      "translated": false
+     },
+     "short": {
+      "en": "Breathlessness related to late pregnancy",
+      "simple": "Breathlessness related to late pregnancy",
+      "hi": "Breathlessness related to late pregnancy",
+      "hinglish": "Breathlessness related to late pregnancy",
+      "translated": false
+     },
+     "why": {
+      "en": "Because you are 34 weeks pregnant and report shortness of breath.",
+      "simple": "Because you are 34 weeks pregnant and report shortness of breath.",
+      "hi": "Because you are 34 weeks pregnant and report shortness of breath.",
+      "hinglish": "Because you are 34 weeks pregnant and report shortness of breath.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician can assess whether pregnancy alone explains the symptoms.",
+      "simple": "A clinician can assess whether pregnancy alone explains the symptoms.",
+      "hi": "A clinician can assess whether pregnancy alone explains the symptoms.",
+      "hinglish": "A clinician can assess whether pregnancy alone explains the symptoms.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "simple": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "hi": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "hinglish": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Severe mitral stenosis",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "1 points to check",
+      "simple": "1 points to check",
+      "hi": "1 बातें जाँचने की हैं",
+      "hinglish": "1 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "3",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs",
+      "ECG"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No pregnancy ultrasound report was found.",
+      "simple": "No pregnancy ultrasound report was found.",
+      "hi": "No pregnancy ultrasound report was found.",
+      "hinglish": "No pregnancy ultrasound report was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: heart racing or fluttering, can't breathe lying flat, short of breath, joint pain.",
+      "simple": "You told us about: heart racing or fluttering, can't breathe lying flat, short of breath, joint pain.",
+      "hi": "आपने बताया: heart racing or fluttering, can't breathe lying flat, short of breath, joint pain।",
+      "hinglish": "Aapne bataya: heart racing or fluttering, can't breathe lying flat, short of breath, joint pain.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "heart racing or fluttering",
+      "can't breathe lying flat",
+      "short of breath",
+      "joint pain"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02",
+     "sym_03"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "simple": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "hi": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "simple": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "hi": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "hinglish": "Start with your A cardiologist, with urgent coordination with your obstetric team.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "An obstetrician can help: They oversee the pregnancy, the scans and the delivery plan.",
+      "simple": "An obstetrician can help: They oversee the pregnancy, the scans and the delivery plan.",
+      "hi": "An obstetrician can help: They oversee the pregnancy, the scans and the delivery plan.",
+      "hinglish": "An obstetrician can help: They oversee the pregnancy, the scans and the delivery plan.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Severe mitral stenosis.",
+      "simple": "Records mention: Severe mitral stenosis.",
+      "hi": "Records mention: Severe mitral stenosis.",
+      "hinglish": "Records mention: Severe mitral stenosis.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Records mention: 34 weeks pregnant.",
+      "simple": "Records mention: 34 weeks pregnant.",
+      "hi": "Records mention: 34 weeks pregnant.",
+      "hinglish": "Records mention: 34 weeks pregnant.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: short of breath.",
+      "simple": "Reported symptom: short of breath.",
+      "hi": "Reported symptom: short of breath.",
+      "hinglish": "Reported symptom: short of breath.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: heart racing or fluttering.",
+      "simple": "Reported symptom: heart racing or fluttering.",
+      "hi": "Reported symptom: heart racing or fluttering.",
+      "hinglish": "Reported symptom: heart racing or fluttering.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: can't breathe lying flat.",
+      "simple": "Reported symptom: can't breathe lying flat.",
+      "hi": "Reported symptom: can't breathe lying flat.",
+      "hinglish": "Reported symptom: can't breathe lying flat.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: joint pain.",
+      "simple": "Reported symptom: joint pain.",
+      "hi": "Reported symptom: joint pain.",
+      "hinglish": "Reported symptom: joint pain.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-04-01",
+     "date_label": "01 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Severe mitral stenosis",
+      "simple": "Severe mitral stenosis",
+      "hi": "Severe mitral stenosis",
+      "hinglish": "Severe mitral stenosis",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "34 weeks pregnant",
+      "simple": "34 weeks pregnant",
+      "hi": "34 weeks pregnant",
+      "hinglish": "34 weeks pregnant",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "short of breath",
+      "simple": "short of breath",
+      "hi": "short of breath",
+      "hinglish": "short of breath",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "heart racing or fluttering",
+      "simple": "heart racing or fluttering",
+      "hi": "heart racing or fluttering",
+      "hinglish": "heart racing or fluttering",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "can't breathe lying flat",
+      "simple": "can't breathe lying flat",
+      "hi": "can't breathe lying flat",
+      "hinglish": "can't breathe lying flat",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "joint pain",
+      "simple": "joint pain",
+      "hi": "joint pain",
+      "hinglish": "joint pain",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Severe mitral stenosis",
+        "simple": "Severe mitral stenosis",
+        "hi": "Severe mitral stenosis",
+        "hinglish": "Severe mitral stenosis",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "34 weeks pregnant",
+        "simple": "34 weeks pregnant",
+        "hi": "34 weeks pregnant",
+        "hinglish": "34 weeks pregnant",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "short of breath",
+        "simple": "short of breath",
+        "hi": "short of breath",
+        "hinglish": "short of breath",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "heart racing or fluttering",
+        "simple": "heart racing or fluttering",
+        "hi": "heart racing or fluttering",
+        "hinglish": "heart racing or fluttering",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "can't breathe lying flat",
+        "simple": "can't breathe lying flat",
+        "hi": "can't breathe lying flat",
+        "hinglish": "can't breathe lying flat",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "joint pain",
+        "simple": "joint pain",
+        "hi": "joint pain",
+        "hinglish": "joint pain",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "31 years old: 31 years",
+      "simple": "31 years old: 31 years",
+      "hi": "31 years old: 31 years",
+      "hinglish": "31 years old: 31 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "simple": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "hi": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "hinglish": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "topic": "Routine care",
+     "usual": "Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+     "records_show": "The records do not say.",
+     "question": "Which routine checks and scans are done, and which are still due?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "A cardiologist, with urgent coordination with your obstetric team",
+      "why": "",
+      "reviewed": false
+     },
+     {
+      "who": "Obstetrician",
+      "why": "They oversee the pregnancy, the scans and the delivery plan.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All scan reports and images",
+     "Blood group and antenatal blood tests",
+     "A list of any medicines or supplements",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no pregnancy ultrasound report was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No pregnancy ultrasound report was found.",
+      "simple": "No pregnancy ultrasound report was found.",
+      "hi": "No pregnancy ultrasound report was found.",
+      "hinglish": "No pregnancy ultrasound report was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "Scans at set stages are a normal part of antenatal care."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "33333333-3333-4333-8333-333333333333"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have an eCG?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my can't breathe lying flat, and which test should I have?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my heart racing or fluttering, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "Which routine checks and scans are done, and which are still due?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "decision",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "33333333-3333-4333-8333-333333333333"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which risks should I watch for with my severe mitral stenosis over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which tests would you do to find the cause of my short of breath?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my severe mitral stenosis, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which specialist should review my 34 weeks pregnant, and what would they check first?",
+      "evidence": [
+       "cond_02"
+      ],
+      "trigger": "condition",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; bleeding from the vagina. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; bleeding from the vagina. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; bleeding from the vagina. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; bleeding from the vagina. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "No pregnancy ultrasound report was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "R10_01",
+        "item": "No pregnancy ultrasound report was found.",
+        "status": "not found",
+        "why": "Scans at set stages are a normal part of antenatal care."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Severe mitral stenosis"
+     },
+     {
+      "id": "cond_02",
+      "text": "34 weeks pregnant"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-04-01: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "short of breath"
+     },
+     {
+      "id": "sym_02",
+      "text": "heart racing or fluttering"
+     },
+     {
+      "id": "sym_03",
+      "text": "can't breathe lying flat"
+     },
+     {
+      "id": "sym_04",
+      "text": "joint pain"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No pregnancy ultrasound report was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Obstetrician",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed_with_removals",
+    "removed": {
+     "conditions:definitive_diagnosis": 1
+    },
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Trouble breathing and can't breathe lying flat (10 Dec)",
+   "default_words": 180,
+   "evidence_map": {
+    "33333333-3333-4333-8333-333333333333": {
+     "kind": "Document",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-04-01",
+     "confidence": 0.9,
+     "extractor": "docmeta_v1"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Severe mitral stenosis.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 34 weeks pregnant.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Divya Patel (SYNTHETIC)   Age/Sex: 31 years/F   Date: 2026-04-01",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 31 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Recurrent sore throats and joint pains in childhood.",
+     "confidence": 0.7,
+     "extractor": "symptoms_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+       "simple": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+       "hi": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+       "hinglish": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "cond_02",
+       "cond_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report being 34 weeks pregnant. The record does not say how the pregnancy dates were set.",
+       "simple": "You report being 34 weeks pregnant. The record does not say how the pregnancy dates were set.",
+       "hi": "You report being 34 weeks pregnant. The record does not say how the pregnancy dates were set.",
+       "hinglish": "You report being 34 weeks pregnant. The record does not say how the pregnancy dates were set.",
+       "translated": false
+      },
+      "specialist": "Obstetrics",
+      "importance": "high",
+      "evidence": [
+       "cond_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+       "simple": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+       "hi": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+       "hinglish": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+       "translated": false
+      },
+      "specialist": "Obstetrics",
+      "importance": "high",
+      "evidence": [
+       "cond_02",
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "cond_01"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for 2 weeks. You also report being 34 weeks pregnant.",
+       "simple": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for 2 weeks. You also report being 34 weeks pregnant.",
+       "hi": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for 2 weeks. You also report being 34 weeks pregnant.",
+       "hinglish": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for 2 weeks. You also report being 34 weeks pregnant.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "cond_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+       "simple": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+       "hi": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+       "hinglish": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "cond_01",
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "cond_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks. You also report being 34 weeks pregnant.",
+       "simple": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks. You also report being 34 weeks pregnant.",
+       "hi": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks. You also report being 34 weeks pregnant.",
+       "hinglish": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks. You also report being 34 weeks pregnant.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "cond_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks.",
+       "simple": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks.",
+       "hi": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks.",
+       "hinglish": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks.",
+       "translated": false
+      },
+      "specialist": "Obstetrics",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+   "generated_at": "2026-12-10T15:02:50Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: short of breath (for 2 weeks).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "short of breath"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: heart racing or fluttering (for 2 weeks).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "heart racing or fluttering"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: can't breathe lying flat (for 2 weeks).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "can't breathe lying flat"
+       }
+      },
+      {
+       "id": "fact_f_33333333_5",
+       "text": "Your records document severe mitral stenosis.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "severe mitral stenosis"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: 34 weeks pregnant.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5",
+        "syn_2"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "34 weeks pregnant"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "Your imaging report says the mitral valve leaflets are thickened.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_33333333_2",
+       "text": "Your imaging report says MVA.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_33333333_3",
+       "text": "Your imaging report says mean gradient.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_33333333_4",
+       "text": "Your imaging report says PASP.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_33333333_6",
+       "text": "A visit in your records is dated 2026-04-01.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "A report dated 2026-04-01 says the mitral valve leaflets are thickened, the valve area is 1.0 cm², the average pressure difference is 14 mmHg, and the estimated pressure in the lung arteries is 55 mmHg. The report says there is severe mitral valve narrowing.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_radiology_rad_f1",
+        "cl_obstetrics_ob_f2",
+        "cl_cardiology_cardio_f1",
+        "mx_rec_1",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_9",
+       "text": "You say you had repeated sore throats and joint pain as a child, and you have no known allergies.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No test results were found in your records.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_cardiology_cardio_m1",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_cardio_m1",
+        "miss_general_medicine_gm_m1",
+        "syn_4"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "The record cannot show what rhythm was present during the heart racing or fluttering.",
+        "decision": "How your doctor understands breathlessness.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology and General Medicine",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_cardio_m2",
+       "text": "No heart-pumping result, such as an ejection fraction, is documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_cardio_m2"
+       ],
+       "meta": {
+        "item": "No heart-pumping result, such as an ejection fraction, is documented",
+        "short": "no heart-pumping result, such as an ejection fraction, is documented",
+        "why": "This leaves part of the heart's function unclear.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no heart-pumping result, such as an ejection fraction, is documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_cardio_m3",
+       "text": "No medicines or blood test results are documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_cardio_m3"
+       ],
+       "meta": {
+        "item": "No medicines or blood test results are documented",
+        "short": "no medicines or blood test results are documented",
+        "why": "The record does not show current heart treatment or related test results.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no medicines or blood test results are documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "No treatment history or follow-up plan is recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "No treatment history or follow-up plan is recorded",
+        "short": "no treatment history or follow-up plan is recorded",
+        "why": "The record does not show what care has been discussed or when the heart and pregnancy teams plan to review the situation.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no treatment history or follow-up plan is recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_obstetrics_ob_m1",
+       "text": "Antenatal scan and dating details, including the due date: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_obstetrics_ob_m1"
+       ],
+       "meta": {
+        "item": "Antenatal scan and dating details, including the due date",
+        "short": "antenatal scan and dating details, including the due date",
+        "why": "These details help place the pregnancy stage and plan care.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find antenatal scan and dating details, including the due date in my records. Are they available, and what do they show?",
+        "raised_by": "Obstetrics",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_8",
+       "text": "The supplied report details do not state the imaging method, technical details, or whether earlier imaging was used for comparison.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_11",
+        "cl_radiology_rad_i1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The supplied report details do not state the imaging method, technical details, or whether earlier imaging was used for comparison",
+        "short": "the supplied report details do not state the imaging method, technical details, or whether earlier imaging was used for comparison",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the supplied report details do not state the imaging method, technical details, or whether earlier imaging was used for comparison. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: short of breath, heart racing or fluttering and can't breathe lying flat.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were asked and 5 completed. 4 raised a material concern, 0 raised a point to discuss, 0 needed more information, 1 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_9ebcb0ad",
+        "sr_general_medicine_9ebcb0ad",
+        "sr_obstetrics_9ebcb0ad",
+        "sr_orthopedics_9ebcb0ad",
+        "sr_radiology_9ebcb0ad"
+       ],
+       "meta": {
+        "material_concern": "4",
+        "no_material_concern": "1",
+        "asked": "5",
+        "completed": "5"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_cardio_c1",
+       "text": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_cardio_c1"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_obstetrics_ob_i1",
+       "text": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_obstetrics_ob_i1"
+       ],
+       "meta": {
+        "by": "Obstetrics",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_radiology_rad_i1",
+       "text": "These report findings are important context for the symptoms you describe. The available report text does not show whether the findings were compared with earlier imaging or whether they reflect your condition during these symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_radiology_rad_i1"
+       ],
+       "meta": {
+        "by": "Radiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 reviews found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_orthopedics_9ebcb0ad"
+       ],
+       "meta": {
+        "names": "Orthopedics",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "Shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat have lasted two weeks.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_pregnancy",
+       "text": "You report being 34 weeks pregnant and 31 years old.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_4",
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_echo",
+       "text": "The report describes thickened mitral valve leaflets, a valve area of 1.0 cm², a mean gradient of 14 mmHg, and lung artery pressure of 55 mmHg.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_report_impression",
+       "text": "The report's impression is severe mitral stenosis.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_interpretation",
+       "text": "The reported valve narrowing could be related to your breathing symptoms and heart fluttering, but the record cannot show whether it is the only cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_timing_limit",
+       "text": "The heart report is dated 2026-04-01; the record does not establish whether it reflects your current heart condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_33333333_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Breathlessness and trouble breathing while lying flat, with heart fluttering and a report of severe mitral stenosis during late pregnancy, need urgent human assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_5",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "5 of 51 specialist reviews finished. The other 46 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 6 agreed, 3 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "6",
+        "partially_agrees": "3",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that the record does not say how the reported 34-week pregnancy dates were set. Reason: The verified findings identify this gap, which I did not include in my assessment. Fact reference: mx_gap_6.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add that the record also lacks a reported heart-pumping result, current medicine list, treatment history, and follow-up plan. Reason: The verified specialist findings identify these gaps, which my assessment did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that the record does not show antenatal scan and dating details, blood pressure or urine results, pregnancy blood tests, or previous pregnancy outcomes. Reason: The verified obstetric findings identify pregnancy-record gaps that I had not listed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that the record does not state the maternity follow-up or delivery plan, or which care teams are involved. Reason: This specific planning gap was not stated in my assessment and matters alongside the need for urgent heart and pregnancy-team coordination.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "Clarify that the heart report also lacks stated imaging method, technical details, and comparison with earlier imaging. Reason: These details further limit how fully the report can be interpreted; they do not change the concern that it may not show the current heart condition.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_6",
+       "text": "Include the reported history of repeated childhood sore throats and joint pains as background for clinicians to consider, without treating it as proof of the valve problem’s cause. Reason: This history was not included in my assessment and may be relevant when evaluating the reported mitral valve narrowing.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_3",
+       "text": "The report findings are important context for the symptoms and reported pregnancy. The available record does not show what is causing the symptoms or how the heart is working now. This makes the heart and pregnancy care plan an important topic for your care team.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_c1",
+        "cl_cardiology_cardio_c1",
+        "cl_obstetrics_ob_i1",
+        "cl_radiology_rad_i1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "interpretation",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_cardio_c1"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_obstetrics_ob_i1"
+       ],
+       "meta": {
+        "why": "Raised by Obstetrics.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "These report findings are important context for the symptoms you describe. The available report text does not show whether the findings were compared with earlier imaging or whether they reflect your condition during these symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_radiology_rad_i1"
+       ],
+       "meta": {
+        "why": "Raised by Radiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m1"
+       ],
+       "meta": {
+        "why": "The record cannot show what rhythm was present during the heart racing or fluttering.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your no medicines or blood test results are documented are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m3"
+       ],
+       "meta": {
+        "why": "The record does not show current heart treatment or related test results.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: antenatal scan and dating details, including the due date.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_obstetrics_ob_m1"
+       ],
+       "meta": {
+        "why": "These details help place the pregnancy stage and plan care.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_9ebcb0ad_1",
+       "text": "For 2 weeks, I have had short of breath, heart racing or fluttering and can't breathe lying flat. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: short of breath and heart racing or fluttering. Background conditions in the records: severe mitral stenosis and 34 weeks pregnant. Recorded symptoms: short of breath, heart racing or fluttering and can't breathe lying flat.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_9ebcb0ad_2",
+       "text": "My records describe short of breath, heart racing or fluttering and can't breathe lying flat. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      },
+      {
+       "id": "q_9ebcb0ad_3",
+       "text": "I could not find ECG in my records. Which of these would you need to see to give a reliable second opinion?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m1"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "records needed"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7",
+        "ev_f_own_desc_8"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "8"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The record does not establish the current valve condition or what is causing the symptoms. What could settle it: A current assessment by the heart and pregnancy care teams, including an updated heart assessment, could clarify this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not explain how the pregnancy dates were set. What could settle it: The obstetric team could confirm the dating basis from the pregnancy record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The current valve condition, heart rhythm, and heart-pumping function remain unknown. What could settle it: Urgent assessment by the heart and pregnancy teams, with current heart-rhythm testing and an updated heart assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The pregnancy checks, current medicines, and prior treatment or follow-up are not shown in the record. What could settle it: Review of the current pregnancy records and an updated list of medicines, treatment, and follow-up.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "9 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m1",
+        "j_miss_cardiology_cardio_m2",
+        "j_miss_cardiology_cardio_m3",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_obstetrics_ob_m1",
+        "syn_5",
+        "syn_6",
+        "syn_7",
+        "syn_8"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_cardio_u1",
+       "text": "The Cardiology perspective was unsure: It is not clear when the symptoms and 34-week pregnancy were recorded compared with the heart report dated 2026-04-01.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_cardio_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The date when the two-week symptoms began is not clear, so their timing against the 2026-04-01 heart report and the pregnancy stage cannot be placed precisely.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The record does not say how symptoms change with activity, whether they are worsening, or whether there are other symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "id": "j_unc_obstetrics_ob_u1",
+       "text": "The Obstetrics perspective was unsure: The record says you are 34 weeks pregnant, but does not give your due date or say whether dating came from a scan or your last period.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_obstetrics_ob_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target",
+    "section_7_above_limit"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "A report dated 2026-04-01 describes thickened mitral valve leaflets, a valve area of 1.0 cm², a mean pressure gradient of 14 mmHg, and an estimated lung artery pressure of 55 mmHg. Its impression says severe mitral stenosis.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_radiology_rad_f1",
+      "cl_obstetrics_ob_f2",
+      "cl_cardiology_cardio_f1",
+      "mx_rec_1",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks. You also report being 34 weeks pregnant. The record does not say how the pregnancy dates were set.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_cardiology_cardio_f2",
+      "cl_obstetrics_ob_f1",
+      "cl_obstetrics_ob_f3",
+      "cl_radiology_rad_f2",
+      "mx_rec_7",
+      "mx_rec_10",
+      "mx_gap_6"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The report findings are important context for the symptoms and reported pregnancy. The available record does not show what is causing the symptoms or how the heart is working now. This makes the heart and pregnancy care plan an important topic for your care team.",
+     "kind": "interpretation",
+     "group": "interpretation",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_c1",
+      "cl_cardiology_cardio_c1",
+      "cl_obstetrics_ob_i1",
+      "cl_radiology_rad_i1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record does not include an ECG or heart rhythm tracing, or a heart-pumping result such as an ejection fraction.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The available record does not include blood test results or a current medicine list. It also does not show treatment history or a follow-up plan.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3",
+      "mx_gap_4",
+      "mx_gap_5",
+      "mx_gap_9"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record does not include antenatal scan and dating details, blood pressure or urine results, blood tests from pregnancy, or previous pregnancy outcomes.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_6",
+      "mx_gap_7",
+      "mx_gap_8"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not state the maternity follow-up or delivery plan, or which care teams are involved.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_10"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_8",
+     "text": "The supplied report details do not state the imaging method, technical details, or whether earlier imaging was used for comparison.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_11",
+      "cl_radiology_rad_i1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_9",
+     "text": "You report repeated sore throats and joint pains during childhood, and no known allergies.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3"
+     ],
+     "impact": "low"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_9ebcb0ad_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "For 2 weeks, I have had short of breath, heart racing or fluttering and can't breathe lying flat. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_9ebcb0ad_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe short of breath, heart racing or fluttering and can't breathe lying flat. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_9ebcb0ad_3",
+    "audience": "second_opinion_doctor",
+    "priority": 2,
+    "category": "records needed",
+    "text": "I could not find ECG in my records. Which of these would you need to see to give a reliable second opinion?",
+    "trigger": "A doctor will need more records",
+    "linked_item_ids": [
+     "j_miss_cardiology_cardio_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "general_medicine",
+   "obstetrics",
+   "orthopedics",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_9ebcb0ad",
+    "run_id": "9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The valve findings and symptoms are documented, but their timing is unclear and there is no ECG or recorded heart-pumping result."
+    },
+    "findings": [
+     {
+      "id": "cardio_f1",
+      "statement": "The heart report, dated 2026-04-01, describes thickened mitral valve leaflets, a valve opening of 1.0 cm², a mean pressure difference of 14 mmHg, and lung-artery pressure of 55 mmHg. Its impression says severe mitral stenosis.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f2",
+      "statement": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for 2 weeks. You also report being 34 weeks pregnant.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "cardio_u1",
+      "text": "It is not clear when the symptoms and 34-week pregnancy were recorded compared with the heart report dated 2026-04-01.",
+      "impact": "high",
+      "resolvable_by": "Confirm the dates of the symptoms and pregnancy stage, and whether there is a newer heart assessment."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "cardio_m1",
+      "item": "No ECG or rhythm tracing is documented.",
+      "why_it_matters": "The record cannot show what rhythm was present during the heart racing or fluttering."
+     },
+     {
+      "id": "cardio_m2",
+      "item": "No heart-pumping result, such as an ejection fraction, is documented.",
+      "why_it_matters": "This leaves part of the heart's function unclear."
+     },
+     {
+      "id": "cardio_m3",
+      "item": "No medicines or blood test results are documented.",
+      "why_it_matters": "The record does not show current heart treatment or related test results."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "cardio_c1",
+      "statement": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_5",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "cardio_q1",
+      "text": "Given the 2 weeks of breathing trouble lying flat and heart fluttering, what heart and pregnancy-team assessment is needed, and how soon?",
+      "priority": 1,
+      "linked_to": [
+       "cardio_c1"
+      ]
+     },
+     {
+      "id": "cardio_q2",
+      "text": "Is the 2026-04-01 heart ultrasound still current, and what is my heart-pumping function now?",
+      "priority": 2,
+      "linked_to": [
+       "cardio_u1",
+       "cardio_m2"
+      ]
+     },
+     {
+      "id": "cardio_q3",
+      "text": "What heart medicines, if any, are planned during pregnancy and around birth?",
+      "priority": 2,
+      "linked_to": [
+       "cardio_m3"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record does not establish when the heart ultrasound was done relative to the symptoms or pregnancy, and it does not include an ECG or heart-pumping result."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_9ebcb0ad",
+    "run_id": "9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record documents severe mitral stenosis, pregnancy at 34 weeks, and breathing and heartbeat symptoms. Important timing and clinical details are not available."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The report dated 2026-04-01 says the mitral valve leaflets are thickened and gives an opening area of 1.0 cm², a mean pressure gradient of 14 mmHg, and a lung artery pressure estimate of 55 mmHg. Its impression is severe mitral stenosis.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks. You also report being 34 weeks pregnant.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "You report repeated sore throats and joint pains during childhood, and no known allergies.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_8"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The date when the two-week symptoms began is not clear, so their timing against the 2026-04-01 heart report and the pregnancy stage cannot be placed precisely.",
+      "impact": "high",
+      "resolvable_by": "The treating team can confirm the symptom start date and current pregnancy timing."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The record does not say how symptoms change with activity, whether they are worsening, or whether there are other symptoms.",
+      "impact": "medium",
+      "resolvable_by": "A discussion with the treating team about the symptom pattern and any other symptoms."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No ECG, blood test results, or current medication list are included in the available record.",
+      "why_it_matters": "These details may help the treating team assess the heartbeat symptoms and understand what care is already in place."
+     },
+     {
+      "id": "gm_m2",
+      "item": "No treatment history or follow-up plan is recorded.",
+      "why_it_matters": "The record does not show what care has been discussed or when the heart and pregnancy teams plan to review the situation."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "How should my breathing and racing-heart symptoms be assessed with severe mitral stenosis at 34 weeks of pregnancy?",
+      "priority": 1,
+      "linked_to": [
+       "gm_c1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What heart and pregnancy follow-up is planned, and when?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m2"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "Would an ECG or blood tests help assess my racing or fluttering heart?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This broad review cannot determine the cause of the symptoms or recommend treatment. The symptom start date, symptom pattern, ECG, blood tests, and care plan are not shown."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_obstetrics_9ebcb0ad",
+    "run_id": "9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "obstetrics",
+    "name": "Obstetrics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A pregnancy-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the pregnancy stage, symptoms, and a heart scan result, but has little antenatal and delivery-planning information."
+    },
+    "findings": [
+     {
+      "id": "ob_f1",
+      "statement": "You report being 34 weeks pregnant. The record does not say how the pregnancy dates were set.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "ob_f2",
+      "statement": "A report dated 2026-04-01 describes thickened mitral leaflets, a valve area of 1.0 cm2, a mean gradient of 14 mmHg, and PASP of 55 mmHg. Its impression says severe mitral stenosis.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "ob_f3",
+      "statement": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "ob_i1",
+      "statement": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "ob_u1",
+      "text": "The record says you are 34 weeks pregnant, but does not give your due date or say whether dating came from a scan or your last period.",
+      "impact": "medium",
+      "resolvable_by": "Your maternity team may be able to confirm the dating information."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "ob_m1",
+      "item": "Antenatal scan and dating details, including the due date.",
+      "why_it_matters": "These details help place the pregnancy stage and plan care."
+     },
+     {
+      "id": "ob_m2",
+      "item": "Antenatal blood tests, blood pressure readings, and urine results.",
+      "why_it_matters": "These results are not included in the available record and may be part of pregnancy care."
+     },
+     {
+      "id": "ob_m3",
+      "item": "Previous pregnancy outcomes.",
+      "why_it_matters": "The record does not describe prior pregnancies."
+     },
+     {
+      "id": "ob_m4",
+      "item": "Medicines currently taken during pregnancy.",
+      "why_it_matters": "No medicines are listed in the available record."
+     },
+     {
+      "id": "ob_m5",
+      "item": "The documented maternity follow-up and delivery plan, including which teams are involved.",
+      "why_it_matters": "No plan is included, despite the reported symptoms and heart scan finding."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "ob_q1",
+      "text": "What is the coordinated maternity and heart-care plan for my symptoms and severe mitral stenosis, including how and where birth will be planned?",
+      "priority": 1,
+      "linked_to": [
+       "ob_i1",
+       "ob_m5"
+      ]
+     },
+     {
+      "id": "ob_q2",
+      "text": "Which scan or dates were used to work out my due date and 34-week stage?",
+      "priority": 2,
+      "linked_to": [
+       "ob_u1",
+       "ob_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This view is limited to pregnancy-related information in the available record. It does not include antenatal test results, a full pregnancy history, or a documented delivery plan."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_orthopedics_9ebcb0ad",
+    "run_id": "9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "orthopedics",
+    "name": "Orthopedics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Bone or joint findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The available information describes childhood joint pains but no current bone, joint, tendon, or muscle concern."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The record does not describe a current bone, joint, or muscle problem."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_9ebcb0ad",
+    "run_id": "9ebcb0ad-1f63-4c12-ba9a-8b5635873b7f",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (4 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The written findings and impression are available, but the report details and timing of the findings are limited."
+    },
+    "findings": [
+     {
+      "id": "rad_f1",
+      "statement": "The report describes thickened mitral leaflets, a mitral valve area of 1.0 cm², a mean gradient of 14 mmHg, and PASP of 55 mmHg. Its impression says severe mitral stenosis.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "rad_f2",
+      "statement": "The report header is dated 2026-04-01. You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks, and say you are 34 weeks pregnant.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_6",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "rad_i1",
+      "statement": "These report findings are important context for the symptoms you describe. The available report text does not show whether the findings were compared with earlier imaging or whether they reflect your condition during these symptoms.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "rad_u1",
+      "text": "The report header gives a date, but the findings are not separately dated in the timeline. It is unclear whether this imaging was done during the two weeks of symptoms.",
+      "impact": "high",
+      "resolvable_by": "Ask your doctor to confirm when this imaging was done and whether it reflects your current symptoms."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "rad_m1",
+      "item": "The supplied report details do not state the imaging method, technical details, or whether earlier studies were used for comparison.",
+      "why_it_matters": "These details help show what the report can tell about the heart and whether its findings have changed over time."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "rad_q1",
+      "text": "Does this imaging reflect my current symptoms, or is updated heart imaging needed?",
+      "priority": 1,
+      "linked_to": [
+       "rad_u1",
+       "rad_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review uses only the written report text; the images and fuller report details were not available here."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "orthopedics",
+     "priority": "mandatory",
+     "reason": "Bone or joint findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "obstetrics",
+     "priority": "mandatory",
+     "reason": "A pregnancy-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (4 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_cardio_f1",
+    "text": "The heart report, dated 2026-04-01, describes thickened mitral valve leaflets, a valve opening of 1.0 cm², a mean pressure difference of 14 mmHg, and lung-artery pressure of 55 mmHg. Its impression says severe mitral stenosis.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f2",
+    "text": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for 2 weeks. You also report being 34 weeks pregnant.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_c1",
+    "text": "The documented severe mitral stenosis together with breathing trouble while lying flat and heart fluttering during a reported late pregnancy raises a significant heart concern. The records do not show what is causing the symptoms or how the heart is functioning now.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_5",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The report dated 2026-04-01 says the mitral valve leaflets are thickened and gives an opening area of 1.0 cm², a mean pressure gradient of 14 mmHg, and a lung artery pressure estimate of 55 mmHg. Its impression is severe mitral stenosis.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks. You also report being 34 weeks pregnant.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "You report repeated sore throats and joint pains during childhood, and no known allergies.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_8"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "The reported breathing and heartbeat symptoms occur alongside a report of severe mitral stenosis and a pregnancy at 34 weeks. This is a significant combination to discuss with the heart and pregnancy care teams; the record alone cannot show the cause of the symptoms or the next care steps.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_obstetrics_ob_f1",
+    "text": "You report being 34 weeks pregnant. The record does not say how the pregnancy dates were set.",
+    "kind": "patient_fact",
+    "agent": "obstetrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_obstetrics_ob_f2",
+    "text": "A report dated 2026-04-01 describes thickened mitral leaflets, a valve area of 1.0 cm2, a mean gradient of 14 mmHg, and PASP of 55 mmHg. Its impression says severe mitral stenosis.",
+    "kind": "patient_fact",
+    "agent": "obstetrics",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_obstetrics_ob_f3",
+    "text": "You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks.",
+    "kind": "patient_fact",
+    "agent": "obstetrics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_obstetrics_ob_i1",
+    "text": "The pregnancy, these symptoms, and the recorded severe mitral stenosis make the maternity and heart-care plan an important topic for your care team. This is an interpretation of the available record.",
+    "kind": "interpretation",
+    "agent": "obstetrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_f1",
+    "text": "The report describes thickened mitral leaflets, a mitral valve area of 1.0 cm², a mean gradient of 14 mmHg, and PASP of 55 mmHg. Its impression says severe mitral stenosis.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_f2",
+    "text": "The report header is dated 2026-04-01. You report shortness of breath, a racing or fluttering heart, and trouble breathing while lying flat for two weeks, and say you are 34 weeks pregnant.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_6",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_i1",
+    "text": "These report findings are important context for the symptoms you describe. The available report text does not show whether the findings were compared with earlier imaging or whether they reflect your condition during these symptoms.",
+    "kind": "interpretation",
+    "agent": "radiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 31,
+     "sex": "F"
+    },
+    "chief_concern": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks. I am 31 years old. I am 34 weeks pregnant. I have uploaded my reports. My history: Recurrent sore throats and joint pains in childhood. No known allergies.",
+    "symptoms": [
+     {
+      "text": "short of breath",
+      "onset": "for 2 weeks",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "heart racing or fluttering",
+      "onset": "for 2 weeks",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "can't breathe lying flat",
+      "onset": "for 2 weeks",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Severe mitral stenosis",
+      "status": "documented",
+      "fact_ref": "f_33333333_5"
+     }
+    ],
+    "history": [
+     {
+      "text": "Date",
+      "fact_ref": "f_33333333_6"
+     },
+     {
+      "text": "31 years old",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "34 weeks pregnant",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "Recurrent sore throats",
+      "fact_ref": "f_own_desc_6"
+     },
+     {
+      "text": "joint pains",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_8"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [
+      {
+       "name": "Thickened mitral leaflets",
+       "fact_ref": "f_33333333_1"
+      },
+      {
+       "name": "MVA",
+       "value": "1.0 cm2",
+       "fact_ref": "f_33333333_2"
+      },
+      {
+       "name": "mean gradient",
+       "value": "14 mmHg",
+       "fact_ref": "f_33333333_3"
+      },
+      {
+       "name": "PASP",
+       "value": "55 mmHg",
+       "fact_ref": "f_33333333_4"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 5 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7",
+     "ev_f_own_desc_8"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "IMPRESSION: Severe mitral stenosis."
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Divya Patel (SYNTHETIC)   Age/Sex: 31 years/F   Date: 2026-04-01"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 31 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 34 weeks pregnant."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Recurrent sore throats and joint pains in childhood."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Recurrent sore throats and joint pains in childhood."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_6",
+     "date": "2026-04-01",
+     "title": "Date",
+     "fact_id": "f_33333333_6"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "Thickened mitral leaflets",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Thickened mitral leaflets"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "MVA",
+     "value": "1.0",
+     "unit": "cm2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "MVA"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "mean gradient",
+     "value": "14",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "mean gradient"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "PASP",
+     "value": "55",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "PASP"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "IMPRESSION: Severe mitral stenosis.",
+     "category": "diagnosis",
+     "label": "Severe mitral stenosis",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Divya Patel (SYNTHETIC)   Age/Sex: 31 years/F   Date: 2026-04-01",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-04-01",
+     "unit": "",
+     "date": {
+      "text": "2026-04-01",
+      "start": "2026-04-01",
+      "end": "2026-04-01",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 2 weeks",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 weeks"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks.",
+     "category": "symptom",
+     "label": "heart racing or fluttering",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 2 weeks",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 weeks"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, heart racing or fluttering and can't breathe lying flat for 2 weeks.",
+     "category": "symptom",
+     "label": "can't breathe lying flat",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 2 weeks",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 weeks"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 31 years old.",
+     "category": "measurement",
+     "label": "31 years old",
+     "value": "31",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 34 weeks pregnant.",
+     "category": "condition",
+     "label": "34 weeks pregnant",
+     "value": "34",
+     "unit": "weeks",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Recurrent sore throats and joint pains in childhood.",
+     "category": "history",
+     "label": "Recurrent sore throats",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "in childhood",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: in childhood"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Recurrent sore throats and joint pains in childhood.",
+     "category": "history",
+     "label": "joint pains",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "in childhood",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: in childhood"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_8",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-01",
+       "start": "2026-04-01",
+       "end": "2026-04-01",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Thickened mitral leaflets",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "MVA",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "mean gradient",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "PASP",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Severe mitral stenosis",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 weeks",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "heart racing or fluttering",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 weeks",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "can't breathe lying flat",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 weeks",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "31 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "34 weeks pregnant",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Recurrent sore throats",
+      "category": "history",
+      "date": {
+       "text": "in childhood",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "joint pains",
+      "category": "history",
+      "date": {
+       "text": "in childhood",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_8",
+      "fact_ids": [
+       "f_own_desc_8"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 2 weeks"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 2 weeks"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 2 weeks"
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "text": "the date could not be read without guessing: in childhood"
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "text": "the date could not be read without guessing: in childhood"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000075-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7133,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 22811,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 121,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8214,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 22224,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 15,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 12237,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5613,
+   "attempts": 1,
+   "tokens_in": 965,
+   "tokens_out": 796,
+   "cost_usd": 0.000495,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7129,
+   "attempts": 1,
+   "tokens_in": 911,
+   "tokens_out": 967,
+   "cost_usd": 0.000575,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22806,
+   "attempts": 1,
+   "tokens_in": 5925,
+   "tokens_out": 2841,
+   "cost_usd": 0.001841,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11019,
+   "attempts": 1,
+   "tokens_in": 5566,
+   "tokens_out": 1665,
+   "cost_usd": 0.001265,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M004",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19694,
+   "attempts": 1,
+   "tokens_in": 5662,
+   "tokens_out": 2905,
+   "cost_usd": 0.001897,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M005",
+   "node_id": "specialist.orthopedics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3197,
+   "attempts": 1,
+   "tokens_in": 5484,
+   "tokens_out": 357,
+   "cost_usd": 0.000601,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M006",
+   "node_id": "specialist.obstetrics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13444,
+   "attempts": 1,
+   "tokens_in": 5568,
+   "tokens_out": 1985,
+   "cost_usd": 0.001426,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M007",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11647,
+   "attempts": 1,
+   "tokens_in": 5469,
+   "tokens_out": 1572,
+   "cost_usd": 0.001207,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8205,
+   "attempts": 1,
+   "tokens_in": 2805,
+   "tokens_out": 1231,
+   "cost_usd": 0.000966,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12597,
+   "attempts": 1,
+   "tokens_in": 5152,
+   "tokens_out": 1748,
+   "cost_usd": 0.001335,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13605,
+   "attempts": 1,
+   "tokens_in": 5349,
+   "tokens_out": 1958,
+   "cost_usd": 0.001464,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22212,
+   "attempts": 1,
+   "tokens_in": 5196,
+   "tokens_out": 3443,
+   "cost_usd": 0.002188,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6659,
+   "attempts": 1,
+   "tokens_in": 470,
+   "tokens_out": 575,
+   "cost_usd": 0.000335,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M013",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7387,
+   "attempts": 1,
+   "tokens_in": 354,
+   "tokens_out": 407,
+   "cost_usd": 0.000239,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000075-M014",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12180,
+   "attempts": 1,
+   "tokens_in": 1112,
+   "tokens_out": 1458,
+   "cost_usd": 0.000868,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

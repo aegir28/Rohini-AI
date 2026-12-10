@@ -1,0 +1,5459 @@
+{
+ "case_id": "ROH-CLIN-001377",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 138.4,
+ "usage": {
+  "model_calls": 15,
+  "input_tokens": 49960,
+  "output_tokens": 29584,
+  "cost_usd": 0.018973,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "prescription",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are chest mein bhaari pan, pressure.",
+      "simple": "Your main problems are chest mein bhaari pan, pressure.",
+      "hi": "आपकी मुख्य परेशानियाँ: Chest mein bhaari pan, Pressure।",
+      "hinglish": "Aapki mukhya pareshaniyan: chest mein bhaari pan, pressure.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Your prescription has 3 medicines: Ecosprin, Clopilet, Atorva.",
+      "simple": "Your prescription has 3 medicines: Ecosprin, Clopilet, Atorva.",
+      "hi": "आपकी पर्ची में 3 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 3 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency physician.",
+      "simple": "Start with your Emergency physician.",
+      "hi": "सबसे पहले अपने Emergency physician से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency physician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Chest mein bhaari pan",
+      "simple": "Chest mein bhaari pan",
+      "hi": "Chest mein bhaari pan",
+      "hinglish": "Chest mein bhaari pan",
+      "translated": false
+     },
+     "label": {
+      "en": "Chest mein bhaari pan",
+      "simple": "Chest mein bhaari pan",
+      "hi": "Chest mein bhaari pan",
+      "hinglish": "Chest mein bhaari pan"
+     },
+     "group": "chest",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Pressure",
+      "simple": "Pressure",
+      "hi": "Pressure",
+      "hinglish": "Pressure",
+      "translated": false
+     },
+     "label": {
+      "en": "Pressure",
+      "simple": "Pressure",
+      "hi": "Pressure",
+      "hinglish": "Pressure"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "Reduced blood flow to the heart",
+      "simple": "Reduced blood flow to the heart",
+      "hi": "Reduced blood flow to the heart",
+      "hinglish": "Reduced blood flow to the heart",
+      "translated": false
+     },
+     "short": {
+      "en": "Reduced blood flow to the heart",
+      "simple": "Reduced blood flow to the heart",
+      "hi": "Reduced blood flow to the heart",
+      "hinglish": "Reduced blood flow to the heart",
+      "translated": false
+     },
+     "why": {
+      "en": "Because chest pressure is reported, and a stent was placed 3 months ago.",
+      "simple": "Because chest pressure is reported, and a stent was placed 3 months ago.",
+      "hi": "Because chest pressure is reported, and a stent was placed 3 months ago.",
+      "hinglish": "Because chest pressure is reported, and a stent was placed 3 months ago.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Urgent examination, ECG, and heart blood tests would help assess this.",
+      "simple": "Urgent examination, ECG, and heart blood tests would help assess this.",
+      "hi": "Urgent examination, ECG, and heart blood tests would help assess this.",
+      "hinglish": "Urgent examination, ECG, and heart blood tests would help assess this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "A problem affecting the recent stent",
+      "simple": "A problem affecting the recent stent",
+      "hi": "A problem affecting the recent stent",
+      "hinglish": "A problem affecting the recent stent",
+      "translated": false
+     },
+     "short": {
+      "en": "A problem affecting the recent stent",
+      "simple": "A problem affecting the recent stent",
+      "hi": "A problem affecting the recent stent",
+      "hinglish": "A problem affecting the recent stent",
+      "translated": false
+     },
+     "why": {
+      "en": "Because chest pressure is reported after a stent was placed 3 months ago.",
+      "simple": "Because chest pressure is reported after a stent was placed 3 months ago.",
+      "hi": "Because chest pressure is reported after a stent was placed 3 months ago.",
+      "hinglish": "Because chest pressure is reported after a stent was placed 3 months ago.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A heart specialist's assessment and suitable heart tests would help check this.",
+      "simple": "A heart specialist's assessment and suitable heart tests would help check this.",
+      "hi": "A heart specialist's assessment and suitable heart tests would help check this.",
+      "hinglish": "A heart specialist's assessment and suitable heart tests would help check this.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Indigestion or reflux",
+      "simple": "Indigestion or reflux",
+      "hi": "Indigestion or reflux",
+      "hinglish": "Indigestion or reflux",
+      "translated": false
+     },
+     "short": {
+      "en": "Indigestion or reflux",
+      "simple": "Indigestion or reflux",
+      "hi": "Indigestion or reflux",
+      "hinglish": "Indigestion or reflux",
+      "translated": false
+     },
+     "why": {
+      "en": "Because chest pressure can occur with indigestion, but no gut symptoms are recorded.",
+      "simple": "Because chest pressure can occur with indigestion, but no gut symptoms are recorded.",
+      "hi": "Because chest pressure can occur with indigestion, but no gut symptoms are recorded.",
+      "hinglish": "Because chest pressure can occur with indigestion, but no gut symptoms are recorded.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician can assess this after checking for heart causes.",
+      "simple": "A clinician can assess this after checking for heart causes.",
+      "hi": "A clinician can assess this after checking for heart causes.",
+      "hinglish": "A clinician can assess this after checking for heart causes.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": null,
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Ecosprin 75 mg: keeps the blood flowing smoothly so it does not clot; once a day (morning).",
+      "simple": "Ecosprin 75 mg: keeps the blood flowing smoothly so it does not clot; once a day (morning).",
+      "hi": "Ecosprin 75 mg: खून को बहता रखती है ताकि थक्का न बने।; दिन में 1 बार (सुबह).",
+      "hinglish": "Ecosprin 75 mg: Khoon ko behta rakhti hai taaki thakka na bane; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Ecosprin"
+    },
+    {
+     "text": {
+      "en": "Clopilet 75 mg: keeps the blood flowing smoothly so it does not clot; once a day (morning).",
+      "simple": "Clopilet 75 mg: keeps the blood flowing smoothly so it does not clot; once a day (morning).",
+      "hi": "Clopilet 75 mg: खून को बहता रखती है ताकि थक्का न बने।; दिन में 1 बार (सुबह).",
+      "hinglish": "Clopilet 75 mg: Khoon ko behta rakhti hai taaki thakka na bane; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "name": "Clopilet"
+    },
+    {
+     "text": {
+      "en": "Atorva 40 mg: lowers cholesterol to protect the heart; once a day (morning).",
+      "simple": "Atorva 40 mg: lowers cholesterol to protect the heart; once a day (morning).",
+      "hi": "Atorva 40 mg: कोलेस्ट्रॉल कम करके दिल की रक्षा करती है।; दिन में 1 बार (सुबह).",
+      "hinglish": "Atorva 40 mg: Cholesterol kam karke dil ki raksha karti hai; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "name": "Atorva"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Ecosprin 75 mg",
+      "simple": "Ecosprin 75 mg",
+      "hi": "Ecosprin 75 mg",
+      "hinglish": "Ecosprin 75 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Ecosprin",
+     "dose": "75 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Keeps the blood flowing smoothly so it does not clot.",
+      "simple": "Keeps the blood flowing smoothly so it does not clot.",
+      "hi": "खून को बहता रखती है ताकि थक्का न बने।",
+      "hinglish": "Khoon ko behta rakhti hai taaki thakka na bane.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 75 mg, once a day (morning)",
+      "simple": "Tablet 75 mg, once a day (morning)",
+      "hi": "गोली 75 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "Goli 75 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause stomach upset or easy bruising.",
+      "simple": "Can cause stomach upset or easy bruising.",
+      "hi": "पेट ख़राब या आसानी से नील पड़ सकता है।",
+      "hinglish": "Pet kharab ya aasani se neel pad sakta hai.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Clopilet 75 mg",
+      "simple": "Clopilet 75 mg",
+      "hi": "Clopilet 75 mg",
+      "hinglish": "Clopilet 75 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Clopilet",
+     "dose": "75 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Keeps the blood flowing smoothly so it does not clot.",
+      "simple": "Keeps the blood flowing smoothly so it does not clot.",
+      "hi": "खून को बहता रखती है ताकि थक्का न बने।",
+      "hinglish": "Khoon ko behta rakhti hai taaki thakka na bane.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 75 mg, once a day (morning)",
+      "simple": "Tablet 75 mg, once a day (morning)",
+      "hi": "गोली 75 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "Goli 75 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause easy bruising or bleeding.",
+      "simple": "Can cause easy bruising or bleeding.",
+      "hi": "Can cause easy bruising or bleeding.",
+      "hinglish": "Can cause easy bruising or bleeding.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Atorva 40 mg",
+      "simple": "Atorva 40 mg",
+      "hi": "Atorva 40 mg",
+      "hinglish": "Atorva 40 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Atorva",
+     "dose": "40 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Lowers cholesterol to protect the heart.",
+      "simple": "Lowers cholesterol to protect the heart.",
+      "hi": "कोलेस्ट्रॉल कम करके दिल की रक्षा करती है।",
+      "hinglish": "Cholesterol kam karke dil ki raksha karti hai.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 40 mg, once a day (morning)",
+      "simple": "Tablet 40 mg, once a day (morning)",
+      "hi": "गोली 40 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "Goli 40 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Tell the doctor about unusual muscle pain.",
+      "simple": "Tell the doctor about unusual muscle pain.",
+      "hi": "मांसपेशियों में असामान्य दर्द हो तो डॉक्टर को बताएँ।",
+      "hinglish": "Muscles mein asaamanya dard ho to doctor ko batayein.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 3 results are fine.",
+      "simple": "All 3 results are fine.",
+      "hi": "सभी 3 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 3 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Ecosprin",
+       "value": "75",
+       "range": null,
+       "date": "2026-03-26",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 75. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 75. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 75 है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 75 hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "Clopilet",
+       "value": "75 mg",
+       "range": null,
+       "date": "2026-03-26",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 75 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 75 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 75 mg है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 75 mg hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      },
+      {
+       "name": "Atorva",
+       "value": "40 mg",
+       "range": null,
+       "date": "2026-03-26",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 40 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 40 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 40 mg है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 40 mg hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": []
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency physician.",
+      "simple": "Start with your Emergency physician.",
+      "hi": "Start with your Emergency physician.",
+      "hinglish": "Start with your Emergency physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask about blood test for heart injury, such as troponin.",
+      "simple": "Ask about blood test for heart injury, such as troponin.",
+      "hi": "Ask about blood test for heart injury, such as troponin.",
+      "hinglish": "Ask about blood test for heart injury, such as troponin.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_blood_test_for_heart_injury_su"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": null,
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "2 points to check",
+      "simple": "2 points to check",
+      "hi": "2 बातें जाँचने की हैं",
+      "hinglish": "2 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "4",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R06_01",
+      "med_01",
+      "med_02",
+      "med_03",
+      "R10_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Prescription",
+      "Follow-up",
+      "ECG",
+      "Blood test for heart injury, such as troponin"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "Medicines are mentioned, but there is no prescription.",
+      "simple": "Medicines are mentioned, but there is no prescription.",
+      "hi": "दवाइयों का ज़िक्र है, पर पर्ची नहीं है।",
+      "hinglish": "Dawaiyon ka zikr hai, par prescription nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R06_01",
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: chest mein bhaari pan, pressure.",
+      "simple": "You told us about: chest mein bhaari pan, pressure.",
+      "hi": "आपने बताया: chest mein bhaari pan, pressure।",
+      "hinglish": "Aapne bataya: chest mein bhaari pan, pressure.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "chest mein bhaari pan",
+      "pressure"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "Ecosprin: 75. Clopilet: 75 mg. Atorva: 40 mg.",
+      "simple": "Ecosprin: 75. Clopilet: 75 mg. Atorva: 40 mg.",
+      "hi": "Ecosprin: 75. Clopilet: 75 mg. Atorva: 40 mg.",
+      "hinglish": "Ecosprin: 75. Clopilet: 75 mg. Atorva: 40 mg.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null,
+     "title": "What your tests show (26 Mar 2026)",
+     "items": [
+      "Ecosprin",
+      "Clopilet",
+      "Atorva"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription lists 3 medicines: Ecosprin 75 mg (1-0-0); Clopilet 75 mg (1-0-0); Atorva 40 mg (1-0-0).",
+      "simple": "The prescription lists 3 medicines: Ecosprin 75 mg (1-0-0); Clopilet 75 mg (1-0-0); Atorva 40 mg (1-0-0).",
+      "hi": "The prescription lists 3 medicines: Ecosprin 75 mg (1-0-0); Clopilet 75 mg (1-0-0); Atorva 40 mg (1-0-0).",
+      "hinglish": "The prescription lists 3 medicines: Ecosprin 75 mg (1-0-0); Clopilet 75 mg (1-0-0); Atorva 40 mg (1-0-0).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Ecosprin",
+      "Clopilet",
+      "Atorva"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "Medicines are mentioned (Ecosprin, Clopilet, Atorva), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "simple": "Medicines are mentioned (Ecosprin, Clopilet, Atorva), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "hi": "Medicines are mentioned (Ecosprin, Clopilet, Atorva), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "hinglish": "Medicines are mentioned (Ecosprin, Clopilet, Atorva), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R06_01",
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency physician.",
+      "simple": "Start with your Emergency physician.",
+      "hi": "Start with your Emergency physician.",
+      "hinglish": "Start with your Emergency physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask about blood test for heart injury, such as troponin.",
+      "simple": "Ask about blood test for heart injury, such as troponin.",
+      "hi": "Ask about blood test for heart injury, such as troponin.",
+      "hinglish": "Ask about blood test for heart injury, such as troponin.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_blood_test_for_heart_injury_su"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: chest mein bhaari pan.",
+      "simple": "Reported symptom: chest mein bhaari pan.",
+      "hi": "Reported symptom: chest mein bhaari pan.",
+      "hinglish": "Reported symptom: chest mein bhaari pan.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: pressure.",
+      "simple": "Reported symptom: pressure.",
+      "hi": "Reported symptom: pressure.",
+      "hinglish": "Reported symptom: pressure.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R06_01",
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-03-26",
+     "date_label": "26 Mar 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "chest mein bhaari pan",
+      "simple": "chest mein bhaari pan",
+      "hi": "chest mein bhaari pan",
+      "hinglish": "chest mein bhaari pan",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "pressure",
+      "simple": "pressure",
+      "hi": "pressure",
+      "hinglish": "pressure",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "surgery planned next week",
+      "simple": "surgery planned next week",
+      "hi": "surgery planned next week",
+      "hinglish": "surgery planned next week",
+      "translated": false
+     },
+     "evidence": [
+      "proc_01"
+     ],
+     "badge": "user_reported",
+     "kind": "procedure"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "chest mein bhaari pan",
+        "simple": "chest mein bhaari pan",
+        "hi": "chest mein bhaari pan",
+        "hinglish": "chest mein bhaari pan",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "pressure",
+        "simple": "pressure",
+        "hi": "pressure",
+        "hinglish": "pressure",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "surgery planned next week",
+        "simple": "surgery planned next week",
+        "hi": "surgery planned next week",
+        "hinglish": "surgery planned next week",
+        "translated": false
+       },
+       "evidence": [
+        "proc_01"
+       ],
+       "badge": "user_reported",
+       "kind": "procedure"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Ecosprin: 75",
+      "simple": "Ecosprin: 75",
+      "hi": "Ecosprin: 75",
+      "hinglish": "Ecosprin: 75",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-03-26",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Clopilet: 75 mg",
+      "simple": "Clopilet: 75 mg",
+      "hi": "Clopilet: 75 mg",
+      "hinglish": "Clopilet: 75 mg",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-03-26",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Atorva: 40 mg",
+      "simple": "Atorva: 40 mg",
+      "hi": "Atorva: 40 mg",
+      "hinglish": "Atorva: 40 mg",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2026-03-26",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Meri umar: 62 saal",
+      "simple": "Meri umar: 62 saal",
+      "hi": "Meri umar: 62 saal",
+      "hinglish": "Meri umar: 62 saal",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Ecosprin 75 mg",
+      "simple": "Ecosprin 75 mg",
+      "hi": "Ecosprin 75 mg",
+      "hinglish": "Ecosprin 75 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "75 mg",
+     "frequency": "1-0-0",
+     "has_prescription": false,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Clopilet 75 mg",
+      "simple": "Clopilet 75 mg",
+      "hi": "Clopilet 75 mg",
+      "hinglish": "Clopilet 75 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "dose": "75 mg",
+     "frequency": "1-0-0",
+     "has_prescription": false,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Atorva 40 mg",
+      "simple": "Atorva 40 mg",
+      "hi": "Atorva 40 mg",
+      "hinglish": "Atorva 40 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "dose": "40 mg",
+     "frequency": "1-0-0",
+     "has_prescription": false,
+     "effect": null
+    }
+   ],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency physician",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "The prescription, or the medicine packs and strips themselves",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "Medicines are mentioned (Ecosprin, Clopilet, Atorva), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed.",
+      "simple": "Medicines are mentioned (Ecosprin, Clopilet, Atorva), but there is no prescription. So the names, doses and directions cannot be checked.",
+      "hi": "दवाइयों का ज़िक्र है (Ecosprin, Clopilet, Atorva), पर पर्ची (प्रिस्क्रिप्शन) नहीं दी गई, इसलिए दवा का नाम, मात्रा और तरीका पक्का नहीं किया जा सकता।",
+      "hinglish": "Dawaiyon ka zikr hai (Ecosprin, Clopilet, Atorva), par prescription nahin di gayi, isliye dawa ka naam, matra aur tareeka pakka nahin kiya ja sakta.",
+      "translated": true
+     },
+     "evidence": [
+      "R06_01",
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null,
+     "severity": "high",
+     "why": "Medicine safety and effect cannot be reviewed without the prescription."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The prescription for the medicines",
+      "simple": "The prescription (doctor's slip) for the medicines",
+      "hi": "दवाइयों की पर्ची (प्रिस्क्रिप्शन)",
+      "hinglish": "Dawaiyon ki parchi (prescription)",
+      "translated": true
+     },
+     "kind": "prescription",
+     "evidence": [
+      "R06_01",
+      "med_01",
+      "med_02",
+      "med_03"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have an eCG?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have a blood test for heart injury, such as troponin?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Which of these medicines should I take now, and for how long: Atorva, Clopilet?",
+      "evidence": [
+       "R06_01",
+       "med_01",
+       "med_02",
+       "med_03"
+      ],
+      "trigger": "gap",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my chest mein bhaari pan, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "Should I continue Ecosprin, change it, or stop it?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my chest mein bhaari pan settles, and which signs should worry me?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which risks should I watch for with my chest mein bhaari pan over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Do you agree with the treatment for my chest mein bhaari pan, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my pressure?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Would you change Ecosprin, or keep it as it is?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-03-26",
+     "takeaway": "All 0 results with a printed range are within it; 3 cannot be classified (Ecosprin, Clopilet, Atorva).",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Ecosprin 75  (not classifiable); Clopilet 75 mg (not classifiable); Atorva 40 mg (not classifiable)",
+     "data": {
+      "date": "2026-03-26",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "Ecosprin",
+        "value": 75.0,
+        "unit": null,
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       },
+       {
+        "id": "obs_02",
+        "name": "Clopilet",
+        "value": 75.0,
+        "unit": "mg",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       },
+       {
+        "id": "obs_03",
+        "name": "Atorva",
+        "value": 40.0,
+        "unit": "mg",
+        "low": null,
+        "high": null,
+        "status": "no_range"
+       }
+      ]
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-03-26: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "chest mein bhaari pan"
+     },
+     {
+      "id": "sym_02",
+      "text": "pressure"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Ecosprin 75 mg"
+     },
+     {
+      "id": "med_02",
+      "text": "Clopilet 75 mg"
+     },
+     {
+      "id": "med_03",
+      "text": "Atorva 40 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R06_01",
+      "text": "Medicines are mentioned (Ecosprin, Clopilet, Atorva), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed."
+     },
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Chest mein bhaari pan and pressure (10 Dec)",
+   "default_words": 237,
+   "evidence_map": {
+    "R06_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R06"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-03-26",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "1) Tab. Ecosprin 75 75 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_02": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "2) Tab. Clopilet 75 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_03": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "3) Tab. Atorva 40 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Ecosprin 75 75 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Clopilet 75 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Atorva 40 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Meri umar 62 saal hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "proc_01": {
+     "kind": "Procedure",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "You report chest heaviness and pressure. The record does not give when it started, how long it lasts, or whether it is happening now.",
+       "simple": "You report chest heaviness and pressure. The record does not give when it started, how long it lasts, or whether it is happening now.",
+       "hi": "You report chest heaviness and pressure. The record does not give when it started, how long it lasts, or whether it is happening now.",
+       "hinglish": "You report chest heaviness and pressure. The record does not give when it started, how long it lasts, or whether it is happening now.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report chest heaviness and pressure before a planned operation. The record does not give when this began or how often it happens.",
+       "simple": "You report chest heaviness and pressure before a planned operation. The record does not give when this began or how often it happens.",
+       "hi": "You report chest heaviness and pressure before a planned operation. The record does not give when this began or how often it happens.",
+       "hinglish": "You report chest heaviness and pressure before a planned operation. The record does not give when this began or how often it happens.",
+       "translated": false
+      },
+      "specialist": "Anesthesiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report surgery planned for next week, but the operation type and exact date are not stated.",
+       "simple": "You report surgery planned for next week, but the operation type and exact date are not stated.",
+       "hi": "You report surgery planned for next week, but the operation type and exact date are not stated.",
+       "hinglish": "You report surgery planned for next week, but the operation type and exact date are not stated.",
+       "translated": false
+      },
+      "specialist": "Anesthesiology",
+      "importance": "medium",
+      "evidence": [
+       "proc_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The surgery is planned, not recorded as already done, so the available information does not describe a wound or recovery after surgery.",
+       "simple": "The surgery is planned, not recorded as already done, so the available information does not describe a wound or recovery after surgery.",
+       "hi": "The surgery is planned, not recorded as already done, so the available information does not describe a wound or recovery after surgery.",
+       "hinglish": "The surgery is planned, not recorded as already done, so the available information does not describe a wound or recovery after surgery.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "low",
+      "evidence": [
+       "proc_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_f76bef2d-f692-4230-ab30-2e55f480df37",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "f76bef2d-f692-4230-ab30-2e55f480df37",
+   "generated_at": "2026-12-10T13:08:22Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: chest mein bhaari pan.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "chest mein bhaari pan"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: pressure.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "pressure"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Ecosprin 75 mg 1-0-0, Clopilet 75 mg 1-0-0 and Atorva 40 mg 1-0-0.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "A visit in your records: Date (2026-03-26).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "You report having a drug-eluting heart stent about three months ago. The exact date is not stated.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_medication_safety_f2",
+        "cl_interventional_cardiology_ic_f2",
+        "cl_anesthesiology_finding_stent",
+        "mx_rec_8"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_33333333_2",
+       "text": "Ecosprin 75 mg 1-0-0.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "syn_4"
+       ],
+       "meta": {
+        "medicine": "Ecosprin",
+        "dose": "75 mg",
+        "frequency": "1-0-0",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1) Tab. Ecosprin 75 75 mg  1-0-0",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_33333333_3",
+       "text": "Clopilet 75 mg 1-0-0.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "medicine": "Clopilet",
+        "dose": "75 mg",
+        "frequency": "1-0-0",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "2) Tab. Clopilet 75 mg  1-0-0",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_33333333_4",
+       "text": "Atorva 40 mg 1-0-0.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "medicine": "Atorva",
+        "dose": "40 mg",
+        "frequency": "1-0-0",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "3) Tab. Atorva 40 mg  1-0-0",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No test results were found in your records.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "The planned surgery's type, reason and date are not stated: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "syn_3"
+       ],
+       "meta": {
+        "item": "The planned surgery's type, reason and date are not stated",
+        "short": "the planned surgery's type, reason and date are not stated",
+        "why": "These details are needed to discuss how the chest symptoms and recent stent relate to the planned operation.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the planned surgery's type, reason and date are not stated. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "The record does not state why each listed medicine was prescribed or for how long: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "The record does not state why each listed medicine was prescribed or for how long",
+        "short": "the record does not state why each listed medicine was prescribed or for how long",
+        "why": "The treating team needs the full medicine plan when discussing the recent stent and planned surgery.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not state why each listed medicine was prescribed or for how long. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m3",
+       "text": "No diagnosis, test results, treatment history or follow-up plan is documented in the available record: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m3",
+        "syn_9"
+       ],
+       "meta": {
+        "item": "No diagnosis, test results, treatment history or follow-up plan is documented in the available record",
+        "short": "no diagnosis, test results, treatment history or follow-up plan is documented in the available record",
+        "why": "Without these details, this review cannot show what the chest pressure has been checked for or what follow-up is planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no diagnosis, test results, treatment history or follow-up plan is documented in the available record. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_mi1",
+       "text": "The purpose and intended duration of each listed medicine are not stated: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_mi1"
+       ],
+       "meta": {
+        "item": "The purpose and intended duration of each listed medicine are not stated",
+        "short": "the purpose and intended duration of each listed medicine are not stated",
+        "why": "This information can help your prescriber review the list and discuss medicines around the planned surgery.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the purpose and intended duration of each listed medicine are not stated. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_mi2",
+       "text": "Liver tests (ALT, AST): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_mi2"
+       ],
+       "meta": {
+        "item": "Liver tests (ALT, AST)",
+        "short": "liver tests",
+        "why": "These details can matter when a prescriber reviews a person's full medicine list.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Have my liver tests been checked recently, and what did it show?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_7",
+       "text": "The record does not document whether a catheter-based heart procedure is being considered, why it might be proposed, or any angiogram or heart-function test results.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_interventional_cardiology_ic_c1",
+        "mx_gap_9",
+        "mx_gap_10",
+        "mx_gap_11"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record does not document whether a catheter-based heart procedure is being considered, why it might be proposed, or any angiogram or heart-function test results",
+        "short": "the record does not document whether a catheter-based heart procedure is being considered, why it might be proposed, or any angiogram or heart-function test results",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not document whether a catheter-based heart procedure is being considered, why it might be proposed, or any angiogram or heart-function test results. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_10",
+       "text": "Not in your records: How long the listed medicines have been taken and what effect they have had.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_12"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: How long the listed medicines have been taken and what effect they have had",
+        "short": "not in your records: How long the listed medicines have been taken and what effect they have had",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: How long the listed medicines have been taken and what effect they have had. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_11",
+       "text": "Not in your records: The record does not document allergies, kidney or liver test results, over-the-counter or herbal products, or who prescribed these medicines.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_14"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: The record does not document allergies, kidney or liver test results, over-the-counter or herbal products, or who prescribed these medicines",
+        "short": "not in your records: The record does not document allergies, kidney or liver test results, over-the-counter or herbal products, or who prescribed these medicines",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: The record does not document allergies, kidney or liver test results, over-the-counter or herbal products, or who prescribed these medicines. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: chest mein bhaari pan and pressure.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "Your records list Ecosprin, Clopilet and Atorva. They do not say what each one is for.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list three medicines: Ecosprin, Clopilet and Atorva. For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 3 raised a material concern, 1 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_anesthesiology_f76bef2d",
+        "sr_general_medicine_f76bef2d",
+        "sr_interventional_cardiology_f76bef2d",
+        "sr_medication_safety_f76bef2d"
+       ],
+       "meta": {
+        "material_concern": "3",
+        "discussion_point": "1",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_anesthesiology_consideration_report_symptoms",
+       "text": "Chest pressure before an operation is important for the anaesthesia team to know. The reference guidance says chest pain before surgery should be reported to the team. This does not show what is causing your pressure.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_anesthesiology_consideration_report_symptoms"
+       ],
+       "meta": {
+        "by": "Anesthesiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f4",
+       "text": "A general medicine reference lists chest pain as a warning sign. The record does not give enough detail to tell how your chest pressure fits this warning.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f4"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "The chest pressure, recent stent and planned surgery are important to consider together. The available record cannot show the cause of the pressure or whether it changes the surgery plan.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1",
+        "syn_5"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "This case may need input from the heart specialist and the team planning the surgery, including the clinician responsible for anesthesia. This broad review cannot decide how the operation or medicines should be managed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_interventional_cardiology_ic_c1",
+       "text": "The record mentions planned surgery, but does not document a catheter-based heart procedure, angiogram findings, or a reason for such a procedure. It is not possible to tell from this record whether one is being considered.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_interventional_cardiology_ic_c1"
+       ],
+       "meta": {
+        "by": "Interventional Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i2",
+       "text": "The surgery is planned, not recorded as already done, so the available information does not describe a wound or recovery after surgery.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i2"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "discussion_point",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c1",
+       "text": "Ask the prescriber what each listed medicine is for.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c2",
+       "text": "Ask the prescriber how long each listed medicine is intended.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c3",
+       "text": "Ask whether the prescriber, surgical team, and heart team should coordinate a medicine plan for the planned surgery, given the reported stent three months ago.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report chest heaviness and pressure. The start time and whether it is happening now are not stated.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_stent",
+       "text": "You report having a drug-eluting stent placed 3 months ago.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_surgery",
+       "text": "You report that surgery is planned next week, but its type is not stated.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_medicines",
+       "text": "A prescription dated 2026-03-26 lists Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each marked 1-0-0.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_urgent_interpretation",
+       "text": "Chest pressure after a recent stent could be heart-related and needs urgent assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_limits",
+       "text": "The record includes no ECG or blood test results to help assess the chest pressure.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Chest pressure with a stent placed 3 months ago needs urgent in-person assessment. Do not wait for next week's planned surgery to have this checked.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_4",
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Cardiology; Electrophysiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 11 specialist findings with its own assessment: 4 agreed, 6 partly agreed, 0 disagreed, 0 went beyond the evidence and 1 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "4",
+        "partially_agrees": "6",
+        "insufficient_information": "1",
+        "total": "11"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_11",
+       "text": "Not in your records: The record does not document allergies, kidney or liver test results, over-the-counter or herbal products, or who prescribed these medicines. The AI summary reviewer's view: My assessment does not establish whether these details are documented or absent from the full record. The item raises relevant medication-safety gaps, but no supporting record fact ids are provided here.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_11"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that the exact date the stent was placed is not stated. Reason: The verified findings clarify this limit; my assessment gave only the approximate timing.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add that the planned operation's reason and exact date are not stated, as well as its type. Reason: The verified findings identify these additional gaps in the record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that the medicine list does not state why the medicines were prescribed or how long they are intended to be taken. Reason: The verified findings identify these medication details as unstated. My assessment already noted that current use and the effect of surgery on medicine management are unclear.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that pre-operative anaesthesia assessment, allergy information, prior anaesthesia problems and airway notes are not documented. Reason: The specialist findings identify peri-operative information I had not included, relevant because surgery is planned next week.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_6",
+       "text": "Add that allergies, kidney or liver test results, non-prescription or herbal products, and the prescriber are not documented in the available record. Reason: The verified medication-safety finding identifies these gaps, which my assessment did not address.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "Chest pressure before an operation is important for the anaesthesia team to know. The reference guidance says chest pain before surgery should be reported to the team. This does not show what is causing your pressure.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_anesthesiology_consideration_report_symptoms"
+       ],
+       "meta": {
+        "why": "Raised by Anesthesiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "A general medicine reference lists chest pain as a warning sign. The record does not give enough detail to tell how your chest pressure fits this warning.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f4"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The chest pressure, recent stent and planned surgery are important to consider together. The available record cannot show the cause of the pressure or whether it changes the surgery plan.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "This case may need input from the heart specialist and the team planning the surgery, including the clinician responsible for anesthesia. This broad review cannot decide how the operation or medicines should be managed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "The record mentions planned surgery, but does not document a catheter-based heart procedure, angiogram findings, or a reason for such a procedure. It is not possible to tell from this record whether one is being considered.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_interventional_cardiology_ic_c1"
+       ],
+       "meta": {
+        "why": "Raised by Interventional Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "No reason is written in your records for Ecosprin, Clopilet and Atorva.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Not in your records: the planned surgery's type, reason and date are not stated.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details are needed to discuss how the chest symptoms and recent stent relate to the planned operation.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_9",
+       "text": "The record does not state why each listed medicine was prescribed or for how long is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "The treating team needs the full medicine plan when discussing the recent stent and planned surgery.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_10",
+       "text": "Not in your records: no diagnosis, test results, treatment history or follow-up plan is documented in the available record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m3"
+       ],
+       "meta": {
+        "why": "Without these details, this review cannot show what the chest pressure has been checked for or what follow-up is planned.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_11",
+       "text": "The purpose and intended duration of each listed medicine are not stated is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_medication_safety_mi1"
+       ],
+       "meta": {
+        "why": "This information can help your prescriber review the list and discuss medicines around the planned surgery.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_f76bef2d_1",
+       "text": "I am taking Ecosprin 75 mg 1-0-0, Clopilet 75 mg 1-0-0 and Atorva 40 mg 1-0-0. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_33333333_2",
+        "med_f_33333333_3",
+        "med_f_33333333_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      },
+      {
+       "id": "q_f76bef2d_3",
+       "text": "My records say that the planned surgery's type, reason and date are not stated. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: chest mein bhaari pan and pressure. Recorded symptoms: chest mein bhaari pan and pressure. Medicines identified in the records: Ecosprin 75 mg 1-0-0, Clopilet 75 mg 1-0-0 and Atorva 40 mg 1-0-0.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_f76bef2d_2",
+       "text": "I take Ecosprin 75 mg 1-0-0, Clopilet 75 mg 1-0-0 and Atorva 40 mg 1-0-0. I also have chest mein bhaari pan and pressure. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_33333333_2",
+        "med_f_33333333_3",
+        "med_f_33333333_4",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_1",
+       "text": "You report chest heaviness or pressure before planned surgery. The record does not say when it began, how often it happens, how long it lasts, or whether it is happening now.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_interventional_cardiology_ic_f1",
+        "cl_anesthesiology_finding_chest_pressure",
+        "mx_rec_5",
+        "mx_rec_6",
+        "mx_rec_7"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The cause and urgency of the chest pressure remain unknown, especially because it is not clear whether it is happening now. The emergency and cardiology specialists did not run, and the record has no ECG or heart-injury blood test results. What could settle it: Urgent in-person assessment, including an ECG and heart-injury blood test, with a clinician deciding whether further heart evaluation is needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The plan for the listed medicines around the upcoming operation remains unclear, as do the operation details and whether the medicines are currently being taken. What could settle it: The treating cardiology, surgery, and anesthesia teams should review the operation details, stent timing, and current medicine use together and give a specific plan.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "It is unclear when the chest pressure began, whether it is happening now, and whether there are accompanying symptoms. The need for urgent assessment remains; the record does not settle the cause or the exact immediacy of emergency care. What could settle it: Prompt in-person clinical assessment, including symptom history, examination, ECG and appropriate heart blood tests; seek emergency care immediately for ongoing or worsening pressure or severe symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The planned operation and the safe plan for the listed medicines around it are not established. What could settle it: The patient, prescriber, heart team and surgery team should confirm the operation details and agree on the medicine plan.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The claim that no diagnosis, test results, treatment history, or follow-up plan is documented is only partly consistent with my assessment; the record does include a stent history, prescription, and planned surgery. What could settle it: A complete check of the available records would clarify whether other diagnoses, test results, or follow-up plans are documented.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "It is not established from the assessment whether allergy, kidney or liver test, non-prescription or herbal product, and prescriber details are absent from the full record. What could settle it: Medication reconciliation and review of the relevant clinical records would establish these details.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "9 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_general_medicine_gm_m3",
+        "j_miss_medication_safety_mi1",
+        "j_miss_medication_safety_mi2",
+        "syn_6",
+        "syn_7",
+        "syn_10",
+        "syn_11"
+       ]
+      },
+      {
+       "id": "j_unc_anesthesiology_uncertainty_timing",
+       "text": "The Anesthesiology perspective was unsure: The start time, pattern, and current status of the chest pressure are not recorded.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_anesthesiology_uncertainty_timing"
+       ]
+      },
+      {
+       "id": "j_unc_anesthesiology_uncertainty_operation_date",
+       "text": "The Anesthesiology perspective was unsure: The exact operation date is unclear; the record only says next week.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_anesthesiology_uncertainty_operation_date"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The stent is described as being about three months ago, but the exact date is not clear in the available record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "id": "j_unc_interventional_cardiology_ic_u1",
+       "text": "The Interventional Cardiology perspective was unsure: It is unclear what surgery is planned and whether it involves a catheter-based heart procedure.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_interventional_cardiology_ic_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_f76bef2d-f692-4230-ab30-2e55f480df37",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report chest heaviness or pressure before planned surgery. The record does not say when it began, how often it happens, how long it lasts, or whether it is happening now.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_interventional_cardiology_ic_f1",
+      "cl_anesthesiology_finding_chest_pressure",
+      "mx_rec_5",
+      "mx_rec_6",
+      "mx_rec_7"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "You report having a drug-eluting heart stent about three months ago. The exact date is not stated.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_medication_safety_f2",
+      "cl_interventional_cardiology_ic_f2",
+      "cl_anesthesiology_finding_stent",
+      "mx_rec_8"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "You report surgery is planned for next week. The operation type, reason, and exact date are not stated.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_anesthesiology_finding_operation",
+      "mx_gap_5",
+      "mx_gap_6"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "A medicine list dated March 26, 2026, names Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each listed as 1-0-0. The record does not say why they were prescribed, how long they are intended, or what to do with them around surgery.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_medication_safety_f1",
+      "cl_interventional_cardiology_ic_f3",
+      "cl_anesthesiology_finding_medicines",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_gap_7",
+      "mx_gap_13"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "Chest pressure, the reported recent stent, and planned surgery are important to consider together. The available record cannot show the cause of the pressure or whether it changes the surgery plan. A reference notes chest pain as a warning sign, but the record does not give enough detail to tell how this applies here.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_general_medicine_gm_i1",
+      "cl_anesthesiology_consideration_report_symptoms"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record does not include a pre-operative anaesthesia assessment, ECG or blood test results, allergy information, or notes about past anaesthesia problems or the airway.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2",
+      "mx_gap_3",
+      "mx_gap_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not document whether a catheter-based heart procedure is being considered, why it might be proposed, or any angiogram or heart-function test results.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_interventional_cardiology_ic_c1",
+      "mx_gap_9",
+      "mx_gap_10",
+      "mx_gap_11"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "Discussion points for the prescriber: what each listed medicine is for, how long it is intended, and whether the prescriber, heart team, and surgery team should coordinate a medicine plan for the operation. This review cannot decide how the medicines should be managed.",
+     "kind": "interpretation",
+     "group": "medication",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_medication_safety_c1",
+      "cl_medication_safety_c2",
+      "cl_medication_safety_c3",
+      "cl_interventional_cardiology_ic_f3",
+      "mx_gap_7",
+      "mx_gap_13"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: No diagnosis, test results, treatment history or follow-up plan is documented in the available record.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_8"
+     ]
+    },
+    {
+     "id": "syn_10",
+     "text": "Not in your records: How long the listed medicines have been taken and what effect they have had.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_12"
+     ]
+    },
+    {
+     "id": "syn_11",
+     "text": "Not in your records: The record does not document allergies, kidney or liver test results, over-the-counter or herbal products, or who prescribed these medicines.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_14"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_f76bef2d_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Ecosprin 75 mg 1-0-0, Clopilet 75 mg 1-0-0 and Atorva 40 mg 1-0-0. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_33333333_2",
+     "med_f_33333333_3",
+     "med_f_33333333_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_f76bef2d_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "I take Ecosprin 75 mg 1-0-0, Clopilet 75 mg 1-0-0 and Atorva 40 mg 1-0-0. I also have chest mein bhaari pan and pressure. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_33333333_2",
+     "med_f_33333333_3",
+     "med_f_33333333_4",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_f76bef2d_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that the planned surgery's type, reason and date are not stated. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "anesthesiology",
+   "general_medicine",
+   "interventional_cardiology",
+   "medication_safety"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_anesthesiology_f76bef2d",
+    "run_id": "f76bef2d-f692-4230-ab30-2e55f480df37",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "anesthesiology",
+    "name": "Anesthesiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "An operation is documented as proposed. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The record clearly lists chest pressure, a recent stent, medicines, and several key details that are not documented."
+    },
+    "findings": [
+     {
+      "id": "finding_chest_pressure",
+      "statement": "You report chest heaviness and pressure before a planned operation. The record does not give when this began or how often it happens.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_stent",
+      "statement": "You report having a drug-eluting heart stent about three months ago.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_medicines",
+      "statement": "The medication list dated March 26, 2026, names Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each listed as 1-0-0. The record does not give instructions for these medicines around surgery.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_operation",
+      "statement": "You report surgery planned for next week, but the operation type and exact date are not stated.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "consideration_report_symptoms",
+      "statement": "Chest pressure before an operation is important for the anaesthesia team to know. The reference guidance says chest pain before surgery should be reported to the team. This does not show what is causing your pressure.",
+      "kind": "external_evidence",
+      "importance": "high",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-anesthesiology-red-flags#0"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "uncertainty_timing",
+      "text": "The start time, pattern, and current status of the chest pressure are not recorded.",
+      "impact": "high",
+      "resolvable_by": "Your doctor can ask about the symptoms and assess them."
+     },
+     {
+      "id": "uncertainty_operation_date",
+      "text": "The exact operation date is unclear; the record only says next week.",
+      "impact": "medium",
+      "resolvable_by": "The surgical team can confirm the planned date."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "missing_preop_review",
+      "item": "No pre-operative anaesthesia assessment is recorded.",
+      "why_it_matters": "The anaesthesia team needs to assess the operation plan and your health concerns."
+     },
+     {
+      "id": "missing_tests",
+      "item": "No ECG or blood test results are included.",
+      "why_it_matters": "These results may be part of the anaesthesia team's assessment."
+     },
+     {
+      "id": "missing_allergy_history",
+      "item": "No allergy information is recorded.",
+      "why_it_matters": "The team needs to know about any allergies before anaesthesia."
+     },
+     {
+      "id": "missing_anaesthesia_history",
+      "item": "No previous anaesthesia problems or airway notes are recorded.",
+      "why_it_matters": "This history can help the anaesthesia team plan care."
+     },
+     {
+      "id": "missing_operation_details",
+      "item": "The type of operation is not recorded.",
+      "why_it_matters": "The operation type helps the anaesthesia team plan and assess what information is needed."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "question_chest_pressure",
+      "text": "Given my chest pressure and stent from about three months ago, who should assess me before the planned operation?",
+      "priority": 1,
+      "linked_to": [
+       "finding_chest_pressure",
+       "finding_stent",
+       "consideration_report_symptoms"
+      ]
+     },
+     {
+      "id": "question_medicine_instructions",
+      "text": "What instructions should I follow for Ecosprin, Clopilet, and Atorva around the operation?",
+      "priority": 1,
+      "linked_to": [
+       "finding_medicines"
+      ]
+     },
+     {
+      "id": "question_preop_tests",
+      "text": "Will I have an anaesthesia assessment and any ECG or blood tests before surgery?",
+      "priority": 2,
+      "linked_to": [
+       "missing_preop_review",
+       "missing_tests"
+      ]
+     },
+     {
+      "id": "question_history_details",
+      "text": "What allergy and past anaesthesia information should I share with the team?",
+      "priority": 2,
+      "linked_to": [
+       "missing_allergy_history",
+       "missing_anaesthesia_history"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-anesthesiology-red-flags#0",
+      "title": "Anesthesiology red flags",
+      "section": "Chest symptoms before surgery"
+     }
+    ],
+    "limitations": [
+     "This review is limited to the records provided and cannot determine the cause of the chest pressure or whether surgery is appropriate.",
+     "No material concern for this perspective based on the available information: the chest pressure and recent stent are material concerns that need review by the relevant clinical team."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_f76bef2d",
+    "run_id": "f76bef2d-f692-4230-ab30-2e55f480df37",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptoms, recent stent history and listed medicines are recorded, but key details about the symptoms and planned surgery are not."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "You report chest heaviness and pressure. The record does not give when it started, how long it lasts, or whether it is happening now.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "You report having a drug-eluting stent about three months ago and having surgery planned for next week. The surgery's type and reason are not stated.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "A medicine list dated 2026-03-26 records Ecosprin 75 mg, Clopilet 75 mg and Atorva 40 mg, each listed as 1-0-0.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "A general medicine reference lists chest pain as a warning sign. The record does not give enough detail to tell how your chest pressure fits this warning.",
+      "kind": "external_evidence",
+      "importance": "high",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-general_medicine-red-flags#1"
+      ]
+     },
+     {
+      "id": "gm_i1",
+      "statement": "The chest pressure, recent stent and planned surgery are important to consider together. The available record cannot show the cause of the pressure or whether it changes the surgery plan.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": [
+       "kp-general_medicine-red-flags#1"
+      ]
+     },
+     {
+      "id": "gm_i2",
+      "statement": "The surgery is planned, not recorded as already done, so the available information does not describe a wound or recovery after surgery.",
+      "kind": "interpretation",
+      "importance": "low",
+      "fact_refs": [
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The timing, pattern and current status of the chest heaviness and pressure are not recorded.",
+      "impact": "high",
+      "resolvable_by": "Tell your treating clinician when it began, whether it is happening now, how long it lasts, and what else happens with it."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The stent is described as being about three months ago, but the exact date is not clear in the available record.",
+      "impact": "medium",
+      "resolvable_by": "Confirm the stent date with your treating team."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "The planned surgery's type, reason and date are not stated.",
+      "why_it_matters": "These details are needed to discuss how the chest symptoms and recent stent relate to the planned operation."
+     },
+     {
+      "id": "gm_m2",
+      "item": "The record does not state why each listed medicine was prescribed or for how long.",
+      "why_it_matters": "The treating team needs the full medicine plan when discussing the recent stent and planned surgery."
+     },
+     {
+      "id": "gm_m3",
+      "item": "No diagnosis, test results, treatment history or follow-up plan is documented in the available record.",
+      "why_it_matters": "Without these details, this review cannot show what the chest pressure has been checked for or what follow-up is planned."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "This case may need input from the heart specialist and the team planning the surgery, including the clinician responsible for anesthesia. This broad review cannot decide how the operation or medicines should be managed.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Given the chest heaviness and pressure and recent stent, what urgent assessment is needed before next week's planned surgery?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f1",
+       "gm_f2",
+       "gm_i1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What is the planned surgery for, and which heart and surgery clinicians will coordinate its timing?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m1",
+       "gm_c1"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "What is each listed medicine for, and what is the agreed medicine plan around the surgery?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f3",
+       "gm_m2",
+       "gm_c1"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-general_medicine-red-flags#1",
+      "title": "General medicine red flags",
+      "section": "Chest pain, severe breathlessness, fainting or blood in vomit or stool"
+     }
+    ],
+    "limitations": [
+     "This is not a diagnosis and cannot determine the cause of the chest pressure or the safety or timing of the planned surgery.",
+     "The available record does not give the symptom details, surgery details, test results or full follow-up plan."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_interventional_cardiology_f76bef2d",
+    "run_id": "f76bef2d-f692-4230-ab30-2e55f480df37",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "interventional_cardiology",
+    "name": "Interventional Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "A heart procedure is documented as proposed. (1 matching mention)",
+    "status": "incomplete",
+    "status_note": "The record does not say whether a catheter-based heart procedure is proposed or what it would be based on.",
+    "confidence": {
+     "overall": "low",
+     "reason": "The record gives symptoms, a recent stent history and a medicine list, but no heart-test results or written procedure plan."
+    },
+    "findings": [
+     {
+      "id": "ic_f1",
+      "statement": "You report chest heaviness and pressure, and say surgery is planned for next week.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "ic_f2",
+      "statement": "You report having a drug-eluting stent placed three months ago. The exact date is not stated.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "ic_f3",
+      "statement": "A record dated 2026-03-26 lists Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each as 1-0-0. It does not state why they were prescribed or for how long.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "ic_u1",
+      "text": "It is unclear what surgery is planned and whether it involves a catheter-based heart procedure.",
+      "impact": "high",
+      "resolvable_by": "The doctor planning the surgery or the heart specialist"
+     },
+     {
+      "id": "ic_u2",
+      "text": "The record does not show whether the chest pressure happens with activity, how long it lasts, or what brings it on.",
+      "impact": "high",
+      "resolvable_by": "More details from you and a clinical assessment"
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "ic_m1",
+      "item": "A written plan stating whether a catheter-based heart procedure is proposed and the reason for it.",
+      "why_it_matters": "Without this, this perspective cannot assess what the proposed procedure rests on."
+     },
+     {
+      "id": "ic_m2",
+      "item": "Angiogram findings, including the vessels and any measured narrowings.",
+      "why_it_matters": "These findings would help show whether a catheter procedure is being considered and why."
+     },
+     {
+      "id": "ic_m3",
+      "item": "Any stress or other heart-function test results.",
+      "why_it_matters": "The record does not show whether such tests were done or what they found."
+     },
+     {
+      "id": "ic_m4",
+      "item": "How long the listed medicines have been taken and what effect they have had.",
+      "why_it_matters": "This information is not recorded and may help explain the treatment plan."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "ic_c1",
+      "statement": "The record mentions planned surgery, but does not document a catheter-based heart procedure, angiogram findings, or a reason for such a procedure. It is not possible to tell from this record whether one is being considered.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "ic_q1",
+      "text": "What surgery is planned, and is any catheter-based heart procedure being proposed?",
+      "priority": 1,
+      "linked_to": [
+       "ic_u1",
+       "ic_m1"
+      ]
+     },
+     {
+      "id": "ic_q2",
+      "text": "If a heart procedure is proposed, which angiogram or test finding is the reason for it?",
+      "priority": 1,
+      "linked_to": [
+       "ic_m1",
+       "ic_m2",
+       "ic_m3"
+      ]
+     },
+     {
+      "id": "ic_q3",
+      "text": "How should the chest pressure and recent stent affect the plan for next week's surgery?",
+      "priority": 1,
+      "linked_to": [
+       "ic_f1",
+       "ic_f2",
+       "ic_u2"
+      ]
+     },
+     {
+      "id": "ic_q4",
+      "text": "How long have you been taking these medicines, and what changes in symptoms have you noticed?",
+      "priority": 2,
+      "linked_to": [
+       "ic_f3",
+       "ic_m4"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This view is limited to whether a catheter-based heart procedure is documented. The available record does not include heart tests or a written procedure plan.",
+     "The chest pressure and upcoming surgery may also need review by the treating heart specialist and the doctor planning the surgery."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_medication_safety_f76bef2d",
+    "run_id": "f76bef2d-f692-4230-ab30-2e55f480df37",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "medication_safety",
+    "name": "Medication Safety",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A medicine list is present, so it is always reviewed. (3 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record lists three medicines with doses and frequency. It does not show whether they are still being taken or give their purpose or duration."
+    },
+    "findings": [
+     {
+      "id": "f1",
+      "statement": "A record dated 2026-03-26 lists Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each taken 1-0-0.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "f2",
+      "statement": "You report chest heaviness and pressure, a drug-eluting stent three months ago, and surgery planned next week.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "u1",
+      "text": "The medicine list is dated 2026-03-26. The record does not say whether these are still your current medicines or whether a later list exists.",
+      "impact": "high",
+      "resolvable_by": "Your prescriber or pharmacist can compare this list with what you currently take."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "mi1",
+      "item": "The purpose and intended duration of each listed medicine are not stated.",
+      "why_it_matters": "This information can help your prescriber review the list and discuss medicines around the planned surgery."
+     },
+     {
+      "id": "mi2",
+      "item": "The record does not document allergies, kidney or liver test results, over-the-counter or herbal products, or who prescribed these medicines.",
+      "why_it_matters": "These details can matter when a prescriber reviews a person's full medicine list."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "q1",
+      "text": "What is each listed medicine for, and how long is each intended?",
+      "priority": 2,
+      "linked_to": [
+       "mi1"
+      ]
+     },
+     {
+      "id": "q2",
+      "text": "Given my stent three months ago and surgery next week, what medicine plan should my surgical and heart teams coordinate?",
+      "priority": 1,
+      "linked_to": [
+       "f2",
+       "u1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review can only assess the medicines written in the available record; it cannot confirm what you currently take.",
+     "The record does not include documented allergies or kidney and liver test results."
+    ],
+    "extensions": {
+     "medication_review": {
+      "schema_version": "medication_review.v1",
+      "medicines": [
+       {
+        "id": "m1",
+        "medication": "Ecosprin",
+        "fact_refs": [
+         "f_33333333_2"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "75 mg"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "1-0-0"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       },
+       {
+        "id": "m2",
+        "medication": "Clopilet",
+        "fact_refs": [
+         "f_33333333_3"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "75 mg"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "1-0-0"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       },
+       {
+        "id": "m3",
+        "medication": "Atorva",
+        "fact_refs": [
+         "f_33333333_4"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "40 mg"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "1-0-0"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       }
+      ],
+      "concerns": [
+       {
+        "id": "c1",
+        "kind": "purpose_not_documented",
+        "statement": "Ask the prescriber what each listed medicine is for.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1",
+         "m2",
+         "m3"
+        ],
+        "fact_refs": [
+         "f_33333333_2",
+         "f_33333333_3",
+         "f_33333333_4"
+        ],
+        "source_ids": []
+       },
+       {
+        "id": "c2",
+        "kind": "duration_not_documented",
+        "statement": "Ask the prescriber how long each listed medicine is intended.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1",
+         "m2",
+         "m3"
+        ],
+        "fact_refs": [
+         "f_33333333_2",
+         "f_33333333_3",
+         "f_33333333_4"
+        ],
+        "source_ids": []
+       },
+       {
+        "id": "c3",
+        "kind": "other",
+        "statement": "Ask whether the prescriber, surgical team, and heart team should coordinate a medicine plan for the planned surgery, given the reported stent three months ago.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1",
+         "m2",
+         "m3"
+        ],
+        "fact_refs": [
+         "f_33333333_2",
+         "f_33333333_3",
+         "f_33333333_4",
+         "f_own_desc_4",
+         "f_own_desc_5"
+        ],
+        "source_ids": []
+       }
+      ],
+      "discussion_points": [
+       {
+        "id": "d1",
+        "text": "What is each listed medicine for, and how long is each intended?",
+        "linked_to": [
+         "c1",
+         "c2"
+        ]
+       },
+       {
+        "id": "d2",
+        "text": "Given the recent stent and planned surgery, should the prescriber, surgical team, and heart team coordinate the medicine plan?",
+        "linked_to": [
+         "c3"
+        ]
+       }
+      ],
+      "missing_information": [
+       "Whether the March 2026 medicine list is still current.",
+       "The purpose and intended duration of each listed medicine.",
+       "Allergies, kidney and liver test results, other medicines or supplements, and who prescribed these medicines are not documented."
+      ],
+      "limitations": [
+       "This review cannot confirm what you currently take or whether a newer medicine list exists.",
+       "No allergy or kidney and liver test information is documented in the available record."
+      ]
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "interventional_cardiology",
+     "priority": "optional",
+     "reason": "A heart procedure is documented as proposed. (1 matching mention)"
+    },
+    {
+     "specialist": "anesthesiology",
+     "priority": "optional",
+     "reason": "An operation is documented as proposed. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (3 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_anesthesiology_finding_chest_pressure",
+    "text": "You report chest heaviness and pressure before a planned operation. The record does not give when this began or how often it happens.",
+    "kind": "patient_fact",
+    "agent": "anesthesiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_anesthesiology_finding_stent",
+    "text": "You report having a drug-eluting heart stent about three months ago.",
+    "kind": "patient_fact",
+    "agent": "anesthesiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_anesthesiology_finding_medicines",
+    "text": "The medication list dated March 26, 2026, names Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each listed as 1-0-0. The record does not give instructions for these medicines around surgery.",
+    "kind": "patient_fact",
+    "agent": "anesthesiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_anesthesiology_finding_operation",
+    "text": "You report surgery planned for next week, but the operation type and exact date are not stated.",
+    "kind": "patient_fact",
+    "agent": "anesthesiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_anesthesiology_consideration_report_symptoms",
+    "text": "Chest pressure before an operation is important for the anaesthesia team to know. The reference guidance says chest pain before surgery should be reported to the team. This does not show what is causing your pressure.",
+    "kind": "external_evidence",
+    "agent": "anesthesiology",
+    "status": "partially_supported",
+    "rationale": "The cited reference passage overlaps with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-anesthesiology-red-flags#0"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "You report chest heaviness and pressure. The record does not give when it started, how long it lasts, or whether it is happening now.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "You report having a drug-eluting stent about three months ago and having surgery planned for next week. The surgery's type and reason are not stated.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "A medicine list dated 2026-03-26 records Ecosprin 75 mg, Clopilet 75 mg and Atorva 40 mg, each listed as 1-0-0.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "A general medicine reference lists chest pain as a warning sign. The record does not give enough detail to tell how your chest pressure fits this warning.",
+    "kind": "external_evidence",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited reference passage shares little with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#1"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "The chest pressure, recent stent and planned surgery are important to consider together. The available record cannot show the cause of the pressure or whether it changes the surgery plan.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#1"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_gm_i2",
+    "text": "The surgery is planned, not recorded as already done, so the available information does not describe a wound or recovery after surgery.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "This case may need input from the heart specialist and the team planning the surgery, including the clinician responsible for anesthesia. This broad review cannot decide how the operation or medicines should be managed.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_interventional_cardiology_ic_f1",
+    "text": "You report chest heaviness and pressure, and say surgery is planned for next week.",
+    "kind": "patient_fact",
+    "agent": "interventional_cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_interventional_cardiology_ic_f2",
+    "text": "You report having a drug-eluting stent placed three months ago. The exact date is not stated.",
+    "kind": "patient_fact",
+    "agent": "interventional_cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_interventional_cardiology_ic_f3",
+    "text": "A record dated 2026-03-26 lists Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each as 1-0-0. It does not state why they were prescribed or for how long.",
+    "kind": "patient_fact",
+    "agent": "interventional_cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_interventional_cardiology_ic_c1",
+    "text": "The record mentions planned surgery, but does not document a catheter-based heart procedure, angiogram findings, or a reason for such a procedure. It is not possible to tell from this record whether one is being considered.",
+    "kind": "interpretation",
+    "agent": "interventional_cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f1",
+    "text": "A record dated 2026-03-26 lists Ecosprin 75 mg, Clopilet 75 mg, and Atorva 40 mg, each taken 1-0-0.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f2",
+    "text": "You report chest heaviness and pressure, a drug-eluting stent three months ago, and surgery planned next week.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c1",
+    "text": "Ask the prescriber what each listed medicine is for.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c2",
+    "text": "Ask the prescriber how long each listed medicine is intended.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c3",
+    "text": "Ask whether the prescriber, surgical team, and heart team should coordinate a medicine plan for the planned surgery, given the reported stent three months ago.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 62,
+     "sex": "F"
+    },
+    "chief_concern": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week). Meri umar 62 saal hai. Mujhe apni dawaiyon ke naam yaad nahi. Clinic door hai isliye online pooch rahi hoon. Maine reports upload ki hain. Please batao kya karna chahiye. My history: Drug-eluting stent 3 months ago.",
+    "symptoms": [
+     {
+      "text": "chest mein bhaari pan",
+      "onset": "",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "pressure",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "Meri umar",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Drug-eluting stent",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "allergies": [],
+    "medications": [
+     {
+      "name": "Ecosprin",
+      "dose": "75 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_33333333_2"
+     },
+     {
+      "name": "Clopilet",
+      "dose": "75 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_33333333_3"
+     },
+     {
+      "name": "Atorva",
+      "dose": "40 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_33333333_4"
+     }
+    ],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [
+     {
+      "text": "surgery planned next week",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "The documented purpose of: Atorva, Clopilet, Ecosprin",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Date: 2026-03-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "1) Tab. Ecosprin 75 75 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "2) Tab. Clopilet 75 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "3) Tab. Atorva 40 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Meri umar 62 saal hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Drug-eluting stent 3 months ago."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2026-03-26",
+     "title": "Date",
+     "fact_id": "f_33333333_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Date: 2026-03-26",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-03-26",
+     "unit": "",
+     "date": {
+      "text": "2026-03-26",
+      "start": "2026-03-26",
+      "end": "2026-03-26",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "1) Tab. Ecosprin 75 75 mg  1-0-0",
+     "category": "medication",
+     "label": "Ecosprin",
+     "value": "75",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Ecosprin",
+      "dose": "75",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "2) Tab. Clopilet 75 mg  1-0-0",
+     "category": "medication",
+     "label": "Clopilet",
+     "value": "75",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Clopilet",
+      "dose": "75",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "3) Tab. Atorva 40 mg  1-0-0",
+     "category": "medication",
+     "label": "Atorva",
+     "value": "40",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Atorva",
+      "dose": "40",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week).",
+     "category": "symptom",
+     "label": "chest mein bhaari pan",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week).",
+     "category": "symptom",
+     "label": "pressure",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Meri umar 62 saal hai.",
+     "category": "measurement",
+     "label": "Meri umar",
+     "value": "62",
+     "unit": "saal",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe chest mein bhaari pan aur pressure hai (surgery planned next week).",
+     "category": "surgery",
+     "label": "surgery planned next week",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "next week",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: next week"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Drug-eluting stent 3 months ago.",
+     "category": "history",
+     "label": "Drug-eluting stent",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "3 months ago",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 3 months ago"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-03-26",
+       "start": "2026-03-26",
+       "end": "2026-03-26",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Ecosprin",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Clopilet",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Atorva",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "chest mein bhaari pan",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "pressure",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "Meri umar",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "surgery planned next week",
+      "category": "surgery",
+      "date": {
+       "text": "next week",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Drug-eluting stent",
+      "category": "history",
+      "date": {
+       "text": "3 months ago",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: next week"
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "text": "the date could not be read without guessing: 3 months ago"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-001377-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6197,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16441,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 121,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9713,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 27908,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 21,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 9147,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3538,
+   "attempts": 1,
+   "tokens_in": 973,
+   "tokens_out": 460,
+   "cost_usd": 0.000327,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6193,
+   "attempts": 1,
+   "tokens_in": 934,
+   "tokens_out": 922,
+   "cost_usd": 0.000554,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16435,
+   "attempts": 1,
+   "tokens_in": 5541,
+   "tokens_out": 2503,
+   "cost_usd": 0.001624,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22059,
+   "attempts": 1,
+   "tokens_in": 5027,
+   "tokens_out": 3465,
+   "cost_usd": 0.002098,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M004",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18560,
+   "attempts": 1,
+   "tokens_in": 6193,
+   "tokens_out": 3095,
+   "cost_usd": 0.001992,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M005",
+   "node_id": "specialist.interventional_cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15959,
+   "attempts": 1,
+   "tokens_in": 4883,
+   "tokens_out": 2435,
+   "cost_usd": 0.001565,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M006",
+   "node_id": "specialist.anesthesiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12220,
+   "attempts": 1,
+   "tokens_in": 4918,
+   "tokens_out": 1864,
+   "cost_usd": 0.001284,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M007",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9704,
+   "attempts": 1,
+   "tokens_in": 3049,
+   "tokens_out": 1627,
+   "cost_usd": 0.001195,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16902,
+   "attempts": 1,
+   "tokens_in": 5168,
+   "tokens_out": 2658,
+   "cost_usd": 0.001792,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 23748,
+   "attempts": 1,
+   "tokens_in": 5413,
+   "tokens_out": 3675,
+   "cost_usd": 0.002331,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 27898,
+   "attempts": 1,
+   "tokens_in": 5458,
+   "tokens_out": 4219,
+   "cost_usd": 0.002609,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M011",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2530,
+   "attempts": 1,
+   "tokens_in": 213,
+   "tokens_out": 235,
+   "cost_usd": 0.000139,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3071,
+   "attempts": 1,
+   "tokens_in": 421,
+   "tokens_out": 358,
+   "cost_usd": 0.000221,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M013",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3853,
+   "attempts": 1,
+   "tokens_in": 519,
+   "tokens_out": 584,
+   "cost_usd": 0.000344,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001377-M014",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9043,
+   "attempts": 1,
+   "tokens_in": 1250,
+   "tokens_out": 1484,
+   "cost_usd": 0.000898,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}
