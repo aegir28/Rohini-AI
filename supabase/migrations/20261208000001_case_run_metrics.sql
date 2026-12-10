@@ -18,6 +18,7 @@ create table public.case_run_metrics (
 create index case_run_metrics_created_idx on public.case_run_metrics (created_at);
 
 alter table public.case_run_metrics enable row level security;
+alter table public.case_run_metrics force row level security;
 revoke all on public.case_run_metrics from public, anon, authenticated;
 grant select, insert on public.case_run_metrics to service_role;
 create policy case_run_metrics_service_only on public.case_run_metrics for all to service_role using (true) with check (true);
