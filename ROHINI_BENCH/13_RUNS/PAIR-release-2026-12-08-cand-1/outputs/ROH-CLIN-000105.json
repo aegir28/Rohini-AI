@@ -1,0 +1,1394 @@
+{
+ "case_id": "ROH-CLIN-000105",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 158.6,
+ "usage": {
+  "model_calls": 6,
+  "input_tokens": 31287,
+  "output_tokens": 15008,
+  "cost_usd": 0.009031,
+  "retries": 2,
+  "failed_calls": 2
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (5 matching mentions)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 39,
+     "sex": "M"
+    },
+    "chief_concern": "I have had short of breath and fever for 3 days. I am 39 years old. I don't remember the names of my tablets. I am asking online because the clinic is far. I have uploaded my reports.",
+    "symptoms": [
+     {
+      "text": "short of breath",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "fever",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Samp1e date",
+      "fact_ref": "f_33333333_6"
+     },
+     {
+      "text": "Age: 39 years",
+      "fact_ref": "f_3682edba_1"
+     },
+     {
+      "text": "Date: 2026-01-01",
+      "fact_ref": "f_3682edba_2"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_c2dc4a4e_3"
+     },
+     {
+      "text": "39 years old",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "pO2",
+       "value": "78 L mmHg",
+       "fact_ref": "f_33333333_1",
+       "unit": "mmHg"
+      },
+      {
+       "name": "pCO2",
+       "value": "38 mmHg",
+       "fact_ref": "f_33333333_2",
+       "unit": "mmHg"
+      },
+      {
+       "name": "pH (arterial)",
+       "value": "7.36",
+       "fact_ref": "f_33333333_3"
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "18.1 H x10^3/uL",
+       "fact_ref": "f_33333333_4",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "Lactate",
+       "value": "2.4 H mmo1/L",
+       "fact_ref": "f_33333333_5",
+       "unit": "mmo1/L"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Bilateral diffuse alveolar opacities",
+       "value": "Bilateral diffuse alveolar opacities",
+       "fact_ref": "f_3682edba_3"
+      },
+      {
+       "name": "normal heart size",
+       "value": "normal",
+       "fact_ref": "f_3682edba_4"
+      },
+      {
+       "name": "Bilateral infiltrates",
+       "value": "Bilateral infiltrates",
+       "fact_ref": "f_3682edba_5"
+      },
+      {
+       "name": "Normal LV function",
+       "value": "Normal",
+       "fact_ref": "f_c2dc4a4e_1"
+      },
+      {
+       "name": "No cardiogenic cause",
+       "value": "No cardiogenic cause",
+       "fact_ref": "f_c2dc4a4e_2"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 12 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_3682edba_1",
+     "ev_f_3682edba_2",
+     "ev_f_3682edba_3",
+     "ev_f_3682edba_4",
+     "ev_f_3682edba_5",
+     "ev_f_c2dc4a4e_1",
+     "ev_f_c2dc4a4e_2",
+     "ev_f_c2dc4a4e_3",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "pO2                                           78 L  mmHg          80-100"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "pCO2                                            38  mmHg          35-45"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "pH (arterial)                                 7.36                7.35-7.45"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       18.1 H  x10^3/uL      4.0-11.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Lactate                                      2.4 H  mmo1/L        O.5-2.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)    Age/Sex: 39 years/M    Samp1e date: 2O26-01-01"
+     }
+    },
+    {
+     "id": "ev_f_3682edba_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01"
+     }
+    },
+    {
+     "id": "ev_f_3682edba_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01"
+     }
+    },
+    {
+     "id": "ev_f_3682edba_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size."
+     }
+    },
+    {
+     "id": "ev_f_3682edba_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size."
+     }
+    },
+    {
+     "id": "ev_f_3682edba_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "IMPRESSION: Bilateral infiltrates."
+     }
+    },
+    {
+     "id": "ev_f_c2dc4a4e_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+      "page": 1,
+      "snippet": "FINDINGS: Normal LV function."
+     }
+    },
+    {
+     "id": "ev_f_c2dc4a4e_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+      "page": 1,
+      "snippet": "IMPRESSION: No cardiogenic cause."
+     }
+    },
+    {
+     "id": "ev_f_c2dc4a4e_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath and fever for 3 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath and fever for 3 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 39 years old."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_3682edba_2",
+     "date": "2026-01-01",
+     "title": "Date: 2026-01-01",
+     "fact_id": "f_3682edba_2"
+    },
+    {
+     "id": "tl_f_c2dc4a4e_3",
+     "date": "2026-01-01",
+     "title": "Date",
+     "fact_id": "f_c2dc4a4e_3"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "pO2                                           78 L  mmHg          80-100",
+     "category": "lab_result",
+     "label": "pO2",
+     "value": "78 L",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "pO2",
+      "value": "78 L",
+      "unit": "mmHg",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "pCO2                                            38  mmHg          35-45",
+     "category": "lab_result",
+     "label": "pCO2",
+     "value": "38",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "pCO2",
+      "value": "38",
+      "unit": "mmHg",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "pH (arterial)                                 7.36                7.35-7.45",
+     "category": "lab_result",
+     "label": "pH (arterial)",
+     "value": "7.36",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "pH (arterial)",
+      "value": "7.36",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       18.1 H  x10^3/uL      4.0-11.0",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "18.1 H",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "18.1 H",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Lactate                                      2.4 H  mmo1/L        O.5-2.0",
+     "category": "lab_result",
+     "label": "Lactate",
+     "value": "2.4 H",
+     "unit": "mmo1/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Lactate",
+      "value": "2.4 H",
+      "unit": "mmo1/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)    Age/Sex: 39 years/M    Samp1e date: 2O26-01-01",
+     "category": "encounter",
+     "label": "Samp1e date",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "2O26-01-01",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2O26-01-01"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_1",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "category": "measurement",
+     "label": "Age: 39 years",
+     "value": "39",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_2",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "category": "encounter",
+     "label": "Date: 2026-01-01",
+     "value": "2026-01-01",
+     "unit": "",
+     "date": {
+      "text": "2026-01-01",
+      "start": "2026-01-01",
+      "end": "2026-01-01",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_3",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size.",
+     "category": "imaging_finding",
+     "label": "Bilateral diffuse alveolar opacities",
+     "value": "Bilateral diffuse alveolar opacities",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Bilateral diffuse alveolar opacities"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_4",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size.",
+     "category": "imaging_finding",
+     "label": "normal heart size",
+     "value": "normal",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "normal heart size"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_5",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "IMPRESSION: Bilateral infiltrates.",
+     "category": "imaging_finding",
+     "label": "Bilateral infiltrates",
+     "value": "Bilateral infiltrates",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Bilateral infiltrates"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c2dc4a4e_1",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "page": 1,
+     "snippet": "FINDINGS: Normal LV function.",
+     "category": "imaging_finding",
+     "label": "Normal LV function",
+     "value": "Normal",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Normal LV function"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c2dc4a4e_2",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "page": 1,
+     "snippet": "IMPRESSION: No cardiogenic cause.",
+     "category": "imaging_finding",
+     "label": "No cardiogenic cause",
+     "value": "No cardiogenic cause",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "No cardiogenic cause"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c2dc4a4e_3",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-01-01",
+     "unit": "",
+     "date": {
+      "text": "2026-01-01",
+      "start": "2026-01-01",
+      "end": "2026-01-01",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath and fever for 3 days.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath and fever for 3 days.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 39 years old.",
+     "category": "measurement",
+     "label": "39 years old",
+     "value": "39",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_3682edba_2",
+      "fact_ids": [
+       "f_3682edba_2"
+      ],
+      "title": "Date: 2026-01-01",
+      "category": "encounter",
+      "date": {
+       "text": "2026-01-01",
+       "start": "2026-01-01",
+       "end": "2026-01-01",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-01-01",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c2dc4a4e_3",
+      "fact_ids": [
+       "f_c2dc4a4e_3"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-01-01",
+       "start": "2026-01-01",
+       "end": "2026-01-01",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-01-01",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "pO2",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "pCO2",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "pH (arterial)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Lactate",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Samp1e date",
+      "category": "encounter",
+      "date": {
+       "text": "2O26-01-01",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3682edba_1",
+      "fact_ids": [
+       "f_3682edba_1"
+      ],
+      "title": "Age: 39 years",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3682edba_3",
+      "fact_ids": [
+       "f_3682edba_3"
+      ],
+      "title": "Bilateral diffuse alveolar opacities",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3682edba_4",
+      "fact_ids": [
+       "f_3682edba_4"
+      ],
+      "title": "normal heart size",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3682edba_5",
+      "fact_ids": [
+       "f_3682edba_5"
+      ],
+      "title": "Bilateral infiltrates",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c2dc4a4e_1",
+      "fact_ids": [
+       "f_c2dc4a4e_1"
+      ],
+      "title": "Normal LV function",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c2dc4a4e_2",
+      "fact_ids": [
+       "f_c2dc4a4e_2"
+      ],
+      "title": "No cardiogenic cause",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "39 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_33333333_6",
+     "text": "the date could not be read without guessing: 2O26-01-01"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 3 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 3 days"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000105-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7442,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15006,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 144,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4427,
+   "attempts": 1,
+   "tokens_in": 942,
+   "tokens_out": 619,
+   "cost_usd": 0.000404,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5009,
+   "attempts": 1,
+   "tokens_in": 938,
+   "tokens_out": 646,
+   "cost_usd": 0.000417,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6336,
+   "attempts": 1,
+   "tokens_in": 1059,
+   "tokens_out": 910,
+   "cost_usd": 0.000587,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3007,
+   "attempts": 1,
+   "tokens_in": 896,
+   "tokens_out": 375,
+   "cost_usd": 0.000277,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M004",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 43201,
+   "attempts": 2,
+   "tokens_in": 13986,
+   "tokens_out": 6328,
+   "cost_usd": 0.00374,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M005",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 42744,
+   "attempts": 2,
+   "tokens_in": 13466,
+   "tokens_out": 6130,
+   "cost_usd": 0.003606,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}

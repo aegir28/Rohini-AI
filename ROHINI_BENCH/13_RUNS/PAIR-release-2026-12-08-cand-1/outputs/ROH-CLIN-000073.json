@@ -1,0 +1,6111 @@
+{
+ "case_id": "ROH-CLIN-000073",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 234.5,
+ "usage": {
+  "model_calls": 12,
+  "input_tokens": 57695,
+  "output_tokens": 21120,
+  "cost_usd": 0.014107,
+  "retries": 2,
+  "failed_calls": 1
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    },
+    {
+     "type": "skin",
+     "label": {
+      "en": "A skin problem",
+      "simple": "A skin problem",
+      "hi": "त्वचा की समस्या",
+      "hinglish": "Twacha ki samasya"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart",
+     "skin"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines",
+     "how_it_looks",
+     "spread",
+     "triggers",
+     "creams_and_medicines"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs",
+     "triggers",
+     "creams",
+     "spread"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "prescription",
+    "next_steps",
+    "questions",
+    "urgent",
+    "images"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, chest pain, for 3 days.",
+      "simple": "Your main problems are fever, chest pain, for 3 days.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, सीने में दर्द, 3 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, seene mein dard, 3 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "2 of your 4 results need attention: C-reactive protein and Total leucocyte count.",
+      "simple": "2 of your 4 results need attention: C-reactive protein and Total leucocyte count.",
+      "hi": "आपके 4 में से 2 नतीजों पर ध्यान चाहिए: C-reactive protein and Total leucocyte count।",
+      "hinglish": "Aapke 4 mein se 2 nateejon par dhyan chahiye: C-reactive protein and Total leucocyte count.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_04",
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Your prescription has 1 medicine: Licab (lithium) - tablet.",
+      "simple": "Your prescription has 1 medicine: Licab (lithium) - tablet.",
+      "hi": "आपकी पर्ची में 1 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 1 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Chest pain, for 3 days",
+      "simple": "Chest pain, for 3 days",
+      "hi": "सीने में दर्द, 3 दिन से",
+      "hinglish": "Seene mein dard, 3 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "सीने में दर्द",
+      "hinglish": "Seene mein dard"
+     },
+     "group": "chest",
+     "key": "chest_pain",
+     "days": 3,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Fever, for 3 days",
+      "simple": "Fever, for 3 days",
+      "hi": "बुखार, 3 दिन से",
+      "hinglish": "Bukhar, 3 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": 3,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Sharp chest pain when breathe",
+      "simple": "Sharp chest pain when breathe",
+      "hi": "Sharp chest pain when breathe",
+      "hinglish": "Sharp chest pain when breathe",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "Fever",
+      "hinglish": "Fever",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "A heart attack (acute coronary syndrome) needs to be ruled out urgently",
+      "simple": "A heart attack (acute coronary syndrome) needs to be ruled out urgently",
+      "hi": "दिल का दौरा (acute coronary syndrome) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A heart attack (acute coronary syndrome) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A heart attack (acute coronary syndrome) needs to be ruled out urgently",
+      "simple": "A heart attack (acute coronary syndrome) needs to be ruled out urgently",
+      "hi": "दिल का दौरा (acute coronary syndrome) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A heart attack (acute coronary syndrome) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions chest pain",
+      "simple": "Because the record mentions chest pain",
+      "hi": "Because the record mentions chest pain",
+      "hinglish": "Because the record mentions chest pain",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want an ECG and a troponin blood test now.",
+      "simple": "A doctor may want an ECG and a troponin blood test now.",
+      "hi": "डॉक्टर शायद अभी ईसीजी और ट्रोपोनिन खून टेस्ट करवाना चाहें।",
+      "hinglish": "A doctor may want an ECG and a troponin blood test now.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    },
+    {
+     "text": {
+      "en": "A tear in the body's main artery (aortic dissection) needs to be ruled out urgently",
+      "simple": "A tear in the body's main artery (aortic dissection) needs to be ruled out urgently",
+      "hi": "शरीर की मुख्य धमनी में दरार (aortic dissection) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A tear in the body's main artery (aortic dissection) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A tear in the body's main artery (aortic dissection) needs to be ruled out urgently",
+      "simple": "A tear in the body's main artery (aortic dissection) needs to be ruled out urgently",
+      "hi": "शरीर की मुख्य धमनी में दरार (aortic dissection) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A tear in the body's main artery (aortic dissection) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions chest pain",
+      "simple": "Because the record mentions chest pain",
+      "hi": "Because the record mentions chest pain",
+      "hinglish": "Because the record mentions chest pain",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want an urgent scan of the chest in hospital.",
+      "simple": "A doctor may want an urgent scan of the chest in hospital.",
+      "hi": "डॉक्टर शायद अस्पताल में तुरंत छाती का स्कैन करवाना चाहें।",
+      "hinglish": "A doctor may want an urgent scan of the chest in hospital.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": "2025-01-20",
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD: steadies mood in bipolar disorder; twice a day.",
+      "simple": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD: steadies mood in bipolar disorder; twice a day.",
+      "hi": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD: Steadies mood in bipolar disorder; दिन में 2 बार.",
+      "hinglish": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD: Steadies mood in bipolar disorder; din mein 2 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Licab (lithium) - tablet"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "simple": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "hi": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "hinglish": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Licab (lithium) - tablet",
+     "dose": "Licab (lithium) - tablet - oral - BD",
+     "how_short": {
+      "en": "twice a day",
+      "simple": "twice a day",
+      "hi": "दिन में 2 बार",
+      "hinglish": "din mein 2 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Steadies mood in bipolar disorder.",
+      "simple": "Steadies mood in bipolar disorder.",
+      "hi": "Steadies mood in bipolar disorder.",
+      "hinglish": "Steadies mood in bipolar disorder.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet Licab (lithium) - tablet - oral - BD, twice a day",
+      "simple": "Tablet Licab (lithium) - tablet - oral - BD, twice a day",
+      "hi": "गोली Licab (lithium) - tablet - oral - BD, दिन में 2 बार",
+      "hinglish": "Goli Licab (lithium) - tablet - oral - BD, din mein 2 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Needs regular blood tests; drink enough water.",
+      "simple": "Needs regular blood tests; drink enough water.",
+      "hi": "Needs regular blood tests; drink enough water.",
+      "hinglish": "Needs regular blood tests; drink enough water.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "C-reactive protein: High (48 mg/L). Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+       "simple": "C-reactive protein: High (48 mg/L). Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+       "hi": "C-reactive protein: ज़्यादा (48 mg/L). आपके शरीर में स्मोक अलार्म की तरह: सूजन या संक्रमण होने पर यह बढ़ जाता है।",
+       "hinglish": "C-reactive protein: Zyada (48 mg/L). Aapke sharir mein smoke alarm ki tarah: sujan ya infection hone par yeh badh jata hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Total leucocyte count: Slightly high (11.8 x10^3/uL). Your body's soldiers that fight germs.",
+       "simple": "Total leucocyte count: Slightly high (11.8 x10^3/uL). Your body's soldiers that fight germs.",
+       "hi": "Total leucocyte count: थोड़ा ज़्यादा (11.8 x10^3/uL). आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+       "hinglish": "Total leucocyte count: Thoda zyada (11.8 x10^3/uL). Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "amber"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 2 results are normal.",
+     "simple": "All your other 2 results are normal.",
+     "hi": "आपके बाक़ी सभी 2 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 2 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": [
+     {
+      "text": {
+       "en": "ECG (20 Jan): Diffuse concave ST elevation with PR depression.",
+       "simple": "ECG (20 Jan): Diffuse concave ST elevation with PR depression.",
+       "hi": "ECG (20 Jan): Diffuse concave ST elevation with PR depression.",
+       "hinglish": "ECG (20 Jan): Diffuse concave ST elevation with PR depression.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "Report (20 Jan): Small pericardial effusion, no tamponade.",
+       "simple": "Report (20 Jan): Small pericardial effusion, no tamponade.",
+       "hi": "Report (20 Jan): Small pericardial effusion, no tamponade.",
+       "hinglish": "Report (20 Jan): Small pericardial effusion, no tamponade.",
+       "translated": false
+      },
+      "evidence": [
+       "img_02"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "infection_marker",
+     "title": {
+      "en": "Infection marker",
+      "simple": "Infection marker",
+      "hi": "संक्रमण का संकेतक",
+      "hinglish": "Infection ka sanketak",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: C-reactive protein.",
+      "simple": "1 of 1 result needs attention: C-reactive protein.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: C-reactive protein।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: C-reactive protein.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "C-reactive protein",
+       "value": "48 mg/L",
+       "range": "0-5",
+       "date": "2025-01-20",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+        "simple": "Like a smoke alarm in your body: it goes up when there is inflammation or infection.",
+        "hi": "आपके शरीर में स्मोक अलार्म की तरह: सूजन या संक्रमण होने पर यह बढ़ जाता है।",
+        "hinglish": "Aapke sharir mein smoke alarm ki tarah: sujan ya infection hone par yeh badh jata hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (48 mg/L) is above the lab's range (0-5). The alarm is ringing, so the body is fighting inflammation or an infection.",
+        "simple": "Your result (48 mg/L) is above the lab's range (0-5). The alarm is ringing, so the body is fighting inflammation or an infection.",
+        "hi": "आपका नतीजा (48 mg/L) लैब की सीमा (0-5) से ऊपर है। अलार्म बज रहा है, यानी शरीर सूजन या संक्रमण से लड़ रहा है।",
+        "hinglish": "Aapka nateeja (48 mg/L) lab ki seema (0-5) se upar hai. Alarm baj raha hai, yaani sharir sujan ya infection se lad raha hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": {
+      "en": "The CRP is raised. The body is showing inflammation, which often happens with an infection.",
+      "simple": "The CRP is raised. The body is showing inflammation, which often happens with an infection.",
+      "hi": "सीआरपी बढ़ा हुआ है। शरीर में सूजन दिख रही है, जो अक्सर संक्रमण में होती है।",
+      "hinglish": "CRP badha hua hai. Sharir mein sujan dikh rahi hai, jo aksar infection mein hoti hai.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 2 results are fine.",
+      "simple": "All 2 results are fine.",
+      "hi": "सभी 2 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 2 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "hs-Troponin I",
+       "value": "15 ng/L",
+       "range": "0-26",
+       "date": "2025-01-20",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (15 ng/L) is inside the lab's normal range (0-26).",
+        "simple": "Your result (15 ng/L) is inside the lab's normal range (0-26).",
+        "hi": "आपका नतीजा (15 ng/L) लैब की सामान्य सीमा में है (0-26)।",
+        "hinglish": "Aapka nateeja (15 ng/L) lab ki normal seema mein hai (0-26).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      },
+      {
+       "name": "Serum lithium (12-h trough)",
+       "value": "0.8 mmol/L",
+       "range": "0.6-1.0",
+       "date": "2025-01-20",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (0.8 mmol/L) is inside the lab's normal range (0.6-1.0).",
+        "simple": "Your result (0.8 mmol/L) is inside the lab's normal range (0.6-1.0).",
+        "hi": "आपका नतीजा (0.8 mmol/L) लैब की सामान्य सीमा में है (0.6-1.0)।",
+        "hinglish": "Aapka nateeja (0.8 mmol/L) lab ki normal seema mein hai (0.6-1.0).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02",
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Total leucocyte count.",
+      "simple": "1 of 1 result needs attention: Total leucocyte count.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Total leucocyte count।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Total leucocyte count.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Total leucocyte count",
+       "value": "11.8 x10^3/uL",
+       "range": "4.0-11.0",
+       "date": "2025-01-20",
+       "status": "slightly_high",
+       "status_word": {
+        "en": "Slightly high",
+        "simple": "Slightly high",
+        "hi": "थोड़ा ज़्यादा",
+        "hinglish": "Thoda zyada",
+        "translated": true
+       },
+       "colour": "amber",
+       "measures": {
+        "en": "Your body's soldiers that fight germs.",
+        "simple": "Your body's soldiers that fight germs.",
+        "hi": "आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+        "hinglish": "Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (11.8 x10^3/uL) is a little above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "simple": "Your result (11.8 x10^3/uL) is a little above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "hi": "आपका नतीजा (11.8 x10^3/uL) लैब की सीमा (4.0-11.0) से थोड़ा ऊपर है। कीटाणुओं से लड़ने वाली कोशिकाएँ ज़्यादा हैं, अक्सर संक्रमण से लड़ते समय।",
+        "hinglish": "Aapka nateeja (11.8 x10^3/uL) lab ki seema (4.0-11.0) se thoda upar hai. Keetanuon se ladne wali cells zyada hain, aksar infection se ladte samay.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "hs-Troponin I",
+     "Serum lithium (12-h trough)"
+    ],
+    "attention": [
+     "C-reactive protein",
+     "Total leucocyte count"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "simple": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hi": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hinglish": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Pericarditis pattern.",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "2 points to check",
+      "simple": "2 points to check",
+      "hi": "2 बातें जाँचने की हैं",
+      "hinglish": "2 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "4",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02",
+      "sym_01"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs",
+      "ECG",
+      "troponin blood test (repeated after 1 to 3 hours)"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 2 of 4 are in the normal range.",
+      "simple": "Blood values: 2 of 4 are in the normal range.",
+      "hi": "खून की जाँच: 4 में से 2 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 4 mein se 2 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "items": [
+      "hs-Troponin I",
+      "Serum lithium (12-h trough)"
+     ]
+    },
+    {
+     "text": {
+      "en": "The prescription lists 1 medicine: Licab (lithium) - tablet.",
+      "simple": "The prescription lists 1 medicine: Licab (lithium) - tablet.",
+      "hi": "The prescription lists 1 medicine: Licab (lithium) - tablet.",
+      "hinglish": "The prescription lists 1 medicine: Licab (lithium) - tablet.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "items": [
+      "Licab (lithium) - tablet"
+     ]
+    },
+    {
+     "text": {
+      "en": "C-reactive protein is raised: 48 mg/L.",
+      "simple": "C-reactive protein is raised: 48 mg/L.",
+      "hi": "C-reactive protein is raised: 48 mg/L.",
+      "hinglish": "C-reactive protein is raised: 48 mg/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "C-reactive protein"
+     ]
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "simple": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "hi": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "hinglish": "Total leucocyte count is raised: 11.8 x10^3/uL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "items": [
+      "Total leucocyte count"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: sharp chest pain when breathe in, fever.",
+      "simple": "You told us about: sharp chest pain when breathe in, fever.",
+      "hi": "आपने बताया: sharp chest pain when breathe in, fever।",
+      "hinglish": "Aapne bataya: sharp chest pain when breathe in, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "sharp chest pain when breathe in",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_02",
+      "auth_04",
+      "auth_05"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "2 of 4 results are in the normal range: hs-Troponin I and Serum lithium (12-h trough). C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "simple": "2 of 4 results are in the normal range: hs-Troponin I and Serum lithium (12-h trough). C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "hi": "2 of 4 results are in the normal range: hs-Troponin I and Serum lithium (12-h trough). C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "hinglish": "2 of 4 results are in the normal range: hs-Troponin I and Serum lithium (12-h trough). C-reactive protein is raised: 48 mg/L (the lab's range is 0-5). Total leucocyte count is raised: 11.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "title": "What your tests show (20 Jan 2025)",
+     "items": [
+      "C-reactive protein",
+      "hs-Troponin I",
+      "Total leucocyte count",
+      "Serum lithium (12-h trough)"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription dated 20 Jan 2025 lists 1 medicine: Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD (BD).",
+      "simple": "The prescription dated 20 Jan 2025 lists 1 medicine: Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD (BD).",
+      "hi": "The prescription dated 20 Jan 2025 lists 1 medicine: Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD (BD).",
+      "hinglish": "The prescription dated 20 Jan 2025 lists 1 medicine: Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD (BD).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Licab (lithium) - tablet"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "Your ECG report (20 Jan 2025): FINDINGS: Diffuse concave ST elevation with PR depression. Your imaging report (20 Jan 2025): FINDINGS: Small pericardial effusion, no tamponade.",
+      "simple": "Your ECG report (20 Jan 2025): FINDINGS: Diffuse concave ST elevation with PR depression. Your imaging report (20 Jan 2025): FINDINGS: Small pericardial effusion, no tamponade.",
+      "hi": "Your ECG report (20 Jan 2025): FINDINGS: Diffuse concave ST elevation with PR depression. Your imaging report (20 Jan 2025): FINDINGS: Small pericardial effusion, no tamponade.",
+      "hinglish": "Your ECG report (20 Jan 2025): FINDINGS: Diffuse concave ST elevation with PR depression. Your imaging report (20 Jan 2025): FINDINGS: Small pericardial effusion, no tamponade.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01",
+      "img_02"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "ECG report",
+      "imaging report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "simple": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hi": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "simple": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hi": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hinglish": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Pericarditis pattern..",
+      "simple": "Records mention: Pericarditis pattern..",
+      "hi": "Records mention: Pericarditis pattern..",
+      "hinglish": "Records mention: Pericarditis pattern..",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Records mention: Bipolar affective disorder.",
+      "simple": "Records mention: Bipolar affective disorder.",
+      "hi": "Records mention: Bipolar affective disorder.",
+      "hinglish": "Records mention: Bipolar affective disorder.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: sharp chest pain when breathe in.",
+      "simple": "Reported symptom: sharp chest pain when breathe in.",
+      "hi": "Reported symptom: sharp chest pain when breathe in.",
+      "hinglish": "Reported symptom: sharp chest pain when breathe in.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date: 2025-01-20",
+      "simple": "Date: 2025-01-20",
+      "hi": "Date: 2025-01-20",
+      "hinglish": "Date: 2025-01-20",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2025-01-20",
+     "date_label": "20 Jan 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2025-01-20",
+     "date_label": "20 Jan 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date: 2025-01-20",
+      "simple": "Date: 2025-01-20",
+      "hi": "Date: 2025-01-20",
+      "hinglish": "Date: 2025-01-20",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2025-01-20",
+     "date_label": "20 Jan 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_04"
+     ],
+     "badge": null,
+     "date": "2025-01-20",
+     "date_label": "20 Jan 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Pericarditis pattern.",
+      "simple": "Pericarditis pattern.",
+      "hi": "Pericarditis pattern.",
+      "hinglish": "Pericarditis pattern.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "Bipolar affective disorder",
+      "simple": "Bipolar affective disorder",
+      "hi": "Bipolar affective disorder",
+      "hinglish": "Bipolar affective disorder",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "sharp chest pain when breathe in",
+      "simple": "sharp chest pain when breathe in",
+      "hi": "sharp chest pain when breathe in",
+      "hinglish": "sharp chest pain when breathe in",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Pericarditis pattern.",
+        "simple": "Pericarditis pattern.",
+        "hi": "Pericarditis pattern.",
+        "hinglish": "Pericarditis pattern.",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "Bipolar affective disorder",
+        "simple": "Bipolar affective disorder",
+        "hi": "Bipolar affective disorder",
+        "hinglish": "Bipolar affective disorder",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "sharp chest pain when breathe in",
+        "simple": "sharp chest pain when breathe in",
+        "hi": "sharp chest pain when breathe in",
+        "hinglish": "sharp chest pain when breathe in",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "simple": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "hi": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "hinglish": "FINDINGS: Diffuse concave ST elevation with PR depression",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "ECG",
+     "date": "2025-01-20"
+    },
+    {
+     "text": {
+      "en": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "simple": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "hi": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "hinglish": "FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion",
+      "translated": false
+     },
+     "evidence": [
+      "img_02"
+     ],
+     "badge": null,
+     "modality": "imaging",
+     "date": "2025-01-20"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "C-reactive protein: 48 mg/L",
+      "simple": "C-reactive protein: 48 mg/L",
+      "hi": "C-reactive protein: 48 mg/L",
+      "hinglish": "C-reactive protein: 48 mg/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-5",
+     "date": "2025-01-20",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "hs-Troponin I: 15 ng/L",
+      "simple": "hs-Troponin I: 15 ng/L",
+      "hi": "hs-Troponin I: 15 ng/L",
+      "hinglish": "hs-Troponin I: 15 ng/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0-26",
+     "date": "2025-01-20",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count: 11.8 x10^3/uL",
+      "simple": "Total leucocyte count: 11.8 x10^3/uL",
+      "hi": "Total leucocyte count: 11.8 x10^3/uL",
+      "hinglish": "Total leucocyte count: 11.8 x10^3/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.0-11.0",
+     "date": "2025-01-20",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Serum lithium (12-h trough): 0.8 mmol/L",
+      "simple": "Serum lithium (12-h trough): 0.8 mmol/L",
+      "hi": "Serum lithium (12-h trough): 0.8 mmol/L",
+      "hinglish": "Serum lithium (12-h trough): 0.8 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0.6-1.0",
+     "date": "2025-01-20",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Age: 19 years: 19 years",
+      "simple": "Age: 19 years: 19 years",
+      "hi": "Age: 19 years: 19 years",
+      "hinglish": "Age: 19 years: 19 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "I am 19 years old.: 19 years",
+      "simple": "I am 19 years old.: 19 years",
+      "hi": "I am 19 years old.: 19 years",
+      "hinglish": "I am 19 years old.: 19 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [
+    {
+     "text": {
+      "en": "Ask your doctor whether the intended Licab dose and duration are clear, because the record lists BD but no dose or duration.",
+      "simple": "Ask your doctor whether the intended Licab dose and duration are clear, because the record lists BD but no dose or duration.",
+      "hi": "Ask your doctor whether the intended Licab dose and duration are clear, because the record lists BD but no dose or duration.",
+      "hinglish": "Ask your doctor whether the intended Licab dose and duration are clear, because the record lists BD but no dose or duration.",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "Medication Safety"
+     ],
+     "confidence": "medium",
+     "would_change": "A current prescription showing the dose and intended duration would clarify this.",
+     "urgent": false,
+     "reviewed": false
+    }
+   ],
+   "tests_to_discuss": [
+    {
+     "text": {
+      "en": "Ask your doctor whether an ECG is needed.",
+      "simple": "Ask your doctor whether an ECG is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या ईसीजी की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether an ECG is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "name": "ECG",
+     "hi_name": "ईसीजी",
+     "reviewed": false,
+     "source": "report"
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether a troponin blood test (repeated after 1 to 3 hours) is needed.",
+      "simple": "Ask your doctor whether a troponin blood test (repeated after 1 to 3 hours) is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या ट्रोपोनिन खून टेस्ट (1 से 3 घंटे बाद दोबारा) की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether a troponin blood test (repeated after 1 to 3 hours) is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "name": "troponin blood test (repeated after 1 to 3 hours)",
+     "hi_name": "ट्रोपोनिन खून टेस्ट (1 से 3 घंटे बाद दोबारा)",
+     "reviewed": false,
+     "source": "report"
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "simple": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "hi": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "hinglish": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "Licab (lithium) - tablet - oral - BD",
+     "frequency": "BD",
+     "has_prescription": true,
+     "effect": null
+    }
+   ],
+   "tests": [
+    {
+     "text": {
+      "en": "ECG report present",
+      "simple": "ECG report present",
+      "hi": "ECG report present",
+      "hinglish": "ECG report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    },
+    {
+     "text": {
+      "en": "imaging report present",
+      "simple": "imaging report present",
+      "hi": "imaging report present",
+      "hinglish": "imaging report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_02"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "simple": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hi": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hinglish": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "topic": "First tests",
+     "usual": "A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+     "records_show": "The records do not say.",
+     "question": "Which heart tests were done, and which, if any, are still planned?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "Cardiologist",
+      "why": "They interpret the heart tracing and decide which heart tests are needed.",
+      "reviewed": false
+     },
+     {
+      "who": "A specialist in the main condition named in your records",
+      "why": "A second opinion is usually most useful from a clinician who treats that condition every day.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "The ECG tracing itself, not only the report",
+     "Blood test reports and any scan reports",
+     "A list of medicines, especially blood thinners",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no heart tracing (ECG) result was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the ECG (film, CD or digital copy)",
+      "simple": "The pictures of the ECG (film, CD or a digital copy)",
+      "hi": "ECG की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "ECG ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Ask your doctor whether a troponin blood test (repeated after 1 to 3 hours) is needed.",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 27.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Should I continue Licab (lithium) - tablet, change it, or stop it?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "My Total leucocyte count was 11.8 x10^3/uL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my sharp chest pain when breathe in, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my raised Total leucocyte count (11.8) point to something that needs treatment?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my pericarditis pattern. over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "In your view, should I have a heart tracing (ECG) test or review now, and how often after that?",
+      "evidence": [
+       "R10_01"
+      ],
+      "trigger": "gap",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Do you agree with the treatment for my pericarditis pattern., or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; swelling of the lips or face with the rash. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; swelling of the lips or face with the rash. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; swelling of the lips or face with the rash. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; swelling of the lips or face with the rash. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2025-01-20",
+     "takeaway": "2 of 4 results are outside the laboratory's printed range: C-reactive protein, Total leucocyte count.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_03",
+        "obs_02",
+        "obs_04"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "C-reactive protein 48 mg/L (above range); Total leucocyte count 11.8 x10^3/uL (above range); hs-Troponin I 15 ng/L (in range); Serum lithium (12-h trough) 0.8 mmol/L (in range)",
+     "data": {
+      "date": "2025-01-20",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "C-reactive protein",
+        "value": 48.0,
+        "unit": "mg/L",
+        "low": 0.0,
+        "high": 5.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_03",
+        "name": "Total leucocyte count",
+        "value": 11.8,
+        "unit": "x10^3/uL",
+        "low": 4.0,
+        "high": 11.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "hs-Troponin I",
+        "value": 15.0,
+        "unit": "ng/L",
+        "low": 0.0,
+        "high": 26.0,
+        "status": "normal"
+       },
+       {
+        "id": "obs_04",
+        "name": "Serum lithium (12-h trough)",
+        "value": 0.8,
+        "unit": "mmol/L",
+        "low": 0.6,
+        "high": 1.0,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_02",
+        "img_01",
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "imaging report (2025-01-20): in records; ECG report (2025-01-20): in records; No heart tracing (ECG) result was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_02",
+        "item": "imaging report (2025-01-20)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "img_01",
+        "item": "ECG report (2025-01-20)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No heart tracing (ECG) result was found.",
+        "status": "not found",
+        "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "med_gantt",
+     "title": "Medicine courses",
+     "takeaway": "1 medicine(s) with a stated start date.",
+     "series": [
+      {
+       "entity_ids": [
+        "med_01"
+       ],
+       "label": "Medicines"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Licab (lithium) - tablet: from 2025-01-20 (no end stated)",
+     "data": {
+      "rows": [
+       {
+        "id": "med_01",
+        "name": "Licab (lithium) - tablet",
+        "start": "2025-01-20",
+        "end": null,
+        "dose": "Licab (lithium) - tablet - oral - BD"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v4",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "2 of 4 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 2 (50.0%); high: 2 (50.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 2,
+        "pct": 50.0,
+        "entity_ids": [
+         "obs_02",
+         "obs_04"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 2,
+        "pct": 50.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_03"
+        ]
+       }
+      ],
+      "total": 4
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Pericarditis pattern."
+     },
+     {
+      "id": "cond_02",
+      "text": "Bipolar affective disorder"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2025-01-20: Date: 2025-01-20"
+     },
+     {
+      "id": "evt_02",
+      "text": "2025-01-20: Sample date"
+     },
+     {
+      "id": "evt_03",
+      "text": "2025-01-20: Date: 2025-01-20"
+     },
+     {
+      "id": "evt_04",
+      "text": "2025-01-20: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "sharp chest pain when breathe in"
+     },
+     {
+      "id": "sym_02",
+      "text": "fever"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "C-reactive protein 48 mg/L (high)"
+     },
+     {
+      "id": "obs_03",
+      "text": "Total leucocyte count 11.8 x10^3/uL (high)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "ECG report 2025-01-20: FINDINGS: Diffuse concave ST elevation with PR depression"
+     },
+     {
+      "id": "img_02",
+      "text": "imaging report 2025-01-20: FINDINGS: Small pericardial effusion, no tamponade; IMPRESSION: Small effusion"
+     }
+    ],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Licab (lithium) - tablet Licab (lithium) - tablet - oral - BD"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No heart tracing (ECG) result was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Cardiologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and chest pain (10 Dec)",
+   "default_words": 285,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_05": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Pericarditis pattern.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Bipolar affective disorder.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2025-01-20",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Priya Kumar (SYNTHETIC)    Age/Sex: 19 years/F    Sample date: 2025-01-20",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_04": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Diffuse concave ST elevation with PR depression.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "img_02": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Small pericardial effusion, no tamponade.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "1. Licab (lithium)  - tablet - oral - BD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "C-reactive protein  48 H  mg/L  0-5",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "hs-Troponin I  15  ng/L  0-26",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Total leucocyte count  11.8 H  x10^3/uL  4.0-11.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum lithium (12-h trough)  0.8  mmol/L  0.6-1.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 19 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had sharp chest pain when I breathe in and fever for 3 days. Sharp chest pain, worse lying back and better sitting forward.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had sharp chest pain when I breathe in and fever for 3 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "The record lists Licab (lithium) by mouth, BD. It does not state the dose, purpose, or duration.",
+       "simple": "The record lists Licab (lithium) by mouth, BD. It does not state the dose, purpose, or duration.",
+       "hi": "The record lists Licab (lithium) by mouth, BD. It does not state the dose, purpose, or duration.",
+       "hinglish": "The record lists Licab (lithium) by mouth, BD. It does not state the dose, purpose, or duration.",
+       "translated": false
+      },
+      "specialist": "Medication Safety",
+      "importance": "medium",
+      "evidence": [
+       "med_01",
+       "cond_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_5db023d6-94bb-4132-8c21-75ab8d368fd2",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "5db023d6-94bb-4132-8c21-75ab8d368fd2",
+   "generated_at": "2026-12-10T16:44:50Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: sharp chest pain when you breathe in. Sharp chest pain, worse lying back and better sitting forward (for 3 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "sharp chest pain when I breathe in. Sharp chest pain, worse lying back and better sitting forward"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: fever (for 3 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_940c0398_4",
+       "text": "Your records document pericarditis pattern.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_940c0398_4"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "pericarditis pattern."
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: bipolar affective disorder.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "bipolar affective disorder"
+       }
+      },
+      {
+       "id": "key_f_f9b2dd79_3",
+       "text": "The imaging report describes a small pericardial effusion, no tamponade.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_f9b2dd79_3"
+       ],
+       "meta": {
+        "role": "key_finding"
+       }
+      },
+      {
+       "id": "key_f_f9b2dd79_4",
+       "text": "The imaging report describes a small effusion.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_f9b2dd79_4"
+       ],
+       "meta": {
+        "role": "key_finding"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Licab (lithium) - tablet bd.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_243eb59d_1",
+       "text": "A visit in your records: Date: 2025-01-20 (2025-01-20).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_243eb59d_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_33333333_5",
+       "text": "A visit in your records: Sample date (2025-01-20).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_940c0398_2",
+       "text": "A visit in your records: Date: 2025-01-20 (2025-01-20).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_940c0398_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_940c0398_3",
+       "text": "Your imaging report states: diffuse concave ST elevation with PR depression.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_940c0398_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_f9b2dd79_1",
+       "text": "A visit in your records: Date (2025-01-20).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_f9b2dd79_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: age: 19 years 19 years; age: 19 years 19 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_940c0398_1",
+        "ev_f_f9b2dd79_2"
+       ]
+      },
+      {
+       "id": "syn_1",
+       "text": "The record lists Licab (lithium) by mouth twice a day, but does not state the dose, purpose, or duration.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_medication_safety_finding_lithium"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The lab reports a lithium level taken 12 hours after a dose of 0.8 mmol/L. The printed range is 0.6–1.0 mmol/L.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_medication_safety_finding_level"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The record lists an amoxicillin allergy with an itchy rash. Amoxicillin is not listed among the medicines in the record.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_medication_safety_finding_allergy"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The record says fever has lasted 3 days. CRP is 48 mg/L, and the white blood cell count is 11.8 x10^3/uL, slightly above the lab range.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_infectious_disease_id_fever_inflammation"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_6",
+       "text": "The record describes chest pain that is worse when lying back and better when sitting forward. The ECG report says the pattern fits inflammation around the heart. The scan reports a small fluid collection and no tamponade.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_infectious_disease_id_heart_lining_findings"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_243eb59d_2",
+       "text": "Licab (lithium) - tablet bd.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "medicine": "Licab (lithium) - tablet",
+        "dose": "Not written in your records",
+        "frequency": "BD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1. Licab (lithium)  - tablet - oral - BD",
+        "missing": "the reason it is used; the dose; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "points_raised": "Ask the prescriber whether the intended Licab dose is clear, because the record gives BD but no dose. Ask the prescriber to confirm the intended purpose of Licab, because the medicine entry does not state it.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "4 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      },
+      {
+       "id": "test_measurements",
+       "text": "Measurements: age: 19 years 19 years; age: 19 years 19 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_940c0398_1",
+        "ev_f_f9b2dd79_2"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "age: 19 years 19 years; age: 19 years 19 years",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_infectious_disease_id_missing_cultures",
+       "text": "Culture and other infection test results are not shown in the available record: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_missing_cultures"
+       ],
+       "meta": {
+        "item": "Culture and other infection test results are not shown in the available record",
+        "short": "culture and other infection test results are not shown in the available record",
+        "why": "These could help identify an infection linked to the fever.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that culture and other infection test results are not shown in the available record. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_missing_exposures",
+       "text": "Travel, mosquito exposure, and contact with people who were ill are not recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_missing_exposures",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "Travel, mosquito exposure, and contact with people who were ill are not recorded",
+        "short": "travel, mosquito exposure, and contact with people who were ill are not recorded",
+        "why": "These details may help the doctor choose which infections to consider.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that travel, mosquito exposure, and contact with people who were ill are not recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_missing_dose",
+       "text": "The dose of Licab (lithium) is not stated: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_missing_dose",
+        "miss_medication_safety_missing_purpose",
+        "miss_medication_safety_missing_duration",
+        "syn_10",
+        "syn_11",
+        "syn_12"
+       ],
+       "meta": {
+        "item": "The dose of Licab (lithium) is not stated",
+        "short": "the dose of Licab (lithium) is not stated",
+        "why": "The written frequency alone does not show how much is taken.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the dose of Licab (lithium) is not stated. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_missing_kidney_liver",
+       "text": "Liver tests (ALT, AST): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_missing_kidney_liver"
+       ],
+       "meta": {
+        "item": "Liver tests (ALT, AST)",
+        "short": "liver tests",
+        "why": "These results may help the prescriber assess medicine safety.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Have my liver tests been checked recently, and what did it show?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "cmiss_2",
+       "text": "The reason for using Licab (lithium) - tablet is not written in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cmiss_2"
+       ],
+       "meta": {
+        "item": "The documented purpose of: Licab (lithium) - tablet",
+        "short": "the reason for using Licab (lithium) - tablet is not written in your records",
+        "why": "The record does not state it, and it is not assumed.",
+        "decision": "Whether each medicine is still the right one for your documented condition.",
+        "question": "What is each of my medicines for, and where is that written in my records?",
+        "raised_by": "A check of your records",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: sharp chest pain when you breathe in. Sharp chest pain, worse lying back and better sitting forward and fever.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "You describe pericarditis pattern. and bipolar affective disorder. Your records list Licab (lithium) - tablet. They do not say what it is for. So they do not show which medicine is for which condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_243eb59d_2",
+        "ev_f_940c0398_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list one medicine: Licab (lithium) - tablet. For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were asked and 2 completed. 0 raised a material concern, 2 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 3 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_infectious_disease_5db023d6",
+        "sr_medication_safety_5db023d6"
+       ],
+       "meta": {
+        "discussion_point": "2",
+        "unable_to_complete": "3",
+        "asked": "5",
+        "completed": "2"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_consider_infectious_pericarditis",
+       "text": "Ask a doctor whether an infection involving the lining around the heart (infectious pericarditis) needs to be ruled out, because fever, raised inflammation tests, and a documented pericarditis pattern are recorded. The cause is not shown.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_consider_infectious_pericarditis"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c_lithium_dose",
+       "text": "Ask the prescriber whether the intended Licab dose is clear, because the record gives BD but no dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c_lithium_purpose",
+       "text": "Ask the prescriber to confirm the intended purpose of Licab, because the medicine entry does not state it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c_lithium_duration",
+       "text": "Ask the prescriber whether the intended duration of Licab is clear, because no duration is recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "2 of 51 specialist reviews finished. The other 49 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "General Medicine; Family Medicine; Emergency Medicine; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 12 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 12 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "12",
+        "total": "12"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "The record lists Licab (lithium) by mouth twice a day, but does not state the dose, purpose, or duration. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this finding with it. The item is supported by the supplied medication-safety finding.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "The lab reports a lithium level taken 12 hours after a dose of 0.8 mmol/L. The printed range is 0.6–1.0 mmol/L. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this finding with it. The item is supported by the supplied medication-safety finding.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "The record lists an amoxicillin allergy with an itchy rash. Amoxicillin is not listed among the medicines in the record. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this finding with it. The item is supported by the supplied medication-safety finding.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_4",
+       "text": "Ask the prescriber to confirm the intended Licab dose, purpose, and duration, as these are not stated in the record. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this recommendation with it. The supplied findings note that the dose, purpose, and duration are not stated.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "The record says fever has lasted 3 days. CRP is 48 mg/L, and the white blood cell count is 11.8 x10^3/uL, slightly above the lab range. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this finding with it. The recorded finding is attributed to the infectious disease review.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_6",
+       "text": "The record describes chest pain that is worse when lying back and better when sitting forward. The ECG report says the pattern fits inflammation around the heart. The scan reports a small fluid collection and no tamponade. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this finding with it. The recorded finding is attributed to the infectious disease review.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_7",
+       "text": "The record does not show culture or other infection test results. Travel, mosquito exposure, and contact with people who were ill are also not recorded. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this finding with it. The listed gaps are attributed to the medication safety review.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_8",
+       "text": "The available record does not include kidney or liver test results. The AI summary reviewer's view: My independent assessment is unavailable, so I cannot compare this finding with it. The listed gap is attributed to the medication safety review.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_8"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_9",
+       "text": "The cause of the heart-lining findings is not shown. Ask a doctor whether an infection involving the lining around the heart needs to be ruled out, given the recorded fever, raised inflammation tests, and ECG pattern. The AI summary reviewer's view: Your independent assessment did not complete, so I cannot compare this item with it. The underlying findings about the fever, inflammation tests, and ECG are not provided here for verification.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_9"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_10",
+       "text": "Not in your records: The dose of Licab (lithium) is not stated. The AI summary reviewer's view: Your independent assessment did not complete, so I cannot compare this item with it. The medication records needed to verify whether the Licab dose is stated are not provided here.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_10"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, General Medicine, Psychiatry. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_4",
+       "text": "Ask the prescriber to confirm the intended Licab dose, purpose, and duration, as these are not stated in the record.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_medication_safety_c_lithium_dose",
+        "cl_medication_safety_c_lithium_purpose",
+        "cl_medication_safety_c_lithium_duration",
+        "mx_gap_3",
+        "mx_gap_4",
+        "mx_gap_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "medication",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "No reason is written in your records for Licab (lithium) - tablet.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Your culture and other infection test results are not shown in the available record is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_cultures"
+       ],
+       "meta": {
+        "why": "These could help identify an infection linked to the fever.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Not in your records: travel, mosquito exposure, and contact with people who were ill are not recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_exposures"
+       ],
+       "meta": {
+        "why": "These details may help the doctor choose which infections to consider.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "The dose of Licab (lithium) is not stated is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_medication_safety_missing_dose"
+       ],
+       "meta": {
+        "why": "The written frequency alone does not show how much is taken.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_5db023d6_1",
+       "text": "I still have painful; I also have fever. The latest imaging report describes a small pericardial effusion, no tamponade. Could you explain what it means for my recovery and my symptoms and clarify whether my current treatment and follow-up plan are appropriate?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "key_f_f9b2dd79_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_5db023d6_2",
+       "text": "I am taking Licab (lithium) - tablet bd. My conditions include pericarditis pattern. and bipolar affective disorder. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my pericarditis pattern. and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_243eb59d_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: sharp chest pain when I breathe in. Sharp chest pain, worse lying back and better sitting forward and fever. Background conditions in the records: pericarditis pattern. and bipolar affective disorder. Recorded symptoms: sharp chest pain when I breathe in. Sharp chest pain, worse lying back and better sitting forward and fever. Documented finding (imaging report): small pericardial effusion, no tamponade. Medicines identified in the records: Licab (lithium) - tablet bd. The supplied records do not establish what treatment was given or what follow-up is planned; it should not be assumed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "key_f_f9b2dd79_3",
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_5db023d6_3",
+       "text": "My records describe a small pericardial effusion, no tamponade, ongoing pain. The records I have do not show what treatment was given or planned. Could you independently assess what the findings mean and how they affect my recovery, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "key_f_f9b2dd79_3",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_243eb59d_1",
+        "ev_f_243eb59d_2"
+       ],
+       "meta": {
+        "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_940c0398-ff76-456b-5193-3df337770b24",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_940c0398_1",
+        "ev_f_940c0398_2",
+        "ev_f_940c0398_3",
+        "ev_f_940c0398_4"
+       ],
+       "meta": {
+        "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_f9b2dd79-7202-7182-9ac9-42de14450456",
+       "text": "Your uploaded document 4 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_f9b2dd79_1",
+        "ev_f_f9b2dd79_2",
+        "ev_f_f9b2dd79_3",
+        "ev_f_f9b2dd79_4"
+       ],
+       "meta": {
+        "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "I cannot determine whether any synthesis item agrees with or changes my independent assessment because that assessment was unavailable. What could settle it: Provide the completed independent assessment so each item can be compared with it.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "I cannot tell whether any synthesis item agrees with or changes my assessment because the assessment did not complete. What could settle it: The completed independent assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "Whether an infection involving the lining around the heart needs to be ruled out cannot be checked from the information provided. What could settle it: Review the source records for the fever, inflammation tests, and ECG, and have a clinician assess whether further evaluation is needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "Whether the Licab dose, purpose, and intended duration are absent from the records cannot be verified here. What could settle it: Check the medication and prescription records for those details.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The specialists' findings cannot be compared with an independent assessment because that assessment did not complete. What could settle it: A completed independent assessment and the underlying case records would allow a direct comparison.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_243eb59d_2",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "6 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_cultures",
+        "j_miss_infectious_disease_id_missing_exposures",
+        "j_miss_medication_safety_missing_dose",
+        "j_miss_medication_safety_missing_kidney_liver",
+        "cmiss_2",
+        "syn_8"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_infection_cause_uncertain",
+       "text": "The Infectious Disease perspective was unsure: The available records do not show whether an infection was found as the cause of the fever or heart-lining inflammation.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_infection_cause_uncertain"
+       ]
+      },
+      {
+       "id": "j_unc_medication_safety_uncertainty_use",
+       "text": "The Medication Safety perspective was unsure: The record does not say whether Licab is still being taken or when it was started.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_medication_safety_uncertainty_use"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, General Medicine, Psychiatry. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_5db023d6-94bb-4132-8c21-75ab8d368fd2",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record lists Licab (lithium) by mouth twice a day, but does not state the dose, purpose, or duration.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_medication_safety_finding_lithium"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_2",
+     "text": "The lab reports a lithium level taken 12 hours after a dose of 0.8 mmol/L. The printed range is 0.6–1.0 mmol/L.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_medication_safety_finding_level"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record lists an amoxicillin allergy with an itchy rash. Amoxicillin is not listed among the medicines in the record.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_medication_safety_finding_allergy"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_4",
+     "text": "Ask the prescriber to confirm the intended Licab dose, purpose, and duration, as these are not stated in the record.",
+     "kind": "interpretation",
+     "group": "medication",
+     "confidence": "low",
+     "flag": "missing",
+     "derived_from": [
+      "cl_medication_safety_c_lithium_dose",
+      "cl_medication_safety_c_lithium_purpose",
+      "cl_medication_safety_c_lithium_duration",
+      "mx_gap_3",
+      "mx_gap_4",
+      "mx_gap_5"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The record says fever has lasted 3 days. CRP is 48 mg/L, and the white blood cell count is 11.8 x10^3/uL, slightly above the lab range.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_infectious_disease_id_fever_inflammation"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record describes chest pain that is worse when lying back and better when sitting forward. The ECG report says the pattern fits inflammation around the heart. The scan reports a small fluid collection and no tamponade.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_infectious_disease_id_heart_lining_findings"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not show culture or other infection test results. Travel, mosquito exposure, and contact with people who were ill are also not recorded.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "The available record does not include kidney or liver test results.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_9",
+     "text": "The cause of the heart-lining findings is not shown. Ask a doctor whether an infection involving the lining around the heart needs to be ruled out, given the recorded fever, raised inflammation tests, and ECG pattern.",
+     "kind": "interpretation",
+     "group": "clarification",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_infectious_disease_id_fever_inflammation",
+      "cl_infectious_disease_id_heart_lining_findings",
+      "cl_infectious_disease_id_consider_infectious_pericarditis",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_10",
+     "text": "Not in your records: The dose of Licab (lithium) is not stated.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3"
+     ]
+    },
+    {
+     "id": "syn_11",
+     "text": "Not in your records: The documented purpose of Licab (lithium) is not stated.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_4"
+     ]
+    },
+    {
+     "id": "syn_12",
+     "text": "Not in your records: The intended duration of Licab (lithium) is not stated.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_5"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_5db023d6_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I still have painful; I also have fever. The latest imaging report describes a small pericardial effusion, no tamponade. Could you explain what it means for my recovery and my symptoms and clarify whether my current treatment and follow-up plan are appropriate?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "key_f_f9b2dd79_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_5db023d6_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Licab (lithium) - tablet bd. My conditions include pericarditis pattern. and bipolar affective disorder. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my pericarditis pattern. and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_243eb59d_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_5db023d6_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe a small pericardial effusion, no tamponade, ongoing pain. The records I have do not show what treatment was given or planned. Could you independently assess what the findings mean and how they affect my recovery, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "key_f_f9b2dd79_3",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "infectious_disease",
+   "medication_safety"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_5db023d6",
+    "run_id": "5db023d6-94bb-4132-8c21-75ab8d368fd2",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "Fever and raised inflammation tests are recorded, but there are no culture results or exposure details to help identify an infection."
+    },
+    "findings": [
+     {
+      "id": "id_fever_inflammation",
+      "statement": "The record says fever has lasted 3 days. CRP is high at 48 mg/L, and the white blood cell count is slightly above the lab range at 11.8 x10^3/uL.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_33333333_1",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_heart_lining_findings",
+      "statement": "The record describes chest pain that is worse when lying back and better when sitting forward. The ECG report says the pattern fits inflammation around the heart, and the scan reports a small fluid collection with no tamponade.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_940c0398_4",
+       "f_f9b2dd79_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_infection_cause_uncertain",
+      "text": "The available records do not show whether an infection was found as the cause of the fever or heart-lining inflammation.",
+      "impact": "high",
+      "resolvable_by": "Culture results, other infection test results, and details about recent travel or exposures."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_missing_cultures",
+      "item": "Culture and other infection test results are not shown in the available record.",
+      "why_it_matters": "These could help identify an infection linked to the fever."
+     },
+     {
+      "id": "id_missing_exposures",
+      "item": "Travel, mosquito exposure, and contact with people who were ill are not recorded.",
+      "why_it_matters": "These details may help the doctor choose which infections to consider."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "id_consider_infectious_pericarditis",
+      "statement": "Ask a doctor whether an infection involving the lining around the heart (infectious pericarditis) needs to be ruled out, because fever, raised inflammation tests, and a documented pericarditis pattern are recorded. The cause is not shown.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_33333333_1",
+       "f_33333333_3",
+       "f_940c0398_4",
+       "f_f9b2dd79_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "id_question_cause",
+      "text": "Could a culture or another test identify an infection linked to the fever and heart-lining inflammation?",
+      "priority": 1,
+      "linked_to": [
+       "id_infection_cause_uncertain",
+       "id_missing_cultures"
+      ]
+     },
+     {
+      "id": "id_question_exposure",
+      "text": "Could recent travel, mosquito exposure, or contact with someone ill change which infection tests are needed?",
+      "priority": 2,
+      "linked_to": [
+       "id_missing_exposures"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to infection-related questions. The available information does not identify the cause of the fever or the heart-lining inflammation."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor whether an infection involving the lining around the heart (infectious pericarditis) needs to be ruled out, because fever, raised CRP and white blood cell count, and a pericarditis pattern are recorded.",
+        "fact_refs": [
+         "f_own_desc_2",
+         "f_33333333_1",
+         "f_33333333_3",
+         "f_940c0398_4"
+        ],
+        "confidence": "low",
+        "would_change": "Culture or other infection test results, and the person's current symptoms and temperature, would change this view.",
+        "urgent": false
+       }
+      ],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether blood cultures are needed, because fever and raised CRP and white blood cell count are recorded, but no culture result is shown.",
+        "fact_refs": [
+         "f_own_desc_2",
+         "f_33333333_1",
+         "f_33333333_3"
+        ],
+        "confidence": "low",
+        "would_change": "Whether cultures were already taken, the current temperature and symptoms, and the clinician's exam would change this view.",
+        "urgent": false
+       }
+      ],
+      "med_risks": [],
+      "empty_reasons": {
+       "med_risks": "No antibiotic or antiviral treatment is recorded."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "The most helpful missing information would be culture or other infection test results."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_medication_safety_5db023d6",
+    "run_id": "5db023d6-94bb-4132-8c21-75ab8d368fd2",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "medication_safety",
+    "name": "Medication Safety",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A medicine list is present, so it is always reviewed. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The medicine list and a lithium blood result are documented, but the dose, purpose, duration, and whether the medicine is still being taken are unclear."
+    },
+    "findings": [
+     {
+      "id": "finding_lithium",
+      "statement": "The record lists Licab (lithium) by mouth, BD. It does not state the dose, purpose, or duration.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_243eb59d_2",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_level",
+      "statement": "The lab reports a 12-hour lithium level of 0.8 mmol/L; the printed range is 0.6–1.0 mmol/L.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_allergy",
+      "statement": "The record lists an amoxicillin allergy with an itchy rash. Amoxicillin is not listed among the documented medicines.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_own_desc_6",
+       "f_243eb59d_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "uncertainty_use",
+      "text": "The record does not say whether Licab is still being taken or when it was started.",
+      "impact": "medium",
+      "resolvable_by": "Confirming the current medicine list and the start date with the prescriber."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "missing_dose",
+      "item": "The dose of Licab (lithium) is not stated.",
+      "why_it_matters": "The written frequency alone does not show how much is taken."
+     },
+     {
+      "id": "missing_purpose",
+      "item": "The documented purpose of Licab (lithium) is not stated.",
+      "why_it_matters": "The reason for the medicine should be clear in the treatment record."
+     },
+     {
+      "id": "missing_duration",
+      "item": "The intended duration of Licab (lithium) is not stated.",
+      "why_it_matters": "The record does not show how long it is meant to be taken."
+     },
+     {
+      "id": "missing_kidney_liver",
+      "item": "Kidney and liver test results are not included in the available records.",
+      "why_it_matters": "These results may help the prescriber assess medicine safety."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "question_lithium_dose",
+      "text": "What dose of Licab is intended, and for how long?",
+      "priority": 1,
+      "linked_to": [
+       "missing_dose",
+       "missing_duration"
+      ]
+     },
+     {
+      "id": "question_lithium_purpose",
+      "text": "What is the documented purpose of Licab in my treatment?",
+      "priority": 2,
+      "linked_to": [
+       "missing_purpose"
+      ]
+     },
+     {
+      "id": "question_lithium_current",
+      "text": "Is Licab still on my current medicine list, and when was it started?",
+      "priority": 2,
+      "linked_to": [
+       "uncertainty_use"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review uses only the medicines and test results in the available record. It cannot confirm current use, other medicines or supplements, or the full monitoring history."
+    ],
+    "extensions": {
+     "medication_review": {
+      "schema_version": "medication_review.v1",
+      "medicines": [
+       {
+        "id": "m_lithium",
+        "medication": "Licab (lithium) - tablet",
+        "fact_refs": [
+         "f_243eb59d_2"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "not_documented"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "BD"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       }
+      ],
+      "concerns": [
+       {
+        "id": "c_lithium_dose",
+        "kind": "dose_or_frequency_unclear",
+        "statement": "Ask the prescriber whether the intended Licab dose is clear, because the record gives BD but no dose.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m_lithium"
+        ],
+        "fact_refs": [
+         "f_243eb59d_2"
+        ],
+        "source_ids": []
+       },
+       {
+        "id": "c_lithium_purpose",
+        "kind": "purpose_not_documented",
+        "statement": "Ask the prescriber to confirm the intended purpose of Licab, because the medicine entry does not state it.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m_lithium"
+        ],
+        "fact_refs": [
+         "f_243eb59d_2"
+        ],
+        "source_ids": []
+       },
+       {
+        "id": "c_lithium_duration",
+        "kind": "duration_not_documented",
+        "statement": "Ask the prescriber whether the intended duration of Licab is clear, because no duration is recorded.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m_lithium"
+        ],
+        "fact_refs": [
+         "f_243eb59d_2"
+        ],
+        "source_ids": []
+       }
+      ],
+      "discussion_points": [
+       {
+        "id": "d_lithium_dose",
+        "text": "What dose of Licab is intended, and for how long?",
+        "linked_to": [
+         "c_lithium_dose",
+         "c_lithium_duration"
+        ]
+       },
+       {
+        "id": "d_lithium_purpose",
+        "text": "What is the intended purpose of Licab in my treatment?",
+        "linked_to": [
+         "c_lithium_purpose"
+        ]
+       }
+      ],
+      "missing_information": [
+       "The record does not say whether Licab is still being taken or when it was started.",
+       "Kidney and liver test results are not included in the available records."
+      ],
+      "limitations": [
+       "The record does not show all current medicines, over-the-counter products, or supplements, so interactions and duplicate medicines cannot be fully checked."
+      ]
+     },
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [
+       {
+        "text": "Ask your doctor whether the intended Licab dose and duration are clear, because the record lists BD but no dose or duration.",
+        "fact_refs": [
+         "f_243eb59d_2"
+        ],
+        "confidence": "medium",
+        "would_change": "A current prescription showing the dose and intended duration would clarify this.",
+        "urgent": false
+       }
+      ],
+      "empty_reasons": {
+       "must_rule_out": "No medicine-related warning sign or specific condition to rule out is identified in the available medicine record.",
+       "suggested_tests": "No additional medicine-related test can be supported from the available information."
+      },
+      "uncertainty": {
+       "confidence": "medium",
+       "would_change": "A current prescription confirming whether Licab is being taken and stating its dose, purpose, and duration."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (4 matching mentions)"
+    },
+    {
+     "specialist": "psychiatry",
+     "priority": "mandatory",
+     "reason": "A mental-health finding is documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (1 matching mention)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_infectious_disease_id_fever_inflammation",
+    "text": "The record says fever has lasted 3 days. CRP is high at 48 mg/L, and the white blood cell count is slightly above the lab range at 11.8 x10^3/uL.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_33333333_1",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_heart_lining_findings",
+    "text": "The record describes chest pain that is worse when lying back and better when sitting forward. The ECG report says the pattern fits inflammation around the heart, and the scan reports a small fluid collection with no tamponade.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_940c0398_4",
+     "f_f9b2dd79_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_consider_infectious_pericarditis",
+    "text": "Ask a doctor whether an infection involving the lining around the heart (infectious pericarditis) needs to be ruled out, because fever, raised inflammation tests, and a documented pericarditis pattern are recorded. The cause is not shown.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_33333333_1",
+     "f_33333333_3",
+     "f_940c0398_4",
+     "f_f9b2dd79_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_finding_lithium",
+    "text": "The record lists Licab (lithium) by mouth, BD. It does not state the dose, purpose, or duration.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_243eb59d_2",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_finding_level",
+    "text": "The lab reports a 12-hour lithium level of 0.8 mmol/L; the printed range is 0.6–1.0 mmol/L.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_finding_allergy",
+    "text": "The record lists an amoxicillin allergy with an itchy rash. Amoxicillin is not listed among the documented medicines.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6",
+     "f_243eb59d_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c_lithium_dose",
+    "text": "Ask the prescriber whether the intended Licab dose is clear, because the record gives BD but no dose.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_243eb59d_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c_lithium_purpose",
+    "text": "Ask the prescriber to confirm the intended purpose of Licab, because the medicine entry does not state it.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_243eb59d_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c_lithium_duration",
+    "text": "Ask the prescriber whether the intended duration of Licab is clear, because no duration is recorded.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_243eb59d_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 19,
+     "sex": "F"
+    },
+    "chief_concern": "I have had sharp chest pain when I breathe in and fever for 3 days. Sharp chest pain, worse lying back and better sitting forward. I am 19 years old. I take 1 regular medicine. I was seen at our village health centre. I have uploaded my reports. My history: Bipolar affective disorder. Allergies: Amoxicillin - itchy rash.",
+    "symptoms": [
+     {
+      "text": "sharp chest pain when I breathe in. Sharp chest pain, worse lying back and better sitting forward",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "fever",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Pericarditis pattern.",
+      "status": "documented",
+      "fact_ref": "f_940c0398_4"
+     },
+     {
+      "name": "Bipolar affective disorder",
+      "status": "documented",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "history": [
+     {
+      "text": "Date: 2025-01-20",
+      "fact_ref": "f_243eb59d_1"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_5"
+     },
+     {
+      "text": "Age: 19 years",
+      "fact_ref": "f_940c0398_1"
+     },
+     {
+      "text": "Date: 2025-01-20",
+      "fact_ref": "f_940c0398_2"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_f9b2dd79_1"
+     },
+     {
+      "text": "Age: 19 years",
+      "fact_ref": "f_f9b2dd79_2"
+     },
+     {
+      "text": "I am 19 years old.",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "seen at our village health centre",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "Amoxicillin - itchy rash",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Licab (lithium) - tablet",
+      "freq": "BD",
+      "fact_ref": "f_243eb59d_2"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "C-reactive protein",
+       "value": "48 H mg/L",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/L"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "15 ng/L",
+       "fact_ref": "f_33333333_2",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "11.8 H x10^3/uL",
+       "fact_ref": "f_33333333_3",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "Serum lithium (12-h trough)",
+       "value": "0.8 mmol/L",
+       "fact_ref": "f_33333333_4",
+       "unit": "mmol/L"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Diffuse concave ST elevation with PR depression.",
+       "fact_ref": "f_940c0398_3"
+      },
+      {
+       "name": "Small pericardial effusion, no tamponade.",
+       "value": "Small pericardial effusion, no tamponade",
+       "fact_ref": "f_f9b2dd79_3"
+      },
+      {
+       "name": "Small effusion.",
+       "value": "Small effusion",
+       "fact_ref": "f_f9b2dd79_4"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 10 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The dose of: Licab (lithium) - tablet",
+      "why_matters": "The record does not state it, and it is not assumed."
+     },
+     {
+      "item": "The documented purpose of: Licab (lithium) - tablet",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_243eb59d_1",
+     "ev_f_243eb59d_2",
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_940c0398_1",
+     "ev_f_940c0398_2",
+     "ev_f_940c0398_3",
+     "ev_f_940c0398_4",
+     "ev_f_f9b2dd79_1",
+     "ev_f_f9b2dd79_2",
+     "ev_f_f9b2dd79_3",
+     "ev_f_f9b2dd79_4",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_243eb59d_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+      "page": 1,
+      "snippet": "Date: 2025-01-20"
+     }
+    },
+    {
+     "id": "ev_f_243eb59d_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+      "page": 1,
+      "snippet": "1. Licab (lithium)  - tablet - oral - BD"
+     }
+    },
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "C-reactive protein                            48 H  mg/L          0-5"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                   15  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       11.8 H  x10^3/uL      4.0-11.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum lithium (12-h trough)                    0.8  mmol/L        0.6-1.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Priya Kumar (SYNTHETIC)    Age/Sex: 19 years/F    Sample date: 2025-01-20"
+     }
+    },
+    {
+     "id": "ev_f_940c0398_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+      "page": 1,
+      "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20"
+     }
+    },
+    {
+     "id": "ev_f_940c0398_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+      "page": 1,
+      "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20"
+     }
+    },
+    {
+     "id": "ev_f_940c0398_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+      "page": 1,
+      "snippet": "FINDINGS: Diffuse concave ST elevation with PR depression."
+     }
+    },
+    {
+     "id": "ev_f_940c0398_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+      "page": 1,
+      "snippet": "IMPRESSION: Pericarditis pattern."
+     }
+    },
+    {
+     "id": "ev_f_f9b2dd79_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+      "page": 1,
+      "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20"
+     }
+    },
+    {
+     "id": "ev_f_f9b2dd79_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+      "page": 1,
+      "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20"
+     }
+    },
+    {
+     "id": "ev_f_f9b2dd79_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+      "page": 1,
+      "snippet": "FINDINGS: Small pericardial effusion, no tamponade."
+     }
+    },
+    {
+     "id": "ev_f_f9b2dd79_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+      "page": 1,
+      "snippet": "IMPRESSION: Small effusion."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days. Sharp chest pain, worse lying back and better sitting forward."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 19 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I was seen at our village health centre."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Bipolar affective disorder."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Allergies: Amoxicillin - itchy rash."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_243eb59d_1",
+     "date": "2025-01-20",
+     "title": "Date: 2025-01-20",
+     "fact_id": "f_243eb59d_1"
+    },
+    {
+     "id": "tl_f_33333333_5",
+     "date": "2025-01-20",
+     "title": "Sample date",
+     "fact_id": "f_33333333_5"
+    },
+    {
+     "id": "tl_f_940c0398_2",
+     "date": "2025-01-20",
+     "title": "Date: 2025-01-20",
+     "fact_id": "f_940c0398_2"
+    },
+    {
+     "id": "tl_f_f9b2dd79_1",
+     "date": "2025-01-20",
+     "title": "Date",
+     "fact_id": "f_f9b2dd79_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_243eb59d_1",
+     "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+     "page": 1,
+     "snippet": "Date: 2025-01-20",
+     "category": "encounter",
+     "label": "Date: 2025-01-20",
+     "value": "2025-01-20",
+     "unit": "",
+     "date": {
+      "text": "2025-01-20",
+      "start": "2025-01-20",
+      "end": "2025-01-20",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_243eb59d_2",
+     "doc_id": "243eb59d-87cd-1e2c-33fc-4ba88e6e3d1f",
+     "page": 1,
+     "snippet": "1. Licab (lithium)  - tablet - oral - BD",
+     "category": "medication",
+     "label": "Licab (lithium) - tablet - oral - BD",
+     "value": "Licab (lithium) - tablet - oral - BD",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Licab (lithium) - tablet",
+      "frequency": "BD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "dose",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "C-reactive protein                            48 H  mg/L          0-5",
+     "category": "lab_result",
+     "label": "C-reactive protein",
+     "value": "48 H",
+     "unit": "mg/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "C-reactive protein",
+      "value": "48 H",
+      "unit": "mg/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                   15  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "15",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "15",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       11.8 H  x10^3/uL      4.0-11.0",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "11.8 H",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "11.8 H",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum lithium (12-h trough)                    0.8  mmol/L        0.6-1.0",
+     "category": "lab_result",
+     "label": "Serum lithium (12-h trough)",
+     "value": "0.8",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum lithium (12-h trough)",
+      "value": "0.8",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Priya Kumar (SYNTHETIC)    Age/Sex: 19 years/F    Sample date: 2025-01-20",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-01-20",
+     "unit": "",
+     "date": {
+      "text": "2025-01-20",
+      "start": "2025-01-20",
+      "end": "2025-01-20",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_940c0398_1",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "page": 1,
+     "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+     "category": "measurement",
+     "label": "Age: 19 years",
+     "value": "19",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_940c0398_2",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "page": 1,
+     "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+     "category": "encounter",
+     "label": "Date: 2025-01-20",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "2025-01-20",
+      "start": "2025-01-20",
+      "end": "2025-01-20",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_940c0398_3",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "page": 1,
+     "snippet": "FINDINGS: Diffuse concave ST elevation with PR depression.",
+     "category": "imaging_finding",
+     "label": "Diffuse concave ST elevation with PR depression.",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Diffuse concave ST elevation with PR depression."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_940c0398_4",
+     "doc_id": "940c0398-ff76-456b-5193-3df337770b24",
+     "page": 1,
+     "snippet": "IMPRESSION: Pericarditis pattern.",
+     "category": "diagnosis",
+     "label": "Pericarditis pattern.",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_f9b2dd79_1",
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "page": 1,
+     "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-01-20",
+     "unit": "",
+     "date": {
+      "text": "2025-01-20",
+      "start": "2025-01-20",
+      "end": "2025-01-20",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_f9b2dd79_2",
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "page": 1,
+     "snippet": "Patient: Priya Kumar (SYNTHETIC)   Age/Sex: 19 years/F   Date: 2025-01-20",
+     "category": "measurement",
+     "label": "Age: 19 years",
+     "value": "19",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_f9b2dd79_3",
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "page": 1,
+     "snippet": "FINDINGS: Small pericardial effusion, no tamponade.",
+     "category": "imaging_finding",
+     "label": "Small pericardial effusion, no tamponade.",
+     "value": "Small pericardial effusion, no tamponade",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Small pericardial effusion, no tamponade."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_f9b2dd79_4",
+     "doc_id": "f9b2dd79-7202-7182-9ac9-42de14450456",
+     "page": 1,
+     "snippet": "IMPRESSION: Small effusion.",
+     "category": "imaging_finding",
+     "label": "Small effusion.",
+     "value": "Small effusion",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Small effusion."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days. Sharp chest pain, worse lying back and better sitting forward.",
+     "category": "symptom",
+     "label": "sharp chest pain when I breathe in. Sharp chest pain, worse lying back and better sitting forward",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had sharp chest pain when I breathe in and fever for 3 days.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 19 years old.",
+     "category": "measurement",
+     "label": "I am 19 years old.",
+     "value": "19",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I was seen at our village health centre.",
+     "category": "encounter",
+     "label": "seen at our village health centre",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Bipolar affective disorder.",
+     "category": "diagnosis",
+     "label": "Bipolar affective disorder",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Allergies: Amoxicillin - itchy rash.",
+     "category": "allergy",
+     "label": "Amoxicillin - itchy rash",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_243eb59d_1",
+      "fact_ids": [
+       "f_243eb59d_1"
+      ],
+      "title": "Date: 2025-01-20",
+      "category": "encounter",
+      "date": {
+       "text": "2025-01-20",
+       "start": "2025-01-20",
+       "end": "2025-01-20",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-01-20",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-01-20",
+       "start": "2025-01-20",
+       "end": "2025-01-20",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-01-20",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_940c0398_2",
+      "fact_ids": [
+       "f_940c0398_2"
+      ],
+      "title": "Date: 2025-01-20",
+      "category": "encounter",
+      "date": {
+       "text": "2025-01-20",
+       "start": "2025-01-20",
+       "end": "2025-01-20",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-01-20",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_f9b2dd79_1",
+      "fact_ids": [
+       "f_f9b2dd79_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-01-20",
+       "start": "2025-01-20",
+       "end": "2025-01-20",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-01-20",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_243eb59d_2",
+      "fact_ids": [
+       "f_243eb59d_2"
+      ],
+      "title": "Licab (lithium) - tablet - oral - BD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "C-reactive protein",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Serum lithium (12-h trough)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_940c0398_1",
+      "fact_ids": [
+       "f_940c0398_1"
+      ],
+      "title": "Age: 19 years",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_940c0398_3",
+      "fact_ids": [
+       "f_940c0398_3"
+      ],
+      "title": "Diffuse concave ST elevation with PR depression.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_940c0398_4",
+      "fact_ids": [
+       "f_940c0398_4"
+      ],
+      "title": "Pericarditis pattern.",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_f9b2dd79_2",
+      "fact_ids": [
+       "f_f9b2dd79_2"
+      ],
+      "title": "Age: 19 years",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_f9b2dd79_3",
+      "fact_ids": [
+       "f_f9b2dd79_3"
+      ],
+      "title": "Small pericardial effusion, no tamponade.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_f9b2dd79_4",
+      "fact_ids": [
+       "f_f9b2dd79_4"
+      ],
+      "title": "Small effusion.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "sharp chest pain when I breathe in. Sharp chest pain, worse lying back and better sitting forward",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "I am 19 years old.",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "seen at our village health centre",
+      "category": "encounter",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Bipolar affective disorder",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Amoxicillin - itchy rash",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 3 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 3 days"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000073-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 14493,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15014,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 206,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6095,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9508,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 25,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 62,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3877,
+   "attempts": 1,
+   "tokens_in": 930,
+   "tokens_out": 439,
+   "cost_usd": 0.000313,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5436,
+   "attempts": 1,
+   "tokens_in": 1042,
+   "tokens_out": 627,
+   "cost_usd": 0.000444,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6602,
+   "attempts": 1,
+   "tokens_in": 941,
+   "tokens_out": 743,
+   "cost_usd": 0.000466,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6406,
+   "attempts": 1,
+   "tokens_in": 945,
+   "tokens_out": 773,
+   "cost_usd": 0.000481,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M004",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9048,
+   "attempts": 1,
+   "tokens_in": 928,
+   "tokens_out": 1225,
+   "cost_usd": 0.000705,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M005",
+   "node_id": "specialist.psychiatry",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 29659,
+   "attempts": 2,
+   "tokens_in": 14788,
+   "tokens_out": 3942,
+   "cost_usd": 0.002601,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M006",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18906,
+   "attempts": 1,
+   "tokens_in": 7622,
+   "tokens_out": 2695,
+   "cost_usd": 0.001932,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M007",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 40425,
+   "attempts": 2,
+   "tokens_in": 17410,
+   "tokens_out": 6427,
+   "cost_usd": 0.003953,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6088,
+   "attempts": 1,
+   "tokens_in": 1377,
+   "tokens_out": 987,
+   "cost_usd": 0.000666,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5479,
+   "attempts": 1,
+   "tokens_in": 3891,
+   "tokens_out": 814,
+   "cost_usd": 0.00071,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6899,
+   "attempts": 1,
+   "tokens_in": 3927,
+   "tokens_out": 1040,
+   "cost_usd": 0.000828,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000073-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9492,
+   "attempts": 1,
+   "tokens_in": 3894,
+   "tokens_out": 1408,
+   "cost_usd": 0.001008,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

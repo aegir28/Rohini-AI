@@ -1,0 +1,2904 @@
+{
+ "case_id": "ROH-CLIN-001371",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 184.5,
+ "usage": {
+  "model_calls": 10,
+  "input_tokens": 27529,
+  "output_tokens": 14644,
+  "cost_usd": 0.009234,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, difficulty getting up from a, stiff, hard to move.",
+      "simple": "Your main problems are fever, difficulty getting up from a, stiff, hard to move.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, Difficulty getting up from a, अकड़न, हिलने में दिक्कत।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, difficulty getting up from a, akdan, hilne mein dikkat.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your general physician.",
+      "simple": "Start with your general physician.",
+      "hi": "सबसे पहले अपने general physician (family doctor) से मिलें।",
+      "hinglish": "Sabse pehle apne general physician (family doctor) se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Difficulty getting up from a",
+      "simple": "Difficulty getting up from a",
+      "hi": "Difficulty getting up from a",
+      "hinglish": "Difficulty getting up from a",
+      "translated": false
+     },
+     "label": {
+      "en": "Difficulty getting up from a",
+      "simple": "Difficulty getting up from a",
+      "hi": "Difficulty getting up from a",
+      "hinglish": "Difficulty getting up from a"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Stiff, hard to move",
+      "simple": "Stiff, hard to move",
+      "hi": "अकड़न, हिलने में दिक्कत",
+      "hinglish": "Akdan, hilne mein dikkat",
+      "translated": true
+     },
+     "label": {
+      "en": "Stiff, hard to move",
+      "simple": "Stiff, hard to move",
+      "hi": "अकड़न, हिलने में दिक्कत",
+      "hinglish": "Akdan, hilne mein dikkat"
+     },
+     "group": "bones_joints",
+     "key": "stiffness",
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "simple": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "hi": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "hinglish": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "Pediatrics"
+     ],
+     "confidence": "low",
+     "would_change": "The start and severity of the symptoms, examination findings, and any test results would change this view.",
+     "urgent": false,
+     "reviewed": false,
+     "short": {
+      "en": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "simple": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "hi": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "hinglish": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+      "translated": false
+     },
+     "why": {
+      "en": "Raised by the review team (Pediatrics).",
+      "simple": "Raised by the review team (Pediatrics).",
+      "hi": "Raised by the review team (Pediatrics).",
+      "hinglish": "Raised by the review team (Pediatrics).",
+      "translated": false
+     },
+     "confirm": {
+      "en": "The start and severity of the symptoms, examination findings, and any test results would change this view.",
+      "simple": "The start and severity of the symptoms, examination findings, and any test results would change this view.",
+      "hi": "The start and severity of the symptoms, examination findings, and any test results would change this view.",
+      "hinglish": "The start and severity of the symptoms, examination findings, and any test results would change this view.",
+      "translated": false
+     },
+     "must_not_miss": false,
+     "rank": 1
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your general physician (family doctor).",
+      "simple": "Start with your general physician (family doctor).",
+      "hi": "Start with your general physician (family doctor). A fever and cough without any warning sign are first looked at by a general physician.",
+      "hinglish": "Start with your general physician (family doctor). A fever and cough without any warning sign are first looked at by a general physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Fever and difficulty getting up from a",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: difficulty getting up, stiff, hard to move, fever.",
+      "simple": "You told us about: difficulty getting up, stiff, hard to move, fever.",
+      "hi": "आपने बताया: difficulty getting up, stiff, hard to move, fever।",
+      "hinglish": "Aapne bataya: difficulty getting up, stiff, hard to move, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "difficulty getting up",
+      "stiff, hard to move",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": false,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [],
+   "understanding": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your general physician (family doctor). A fever and cough without any warning sign are first looked at by a general physician.",
+      "simple": "Start with your general physician (family doctor). A fever and cough without any warning sign are first looked at by a general physician.",
+      "hi": "Start with your general physician (family doctor). A fever and cough without any warning sign are first looked at by a general physician.",
+      "hinglish": "Start with your general physician (family doctor). A fever and cough without any warning sign are first looked at by a general physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: difficulty getting up from a chair.",
+      "simple": "Reported symptom: difficulty getting up from a chair.",
+      "hi": "Reported symptom: difficulty getting up from a chair.",
+      "hinglish": "Reported symptom: difficulty getting up from a chair.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: stiff, hard to move.",
+      "simple": "Reported symptom: stiff, hard to move.",
+      "hi": "Reported symptom: stiff, hard to move.",
+      "hinglish": "Reported symptom: stiff, hard to move.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [],
+   "findings": [
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "difficulty getting up from a chair",
+      "simple": "difficulty getting up from a chair",
+      "hi": "difficulty getting up from a chair",
+      "hinglish": "difficulty getting up from a chair",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "stiff, hard to move",
+      "simple": "stiff, hard to move",
+      "hi": "stiff, hard to move",
+      "hinglish": "stiff, hard to move",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "I am having surgery next month",
+      "simple": "I am having surgery next month",
+      "hi": "I am having surgery next month",
+      "hinglish": "I am having surgery next month",
+      "translated": false
+     },
+     "evidence": [
+      "proc_01"
+     ],
+     "badge": "user_reported",
+     "kind": "procedure"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "difficulty getting up from a chair",
+        "simple": "difficulty getting up from a chair",
+        "hi": "difficulty getting up from a chair",
+        "hinglish": "difficulty getting up from a chair",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "stiff, hard to move",
+        "simple": "stiff, hard to move",
+        "hi": "stiff, hard to move",
+        "hinglish": "stiff, hard to move",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "I am having surgery next month",
+        "simple": "I am having surgery next month",
+        "hi": "I am having surgery next month",
+        "hinglish": "I am having surgery next month",
+        "translated": false
+       },
+       "evidence": [
+        "proc_01"
+       ],
+       "badge": "user_reported",
+       "kind": "procedure"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [],
+   "medicine_safety": [],
+   "tests_to_discuss": [],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "general physician (family doctor)",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my difficulty getting up, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my stiff, hard to move, and which test should I have?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my fever, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 22.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my fever over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my fever, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do to find the cause of my difficulty getting up?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "fever"
+     },
+     {
+      "id": "sym_02",
+      "text": "difficulty getting up from a chair"
+     },
+     {
+      "id": "sym_03",
+      "text": "stiff, hard to move"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and difficulty getting up from a (10 Dec)",
+   "default_words": 98,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "proc_01": {
+     "kind": "Procedure",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am having surgery next month.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had fever",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "difficulty getting up from a chair (pre-op visit).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My brother developed very high fever and stiff muscles during an operation and needed ICU; I am having surgery next month.",
+     "confidence": 0.7,
+     "extractor": "symptoms_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported. These symptoms alone do not show the cause.",
+       "simple": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported. These symptoms alone do not show the cause.",
+       "hi": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported. These symptoms alone do not show the cause.",
+       "hinglish": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported. These symptoms alone do not show the cause.",
+       "translated": false
+      },
+      "specialist": "Pediatrics",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_22621901-c1a5-4991-9295-9cd21aa319ae",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "22621901-c1a5-4991-9295-9cd21aa319ae",
+   "generated_at": "2026-12-10T15:50:00Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: fever.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: difficulty getting up from a chair.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "difficulty getting up from a chair"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "syn_1",
+       "text": "The record reports fever and difficulty getting up from a chair. It does not say when these symptoms began or how they have changed.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_pediatrics_pediatrics_f1",
+        "cl_infectious_disease_id_fever_fact",
+        "cl_infectious_disease_id_surgery_context",
+        "mx_rec_1",
+        "mx_rec_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The patient reports surgery next month. Her brother reportedly had a very high fever and stiff muscles during an operation and needed ICU care. This is her brother’s history, not a finding about her.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_pediatrics_pediatrics_f2",
+        "cl_infectious_disease_id_surgery_context",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No records were added, so there are no test results to show.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_infectious_disease_id_missing_infection_details",
+       "text": "Your records do not say when the fever started or what pattern it followed, what exposures there were, or whether any infection tests or treatment were done. These details were not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_missing_infection_details",
+        "syn_5"
+       ],
+       "meta": {
+        "item": "The fever's start date and pattern, exposure history, and any infection tests or treatment are not documented",
+        "short": "the fever's start date and pattern, exposure history, and any infection tests or treatment are not documented",
+        "why": "These details would help the doctor judge whether an infection is likely and whether more assessment is needed before surgery.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the fever's start date and pattern, exposure history, and any infection tests or treatment are not documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: fever and difficulty getting up from a chair.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were requested, and 2 were completed. 1 raised a major concern, 1 raised a point to discuss, 0 needed more information, 0 found nothing to raise, and 2 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_infectious_disease_22621901",
+        "sr_pediatrics_22621901"
+       ],
+       "meta": {
+        "discussion_point": "1",
+        "material_concern": "1",
+        "unable_to_complete": "2",
+        "asked": "4",
+        "completed": "2"
+       }
+      },
+      {
+       "id": "j_persp_pediatrics_pediatrics_c2",
+       "text": "Ask the anesthesia team whether they need to consider an inherited risk of a severe reaction to some anesthesia medicines, called malignant hyperthermia susceptibility. The patient’s brother reportedly had a very high fever and stiff muscles during an operation and needed ICU care. This record does not show the patient’s risk.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_pediatrics_pediatrics_c2"
+       ],
+       "meta": {
+        "by": "Pediatrics",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_pediatrics_pediatrics_c1",
+       "text": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and trouble getting up from a chair are reported. These symptoms alone do not show what caused them.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_pediatrics_pediatrics_c1"
+       ],
+       "meta": {
+        "by": "Pediatrics",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "2 of 51 specialist reviews were finished. The other 49 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "General Medicine; Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 5 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 5 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "5",
+        "total": "5"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "The record says the patient has a fever and trouble getting up from a chair. It does not say when these symptoms began or how they changed. The AI summary reviewer’s view: My independent assessment is not available, so I cannot compare it with this finding. The evidence listed supports the reported symptoms but does not show when they began or how they changed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "The patient says she will have surgery next month. Her brother reportedly had a very high fever and stiff muscles during an operation and needed ICU care. This is her brother’s history, not a finding about her. The AI summary reviewer’s view: My independent assessment is not available, so I cannot compare it with this finding. The finding separates the patient’s upcoming surgery from her brother’s reported past experience.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "A claim raises whether muscle inflammation (myositis) should be discussed with a doctor. Fever and trouble getting up from a chair alone do not show the cause. The AI summary reviewer’s view: My independent assessment is not available, so I cannot compare it with this clarification. The evidence listed raises myositis as something to discuss, but does not show what caused the fever or trouble getting up.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_4",
+       "text": "A claim raises whether the anesthesia team should consider an inherited risk of a severe reaction to some anesthesia medicines, based on the brother’s reported history. The record does not show the patient’s risk. The AI summary reviewer’s view: Your independent assessment is not available, so I cannot compare it with this item. The item says the record does not show the patient’s risk.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "The record does not say when the fever began or what pattern it followed. It also does not include a history of possible exposures, infection tests, or treatment. The AI summary reviewer’s view: Your independent assessment is not available, so I cannot compare this item with it. The item points out missing details about the fever and checks for infection.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Anesthesiology, General Medicine. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_4",
+       "text": "A claim raises the question of whether the anesthesia team should consider an inherited risk of a severe reaction to some anesthesia medicines, based on the brother’s reported history. The record does not show the patient’s risk.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_pediatrics_pediatrics_c2",
+        "cl_pediatrics_pediatrics_f2",
+        "cl_infectious_disease_id_surgery_context"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "clarification",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "A question for the anesthesia team is whether to consider an inherited risk of a severe reaction to some anesthesia medicines, called malignant hyperthermia susceptibility. The patient’s brother reportedly had a very high fever and stiff muscles during an operation and needed ICU care. This record does not show the patient’s risk.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_pediatrics_pediatrics_c2"
+       ],
+       "meta": {
+        "why": "Raised by Pediatrics.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "A claim raises whether muscle inflammation (myositis) should be discussed with a doctor. Fever and trouble getting up from a chair alone do not show what caused them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_pediatrics_pediatrics_c1",
+        "cl_pediatrics_pediatrics_f1",
+        "cl_infectious_disease_id_surgery_context"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "clarification",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "These details are not in your records: when the fever started and its pattern, what the person may have been exposed to, and any infection tests or treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_infection_details"
+       ],
+       "meta": {
+        "why": "These details would help the doctor judge whether an infection is likely and whether more assessment is needed before surgery.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_22621901_1",
+       "text": "I had a My brother developed very high fever and stiff muscles during an operation, but I have fever and difficulty getting up from a chair. Could you tell me what could explain this and what should be checked first and clarify whether my current treatment and follow-up plan are appropriate?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "j_miss_infectious_disease_id_missing_infection_details"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_22621901_3",
+       "text": "My records say that the fever's start date and pattern, exposure history, and any infection tests or treatment are not documented. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_infection_details"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: My brother developed very high fever and stiff muscles during an operation. Recorded symptoms: fever and difficulty getting up from a chair. The supplied records do not establish what treatment was given or what follow-up is planned; it should not be assumed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "j_miss_infectious_disease_id_missing_infection_details"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_22621901_2",
+       "text": "My records describe fever and difficulty getting up from a chair. The records I have do not show what treatment was given or planned. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The comparison cannot be completed because my independent assessment did not finish. What could settle it: A completed independent assessment would allow these specialist findings to be compared with it.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not establish when the fever and difficulty getting up began or how they changed, or what caused them. What could settle it: A history from the patient or caregiver about timing and changes, followed by a clinician's assessment, would help clarify these points.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "I cannot determine whether either synthesis item agrees with your independent assessment because that assessment is unavailable. What could settle it: Provide the independent assessment so each item can be compared with it.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "1 item is missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_infection_details"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_fever_cause_uncertain",
+       "text": "The Infectious Disease perspective was unsure: The record does not show whether the fever is due to an infection or whether a cause was found.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_fever_cause_uncertain"
+       ]
+      },
+      {
+       "id": "j_unc_pediatrics_pediatrics_u1",
+       "text": "The Pediatrics perspective was unsure: The record does not give the fever start date, measured temperature, or details about the difficulty getting up, such as pain or weakness.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_pediatrics_pediatrics_u1"
+       ]
+      },
+      {
+       "id": "j_unc_pediatrics_pediatrics_u2",
+       "text": "The Pediatrics perspective was unsure: The record does not say what caused the brother's reaction during surgery or whether the family has been assessed for a possible inherited anesthesia risk.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_pediatrics_pediatrics_u2"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Anesthesiology, General Medicine. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target",
+    "section_8_above_limit"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_22621901-c1a5-4991-9295-9cd21aa319ae",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record reports fever and difficulty getting up from a chair. It does not say when these symptoms began or how they have changed.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_pediatrics_pediatrics_f1",
+      "cl_infectious_disease_id_fever_fact",
+      "cl_infectious_disease_id_surgery_context",
+      "mx_rec_1",
+      "mx_rec_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The patient reports surgery next month. Her brother reportedly had a very high fever and stiff muscles during an operation and needed ICU care. This is her brother’s history, not a finding about her.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_pediatrics_pediatrics_f2",
+      "cl_infectious_disease_id_surgery_context",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "A claim raises whether muscle inflammation (myositis) should be discussed with a doctor. Fever and trouble getting up from a chair alone do not show the cause.",
+     "kind": "interpretation",
+     "group": "clarification",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_pediatrics_pediatrics_c1",
+      "cl_pediatrics_pediatrics_f1",
+      "cl_infectious_disease_id_surgery_context"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_4",
+     "text": "A claim raises whether the anesthesia team should consider an inherited risk of a severe reaction to some anesthesia medicines, given the brother’s reported history. The record does not establish the patient’s risk.",
+     "kind": "interpretation",
+     "group": "clarification",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_pediatrics_pediatrics_c2",
+      "cl_pediatrics_pediatrics_f2",
+      "cl_infectious_disease_id_surgery_context"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The record does not document the fever’s start date or pattern, exposure history, or any infection tests or treatment.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "cl_pediatrics_pediatrics_f1",
+      "cl_infectious_disease_id_fever_fact"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_22621901_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I had a My brother developed very high fever and stiff muscles during an operation, but I have fever and difficulty getting up from a chair. Could you tell me what could explain this and what should be checked first and clarify whether my current treatment and follow-up plan are appropriate?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "j_miss_infectious_disease_id_missing_infection_details"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_22621901_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe fever and difficulty getting up from a chair. The records I have do not show what treatment was given or planned. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_22621901_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that the fever's start date and pattern, exposure history, and any infection tests or treatment are not documented. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_infectious_disease_id_missing_infection_details"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "infectious_disease",
+   "pediatrics"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_22621901",
+    "run_id": "22621901-c1a5-4991-9295-9cd21aa319ae",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (4 matching mentions)",
+    "status": "incomplete",
+    "status_note": "There is too little information to assess the fever or its cause from an infection perspective.",
+    "confidence": {
+     "overall": "low",
+     "reason": "The record reports fever but gives no start date, pattern, exam findings, exposure history, test results, or treatment details."
+    },
+    "findings": [
+     {
+      "id": "id_fever_fact",
+      "statement": "You report having a fever, but the record does not say when it began or how it has changed.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_surgery_context",
+      "statement": "You report difficulty getting up from a chair and that surgery is planned for next month. Your brother had very high fever and stiff muscles during an operation and needed ICU care; this is your brother's history, not a finding about you.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_fever_cause_uncertain",
+      "text": "The record does not show whether the fever is due to an infection or whether a cause was found.",
+      "impact": "high",
+      "resolvable_by": "The fever timeline, a medical assessment, and any test or culture results."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_missing_infection_details",
+      "item": "The fever's start date and pattern, exposure history, and any infection tests or treatment are not documented.",
+      "why_it_matters": "These details would help the doctor judge whether an infection is likely and whether more assessment is needed before surgery."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "id_question_fever",
+      "text": "What is the fever's start date and pattern, and do my exposures or symptoms mean I need infection testing before surgery?",
+      "priority": 1,
+      "linked_to": [
+       "id_missing_infection_details",
+       "id_fever_cause_uncertain"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to infection-related information. The record does not give enough detail to identify or rule out a cause of the fever.",
+     "The brother's serious event during surgery is important history, but assessing that separate family concern is outside this infection-focused review."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "The record does not describe a specific infection pattern or infection warning signs that would support naming a condition to rule out.",
+       "suggested_tests": "The fever timeline, exam findings, and exposure history are not available to guide a test question.",
+       "med_risks": "No medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "The fever's start date and pattern, exposure history, exam findings, and any test results would most change this view."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_pediatrics_22621901",
+    "run_id": "22621901-c1a5-4991-9295-9cd21aa319ae",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "pediatrics",
+    "name": "Pediatrics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "The person is a child. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the key symptoms, age, and important family history, but not their timing, severity, or related symptoms."
+    },
+    "findings": [
+     {
+      "id": "pediatrics_f1",
+      "statement": "The 16-year-old reports fever and difficulty getting up from a chair. The record does not say when these began or how severe they are.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "pediatrics_f2",
+      "statement": "The patient reports surgery next month. Her brother reportedly had very high fever and stiff muscles during an operation and needed ICU care.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "pediatrics_u1",
+      "text": "The record does not give the fever start date, measured temperature, or details about the difficulty getting up, such as pain or weakness.",
+      "impact": "high",
+      "resolvable_by": "A symptom history and examination by the treating clinician."
+     },
+     {
+      "id": "pediatrics_u2",
+      "text": "The record does not say what caused the brother's reaction during surgery or whether the family has been assessed for a possible inherited anesthesia risk.",
+      "impact": "high",
+      "resolvable_by": "The family and anesthesia team sharing the brother's event details and any prior assessment."
+     }
+    ],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "pediatrics_c1",
+      "statement": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported. These symptoms alone do not show the cause.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "pediatrics_c2",
+      "statement": "Ask the anesthesia team whether an inherited severe reaction to some anesthesia medicines (malignant hyperthermia susceptibility) needs to be considered, because the patient's brother reportedly had very high fever and stiff muscles during an operation and needed ICU care. This record does not establish the patient's risk.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "pediatrics_q1",
+      "text": "Could the fever and difficulty getting up point to muscle inflammation, and what assessment is needed?",
+      "priority": 1,
+      "linked_to": [
+       "pediatrics_f1",
+       "pediatrics_c1"
+      ]
+     },
+     {
+      "id": "pediatrics_q2",
+      "text": "Could my brother's operation reaction affect my anesthesia plan, and should the anesthesia team assess this before surgery?",
+      "priority": 1,
+      "linked_to": [
+       "pediatrics_f2",
+       "pediatrics_u2",
+       "pediatrics_c2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This is a limited pediatric perspective, not a diagnosis. The record has no symptom timing, measured temperature, exam, or test results.",
+     "The reported family reaction needs input from the anesthesia team; this pediatric review cannot determine inherited anesthesia risk."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_2"
+        ],
+        "confidence": "low",
+        "would_change": "The start and severity of the symptoms, examination findings, and any test results would change this view.",
+        "urgent": false
+       },
+       {
+        "text": "Ask the anesthesia team whether inherited severe reaction to some anesthesia medicines (malignant hyperthermia susceptibility) needs to be ruled out, because the patient's brother reportedly had very high fever and stiff muscles during surgery and needed ICU care.",
+        "fact_refs": [
+         "f_own_desc_3",
+         "f_own_desc_4",
+         "f_own_desc_5"
+        ],
+        "confidence": "low",
+        "would_change": "Details of the brother's event and any family assessment would change this view.",
+        "urgent": false
+       }
+      ],
+      "suggested_tests": [],
+      "med_risks": [],
+      "empty_reasons": {
+       "suggested_tests": "The record lacks symptom details and examination findings to support naming a specific test.",
+       "med_risks": "No medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "A clinical examination and details about the brother's operation reaction would most change this view."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "pediatrics",
+     "priority": "mandatory",
+     "reason": "The person is a child. (1 matching mention)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (4 matching mentions)"
+    },
+    {
+     "specialist": "anesthesiology",
+     "priority": "optional",
+     "reason": "An operation is documented as proposed. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_infectious_disease_id_fever_fact",
+    "text": "You report having a fever, but the record does not say when it began or how it has changed.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_surgery_context",
+    "text": "You report difficulty getting up from a chair and that surgery is planned for next month. Your brother had very high fever and stiff muscles during an operation and needed ICU care; this is your brother's history, not a finding about you.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_pediatrics_f1",
+    "text": "The 16-year-old reports fever and difficulty getting up from a chair. The record does not say when these began or how severe they are.",
+    "kind": "patient_fact",
+    "agent": "pediatrics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_pediatrics_f2",
+    "text": "The patient reports surgery next month. Her brother reportedly had very high fever and stiff muscles during an operation and needed ICU care.",
+    "kind": "patient_fact",
+    "agent": "pediatrics",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_pediatrics_c1",
+    "text": "Ask a doctor whether muscle inflammation (myositis) needs to be ruled out, because fever and difficulty getting up from a chair are reported. These symptoms alone do not show the cause.",
+    "kind": "interpretation",
+    "agent": "pediatrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_pediatrics_pediatrics_c2",
+    "text": "Ask the anesthesia team whether an inherited severe reaction to some anesthesia medicines (malignant hyperthermia susceptibility) needs to be considered, because the patient's brother reportedly had very high fever and stiff muscles during an operation and needed ICU care. This record does not establish the patient's risk.",
+    "kind": "interpretation",
+    "agent": "pediatrics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 16,
+     "sex": "F"
+    },
+    "chief_concern": "I have had fever and difficulty getting up from a chair (pre-op visit). My brother developed very high fever and stiff muscles during an operation and needed ICU; I am having surgery next month. I am 16 years old. No known allergies.",
+    "symptoms": [
+     {
+      "text": "fever",
+      "onset": "",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "difficulty getting up from a chair",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "My brother developed very high fever and stiff muscles during an operation",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "needed ICU",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "I am 16 years old",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [
+     {
+      "text": "I am having surgery next month",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [],
+    "evidence_refs": [
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had fever"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "difficulty getting up from a chair (pre-op visit)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My brother developed very high fever and stiff muscles during an operation"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "and needed ICU;"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am having surgery next month."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 16 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [],
+   "timeline": [],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had fever",
+     "category": "symptom",
+     "label": "fever",
+     "value": "fever",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "difficulty getting up from a chair (pre-op visit).",
+     "category": "symptom",
+     "label": "difficulty getting up from a chair",
+     "value": "difficulty getting up from a chair",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My brother developed very high fever and stiff muscles during an operation",
+     "category": "history",
+     "label": "My brother developed very high fever and stiff muscles during an operation",
+     "value": "very high fever and stiff muscles during an operation",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "and needed ICU;",
+     "category": "hospitalization",
+     "label": "needed ICU",
+     "value": "ICU",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am having surgery next month.",
+     "category": "surgery",
+     "label": "I am having surgery next month",
+     "value": "surgery",
+     "unit": "",
+     "date": {
+      "text": "next month",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: next month"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 16 years old.",
+     "category": "history",
+     "label": "I am 16 years old",
+     "value": "16",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "No known allergies",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [],
+    "undated": [
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "difficulty getting up from a chair",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "My brother developed very high fever and stiff muscles during an operation",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "needed ICU",
+      "category": "hospitalization",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "I am having surgery next month",
+      "category": "surgery",
+      "date": {
+       "text": "next month",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "I am 16 years old",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_5",
+     "text": "the date could not be read without guessing: next month"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-001371-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8044,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15004,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 63,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9111,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7995,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 7565,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8043,
+   "attempts": 1,
+   "tokens_in": 901,
+   "tokens_out": 1006,
+   "cost_usd": 0.000593,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M001",
+   "node_id": "specialist.pediatrics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21002,
+   "attempts": 1,
+   "tokens_in": 5453,
+   "tokens_out": 2822,
+   "cost_usd": 0.001724,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M002",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15685,
+   "attempts": 1,
+   "tokens_in": 5487,
+   "tokens_out": 1990,
+   "cost_usd": 0.001312,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M003",
+   "node_id": "specialist.anesthesiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 32288,
+   "attempts": 1,
+   "tokens_in": 5412,
+   "tokens_out": 4115,
+   "cost_usd": 0.002366,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M004",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9107,
+   "attempts": 1,
+   "tokens_in": 1210,
+   "tokens_out": 1218,
+   "cost_usd": 0.00076,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M005",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6464,
+   "attempts": 1,
+   "tokens_in": 3801,
+   "tokens_out": 881,
+   "cost_usd": 0.000732,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M006",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7990,
+   "attempts": 1,
+   "tokens_in": 3920,
+   "tokens_out": 983,
+   "cost_usd": 0.000798,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M007",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2148,
+   "attempts": 1,
+   "tokens_in": 200,
+   "tokens_out": 182,
+   "cost_usd": 0.000111,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M008",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4384,
+   "attempts": 1,
+   "tokens_in": 333,
+   "tokens_out": 387,
+   "cost_usd": 0.000227,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-001371-M009",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7515,
+   "attempts": 1,
+   "tokens_in": 812,
+   "tokens_out": 1060,
+   "cost_usd": 0.000611,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}
