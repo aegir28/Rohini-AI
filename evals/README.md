@@ -105,3 +105,7 @@ runs the gate in CI together with negative controls (a broken run scores lower).
 coverage (0.00: a deliberate product limit on the number of questions), routing precision (0.97: a few
 perspectives are selected without a clear reason). The scripted specialists make every score a check of the pipeline's
 plumbing, not of medical reasoning; none of this is a benchmark or a clinical validation.
+
+## Live-model evaluation
+
+`evals/live/live_eval.py` runs the same synthetic cases through the production pipeline with the real model (GPT-6 Luna) instead of the scripted one, and scores the result with the existing scorers. It needs `OPENAI_API_KEY` and costs about $0.01 per case. Results and limits: `evals/reports/live/LIVE-EVAL-REPORT.md`. Still synthetic and engineer-written: not clinical validation and never a public claim.

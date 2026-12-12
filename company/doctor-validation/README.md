@@ -34,6 +34,9 @@ step that touches a person outside the company is **red**: the founder approves 
 ## Files
 
 * `protocol.md`: what is tested, rubric, sample, pass criteria (fixed before any review).
+* `accuracy-study-protocol.md`: Stage B, the study whose result may be published (real de-identified records, ethics approval, doctor reference standard, confidence intervals, pass bars). Draft.
+* `finding-review-sheet-template.csv`: Stage B grading sheet, one row per statement or reference finding.
+* `packets/live/`: Stage A packets built from the LIVE model (`evals/live/build_live_packets.py`), synthetic cases, expected answers withheld.
 * `reviewer-spec.md`: who we want, how to verify them, what we pay for (founder and counsel decide fee).
 * `reviewer-agreement-draft.md`: draft for counsel. Not legal advice and not to be signed as is.
 * `outreach-draft.md`: first message to a doctor (draft; founder sends).
