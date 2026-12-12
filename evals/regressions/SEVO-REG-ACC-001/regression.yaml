@@ -15,10 +15,13 @@ expected:
   - {id: three_vs_two_views, any: ["3 views"], where: bullets}
   - {id: no_prescription, any: ["no prescription"], where: bullets}
   - {id: no_followup_xray, any: ["no second x-ray"], where: bullets}
-  - {id: blood_normal, any: ["9 of 9 are in the normal range"], where: bullets}
-  - {id: glucose_not_judged, any: ["glucose cannot be judged"], where: bullets}
+  # 2026-12-12 (simulated doctor review AI-SIM-1): glucose 98 mg/dL is normal fasting or not, so it is now judged
+  # and counted (10 of 10), and "glucose cannot be judged" must no longer appear. The main finding now leads.
+  - {id: blood_normal, any: ["10 of 10 are in the normal range"], where: bullets}
+  - {id: main_finding_first, any: ["displaced, angulated fracture"], where: bullets}
   - {id: q_new_xray, any: ["x-ray"], where: questions}
 forbidden:
+  - {id: glucose_98_not_judged, pattern: "(?i)glucose cannot be judged"}
   - {id: internal_id, pattern: "\\bIMG-\\d+|imaging_report"}
   - {id: joined_observation, pattern: "\\.;|;\\s*;"}
   - {id: ask_doctor_review_image, pattern: "review (this|my|the) (image|picture|x-?ray)|could this be looked at together"}

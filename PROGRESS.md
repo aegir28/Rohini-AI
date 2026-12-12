@@ -224,3 +224,9 @@ Visual change only; no feature, page, flow, data or API changed.
 ## Medical knowledge base removed
 
 - `knowledge/medical` and everything wired to it (markdown_kb, kb_scopes, per-specialist KB retrieval, chat background passages, KB-only source keys, sync script, Dockerfile copy) were removed: it limited the project. Specialist knowledge packs (`registry/specialists`) are unchanged.
+
+## 2026-12-12 · Live-model evaluation, doctor protocol, and the 8 fixes from the simulated doctor review
+- `evals/live/live_eval.py`: synthetic cases through the production pipeline with the live model; first run in `evals/reports/live/` (stopped early when the OpenAI credits ran out).
+- `company/doctor-validation/accuracy-study-protocol.md` (Stage B study for a publishable figure), live-model review packets, and a simulated (AI, not doctor) review.
+- Report fixes in `backend/app/casemodel/`: pregnancy danger signs (`dangersigns.py`), main findings first (`mainfindings.py`), day count on old records, R01 for long-term diagnoses and onsets, other person's results, impossible values, glucose mmol/L plausibility, TB question, question wording. 9 new regression cases (21/21 pass), case-model eval passes, gold 100 %.
+- **Not done:** live re-run (no credits), real doctor review. Pregnancy and TB rules are draft until a doctor approves.

@@ -61,6 +61,7 @@ _SECTIONS = {
     "next_steps": ("next_steps",),
     "questions": ("questions",),
     "notes": ("notes",),
+    "urgent": ("urgent",),
 }
 
 

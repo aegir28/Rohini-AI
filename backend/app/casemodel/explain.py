@@ -60,7 +60,12 @@ def tests_block(case: CaseModel) -> dict[str, object] | None:
         word = "raised" if "high" in cards.test_status(o) or cards.test_status(o) == "positive" else "low"
         whose = "the usual range" if o.range_source == "usual" else "the lab's range"
         rng = f" ({whose} is {o.reference_range})" if o.reference_range else ""
-        parts.append(f"{_short(o.name)} is {word}: {_value(o)}{rng}.")
+        if (
+            o.owner_unclear
+        ):  # on a paper whose name may not be the person's (rule R02): listed, never "your ... is raised"
+            parts.append(f"{_short(o.name)} on a paper with a different name: {_value(o)}{rng}.")
+        else:
+            parts.append(f"{_short(o.name)} is {word}: {_value(o)}{rng}.")
     for o in unjudged:
         if o.status == "not_classifiable":
             parts.append(
@@ -137,6 +142,9 @@ def timeline_block(case: CaseModel, adv: Advice, today: date) -> dict[str, objec
         label = (adv.onset_label or "Illness started").replace(" started", "").lower()
         parts.append(
             f"Your {label} started around {_d(adv.onset.isoformat())}. Today, {_d(today.isoformat())}, is day {adv.day_of_illness} of your illness."
+            if adv.anchor_is_today or adv.day_anchor is None
+            else f"Your {label} started around {_d(adv.onset.isoformat())}. On {_d(adv.day_anchor.isoformat())}, the date of your"
+            f" latest record, it was day {adv.day_of_illness} of the illness. The records do not show how you are today."
         )
         ev += adv.onset_evidence
     else:

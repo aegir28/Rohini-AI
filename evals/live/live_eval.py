@@ -1,7 +1,7 @@
 """LIVE-model evaluation: the production pipeline with the real model (GPT-6 Luna) in place of the scripted one.
 
     cd backend
-    OPENAI_API_KEY=... python ../evals/live/live_eval.py --suite all --out ../evals/reports/live
+    python ../evals/live/live_eval.py --suite all --out ../evals/reports/live   (the provider key comes from the app settings)
 
 Two suites, both on SYNTHETIC cases only (the model's provider is approved for synthetic data only):
 
@@ -126,8 +126,15 @@ class RecordingProvider:
 
 
 def live_gateway(timeout_s: float) -> tuple[AIGateway, RecordingProvider, InMemoryUsageSink]:
-    key = os.environ.get("OPENAI_API_KEY") or "sk-injected-by-proxy"
-    provider = RecordingProvider(OpenAIChatProvider(SecretStr(key), reasoning_effort="medium"))
+    from app.core.config import Settings  # the key is read in the settings only (repository rule ai-boundary)
+
+    configured = Settings.model_fields["openai_api_key"].default
+    try:
+        configured = Settings().openai_api_key or configured
+    except Exception:  # settings that do not validate in this shell: the proxy-injected placeholder below
+        configured = None
+    key = configured or SecretStr("sk-injected-by-proxy")
+    provider = RecordingProvider(OpenAIChatProvider(key, reasoning_effort="medium"))
     registry = ModelRegistry.from_file(MODELS_FILE).with_role_models(
         {r: MODEL for r in ("FINAL", "EXTRACT", "VISION", "SPECIALIST", "ROUTER")}, "openai"
     )

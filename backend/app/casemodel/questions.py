@@ -62,6 +62,38 @@ class _Cand:
     scored: dict[str, float] = field(default_factory=dict)
 
 
+_TOPIC_FIX = (
+    (re.compile(r"^\d{1,2}\s*weeks?\s+pregnant$|^pregnan\w*$", re.I), "pregnancy"),
+    (re.compile(r"^(?:one|a|an|the|single)\s+", re.I), ""),
+    (re.compile(r"\s+(?:onset|diagnosed|started|began)$", re.I), ""),
+    (re.compile(r"^(.+?)\s+not healing$", re.I), r"\1 that is not healing"),
+    (re.compile(r"^not feeding well$", re.I), "poor feeding"),
+    (re.compile(r"^grip weak in (.+)$", re.I), r"weak grip in \1"),
+)
+# A phrase cut off mid-sentence ("reduced ability to bend and straighten the") is never put in a question.
+_LONG_TERM = re.compile(
+    r"diabet|hypertens|blood pressure|thyroid|kidney disease|\bckd\b|asthma|copd|arthritis|cholesterol", re.I
+)
+_CUT_OFF = re.compile(r"\b(?:the|a|an|to|and|or|of|with|in|on|at|for|my|your)$", re.I)
+
+
+def _topic(text: str) -> str | None:
+    """A symptom, condition or event as the object of "my ...": a clean noun phrase, or None when it cannot be one."""
+    t = re.sub(r"\s+", " ", text).strip(" .,;:").lower()
+    for rx, rep in _TOPIC_FIX:
+        t = rx.sub(rep, t).strip()
+    if not t or _CUT_OFF.search(t) or len(t.split()) > 7:
+        return None
+    return t
+
+
+def _an(word: str) -> str:
+    """ "a" or "an" by sound: an MRI, an X-ray, an ECG, an ultrasound; a CT, a blood test."""
+    return (
+        "an" if re.match(r"(?i)[aeio]|u(?!s[aeiou])|(?:mri|x-?ray|ecg|ekg|hba1c|fnac|ent)\b", word) else "a"
+    )
+
+
 def _lc(name: str) -> str:
     """A name inside a sentence: "Systolic blood pressure" -> "systolic blood pressure"; "CRP" and "HbA1c" stay."""
     return name if (name[:2].isupper() or any(c.isdigit() for c in name[:4])) else name[:1].lower() + name[1:]
@@ -110,9 +142,15 @@ def _modality(case: CaseModel) -> str:
     return img.modality if img and img.modality != "imaging" else "scan"
 
 
-def _injury(case: CaseModel) -> tuple[str, str] | None:
+def _injury(case: CaseModel) -> tuple[str, str, bool] | None:
     ev = next((e for e in case.events if e.event_type == "injury" and e.date), None)
-    return (ev.label.lower(), _fmt(ev.date)) if ev else None
+    return (ev.label.lower(), _fmt(ev.date), True) if ev else None
+
+
+def _onset(case: CaseModel) -> tuple[str, str, bool] | None:
+    ev = next((e for e in case.events if e.event_type == "onset" and e.date), None)
+    label = re.sub(r"\s+onset$", "", ev.label.lower()) if ev else ""
+    return (label, _fmt(ev.date), False) if ev else None
 
 
 def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
@@ -134,7 +172,7 @@ def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
         what = m.group("what") if m else "test"
         out.append(
             _Cand(
-                f"I was advised a {what}. When will I get the result, and what do I do meanwhile?",
+                f"I was advised {_an(what)} {what}. When will I get the result, and what do I do meanwhile?",
                 "gap",
                 ev,
                 2,
@@ -195,11 +233,13 @@ def _from_gap(g: Gap, case: CaseModel) -> list[_Cand]:
 def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
     ev = [d.id, *d.related[:3]]
     if d.rule_id == "R01":
-        mod, inj = _modality(case), _injury(case)
+        mod, inj = _modality(case), _injury(case) or _onset(case)
         if inj:
             return [
                 _Cand(
-                    f"My only {mod} is dated before my {_label(inj[0])} on {inj[1]}. Do I need a new one?",
+                    f"My only {mod} is dated before my {_label(inj[0])} on {inj[1]}. Do I need a new one?"
+                    if inj[2]
+                    else f"My {mod} was done before my {_label(inj[0])} began on {inj[1]}. Do I need a new one?",
                     "discrepancy",
                     ev,
                     3,
@@ -208,12 +248,38 @@ def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
                     key="followup_study",
                 )
             ]
+    if d.rule_id == "R02" and "different names" in d.text:
+        names = [v for _, v in d.side_by_side[:2] if v]
+        titles = [t.lower() for doc in case.documents if doc.id in d.related and (t := doc.title)]
+        what = f"{titles[0].removesuffix('s')}s" if titles and len(titles[0].split()) <= 4 else "papers"
+        if len(names) == 2:
+            return [
+                _Cand(
+                    f"My {what} carry two names, {names[0]} and {names[1]}. Which ones are mine?",
+                    "discrepancy",
+                    ev,
+                    3,
+                    3,
+                    d.rule_id,
+                    key="identity",
+                ),
+                _Cand(
+                    f"Some papers say {names[1]}, not {names[0]}. If they are not mine, would your advice change?",
+                    "discrepancy",
+                    ev,
+                    2,
+                    3,
+                    d.rule_id,
+                    audience="second",
+                    key="identity_second",
+                ),
+            ]
     if d.rule_id == "R12":
-        obs = [o for o in case.observations if o.id in d.related][:1]
+        obs = [o for o in case.observations if o.id in d.related and not o.owner_unclear][:1]
         if obs:
             return [
                 _Cand(
-                    f"My {obs[0].name} result from {_fmt(obs[0].date)} appears with two different values. Should the test be repeated?",
+                    f"My {_lc(display_name(obs[0].name))} result from {_fmt(obs[0].date)} appears with two different values. Should the test be repeated?",
                     "discrepancy",
                     ev,
                     3,
@@ -242,8 +308,40 @@ def _from_discrepancy(d: Discrepancy, case: CaseModel) -> list[_Cand]:
 
 
 # ── candidates from the case itself ─────────────────────────────────────────────────────────────────────
-def _results(case: CaseModel) -> list[_Cand]:
+def _main_findings(case: CaseModel) -> list[_Cand]:
+    """Questions for the main findings the summary leads with (see mainfindings.py)."""
+    from app.casemodel import mainfindings
+
     out: list[_Cand] = []
+    for f in mainfindings.trend_findings(case):
+        nm = _lc(f.items[0])
+        out.append(
+            _Cand(
+                f"My {nm} has {'gone up' if 'up' in f.text else 'gone down'} at each test. What could cause this, and what should be checked?",
+                "result",
+                f.evidence,
+                3,
+                3,
+                key=f"trend:{nm}",
+            )
+        )
+    c = mainfindings.history_vs_report(case)
+    if c is not None:
+        out.append(
+            _Cand(
+                f"My note describes a {c.items[0]}, but the report says none was seen. Can you look at it again?",
+                "discrepancy",
+                c.evidence,
+                3,
+                3,
+                key="history_vs_report",
+            )
+        )
+    return out
+
+
+def _results(case: CaseModel) -> list[_Cand]:
+    out: list[_Cand] = _main_findings(case)
     latest: dict[str, Any] = {}
     for o in sorted(case.observations, key=lambda x: x.date or ""):
         if o.category == "lab":
@@ -264,7 +362,7 @@ def _results(case: CaseModel) -> list[_Cand]:
                 )
             )
             continue
-        if o.status not in ("low", "high"):
+        if o.status not in ("low", "high") or o.implausible or o.owner_unclear:
             continue
         if o.interpretation == "positive":  # a word result: "positive", never "raised"
             out.append(
@@ -281,7 +379,7 @@ def _results(case: CaseModel) -> list[_Cand]:
         word = "raised" if o.status == "high" else "low"
         out.append(
             _Cand(
-                f"My {o.name} was {o.value} {o.unit or ''} ({word}). Does this need treatment or a repeat test?".replace(
+                f"My {_lc(display_name(o.name))} was {o.value} {o.unit or ''} ({word}). Does this need treatment or a repeat test?".replace(
                     "  ", " "
                 ),
                 "result",
@@ -293,7 +391,7 @@ def _results(case: CaseModel) -> list[_Cand]:
         )
         out.append(
             _Cand(
-                f"Could my {word} {o.name} ({o.value}) point to something that needs treatment?".replace(
+                f"Could my {word} {_lc(display_name(o.name))} ({o.value}) point to something that needs treatment?".replace(
                     "  ", " "
                 ),
                 "result",
@@ -336,9 +434,12 @@ def _med_checks(case: CaseModel) -> list[_Cand]:
 def _conditions(case: CaseModel) -> list[_Cand]:
     out: list[_Cand] = []
     for c in case.conditions[:2]:
+        topic = _topic(c.name)
+        if topic is None or topic == "pregnancy":
+            continue
         out.append(
             _Cand(
-                f"What recovery plan do you advise for my {c.name.lower()}, and what should I avoid?",
+                f"What recovery plan do you advise for my {topic}, and what should I avoid?",
                 "condition",
                 [c.id],
                 1,
@@ -372,9 +473,9 @@ def _conditions(case: CaseModel) -> list[_Cand]:
 
 
 def _main_problem(case: CaseModel) -> tuple[str, list[str]] | None:
-    if case.conditions:
+    if case.conditions and (t := _topic(case.conditions[0].name)):
         c = case.conditions[0]
-        return c.name.lower(), [c.id]
+        return t, [c.id]
     if case.symptoms:
         names = _names_of_symptoms(case)
         if names:
@@ -385,7 +486,7 @@ def _main_problem(case: CaseModel) -> tuple[str, list[str]] | None:
 def _names_of_symptoms(case: CaseModel) -> list[str]:
     out = []
     for s in case.symptoms:
-        n = re.sub(r"\s*\b(?:for|since|from|about|around)\b.*$", "", s.name, flags=re.I).strip(" .,;").lower()
+        n = _topic(re.sub(r"\s*\b(?:for|since|from|about|around)\b.*$", "", s.name, flags=re.I)) or ""
         if n and n not in out:
             out.append(n)
     return out
@@ -417,7 +518,7 @@ def _second_view(case: CaseModel) -> list[_Cand]:
             key="tests2",
         ),
         _Cand(
-            f"How long until my {name} settles, and which signs should worry me?",
+            f"How long until my {name} gets better, and which signs should worry me?",
             "condition",
             ev,
             3,
@@ -459,9 +560,11 @@ def _fillers(case: CaseModel) -> list[_Cand]:
     """Case-specific questions from any entity the case has, so each doctor always gets five when the case can
     support five. Every one names a finding of this case."""
     out: list[_Cand] = []
-    for o in [o for o in case.observations if o.category == "lab"][:6]:
+    from app.casemodel.cards import latest_labs
+
+    for o in latest_labs(case)[:6]:
         nm = _lc(display_name(o.name))
-        if o.value is None:
+        if o.value is None or o.implausible or o.owner_unclear:
             continue
         out.append(
             _Cand(
@@ -475,6 +578,8 @@ def _fillers(case: CaseModel) -> list[_Cand]:
                 key=f"fill:{nm.lower()}",
             )
         )
+        if o.status in ("high", "low"):
+            continue  # a raised or low value has its own questions; "reassuring?" is only asked of a normal one
         out.append(
             _Cand(
                 f"Is my {nm} ({o.value}) reassuring, or would you look into it further?",
@@ -558,9 +663,12 @@ def _fillers(case: CaseModel) -> list[_Cand]:
             )
         )
     for e in [e for e in case.events if e.event_type in ("injury", "onset") and e.date][:2]:
+        topic = _topic(_label(e.label))
+        if topic is None or topic == "pregnancy" or _LONG_TERM.search(topic) or topic == "injury":
+            continue  # "recovery after my diabetes" makes no sense: recovery is asked only after an acute event
         out.append(
             _Cand(
-                f"How long will recovery take after my {_label(e.label)}, and what should I avoid?",
+                f"How long will recovery take after my {topic}, and what should I avoid?",
                 "condition",
                 [e.id],
                 2,
@@ -712,7 +820,7 @@ def _from_advice(adv: Advice, audience: str) -> list[_Cand]:
 
 # ── choosing ────────────────────────────────────────────────────────────────────────────────────────────
 _KIND_WORDS = {
-    "lab": "blood test results",
+    "lab": "test report",
     "imaging_report": "scan report",
     "image": "scan image",
     "prescription": "prescription",
@@ -745,9 +853,9 @@ def _document_topups(case: CaseModel) -> list[_Cand]:
     of the person's own documents, with its date (or its place in the set) so they are specific. Low priority: only used
     when the case's own findings did not give five."""
     out: list[_Cand] = []
-    for i, doc in enumerate(case.documents[:6], start=1):
+    for i, doc in enumerate([d for d in case.documents if not d.other_person][:6], start=1):
         kind = _KIND_WORDS.get(doc.doc_type, "report")
-        when = doc.doc_date_text or doc.doc_date
+        when = _fmt(doc.doc_date) if doc.doc_date else doc.doc_date_text
         label = f"{kind} dated {when}" if when else f"{kind} (document {i})"
         for n, text in enumerate(_CURRENT_TOPUPS):
             out.append(_Cand(text.format(d=label), "result", [doc.id], 1, 1, key=f"topup:{doc.id}:{n}"))
@@ -772,7 +880,7 @@ def _rank(cands: list[_Cand], anchors: set[str], limit: int, exclude: set[str]) 
     for c in cands:
         # a question the whole case points to is tied to its findings by its evidence, so it needs no anchor word
         if c.text in exclude or quality.question_problems(
-            c.text, None if c.trigger in ("advice", "decision") else anchors
+            c.text, None if c.trigger in ("advice", "decision") or c.key.startswith("identity") else anchors
         ):
             continue
         c.scored = {"specificity": _specificity(c.text, anchors)}
@@ -812,7 +920,9 @@ def build_questions(
     advice: Advice | None = None,
     today: date | None = None,
     exclude: set[str] | None = None,
+    urgent: list[tuple[str, list[str]]] | None = None,
 ) -> list[Question]:
+    """`urgent`: (question, evidence) for a danger-sign combination (dangersigns.py); always asked first."""
     exclude = exclude or set()
     advice = advice or build_advice(case, today)
     packs = (
@@ -836,6 +946,14 @@ def build_questions(
     for g in case.gaps:
         base += _from_gap(g, case)
     base += _symptom_course(case) + _decisions(packs, case) + _treatment_response(case, advice)
+    base += [_Cand(q, "advice", ev, 5, 5, key=f"urgent:{n}") for n, (q, ev) in enumerate(urgent or [])]
+    if urgent:  # a same-day danger sign: no "how long will recovery take" beside it
+        exclude = exclude | {
+            c.text
+            for aud in ("current", "second")
+            for c in _from_advice(advice, aud)
+            if re.search(r"recovery", c.text, re.I)
+        }
     cur_pool = [c for c in base if c.audience == "current"] + _from_advice(advice, "current")
     cur_pool += _results(case) + _medicines(case) + _med_checks(case) + _conditions(case)
     fill = _fillers(case)

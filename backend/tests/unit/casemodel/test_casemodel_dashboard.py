@@ -34,11 +34,12 @@ def test_the_fixture_shows_every_required_finding_in_at_most_seven_short_points(
         "2",
         "no prescription",  # missing prescription
         "no second x-ray",  # no follow-up X-ray
-        "9 of 9 are in the normal range",  # normal blood values
-        "glucose cannot be judged",  # glucose cannot be judged
+        "10 of 10 are in the normal range",  # normal blood values (glucose 98 is normal fasting or not)
+        "displaced, angulated fracture",  # the X-ray report's main finding leads
     ):
         assert needle in joined, needle
     assert all(len(b.split()) <= 18 for b in bullets), "one short line each"
+    assert "glucose cannot be judged" not in joined
 
 
 def test_the_top_cards_are_main_problem_status_items_and_tests() -> None:

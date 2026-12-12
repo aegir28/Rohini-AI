@@ -52,3 +52,30 @@ in **what reaches the patient's summary** and in **template wording**.
 1. Fix items 1–8 (engineering), each with a regression case in `evals/regressions/`.
 2. Top up the OpenAI credits, re-run the live evaluation (`evals/live/live_eval.py`), rebuild the packets, re-grade.
 3. Send the rebuilt packets to 3 registered doctors (real Stage A). Their ratings replace this sheet.
+
+## Fixes (12 Dec 2026, same day)
+
+All eight items are fixed in the code that builds the report (`backend/app/casemodel/`). Each has a regression case in
+`evals/regressions/` and unit tests in `backend/tests/unit/casemodel/test_doctor_review_fixes.py`.
+
+| # | Fix | Regression case |
+| --- | --- | --- |
+| 1 | New `dangersigns.py`: in pregnancy, BP ≥ 140/90 with headache, blurred vision, urine protein, swelling or upper-belly pain (or BP ≥ 160/110 alone) leads the summary, adds an alert, turns on a "check today" banner and asks "should I be seen today?". Draft, needs a doctor's approval | SEVO-REG-PREG-002 |
+| 2 | The illness day is counted on the newest record's date when the records are more than 3 days old and nothing shows the illness is still going on (or it began more than 30 days ago) | SEVO-REG-DAY-001 |
+| 3 | New `mainfindings.py`: the scan report's main line, a test that moved the same way at every result, and a note the report contradicts all lead the summary, with matching questions | SEVO-REG-SUMMARY-001, -KID-002, -FOOT-001 |
+| 4 | Any "estimated date" was turned into an "Injury"; now only when the document speaks of an injury. Rule R01 ignores blood tests, ignores long-term diagnoses, and says "a scan is older than the problem" for an illness | SEVO-REG-DM-002 |
+| 5 | Results on papers carrying another person's name are never stated as the person's. A clear majority name: the others are left out. A tie: they are listed but never called "your result". The name alert was also being hidden wrongly, which is now fixed | SEVO-REG-NAMES-001 |
+| 6 | Impossible values are marked and shown only as a possible typing mistake. Also fixed: glucose in mmol/L was called impossible | SEVO-REG-KID-002 |
+| 7 | A cough of 2+ weeks asks "Should I have a sputum test for TB?" (India's TB programme practice). Draft, needs a doctor's approval | SEVO-REG-TB-001 |
+| 8 | Question subjects are cleaned ("pregnancy", "seizure", "weak grip…"), cut-off phrases are dropped, "an MRI", "gets better", newest results, consistent dates, no "reassuring?" for abnormal values, no recovery question beside a same-day danger | SEVO-REG-WORDING-001 |
+
+**Also changed (reviewed expectations, each noted in its file):**
+
+* DIA-005 no longer expects R01.
+* Glucose 98 mg/dL is now "normal" (normal fasting or not).
+* CAR-004 no longer expects a trend chart.
+* PRE-010 now expects the urgent banner.
+* The ACC-001 regression now expects "10 of 10 normal".
+
+**Not changed:** whether the LIVE model's own reading improves. That needs the live evaluation re-run (OpenAI credits)
+and then real doctors.

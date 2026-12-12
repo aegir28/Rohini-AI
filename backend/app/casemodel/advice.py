@@ -37,6 +37,7 @@ _EMERGENCY = re.compile(
     r"chest pain|difficulty breathing|short of breath|bleeding that|unconscious|seizure", re.I
 )
 _CHEST = re.compile(r"chest|lung|thorax|thoracic", re.I)
+_TB_TESTED = re.compile(r"\b(sputum|cbnaat|genexpert|truenat|afb|tuberculosis|\btb\b)", re.I)
 _INFECTIVE = re.compile(r"fever|cough|cold|sore throat|infection|viral|diarrh|vomit|body ache|headache", re.I)
 
 
@@ -44,6 +45,7 @@ _NAMES = {
     "repeat_cbc_crp": "Repeat blood count and CRP",
     "dengue_igm": "Dengue IgM test",
     "chest_xray": "Chest X-ray",
+    "tb_test": "Sputum test for TB",
     "sinus": "Possible sinus infection",
     "course_ended": "What to do after the medicine course",
     "cause": "What could be causing it",
@@ -77,8 +79,38 @@ class Advice:
     onset_label: str | None = None
     onset_evidence: list[str] = field(default_factory=list)
     day_of_illness: int | None = None
+    # The day the count is taken on: today, or the newest record's date when the records are older than
+    # STALE_RECORD_DAYS (an old fever is not "day 68 today": nothing says it is still going on).
+    day_anchor: date | None = None
+    anchor_is_today: bool = True
     red_flags_neuro: bool = False
     facts: dict[str, object] = field(default_factory=dict)
+
+
+STALE_RECORD_DAYS = 3  # records older than this: count the illness day on the newest record's date, not today
+
+
+def latest_record_date(case: CaseModel) -> date | None:
+    """The newest date any document states (visit, collection or study date)."""
+    days = [d for doc in case.documents if (d := _d(doc.doc_date)) is not None]
+    days += [d for e in case.events if e.event_type == "encounter" and (d := _d(e.date)) is not None]
+    return max(days) if days else None
+
+
+ONGOING_MAX_DAYS = (
+    30  # past this, "today is day N" from old records is a guess, not something the records show
+)
+
+
+def illness_anchor(case: CaseModel, today: date, onset: date | None = None) -> tuple[date, bool]:
+    """(the day to count the illness on, whether that day is today). Today when the illness is said to be going on
+    and started within ONGOING_MAX_DAYS, or when the records are recent; otherwise the newest record's date."""
+    if any(s.current for s in case.symptoms) and (onset is None or (today - onset).days < ONGOING_MAX_DAYS):
+        return today, True
+    latest = latest_record_date(case)
+    if latest is not None and (today - latest).days > STALE_RECORD_DAYS:
+        return latest, False
+    return today, True
 
 
 def _d(iso: str | None) -> date | None:
@@ -156,7 +188,9 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
     onset = _d(onset_ev.date) if onset_ev else None
     if onset is not None and onset_ev is not None:
         adv.onset, adv.onset_label, adv.onset_evidence = onset, onset_ev.label, [onset_ev.id]
-        adv.day_of_illness = illness.day_of_illness(onset, today)
+        anchor, is_today = illness_anchor(case, today, onset)
+        adv.day_anchor, adv.anchor_is_today = anchor, is_today
+        adv.day_of_illness = illness.day_of_illness(onset, anchor) if anchor >= onset else None
     from app.casemodel.symptoms import aligned_days
 
     timeline = aligned_days(case, today)  # one timeline: the same number of days as the symptom lines
@@ -277,6 +311,22 @@ def build_advice(case: CaseModel, today: date | None = None) -> Advice:
                 None,
                 [cough[0].id],
                 ["cough for two weeks or more", "no chest imaging"],
+            )
+        )
+    if cough and cough_days and cough_days >= 14 and not _TB_TESTED.search(texts):
+        # India's national TB programme asks for a sputum test for anyone coughing for two weeks or more, and a clear
+        # chest X-ray does not rule TB out. A question for the doctor, never a statement that it is TB. Draft until a
+        # doctor approves (registry/red_flags.yaml status applies).
+        adv.suggestions.append(
+            Suggestion(
+                "tb_test",
+                "test",
+                f"Ask whether a sputum test for TB is needed (cough for {_phrase(cough_days)}).",
+                f"I have had a cough for {_phrase(cough_days)}. Should I have a sputum test for TB?",
+                f"My cough has lasted {_phrase(cough_days)}. Would you test my sputum for TB?",
+                [cough[0].id],
+                ["cough for two weeks or more"],
+                name="Sputum test for TB",
             )
         )
     sinus_signals = [x for x in (nasal, head, face) if x]

@@ -13,10 +13,12 @@ from app.casemodel import (
     cards,
     completeness,
     consistency,
+    dangersigns,
     docmeta,
     explain,
     grounding,
     ledger,
+    mainfindings,
     profiles,
     quality,
     registries,
@@ -290,11 +292,13 @@ def _symptom_names(case: CaseModel, limit: int = 6) -> list[str]:
     return out[:limit]
 
 
-def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
+def _bullets(
+    case: CaseModel, adv: Advice, dangers: list[dangersigns.Danger] | None = None
+) -> list[dict[str, Any]]:
     """At most seven one-line points in simple words, most important first, each with the entities it rests on and
     the items it counts (a count always names what it counts)."""
     cand: dict[str, tuple[Say, list[str], list[str]]] = {}
-    for d in sorted(case.discrepancies, key=lambda d: d.severity):
+    for d in sorted(case.discrepancies, key=lambda d: (d.severity, "different names" not in d.text)):
         if d.rule_id == "R11" or d.rule_id not in SHORT or d.rule_id in cand:
             continue
         params: dict[str, str] = {}
@@ -305,7 +309,14 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             first, second = nums[0], nums[1]
             assert first is not None and second is not None  # `all(nums)` above
             params = {"a": first.group(0), "b": second.group(0)}
-        cand[d.rule_id] = (short(d.rule_id, **params), [d.id, *d.related], [])
+        key = (
+            "R01_onset"
+            if d.rule_id == "R01" and "before the problem began" in d.text
+            else "R02_other"
+            if d.rule_id == "R02" and "different names" in d.text
+            else d.rule_id
+        )
+        cand[d.rule_id] = (short(key, **params), [d.id, *d.related], [])
     for g in case.gaps:
         if g.rule_id in ("R05", "R06") and g.rule_id not in cand:
             cand[g.rule_id] = (short(g.rule_id), [g.id, *g.related], [])
@@ -334,7 +345,9 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
     unclear = [o for o in labs if o.status == "not_classifiable"]
     if unclear:
         cand["LABS_UNCLEAR"] = (short("labs_unclear", x=unclear[0].name), [unclear[0].id], [unclear[0].name])
-    for o in [o for o in classified if cards.test_status(o) not in ("normal", "negative")][:2]:
+    for o in [
+        o for o in classified if cards.test_status(o) not in ("normal", "negative") and not o.owner_unclear
+    ][:2]:
         word = "raised" if o.status == "high" or cards.test_status(o) == "positive" else "low"
         nm = explain._short(o.name)
         line = f"{nm} is {word}: {o.value} {o.unit or ''}".strip()
@@ -346,6 +359,9 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
     if adv.day_of_illness and adv.onset:
         line = (
             f"Today is day {adv.day_of_illness} of your illness (it started around {day_month(adv.onset)})."
+            if adv.anchor_is_today or adv.day_anchor is None
+            else f"Your latest record ({day_month(adv.day_anchor)}) was day {adv.day_of_illness} of the illness,"
+            f" which began around {day_month(adv.onset)}."
         )
         cand["DAY"] = ({"en": line, "simple": line, "hi": line, "hinglish": line}, adv.onset_evidence, [])
     meds = [m for m in case.medications if m.name != "UNREADABLE" and m.has_prescription]
@@ -357,7 +373,36 @@ def _bullets(case: CaseModel, adv: Advice) -> list[dict[str, Any]]:
             [m.id for m in meds],
             names_m,
         )
-    order = (*_BULLET_ORDER, "RX", "DAY", *[k for k in cand if k.startswith("ODD_")])
+    # The main findings lead: what the scan report found, a test moving the same way every time, a note the report
+    # contradicts. A test with a trend line is not repeated as a single "raised" value.
+    trends = mainfindings.trend_findings(case)
+    for dg in dangers or []:
+        cand[dg.key] = (
+            {"en": dg.bullet, "simple": dg.bullet, "hi": dg.bullet_hi, "hinglish": dg.bullet},
+            dg.evidence,
+            [],
+        )
+    conflict = mainfindings.history_vs_report(case)
+    scan = mainfindings.scan_finding(case)
+    if conflict is not None and scan is not None and set(scan.evidence) <= set(conflict.evidence):
+        scan = None  # the disagreement already quotes that report
+    for f in [*trends, conflict, scan]:
+        if f is not None and f.key not in cand:
+            cand[f.key] = (cast(Say, f.say()), f.evidence, f.items)
+    trended = {f.test for f in trends if f.test}
+    for k in [k for k in cand if k.startswith("ODD_")]:
+        if cand[k][2] and cand[k][2][0].lower() in trended:
+            del cand[k]
+    order = (
+        *(dg.key for dg in dangers or []),
+        "CONFLICT",
+        "SCAN",
+        "TREND",
+        *_BULLET_ORDER,
+        "RX",
+        "DAY",
+        *[k for k in cand if k.startswith("ODD_")],
+    )
     out = [
         _item(ids, t4(*_pair(say)), items=items)
         for key in order
@@ -386,12 +431,11 @@ def _quality(
 ) -> tuple[dict[str, Any], list[quality.Fix]]:
     """The final quality check (see quality.py): what it can correct it corrects, and it says what it did."""
     docs = case.documents
-    same_name = {
-        d.id
-        for d in docs
-        if d.patient_name
-        and any(o.id != d.id and o.patient_name and same_person(d.patient_name, o.patient_name) for o in docs)
-    }
+    # A name alert is false only when every named paper can be the same person. Two papers of "Meera K" and two of
+    # "Sunita D" are a real conflict: each name matching its own twin must not hide it.
+    named_docs = [d for d in docs if d.patient_name]
+    all_same = all(same_person(a.patient_name, b.patient_name) for a in named_docs for b in named_docs)
+    same_name = {d.id for d in named_docs} if all_same and len(named_docs) > 1 else set()
     present = {n for o in case.observations for n in {o.name.lower(), explain._short(o.name).lower()}}
     report, fixes = quality.check_report(
         report,
@@ -487,6 +531,23 @@ def _interim_hints(
     return out
 
 
+def _own_records(case: CaseModel) -> CaseModel:
+    """The case as the report speaks of it: results on papers that carry another person's name (rule R02) are left
+    out of every "your result" line, count, chart and question. The name alert itself stays, so the person sees why."""
+    other = {o.id for o in case.observations if o.other_person}
+    if not other:
+        return case
+    return case.model_copy(
+        update={
+            "observations": [o for o in case.observations if o.id not in other],
+            "discrepancies": [
+                d for d in case.discrepancies if d.rule_id == "R02" or not any(r in other for r in d.related)
+            ],
+            "gaps": [g for g in case.gaps if not any(r in other for r in g.related)],
+        }
+    )
+
+
 def build_report(
     case: CaseModel,
     packs: list[RulePack] | None = None,
@@ -499,13 +560,21 @@ def build_report(
     """The checked report for one case. `case` must already have been through `run_rules`.
     `lang` is the language the person chose for this case (en, hi, hinglish); the report carries it."""
     today = today or date.today()
+    case = _own_records(case)
     so = build_second_opinion(case, packs)
     adv = build_advice(case, today)
     interim_notes = _interim_hints(interim, adv, case)
     kinds = profiles.detect(case, interim_notes.get("case_types"), source_text)
     # no gap that does not belong to this kind of case (an ECG is not a gap in a fever case)
     case.gaps = [g for g in case.gaps if g.rule_id != "R10" or registries.gap_is_relevant(kinds, g.text)]
-    questions = build_questions(case, packs, adv, today, interim_notes["questions"])
+    questions = build_questions(
+        case,
+        packs,
+        adv,
+        today,
+        interim_notes["questions"],
+        urgent=[(dg.question, dg.evidence) for dg in dangersigns.find(case, source_text)],
+    )
     if (
         voice.subject_for(relation) is not None
     ):  # a case about a family member: the questions speak about them
@@ -514,6 +583,8 @@ def build_report(
         ]
     visuals = select_visuals(case)
     flags = find_red_flags(case)
+    dangers = dangersigns.find(case, source_text)
+    alerts_first = [_item(dg.evidence, t4(dg.alert), severity="high", rule=dg.key) for dg in dangers]
     synthetic = any(a.flag == "synthetic_label" for a in case.authenticity)
 
     summary: list[dict[str, Any]] = []
@@ -711,6 +782,9 @@ def build_report(
             "day": adv.day_of_illness,
             "onset": adv.onset.isoformat() if adv.onset else None,
             "today": today.isoformat(),
+            "as_of": (
+                adv.day_anchor or today
+            ).isoformat(),  # the day counted on: today or the newest record's date
             "evidence": adv.onset_evidence,
         }
         if adv.day_of_illness
@@ -724,14 +798,14 @@ def build_report(
         "schema_version": SCHEMA,
         "lang": lang if lang in ("en", "hi", "hinglish") else "en",
         "cards": _cards(case, adv),
-        "bullets": _bullets(case, adv),
+        "bullets": _bullets(case, adv, dangers),
         "case_id": case.case_id,
         "synthetic": synthetic,
         "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
         "urgent": {
-            "show": bool(flags),
-            "text": dict(EMERGENCY) if flags else None,
-            "evidence": flags,
+            "show": bool(flags or dangers),
+            "text": dict(dangers[0].urgent_text) if dangers else dict(EMERGENCY) if flags else None,
+            "evidence": [*(e for dg in dangers for e in dg.evidence), *flags],
         },
         "authenticity": authenticity,
         "understanding": under,
@@ -739,7 +813,7 @@ def build_report(
         "notes": user_notes,
         "day_of_illness": day,
         "summary": summary,
-        "alerts": alerts,
+        "alerts": [*alerts_first, *alerts],
         "timeline": timeline,
         "findings": findings_flat,
         "findings_by_area": findings,

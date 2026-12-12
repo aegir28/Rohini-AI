@@ -25,6 +25,9 @@ from app.casemodel.entities import (
 from app.casemodel.labs import display_name
 from app.docintel.normalize import own_segment
 
+_INJURY_WORDS = re.compile(
+    r"\b(injur\w*|accident|fall|fell|fractur\w*|trauma\w*|twist\w*|sprain\w*|wound\w*|burn\w*)\b", re.I
+)
 _SIGNABLE = {"lab", "imaging_report", "prescription", "discharge", "note"}
 _CONF = {"high": 0.9, "moderate": 0.7, "medium": 0.7, "low": 0.4}
 _EVENT_INJURY = re.compile(
@@ -160,6 +163,17 @@ def _num(value: str | None) -> float | None:
     return float(m.group(0)) if m else None
 
 
+def _glucose_mg_dl(value: float | None, unit: str | None) -> float | None:
+    if value is None:
+        return None
+    u = (unit or "").lower().replace(" ", "")
+    if u in ("mg/dl", "mg%", "mg/100ml"):
+        return value
+    if u in ("mmol/l", "mmol"):
+        return value * 18.0
+    return None
+
+
 def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_text: str = "") -> CaseModel:
     ids = _Ids()
     case = CaseModel(case_id=case_id)
@@ -278,7 +292,16 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
             if low_read:
                 status = "no_range"
             elif _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(context):
-                status = "not_classifiable"
+                # Fasting or not is unknown. A value normal under BOTH readings (below the fasting limit, 100 mg/dL
+                # = 5.6 mmol/L) is normal, and one high under both (200 mg/dL = 11.1 mmol/L and above) is high; only
+                # the band in between cannot be judged without knowing whether it was fasting.
+                mg = _glucose_mg_dl(value_num, f.unit)
+                if mg is not None and 70 <= mg < 100 and res.status == "normal":
+                    status = "normal"
+                elif mg is not None and mg >= 200:
+                    status = "high"
+                else:
+                    status = "not_classifiable"
             twin = (display_name(f.label).lower(), f.date_iso, value_num, (f.unit or "").lower())
             if value_num is not None and twin in seen_results:
                 continue  # the same test, date and value read twice (two pages, two documents): one result
@@ -386,10 +409,26 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
         elif cat in ("history", "encounter", "recommendation", "treatment_history", "hospitalization"):
             _event_from_fact(case, ids, f, src)
 
-    # An injury date the document itself calls an estimate beats a bare "about two weeks ago".
+    # An injury date the document itself calls an estimate beats a bare "about two weeks ago". The estimate belongs to
+    # the event it is written beside: an injury only when the document speaks of one ("diabetes diagnosed ... (onset,
+    # estimated date: ...)" is an onset, not an injury, and must never be worded as one).
     for d in docs:
+        injured = bool(_INJURY_WORDS.search(d.text))
         for iso, raw in metas[d.doc_id].estimated_dates:
             ev = next((e for e in case.events if e.event_type == "injury" and e.doc_id == d.doc_id), None)
+            onset = next(
+                (
+                    e
+                    for e in case.events
+                    if e.event_type == "onset" and e.doc_id == d.doc_id and e.date == iso
+                ),
+                None,
+            )
+            if ev is None and onset is not None:
+                onset.date_precision, onset.tolerance_days = "approx", 3
+                continue
+            if ev is None and not injured:
+                continue
             if ev is not None:
                 ev.date, ev.date_precision, ev.tolerance_days, ev.quote = (
                     iso,

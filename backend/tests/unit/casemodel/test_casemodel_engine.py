@@ -50,7 +50,13 @@ def test_fixture_rules_and_unclassifiable_glucose() -> None:
     fired = {d.rule_id for d in case.discrepancies}
     assert {"R01", "R02", "R03"} <= fired
     glucose = next(o for o in case.observations if o.name == "Glucose")
-    assert glucose.status == "not_classifiable"  # no fasting/random label: never guessed
+    # 98 mg/dL with no fasting/random label is normal either way (below the fasting limit); only values between
+    # 100 and 199 mg/dL stay unjudged without that label
+    assert glucose.status == "normal"
+    dia, _src, _ = _load(ROOT / "SEVO-SYN-DIA-005")
+    assert any(
+        o.name == "Glucose" and o.value == "142" and o.status == "not_classifiable" for o in dia.observations
+    )
     assert all(o.status == "normal" for o in case.observations if o.name != "Glucose")
 
 

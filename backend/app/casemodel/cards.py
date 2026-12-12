@@ -457,6 +457,8 @@ def latest_labs(case: CaseModel) -> list[Observation]:
 
 def test_status(o: Observation) -> str:
     """normal | slightly_high | high | slightly_low | low | negative | positive | not_judged"""
+    if o.implausible:  # a value no person can have: shown only as a possible typing or unit error
+        return "not_judged"
     if o.interpretation:
         return "negative" if o.interpretation == "negative" else "positive"
     if o.critical and o.status in ("high", "low"):

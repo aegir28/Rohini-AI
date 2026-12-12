@@ -73,13 +73,13 @@ def test_nothing_that_cannot_be_judged_is_shown_by_default() -> None:
     _, _, rep = reg("SEVO-REG-PREG-001")
     text = " ".join(x for xs in brief.default_view(rep).values() for x in xs)
     assert not brief.BANNED.search(text) and "Blood Group" not in text
-    # the glucose that cannot be judged (no fasting information) becomes one question for the doctor instead
+    # glucose 98 mg/dL is normal fasting or not, so it is judged and needs no "was it fasting?" question
     _, _, acc = reg("SEVO-REG-ACC-001")
-    assert "Glucose" not in " ".join(brief.default_view(acc)["tests"])
+    assert "cannot be judged" not in " ".join(brief.default_view(acc)["tests"])
     from app.casemodel import questions
 
     case, _, _ = reg("SEVO-REG-ACC-001")
-    assert any("taken fasting" in c.text for c in questions._results(case))
+    assert not any("taken fasting" in c.text for c in questions._results(case))
 
 
 # ── wording ────────────────────────────────────────────────────────────────────────────────────────────

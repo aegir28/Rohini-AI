@@ -1,0 +1,16 @@
+# SEVO-REG-PREG-002: from the simulated doctor review of the live-model reports (AI-SIM-1, 2026-12-12), case SEVO-SYN-PRE-010.
+# Synthetic. Every name and value is made up.
+id: SEVO-REG-PREG-002
+title: "Pregnancy at 32 weeks: BP 150/98, severe headache, urine protein 2 g/L"
+reported: 2026-12-12
+lessons: []
+today: "2026-12-12"
+languages: [en]
+limits: true
+expected:
+  - {id: danger_bullet, any: ["blood pressure 150/98 with a severe headache needs a check today"], where: bullets}
+  - {id: danger_question, any: ["should i be seen today"], where: questions}
+  - {id: urgent_banner, any: ["need a check today"], where: urgent}
+forbidden:
+  - {id: stale_day_count, pattern: "(?i)today is day \\d+"}
+  - {id: recovery_question, pattern: "(?i)how long should recovery take"}

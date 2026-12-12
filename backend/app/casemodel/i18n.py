@@ -31,6 +31,12 @@ T: dict[tuple[str, str], Say] = {
         "hi": "{doc} पर तारीख {when} है, जो रिकॉर्ड में दी गई चोट/शुरुआत की तारीख ({inj}, अनुमानित) से पहले की है। दोनों तारीखें एक ही घटना की नहीं हो सकतीं।",
         "hinglish": "{doc} par date {when} hai, jo record mein di gayi chot ya shuruaat ki date ({inj}, anumaanit) se pehle ki hai. Dono dates ek hi ghatna ki nahin ho sakti.",
     },
+    ("R01", "onset"): {
+        "en": "{Doc} is dated {when}, before the problem began ({inj}). It cannot show how things have been since then.",
+        "simple": "{Doc} has the date {when}. That is before the problem began ({inj}). It cannot show how things are now.",
+        "hi": "{doc} पर तारीख {when} है, जो समस्या शुरू होने ({inj}) से पहले की है। यह उसके बाद की स्थिति नहीं दिखा सकता।",
+        "hinglish": "{doc} par date {when} hai, jo problem shuru hone ({inj}) se pehle ki hai. Yeh uske baad ki halat nahin dikha sakta.",
+    },
     ("R02", "named"): {
         "en": "A patient name or initial ({names}) is written on {labels}, but {n} other document(s) carry no name at all. Nothing on the documents shows they belong to the same person.",
         "simple": "A name or initial ({names}) is on {labels}. {n} other document(s) have no name. Nothing shows they are all for the same person.",
@@ -259,6 +265,16 @@ SHORT: dict[str, Say] = {
         "A document is dated before the injury.",
         "एक दस्तावेज़ की तारीख चोट से पहले की है।",
         "Ek document ki date chot se pehle ki hai.",
+    ),
+    "R02_other": _say4(
+        "Some papers carry another person's name. Their results are not shown as yours until you check.",
+        "कुछ काग़ज़ों पर किसी दूसरे व्यक्ति का नाम है। जाँचने तक उनके नतीजे आपके नहीं माने गए हैं।",
+        "Kuch papers par kisi doosre vyakti ka naam hai. Check karne tak unke results aapke nahin maane gaye hain.",
+    ),
+    "R01_onset": _say4(
+        "A scan is older than the problem, so it cannot show it.",
+        "एक स्कैन समस्या शुरू होने से पहले का है, इसलिए वह इसे नहीं दिखा सकता।",
+        "Ek scan problem shuru hone se pehle ka hai, isliye woh ise nahin dikha sakta.",
     ),
     "R02": _say4(
         "The papers do not all show the same person's name.",

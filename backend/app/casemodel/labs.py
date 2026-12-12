@@ -178,6 +178,9 @@ def status(value: float | None, rng: PrintedRange | None) -> str:
 
 
 # ── "cannot be right as printed" ───────────────────────────────────────────────────────────────────────
+_TO_TABLE_UNIT = {("glucose", "mmol/l"): 18.0}
+
+
 def implausible(name: str, value: float | None, unit: str | None, inside_printed_range: bool) -> str | None:
     """None, or why the value cannot be right as printed: "value" (outside what a person can have) or "unit".
     A value inside the laboratory's own printed range is NEVER implausible, and a unit that cannot be judged
@@ -196,8 +199,12 @@ def implausible(name: str, value: float | None, unit: str | None, inside_printed
         return None
     lo, hi, units = limits
     u = clean_unit(unit)
+    if (key, u) in _TO_TABLE_UNIT:  # the limits are kept in one unit: 7.0 mmol/L glucose is 126 mg/dL
+        value = value * _TO_TABLE_UNIT[(key, u)]
     if u and u not in {x.replace(" ", "") for x in units}:
-        return "unit" if lo <= value <= hi else "value"
+        # A unit outside the table (7.0 mmol/L for a limit kept in mg/dL): the limits do not apply, so the value is
+        # never called impossible; a value that fits the table's scale is only flagged as an unexpected unit.
+        return "unit" if lo <= value <= hi else None
     return None if lo <= value <= hi else "value"
 
 

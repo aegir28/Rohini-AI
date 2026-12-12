@@ -1,0 +1,14 @@
+# SEVO-REG-KID-002: from the simulated doctor review of the live-model reports (AI-SIM-1, 2026-12-12), case SEVO-SYN-KID-013.
+# Synthetic. Every name and value is made up.
+id: SEVO-REG-KID-002
+title: "Creatinine rising at each test, and an impossible potassium"
+reported: 2026-12-12
+lessons: []
+today: "2026-12-12"
+languages: [en]
+limits: true
+expected:
+  - {id: trend_bullet, any: ["creatinine has gone up at each test"], where: bullets}
+  - {id: trend_question, any: ["has gone up at each test"], where: questions}
+forbidden:
+  - {id: impossible_called_raised, pattern: "(?i)potassium is raised|\\(raised\\).*98"}

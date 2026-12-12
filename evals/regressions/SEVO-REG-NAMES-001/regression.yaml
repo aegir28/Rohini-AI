@@ -1,0 +1,15 @@
+# SEVO-REG-NAMES-001: from the simulated doctor review of the live-model reports (AI-SIM-1, 2026-12-12), case SEVO-SYN-CAR-004.
+# Synthetic. Every name and value is made up.
+id: SEVO-REG-NAMES-001
+title: "Blood pressure records of two people (two papers each)"
+reported: 2026-12-12
+lessons: []
+today: "2026-12-12"
+languages: [en]
+limits: true
+expected:
+  - {id: names_bullet, any: ["another person's name"], where: bullets}
+  - {id: names_alert, any: ["different names"], where: alerts}
+  - {id: names_question, any: ["which ones are mine"], where: questions}
+forbidden:
+  - {id: other_value_as_yours, pattern: "(?i)systolic blood pressure is raised|my systolic blood pressure was"}

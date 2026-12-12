@@ -45,6 +45,9 @@ class Document(Entity):
     views: list[str] = Field(default_factory=list)
     views_count: int | None = None
     has_signature_or_stamp: bool | None = None  # None = not applicable to this kind of document
+    other_person: bool = (
+        False  # carries a name that cannot be the person's (rule R02): not reported as theirs
+    )
 
 
 class AuthenticityFlag(Entity):
@@ -72,6 +75,11 @@ class Observation(Entity):
     read_by: Literal["text", "model", "both"] = "model"  # how many independent readings agree on this result
     unreadable: bool = False  # the two readings disagree: never shown as a fact
     critical: bool = False  # far beyond the reviewed critical limits (see registry/lab_ranges.yaml)
+    implausible: bool = (
+        False  # a value no person can have (rule R09): a likely typing or unit error, never "raised"
+    )
+    other_person: bool = False  # on a document whose name does not match the person's other papers (rule R02)
+    owner_unclear: bool = False  # names conflict and none is the majority: listed, never called "your" result
     date: str | None = None
     date_precision: DatePrecisionKind = "unknown"
     category: Literal["lab", "vital", "measurement", "imaging_finding"] = "lab"

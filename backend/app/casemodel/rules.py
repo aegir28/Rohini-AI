@@ -10,7 +10,16 @@ from datetime import date, timedelta
 from typing import cast
 
 from app.casemodel import docmeta, labs
-from app.casemodel.entities import CaseModel, Discrepancy, Entity, Gap, ImagingStudy, Observation, Severity
+from app.casemodel.entities import (
+    CaseModel,
+    Discrepancy,
+    Document,
+    Entity,
+    Gap,
+    ImagingStudy,
+    Observation,
+    Severity,
+)
 from app.casemodel.i18n import Say, say
 from app.casemodel.namematch import same_person
 from app.casemodel.names import join_points, plain_list, plain_name
@@ -177,33 +186,85 @@ def injury(case: CaseModel) -> tuple[date, int, Entity] | None:
     return best
 
 
+_LONG_TERM = re.compile(
+    r"diagnos|diabet|hypertens|blood pressure|thyroid|kidney disease|\bckd\b|asthma|copd|arthritis|cholesterol",
+    re.I,
+)
+
+
 # ── R01 ─────────────────────────────────────────────────────────────────────────────────────────────────
 def r01_date_order(case: CaseModel, emit: _Emit) -> None:
     found = injury(case)
     if found is None:
         return
     when, tol, ev = found
+    is_injury = getattr(ev, "event_type", "") == "injury"
+    label = getattr(ev, "label", "") or ""
+    if not is_injury and _LONG_TERM.search(label):
+        return  # tests done before a long-term condition was diagnosed are how it gets diagnosed: never a conflict
     for doc in case.documents:
         d = _d(doc.doc_date)
-        if d is not None and d < when - timedelta(days=tol) and doc.doc_type != "other":
+        # A blood test (or any document) older than the problem is a baseline, not a conflict. What cannot be right is
+        # an injury's own record dated before the injury, or a scan said to show the problem dated before it began.
+        relevant = (
+            doc.doc_type not in ("other", "lab") if is_injury else doc.doc_type in ("imaging_report", "image")
+        )
+        if d is not None and d < when - timedelta(days=tol) and relevant:
             name = plain_name(doc)
             emit.discrepancy(
                 "R01",
                 say(
                     "R01",
-                    "estimated" if tol else "x",
+                    ("estimated" if tol else "x") if is_injury else "onset",
                     doc=name,
                     when=d.strftime("%d %b %Y"),
                     inj=when.strftime("%d %b %Y"),
                 ),
                 [doc, ev],
-                [(name, d.isoformat()), ("Injury / onset", when.isoformat())],
+                [(name, d.isoformat()), ("Injury" if is_injury else "Problem began", when.isoformat())],
             )
 
 
 # ── R02 ─────────────────────────────────────────────────────────────────────────────────────────────────
 def _initials(name: str) -> str:
     return "".join(w[0] for w in re.findall(r"[A-Za-z]+", name)).lower()
+
+
+def _mark_other_person(case: CaseModel, named: list[Document]) -> None:
+    """When the papers carry names that cannot be the same person, results on the papers that do not carry the
+    person's name are never reported as theirs. The person's name is the one on most of the named papers; with a tie
+    nobody can tell, so every result on a named paper in the conflict is held back."""
+    for o in case.observations:
+        o.other_person = o.owner_unclear = False
+    for doc in case.documents:
+        doc.other_person = False
+    groups: list[list[Document]] = []
+    for d in named:
+        for g in groups:
+            if same_person(g[0].patient_name, d.patient_name):
+                g.append(d)
+                break
+        else:
+            groups.append([d])
+    if len(groups) < 2:
+        return
+    groups.sort(key=len, reverse=True)
+    if len(groups[0]) == len(groups[1]):
+        # A tie: nobody can tell whose papers these are. The results stay listed beside the name alert, but none is
+        # said to be the person's ("your blood pressure is raised") until they confirm.
+        unclear = {d.id for g in groups for d in g}
+        for o in case.observations:
+            if o.doc_id in unclear:
+                o.owner_unclear = True
+        return
+    main = groups[0]
+    other_ids = {d.id for g in groups for d in g if g is not main}
+    for o in case.observations:
+        if o.doc_id in other_ids:
+            o.other_person = True
+    for doc in case.documents:
+        if doc.id in other_ids:
+            doc.other_person = True
 
 
 def r02_identity(case: CaseModel, emit: _Emit) -> None:
@@ -227,6 +288,7 @@ def r02_identity(case: CaseModel, emit: _Emit) -> None:
                     ],
                     severity="high",
                 )
+    _mark_other_person(case, named)
     if named and unnamed:
         count = len(unnamed)
         said = say(
@@ -493,6 +555,8 @@ def r09_impossible(case: CaseModel, emit: _Emit) -> None:
         why = _implausible(o)
         if why is None:
             continue
+        if why == "value":
+            o.implausible = True  # the report then says only that it may be a typing mistake, never "raised"
         emit.discrepancy(
             "R09",
             say(

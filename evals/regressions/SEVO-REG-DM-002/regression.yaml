@@ -1,0 +1,13 @@
+# SEVO-REG-DM-002: from the simulated doctor review of the live-model reports (AI-SIM-1, 2026-12-12), case SEVO-SYN-DIA-005.
+# Synthetic. Every name and value is made up.
+id: SEVO-REG-DM-002
+title: "HbA1c tests dated before a diabetes diagnosis are not a date conflict"
+reported: 2026-12-12
+lessons: []
+today: "2026-12-12"
+languages: [en]
+limits: true
+expected:
+  - {id: hba1c_shown, any: ["hba1c"], where: bullets}
+forbidden:
+  - {id: false_date_conflict, pattern: "(?i)before the injury|cannot both describe the same event|scan is dated before"}
