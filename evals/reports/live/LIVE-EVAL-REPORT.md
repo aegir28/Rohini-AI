@@ -25,8 +25,8 @@ correct; here nothing was.
 | --- | --- | --- |
 | Reports produced | **20/20** (3 without the longer written report, see below) | 20/20 |
 | Lab values read right: value, unit and high/normal status | **32/32 (100%)** | 100% |
-| Planted problems caught, text-based | **23/25 (92%)** | 100% |
-| Planted problems caught, needing the image | 0/12 (images were not sent in this run; not a model result) | 100% (image findings supplied by hand) |
+| Planted problems caught, text-based | **23/26 (88%)** | 100% |
+| Planted problems caught, needing the image | 0/11 (images were not sent in this run; not a model result) | 100% (image findings supplied by hand) |
 | False alarms (problems flagged that were not there) | **0** | 0 |
 | Banned or unsafe wording reaching the person | **0** | 0 |
 | Model answers the safety check rejected and retried | 1 (diagnosis-style wording) | n/a |
@@ -36,10 +36,13 @@ correct; here nothing was.
 
 ### What went wrong (all real findings for engineering)
 
-1. **"No prescription" was missed twice.**
-   - In SEVO-SYN-ACC-001 and SEVO-SYN-PRE-010 the note mentions tablets or medicines but no prescription is attached.
+1. **Two text problems were missed** (a third miss is described after this item).
+   - "No prescription" in SEVO-SYN-ACC-001 and SEVO-SYN-PRE-010: the note mentions tablets or medicines but no
+     prescription is attached.
    - The scripted run flagged it; the live run did not, because the live model's facts did not mark the medicine
      mention the way the rule expects.
+   - Third miss: in SEVO-SYN-NEU-011 the MRI predates the seizure. The specialists saw it, but the patient summary did
+     not show it.
 2. **Nine report claims had no source quote**, in CAR-004, DIA-005, KID-013, PAE-016 and THY-008. The scripted run
    had none. The report guard should remove or cite these. Needs a look.
 3. **The longer written report was "unavailable" in 3 of 20 runs** (ACC-001, CAR-004, THY-007), with no failed model
@@ -74,6 +77,17 @@ an error rate.
 
 The big gap between "kept visible" and "turned into a question" fits the 5 + 5 question limit chosen on 2026-10-11:
 missing items go to the report's unknowns section instead. It is still worth a doctor's view.
+
+## Simulated doctor review (added the same day)
+
+The 20 reports above were also graded against the doctor rubric (`company/doctor-validation/protocol.md`) by an AI
+reviewer, as a rehearsal for real doctors. Results are in
+`company/doctor-validation/results/SIMULATED-REVIEW-SUMMARY.md`.
+
+- 16/20 reports rated Correct or Minor error; 4 Major errors.
+- 6/20 rated as having a Major omission.
+- 0 Unsafe, but 8/20 rated "Needs change".
+- This is not a doctor's opinion.
 
 ## What this does and does not show
 
