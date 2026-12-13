@@ -20,6 +20,8 @@ import {
   type DoctorsNear,
   type MyAppointment,
   type NearbyDoctor,
+  type NearQuery,
+  type PartnerCity,
   type Slot,
   type SlotDay,
 } from "../lib/care";
@@ -38,15 +40,28 @@ const MATCH_CHIP: Record<
 
 type Where =
   | { state: "asking" }
+  | { state: "ready"; lat: number; lng: number }
+  /** The person said no (or a setting blocks it): browsers do not ask again, so offer a city instead. */
   | { state: "denied" }
-  | { state: "ready"; lat: number; lng: number };
+  /** The phone could not tell where it is, or took too long: trying again can work. */
+  | { state: "unavailable" }
+  | { state: "timeout" }
+  /** No location in this browser, or the page is not on a secure (https) address. */
+  | { state: "unsupported" };
 
+/** Approximate location, asked once when the screen opens (the person just chose "Find a doctor"). */
 function useLocation(): [Where, () => void] {
   const [where, setWhere] = useState<Where>({ state: "asking" });
   const ask = useCallback(() => {
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.geolocation ||
+      (typeof window !== "undefined" && window.isSecureContext === false)
+    ) {
+      setWhere({ state: "unsupported" });
+      return;
+    }
     setWhere({ state: "asking" });
-    if (typeof navigator === "undefined" || !navigator.geolocation)
-      return setWhere({ state: "denied" });
     navigator.geolocation.getCurrentPosition(
       (p) =>
         setWhere({
@@ -54,44 +69,116 @@ function useLocation(): [Where, () => void] {
           lat: p.coords.latitude,
           lng: p.coords.longitude,
         }),
-      () => setWhere({ state: "denied" }),
-      { enableHighAccuracy: false, timeout: 12_000, maximumAge: 600_000 },
+      (e) =>
+        setWhere({
+          state:
+            e.code === 1 ? "denied" : e.code === 3 ? "timeout" : "unavailable",
+        }),
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 600_000 },
     );
   }, []);
   useEffect(ask, [ask]);
   return [where, ask];
 }
 
+const LOCATION_PROBLEM: Record<
+  "denied" | "unavailable" | "timeout" | "unsupported",
+  { title: string; body: string; retry: boolean }
+> = {
+  denied: {
+    title: "Location is turned off for Rohini",
+    body: "To see doctors within 10 km, allow location for Rohini in your browser or phone settings, then try again. Or choose your city below. Your location is used for this search only and never saved.",
+    retry: true,
+  },
+  unavailable: {
+    title: "We couldn't find where you are",
+    body: "Your phone could not tell us your location just now. Check that location is switched on, then try again, or choose your city below.",
+    retry: true,
+  },
+  timeout: {
+    title: "Finding your location took too long",
+    body: "Try again, ideally near a window or with Wi-Fi on, or choose your city below.",
+    retry: true,
+  },
+  unsupported: {
+    title: "Location isn't available here",
+    body: "This browser cannot share a location with Rohini. Choose your city below instead.",
+    retry: false,
+  },
+};
+
 /** Doctors and clinics near the person, the best match for this report first. Nothing here uses AI credits. */
 export function DoctorsScreen() {
   const caseId = useSearchParams().get("id") ?? "";
+  const router = useRouter();
   const { active } = useAccount();
   const profileId = active!.id;
   const [where, retry] = useLocation();
   const [radius, setRadius] = useState(DEFAULT_RADIUS_KM);
+  const [city, setCity] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const [found, setFound] = useState<DoctorsNear | null>(null);
   const [error, setError] = useState(false);
   const [booking, setBooking] = useState<NearbyDoctor | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  const query: NearQuery | null = city
+    ? { city }
+    : where.state === "ready"
+      ? { lat: where.lat, lng: where.lng, radiusKm: radius }
+      : null;
+  const queryKey = query ? JSON.stringify(query) : null;
 
   useEffect(() => {
-    if (where.state !== "ready" || !caseId) return;
+    if (!queryKey || !caseId) return;
     let live = true;
     setFound(null);
     setError(false);
     careApi()
-      .doctorsNear(profileId, caseId, where.lat, where.lng, radius)
+      .doctorsNear(profileId, caseId, JSON.parse(queryKey) as NearQuery)
       .then((r) => live && setFound(r))
       .catch(() => live && setError(true));
     return () => {
       live = false;
     };
-  }, [where, radius, profileId, caseId]);
+  }, [queryKey, profileId, caseId, attempt]);
+
+  const useMyLocation = () => {
+    setCity(null);
+    setPicking(false);
+    retry();
+  };
+  const problem =
+    !city && where.state !== "ready" && where.state !== "asking"
+      ? LOCATION_PROBLEM[where.state]
+      : null;
+  const showPicker = !city && (picking || !!problem);
+
+  if (!caseId) {
+    return (
+      <div className="grow col" style={{ minHeight: 0 }}>
+        <Header title="Doctors near you" back="/reports" />
+        <div className="page">
+          <Empty
+            icon={<Stethoscope size={30} />}
+            title="Open a report first"
+            body="Doctors are matched to a report, so choose one of your reports and tap “Find a doctor”."
+            action={
+              <Btn kind="gold" onClick={() => router.push("/reports")}>
+                Your reports
+              </Btn>
+            }
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="grow col" style={{ minHeight: 0 }}>
       <Header
         title="Doctors near you"
-        sub={`Within ${radius} km · for ${active?.name}`}
+        sub={`${city ? `In ${city}` : `Within ${radius} km`} · for ${active?.name}`}
       />
       <div className="scroll">
         <div className="page col" style={{ gap: 12 }}>
@@ -101,38 +188,51 @@ export function DoctorsScreen() {
               Doctors who suit your report best are shown first.
             </p>
           )}
-          {where.state === "asking" && (
+          {!city && where.state === "asking" && (
             <p className="muted center" style={{ padding: 30 }}>
               <LocateFixed size={18} className="teal" /> Finding where you are…
             </p>
           )}
-          {where.state === "denied" && (
+          {problem && (
             <Empty
               icon={<MapPin size={30} />}
-              title="We need your location"
-              body="Allow location for Rohini in your browser or phone settings, so we can show doctors within 10 km. It is used for this search only and never saved."
+              title={problem.title}
+              body={problem.body}
               action={
-                <Btn kind="gold" onClick={retry}>
-                  Try again
-                </Btn>
+                problem.retry ? (
+                  <Btn kind="gold" onClick={retry}>
+                    Try again
+                  </Btn>
+                ) : undefined
               }
             />
           )}
-          {where.state === "ready" && error && (
-            <p role="alert" className="muted">
-              We couldn&apos;t load doctors near you. Please try again.
-            </p>
+          {showPicker && <CityPicker onPick={(c) => setCity(c)} />}
+          {query && error && (
+            <div role="alert" className="col" style={{ gap: 8 }}>
+              <p className="muted">
+                We couldn&apos;t load doctors. Check your connection and try
+                again.
+              </p>
+              <Btn kind="ghost" small onClick={() => setAttempt((n) => n + 1)}>
+                Try again
+              </Btn>
+            </div>
           )}
-          {where.state === "ready" && !error && found === null && (
-            <p className="muted">Looking for doctors near you…</p>
+          {query && !error && found === null && (
+            <p className="muted">Looking for doctors…</p>
           )}
           {found && found.doctors.length === 0 && (
             <Empty
               icon={<Stethoscope size={30} />}
-              title={`No partner doctors within ${radius} km yet`}
+              title={
+                found.city
+                  ? `No partner doctors in ${found.city} yet`
+                  : `No partner doctors within ${radius} km yet`
+              }
               body="Rohini is adding doctors and clinics city by city."
               action={
-                radius < WIDER_RADIUS_KM ? (
+                !city && radius < WIDER_RADIUS_KM ? (
                   <Btn kind="gold" onClick={() => setRadius(WIDER_RADIUS_KM)}>
                     Search within {WIDER_RADIUS_KM} km
                   </Btn>
@@ -141,18 +241,44 @@ export function DoctorsScreen() {
             />
           )}
           {found?.doctors.map((d) => (
-            <DoctorCard key={d.id} d={d} onBook={() => setBooking(d)} />
+            <DoctorCard
+              key={d.id}
+              d={d}
+              showDistance={!found.city}
+              onBook={() => setBooking(d)}
+            />
           ))}
-          {found && found.doctors.length > 0 && radius < WIDER_RADIUS_KM && (
-            <button
-              type="button"
-              className="li"
-              onClick={() => setRadius(WIDER_RADIUS_KM)}
-            >
-              <span className="grow muted">
-                Show doctors up to {WIDER_RADIUS_KM} km away
-              </span>
+          {found &&
+            !city &&
+            found.doctors.length > 0 &&
+            radius < WIDER_RADIUS_KM && (
+              <button
+                type="button"
+                className="li"
+                onClick={() => setRadius(WIDER_RADIUS_KM)}
+              >
+                <span className="grow muted">
+                  Show doctors up to {WIDER_RADIUS_KM} km away
+                </span>
+              </button>
+            )}
+          {city ? (
+            <button type="button" className="li" onClick={useMyLocation}>
+              <LocateFixed size={16} className="teal" />
+              <span className="grow muted">Use my location instead</span>
             </button>
+          ) : (
+            where.state === "ready" &&
+            !picking && (
+              <button
+                type="button"
+                className="li"
+                onClick={() => setPicking(true)}
+              >
+                <MapPin size={16} className="teal" />
+                <span className="grow muted">Search by city instead</span>
+              </button>
+            )
           )}
           {found && found.doctors.some((d) => d.featured) && (
             <p className="xs faint">
@@ -173,7 +299,55 @@ export function DoctorsScreen() {
   );
 }
 
-function DoctorCard({ d, onBook }: { d: NearbyDoctor; onBook: () => void }) {
+/** The cities that have listed doctors, so the person never picks one with nobody in it. */
+function CityPicker({ onPick }: { onPick: (city: string) => void }) {
+  const [cities, setCities] = useState<PartnerCity[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    careApi()
+      .cities()
+      .then(setCities)
+      .catch(() => setFailed(true));
+  }, []);
+  return (
+    <section className="card col" style={{ gap: 8 }} data-testid="city-picker">
+      <h2 className="h3">Choose your city</h2>
+      {failed ? (
+        <p className="muted sm">We couldn&apos;t load the list of cities.</p>
+      ) : cities === null ? (
+        <p className="muted sm">Loading cities…</p>
+      ) : cities.length === 0 ? (
+        <p className="muted sm">
+          Rohini has no partner doctors listed yet. They are being added city by
+          city.
+        </p>
+      ) : (
+        <div className="row wrap" style={{ gap: 6 }}>
+          {cities.map((c) => (
+            <button
+              type="button"
+              key={c.city}
+              className="chip chipbtn"
+              onClick={() => onPick(c.city)}
+            >
+              {c.city}
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function DoctorCard({
+  d,
+  onBook,
+  showDistance = true,
+}: {
+  d: NearbyDoctor;
+  onBook: () => void;
+  showDistance?: boolean;
+}) {
   const chip = MATCH_CHIP[d.match];
   return (
     <section
@@ -189,12 +363,14 @@ function DoctorCard({ d, onBook }: { d: NearbyDoctor; onBook: () => void }) {
             {[d.specialty, d.city].filter(Boolean).join(" · ")}
           </div>
         </div>
-        <span className="chip">
-          <MapPin size={12} />
-          {d.distanceKm < 1
-            ? `${Math.round(d.distanceKm * 1000)} m`
-            : `${d.distanceKm.toFixed(1)} km`}
-        </span>
+        {showDistance && (
+          <span className="chip">
+            <MapPin size={12} />
+            {d.distanceKm < 1
+              ? `${Math.round(d.distanceKm * 1000)} m`
+              : `${d.distanceKm.toFixed(1)} km`}
+          </span>
+        )}
       </div>
       <div className="row wrap" style={{ gap: 6 }}>
         {chip && (

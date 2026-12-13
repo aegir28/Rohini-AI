@@ -70,8 +70,28 @@ class DoctorsNearCase(WireModel):
     suggested: list[str] = Field(default_factory=list)
     # The finished analysis to attach when booking; absent when the case has no finished report yet.
     run_id: uuid.UUID | None = None
-    radius_km: float
+    # A search around the person's location: the radius used. Absent for a search by city.
+    radius_km: float | None = None
+    # A search by city (the person did not share a location): the city. Distances are then not known (0).
+    city: str | None = None
     doctors: list[MatchedDoctor] = Field(default_factory=list)
 
 
-__all__ = ["BriefVisit", "DoctorBrief", "DoctorMatch", "DoctorsNearCase", "MatchedDoctor"]
+class PartnerCity(WireModel):
+    city: str
+    partners: Annotated[int, Field(ge=1)]
+
+
+class PartnerCities(WireModel):
+    cities: list[PartnerCity] = Field(default_factory=list)
+
+
+__all__ = [
+    "BriefVisit",
+    "DoctorBrief",
+    "DoctorMatch",
+    "DoctorsNearCase",
+    "MatchedDoctor",
+    "PartnerCities",
+    "PartnerCity",
+]

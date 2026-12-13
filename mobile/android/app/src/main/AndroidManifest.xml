@@ -50,13 +50,14 @@
         </intent>
     </queries>
 
-    <!-- Permissions (2.0): the network only. Photos and PDFs come from the system picker and the system camera app,
-         which need none. The 2.0 screens use no native billing, push or location, so the entries that the bundled
-         libraries (Play Billing, Firebase Messaging) would otherwise merge in are removed explicitly. -->
+    <!-- Permissions (2.0): the network, and APPROXIMATE location for "Doctors near you" (a 10 km search needs no
+         more; it is asked for only when the person opens that screen, and is never stored). Photos and PDFs come from
+         the system picker and the system camera app, which need none. Precise location, native push and the entries
+         that the bundled libraries (Play Billing, Firebase Messaging) would otherwise merge in are removed explicitly. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
     <uses-feature android:name="android.hardware.location.gps" tools:node="remove" />
 </manifest>

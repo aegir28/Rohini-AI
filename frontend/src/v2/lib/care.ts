@@ -34,8 +34,19 @@ export interface NearbyDoctor {
 export interface DoctorsNear {
   suggested: string[];
   runId: string | null;
-  radiusKm: number;
+  /** Set for a search around the person's location. */
+  radiusKm: number | null;
+  /** Set for a search by city (no location shared): distances are then not known. */
+  city: string | null;
   doctors: NearbyDoctor[];
+}
+/** Where to search: around the person's location, or in a city they chose. */
+export type NearQuery =
+  | { lat: number; lng: number; radiusKm: number }
+  | { city: string };
+export interface PartnerCity {
+  city: string;
+  partners: number;
 }
 export interface SlotDay {
   date: string;
@@ -104,10 +115,9 @@ export interface CareApi {
   doctorsNear(
     profileId: string,
     caseId: string,
-    lat: number,
-    lng: number,
-    radiusKm: number,
+    where: NearQuery,
   ): Promise<DoctorsNear>;
+  cities(): Promise<PartnerCity[]>;
   openSlots(code: string): Promise<SlotDay[]>;
   book(input: BookInput): Promise<{ id: string }>;
   myAppointments(): Promise<MyAppointment[]>;
@@ -144,10 +154,17 @@ const StatusW = z.enum([
   "expired",
 ]);
 
+const CitiesW = z.object({
+  cities: z._default(
+    z.array(z.object({ city: z.string(), partners: z.int() })),
+    [],
+  ),
+});
 const NearW = z.object({
   suggested: z._default(z.array(z.string()), []),
   run_id: opt(z.string()),
-  radius_km: z.number(),
+  radius_km: opt(z.number()),
+  city: opt(z.string()),
   doctors: z._default(
     z.array(
       z.object({
@@ -269,21 +286,26 @@ export const decodeBrief = (w: unknown): DoctorBrief => {
 
 export function createHttpCareApi(): CareApi {
   return {
-    async doctorsNear(profileId, caseId, lat, lng, radiusKm) {
+    async doctorsNear(profileId, caseId, where) {
+      const query =
+        "city" in where
+          ? { city: where.city }
+          : {
+              lat: where.lat.toFixed(5),
+              lng: where.lng.toFixed(5),
+              radius_km: String(where.radiusKm),
+            };
       const w = NearW.parse(
         await call("GET", `/cases/${enc(caseId)}/doctors-nearby`, {
           profileId,
-          query: {
-            lat: lat.toFixed(5),
-            lng: lng.toFixed(5),
-            radius_km: String(radiusKm),
-          },
+          query,
         }),
       );
       return {
         suggested: w.suggested,
         runId: w.run_id ?? null,
-        radiusKm: w.radius_km,
+        radiusKm: w.radius_km ?? null,
+        city: w.city ?? null,
         doctors: w.doctors.map((d) => ({
           id: d.id,
           code: d.code,
@@ -297,6 +319,9 @@ export function createHttpCareApi(): CareApi {
           match: d.match,
         })),
       };
+    },
+    async cities() {
+      return CitiesW.parse(await call("GET", "/partners/cities")).cities;
     },
     async openSlots(code) {
       return SlotsW.parse(
@@ -513,9 +538,14 @@ const ORDER: Record<DoctorMatch, number> = { best: 0, general: 1, other: 2 };
 
 export function createMockCareApi(): CareApi {
   return {
-    async doctorsNear(_p, caseId, _lat, _lng, radiusKm) {
+    async doctorsNear(_p, caseId, where) {
       await wait(400);
-      const doctors = DEMO_DOCTORS.filter((d) => d.distanceKm <= radiusKm)
+      const byCity = "city" in where;
+      const doctors = DEMO_DOCTORS.filter((d) =>
+        byCity
+          ? (d.city ?? "").toLowerCase() === where.city.trim().toLowerCase()
+          : d.distanceKm <= where.radiusKm,
+      )
         .map((d) => ({ ...d, match: demoMatch(d.specialty) }))
         .sort(
           (a, b) =>
@@ -526,9 +556,16 @@ export function createMockCareApi(): CareApi {
       return {
         suggested: ["Heart doctor"],
         runId: `demo-run-${caseId}`,
-        radiusKm,
-        doctors,
+        radiusKm: byCity ? null : where.radiusKm,
+        city: byCity ? where.city.trim() : null,
+        doctors: byCity
+          ? doctors.map((d) => ({ ...d, distanceKm: 0 }))
+          : doctors,
       };
+    },
+    async cities() {
+      await wait(150);
+      return [{ city: "Indore", partners: DEMO_DOCTORS.length }];
     },
     async openSlots() {
       await wait();

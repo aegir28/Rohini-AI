@@ -1,7 +1,9 @@
 package ai.rohini.app;
 
+import android.Manifest;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.print.PrintAttributes;
@@ -9,18 +11,21 @@ import android.print.PrintDocumentAdapter;
 import android.print.PrintManager;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.GeolocationPermissions;
 import android.webkit.WebSettings;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
 import java.util.regex.Pattern;
 import org.json.JSONObject;
 
@@ -191,6 +196,52 @@ public class MainActivity extends BridgeActivity {
     deliverPushOpen(intent);
   }
 
+  // ── Location for "Doctors near you": approximate only, and only for the app's own pages ─────────────────────────
+  // Capacitor's own WebView handler asks Android for precise AND approximate location and treats anything less than
+  // both as a refusal on Android 11 and older. The app declares approximate location only (a 10 km search needs no
+  // more), so this asks for exactly that and hands the answer to the page.
+  private GeolocationPermissions.Callback pendingLocation;
+  private String pendingLocationOrigin;
+  private final ActivityResultLauncher<String> approximateLocation =
+      registerForActivityResult(
+          new ActivityResultContracts.RequestPermission(),
+          granted -> {
+            if (pendingLocation != null) pendingLocation.invoke(pendingLocationOrigin, granted, false);
+            pendingLocation = null;
+            pendingLocationOrigin = null;
+          });
+
+  /** True when a location request comes from the app's own pages (same scheme and host as the bundled site). */
+  static boolean isOwnOrigin(String origin, String localUrl) {
+    if (origin == null || localUrl == null) return false;
+    try {
+      java.net.URI o = new java.net.URI(origin);
+      java.net.URI local = new java.net.URI(localUrl);
+      return o.getScheme() != null
+          && o.getHost() != null
+          && o.getScheme().equalsIgnoreCase(local.getScheme())
+          && o.getHost().equalsIgnoreCase(local.getHost());
+    } catch (java.net.URISyntaxException e) {
+      return false;
+    }
+  }
+
+  private void onLocationRequest(String origin, GeolocationPermissions.Callback callback) {
+    if (getBridge() == null || !isOwnOrigin(origin, getBridge().getLocalUrl())) {
+      callback.invoke(origin, false, false);
+      return;
+    }
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+        == PackageManager.PERMISSION_GRANTED) {
+      callback.invoke(origin, true, false);
+      return;
+    }
+    if (pendingLocation != null) pendingLocation.invoke(pendingLocationOrigin, false, false);
+    pendingLocation = callback;
+    pendingLocationOrigin = origin;
+    approximateLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
+  }
+
   @Override
   public void onCreate(Bundle savedInstanceState) {
     // Every screen can show health records, so the whole window is secure from the first frame: no screenshots, no screen
@@ -217,6 +268,15 @@ public class MainActivity extends BridgeActivity {
       webView.addJavascriptInterface(new NativePrintBridge(), "RohiniNative");
       webView.addJavascriptInterface(new NativeBillingBridge(), "RohiniBilling");
       webView.addJavascriptInterface(new NativePushBridge(), "RohiniPush");
+      // Capacitor's own handler for everything else (file picker, camera, full screen); only location is replaced.
+      webView.setWebChromeClient(
+          new BridgeWebChromeClient(getBridge()) {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(
+                String origin, GeolocationPermissions.Callback callback) {
+              onLocationRequest(origin, callback);
+            }
+          });
     }
 
     // Draw behind the bars (Android 15+ does this anyway) and give the page exactly the room that is left: below the

@@ -139,6 +139,30 @@ class PartnerService:
             )
         return [NearbyRow(**dict(r)) for r in rows]
 
+    async def cities(self) -> list[tuple[str, int]]:
+        """Cities with at least one listed partner, most partners first: the "choose your city" list."""
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            rows = (
+                (await conn.execute(text("select city, partners from public.partner_cities()")))
+                .mappings()
+                .all()
+            )
+        return [(str(r["city"]), int(r["partners"])) for r in rows]
+
+    async def in_city(self, city: str, limit: int) -> list[NearbyRow]:
+        """The listed partners of one city, for a person who searches without sharing a location."""
+        async with self._db.system_session(SystemOperation.PARTNERS) as conn:
+            rows = (
+                (
+                    await conn.execute(
+                        text("select * from public.partners_in_city(:c, :n)"), {"c": city, "n": limit}
+                    )
+                )
+                .mappings()
+                .all()
+            )
+        return [NearbyRow(**dict(r)) for r in rows]
+
     async def record_lead(self, owner: uuid.UUID, partner_id: uuid.UUID, action: str) -> bool:
         async with self._db.system_session(SystemOperation.PARTNERS) as conn:
             return bool(

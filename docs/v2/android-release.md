@@ -12,9 +12,14 @@ the real three addresses/keys below and your own upload key. The debug APK is de
 a developer's own device only.
 
 ## What the shell does (verified in the built manifest)
-- Permissions: `INTERNET` only (plus `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, FCM `RECEIVE` merged in by the Firebase library).
-  Billing, notifications and location permissions are removed in the manifest (`tools:node="remove"`) because the 2.0
-  screens use none. Photos/PDFs use the system picker and the system camera app (no CAMERA permission).
+- Permissions: `INTERNET` and `ACCESS_COARSE_LOCATION` (plus `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, FCM `RECEIVE` merged
+  in by the Firebase library). Approximate location is for "Doctors near you" (a 10 km search); it is asked for only
+  when the person opens that screen, sent once with that search and never stored. `MainActivity` replaces only the
+  WebView's location prompt so it asks for approximate location alone (Capacitor's default asks for precise as well,
+  which fails on Android 11 and older when only approximate is declared) and only for the app's own pages. Precise
+  location, notifications and billing permissions stay removed in the manifest (`tools:node="remove"`).
+- **Play Console before release**: Data safety must now declare *Location > Approximate location*, collected, not
+  shared, processed ephemerally, optional, for *App functionality*. Without location the screen offers a city list. Photos/PDFs use the system picker and the system camera app (no CAMERA permission).
 - https only: `usesCleartextTraffic=false`, `network_security_config.xml` has no cleartext, `allowMixedContent=false`.
 - No backup: `allowBackup=false`, data-extraction rules exclude everything.
 - WebView debugging only in debuggable builds; a release build is never debuggable and sets `FLAG_SECURE` (no screenshots).

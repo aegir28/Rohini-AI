@@ -202,5 +202,56 @@ def test_doctors_near_needs_a_valid_location_and_a_sane_radius(keys: KeyPair) ->
     for c in client(FakeDb(), keys):
         base = f"/api/v1/cases/{CASE}/doctors-nearby"
         assert c.get(f"{base}?lat=95&lng=75.8", headers=auth(keys)).status_code == 422
-        assert c.get(f"{base}?lat=22.7", headers=auth(keys)).status_code == 422
+        assert c.get(f"{base}?lat=22.7", headers=auth(keys)).status_code == 422, "half a location, no city"
+        assert c.get(base, headers=auth(keys)).status_code == 422, "neither a location nor a city"
+        assert c.get(f"{base}?city=%20", headers=auth(keys)).status_code == 422, "a blank city"
         assert c.get(f"{base}?lat=22.7&lng=75.8&radius_km=500", headers=auth(keys)).status_code == 422
+
+
+# ── searching by city, without a location ───────────────────────────────────────────────────────
+def test_doctors_in_a_city_best_match_first_and_no_radius(keys: KeyPair) -> None:
+    rows = [
+        {**_partner("Family Doc", "General Physician", 0.0)},
+        {**_partner("Heart Care", "Cardiology", 0.0)},
+    ]
+    fake = FakeDb(
+        answers={
+            "select 1 as ok from public.cases": [{"ok": 1}],
+            "analysis_artifacts": [{"run_id": RUN, "payload": REPORT}],
+            "partners_in_city": rows,
+        }
+    )
+    for c in client(fake, keys):
+        r = c.get(f"/api/v1/cases/{CASE}/doctors-nearby", params={"city": " Indore "}, headers=auth(keys))
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["city"] == "Indore" and "radius_km" not in body
+        assert [(d["label"], d["match"]) for d in body["doctors"]] == [
+            ("Heart Care", "best"),
+            ("Family Doc", "general"),
+        ]
+
+
+def test_a_location_wins_over_a_city(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={
+            "select 1 as ok from public.cases": [{"ok": 1}],
+            "analysis_artifacts": [],
+            "partners_nearby": [_partner("Near", None, 1.0)],
+        }
+    )
+    for c in client(fake, keys):
+        r = c.get(f"/api/v1/cases/{CASE}/doctors-nearby?lat=22.7&lng=75.8&city=Delhi", headers=auth(keys))
+        assert r.status_code == 200 and r.json()["radius_km"] == 10 and "city" not in r.json()
+
+
+def test_cities_with_doctors(keys: KeyPair) -> None:
+    fake = FakeDb(
+        answers={"partner_cities": [{"city": "Indore", "partners": 4}, {"city": "Bhopal", "partners": 1}]}
+    )
+    for c in client(fake, keys):
+        r = c.get("/api/v1/partners/cities", headers=auth(keys))
+        assert r.status_code == 200
+        assert r.json() == {"cities": [{"city": "Indore", "partners": 4}, {"city": "Bhopal", "partners": 1}]}
+    for c in client(FakeDb(), keys):
+        assert c.get("/api/v1/partners/cities").status_code == 401

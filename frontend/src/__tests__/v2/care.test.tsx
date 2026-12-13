@@ -13,6 +13,7 @@ import {
   setCareApiForTests,
   type CareApi,
   type NearbyDoctor,
+  type NearQuery,
 } from "@/v2/lib/care";
 import { BriefScreen, ClinicScreen, briefHref } from "@/v2/screens/clinic";
 import { AppointmentsScreen, DoctorsScreen } from "@/v2/screens/doctors";
@@ -28,15 +29,32 @@ vi.mock("next/navigation", async () =>
 );
 
 const here = { coords: { latitude: 22.72, longitude: 75.86 } };
-function allowLocation(allowed = true) {
+/** The browser's answer: a position, or a GeolocationPositionError code (1 refused, 2 unavailable, 3 timeout). */
+function allowLocation(answer: true | false | 1 | 2 | 3 = true) {
+  const code = answer === true ? 0 : answer === false ? 1 : answer;
+  const calls = { n: 0 };
   Object.defineProperty(navigator, "geolocation", {
     configurable: true,
     value: {
-      getCurrentPosition: (ok: (p: unknown) => void, no: () => void) =>
-        allowed ? ok(here) : no(),
+      getCurrentPosition: (
+        ok: (p: unknown) => void,
+        no: (e: { code: number }) => void,
+      ) => {
+        calls.n += 1;
+        return code === 0 ? ok(here) : no({ code });
+      },
     },
   });
+  return calls;
 }
+const near = (doctors: NearbyDoctor[] = []) =>
+  vi.fn(async (_p: string, _c: string, where: NearQuery) => ({
+    suggested: [],
+    runId: "r1",
+    radiusKm: "city" in where ? null : where.radiusKm,
+    city: "city" in where ? where.city : null,
+    doctors,
+  }));
 const doctor = (over: Partial<NearbyDoctor>): NearbyDoctor => ({
   id: "x",
   code: "CODE0001",
@@ -66,31 +84,31 @@ describe("doctors near the report (patient)", () => {
   it("asks within 10 km and shows the best match first, with a neutral label", async () => {
     await setup({ path: "/doctors", search: "id=c1" });
     allowLocation();
-    const near = vi.fn(async () => ({
-      suggested: ["x"],
-      runId: "r1",
-      radiusKm: 10,
-      doctors: [
-        doctor({
-          id: "a",
-          label: "Heart Care Clinic",
-          specialty: "Heart care",
-          match: "best",
-          distanceKm: 6.4,
-        }),
-        doctor({
-          id: "b",
-          label: "Family Doc",
-          match: "general",
-          distanceKm: 0.8,
-          phone: "+91 98000 00000",
-        }),
-      ],
-    }));
-    setCareApiForTests({ ...care, doctorsNear: near });
+    const search = near([
+      doctor({
+        id: "a",
+        label: "Heart Care Clinic",
+        specialty: "Heart care",
+        match: "best",
+        distanceKm: 6.4,
+      }),
+      doctor({
+        id: "b",
+        label: "Family Doc",
+        match: "general",
+        distanceKm: 0.8,
+        phone: "+91 98000 00000",
+      }),
+    ]);
+    setCareApiForTests({ ...care, doctorsNear: search });
     renderInApp(<DoctorsScreen />);
     const cards = await screen.findAllByTestId("doctor-card");
-    expect(near).toHaveBeenCalledWith("p-owner", "c1", 22.72, 75.86, 10);
+    expect(search).toHaveBeenCalledWith("p-owner", "c1", {
+      lat: 22.72,
+      lng: 75.86,
+      radiusKm: 10,
+    });
+    expect(within(cards[0]).getByText("6.4 km")).toBeTruthy();
     expect(within(cards[0]).getByText("Heart Care Clinic")).toBeTruthy();
     expect(
       within(cards[0]).getByText(/Best match for your report/),
@@ -105,30 +123,123 @@ describe("doctors near the report (patient)", () => {
   it("offers a wider search when nobody is within 10 km", async () => {
     await setup({ path: "/doctors", search: "id=c1" });
     allowLocation();
-    const near = vi.fn(
-      async (_p: string, _c: string, _la: number, _ln: number, r: number) => ({
-        suggested: [],
-        runId: null,
-        radiusKm: r,
-        doctors: [],
-      }),
-    );
-    setCareApiForTests({ ...care, doctorsNear: near });
+    const search = near();
+    setCareApiForTests({ ...care, doctorsNear: search });
     renderInApp(<DoctorsScreen />);
     fireEvent.click(
       await screen.findByRole("button", { name: /Search within 25 km/ }),
     );
     await waitFor(() =>
-      expect(near).toHaveBeenLastCalledWith("p-owner", "c1", 22.72, 75.86, 25),
+      expect(search).toHaveBeenLastCalledWith("p-owner", "c1", {
+        lat: 22.72,
+        lng: 75.86,
+        radiusKm: 25,
+      }),
     );
   });
 
-  it("explains why the location is needed when it is refused", async () => {
+  it("refused: says how to turn location on and offers the city list", async () => {
     await setup({ path: "/doctors", search: "id=c1" });
-    allowLocation(false);
+    allowLocation(1);
+    const search = near([doctor({ label: "City Clinic", distanceKm: 0 })]);
+    setCareApiForTests({ ...care, doctorsNear: search });
     renderInApp(<DoctorsScreen />);
-    expect(await screen.findByText("We need your location")).toBeTruthy();
+    expect(
+      await screen.findByText("Location is turned off for Rohini"),
+    ).toBeTruthy();
     expect(screen.getByText(/never saved/)).toBeTruthy();
+    const picker = await screen.findByTestId("city-picker");
+    fireEvent.click(
+      await within(picker).findByRole("button", { name: "Indore" }),
+    );
+    const card = await screen.findByTestId("doctor-card");
+    expect(search).toHaveBeenCalledWith("p-owner", "c1", { city: "Indore" });
+    expect(within(card).queryByText(/km|\bm$/)).toBeNull();
+    expect(screen.getByText(/In Indore/)).toBeTruthy();
+    expect(screen.queryByText("Location is turned off for Rohini")).toBeNull();
+  });
+
+  it.each([
+    [2, "We couldn't find where you are"],
+    [3, "Finding your location took too long"],
+  ] as const)(
+    "error %s: a fitting message, and Try again asks again",
+    async (code, title) => {
+      await setup({ path: "/doctors", search: "id=c1" });
+      const calls = allowLocation(code);
+      renderInApp(<DoctorsScreen />);
+      expect(await screen.findByText(title)).toBeTruthy();
+      expect(screen.getByTestId("city-picker")).toBeTruthy();
+      allowLocation(true);
+      const before = calls.n;
+      fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(await screen.findAllByTestId("doctor-card")).not.toHaveLength(0);
+      expect(before).toBe(1);
+    },
+  );
+
+  it("no location in this browser: goes straight to the city list", async () => {
+    await setup({ path: "/doctors", search: "id=c1" });
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: undefined,
+    });
+    renderInApp(<DoctorsScreen />);
+    expect(
+      await screen.findByText("Location isn't available here"),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+    expect(screen.getByTestId("city-picker")).toBeTruthy();
+  });
+
+  it("can switch from location to a city and back", async () => {
+    await setup({ path: "/doctors", search: "id=c1" });
+    const calls = allowLocation(true);
+    const search = near([doctor({ distanceKm: 3 })]);
+    setCareApiForTests({ ...care, doctorsNear: search });
+    renderInApp(<DoctorsScreen />);
+    await screen.findAllByTestId("doctor-card");
+    fireEvent.click(
+      screen.getByRole("button", { name: /Search by city instead/ }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Indore" }));
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith("p-owner", "c1", {
+        city: "Indore",
+      }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /Use my location instead/ }),
+    );
+    await waitFor(() => expect(calls.n).toBe(2));
+    await waitFor(() =>
+      expect(search).toHaveBeenLastCalledWith("p-owner", "c1", {
+        lat: 22.72,
+        lng: 75.86,
+        radiusKm: 10,
+      }),
+    );
+  });
+
+  it("a failed search can be retried", async () => {
+    await setup({ path: "/doctors", search: "id=c1" });
+    allowLocation(true);
+    const ok = near([doctor({})]);
+    const flaky = vi.fn(async (...a: Parameters<typeof ok>) => {
+      if (flaky.mock.calls.length === 1) throw new Error("offline");
+      return ok(...a);
+    });
+    setCareApiForTests({ ...care, doctorsNear: flaky });
+    renderInApp(<DoctorsScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+    expect(await screen.findAllByTestId("doctor-card")).toHaveLength(1);
+  });
+
+  it("without a report it says to open one, instead of waiting forever", async () => {
+    await setup({ path: "/doctors", search: "" });
+    allowLocation(true);
+    renderInApp(<DoctorsScreen />);
+    expect(await screen.findByText("Open a report first")).toBeTruthy();
   });
 
   it("books a visit and shares the report only with consent", async () => {

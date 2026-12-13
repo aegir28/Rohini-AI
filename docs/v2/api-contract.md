@@ -358,7 +358,14 @@ Profile-scoped. Tied-up doctors and clinics within the radius (default 10 km, at
 listed specialty fits the specialist the report suggests (`app/services/doctor_match.py`): `match` is `best`, then
 `general` (a general physician), then `other`; within each group featured (paid) first, then nearest. A paid listing
 never rises above a better clinical match. `run_id` is the finished analysis to attach when booking (absent when there
-is none). The location is used for the one query and never stored. The patient screen does not name the suggested
+is none). The location is used for the one query and never stored.
+
+Without a location (refused, unavailable, or a browser that has none), `?city=` replaces `lat`/`lng`: the listed
+partners of that city, same ranking, `city` set and `radius_km` absent; distances are then unknown (0) and the screen
+hides them. `GET /partners/cities` lists the cities with at least one listed partner, so the picker never offers an
+empty city. Both lists show exactly the partners `partners_nearby` shows (migration
+`20261214000001_partners_by_city.sql`). The screen tells refused, unavailable, timed-out and unsupported apart:
+"Try again" where it can help, the city list every time. The patient screen does not name the suggested
 specialist (see `no-internals.test.tsx`); it shows "Best match for your report".
 
 ### Booking
