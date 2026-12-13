@@ -17,6 +17,7 @@ from . import (
     consent,
     credits,
     data_rights,
+    doctors,
     documents,
     evidence,
     health,
@@ -57,5 +58,6 @@ api_v1.include_router(partners.router)
 api_v1.include_router(clinic.router)
 api_v1.include_router(billing.router)
 api_v1.include_router(appointments.router)
+api_v1.include_router(doctors.router)
 api_v1.include_router(aliases.cases_router)
 api_v1.include_router(aliases.runs_router)

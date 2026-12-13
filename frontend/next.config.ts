@@ -26,7 +26,8 @@ export const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Location: only Rohini's own pages may ask (doctors near you), and only after the person allows it in the browser.
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
 ];
 
 /** The landing-page frames and stills are static files: let browsers and the CDN keep them for a week. */
@@ -51,10 +52,8 @@ export const legacyRedirects = [
   { source: "/profile/:path*", destination: "/settings/privacy", permanent: false },
   { source: "/health-book", destination: "/new", permanent: false },
   { source: "/nearby", destination: "/new", permanent: false },
-  { source: "/appointments", destination: "/new", permanent: false },
-  { source: "/appointment", destination: "/new", permanent: false },
-  { source: "/clinic/:path*", destination: "/new", permanent: false },
-  { source: "/clinic", destination: "/new", permanent: false },
+  // /appointments, /clinic and /clinic/brief are 2.0 pages again (doctors near you, the clinic's requests, the doctor brief).
+  { source: "/appointment", destination: "/appointments", permanent: false },
   { source: "/send/:path*", destination: "/new", permanent: false },
   { source: "/send", destination: "/new", permanent: false },
   { source: "/shared/:path*", destination: "/welcome", permanent: false },

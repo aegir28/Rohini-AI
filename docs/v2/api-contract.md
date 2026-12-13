@@ -346,3 +346,41 @@ Existing codes reused: `PERSON_LIMIT_REACHED`, `PERSON_NOT_FOUND`, `CASE_NOT_FOU
 (+ default-to-self trigger), `cases.request_key`, `analysis_events` (+ `analysis_event_append`), `case_chat_allowance`
 (+ `case_chat_messages.run_id`); `export_my_data()` and `consent_withdraw_all()` extended (consent history, progress events, counters exported; withdrawal stamps consent records). Rollback: `supabase/rollback/20261201000001_v2_foundation.down.sql`.
 pgTAP: `supabase/tests/database/38_v2_foundation.test.sql`.
+
+## 11. Doctors near you, booking, and the doctor brief (implemented)
+
+None of this calls a model: no tokens, no AI credits. Ranking is plain SQL plus word matching; the brief is built in
+plain code from the report already stored for the case (`case_report.v3`).
+
+### GET `/cases/{case_id}/doctors-nearby?lat=&lng=&radius_km=10&limit=10`
+
+Profile-scoped. Tied-up doctors and clinics within the radius (default 10 km, at most 50), ranked by how well their
+listed specialty fits the specialist the report suggests (`app/services/doctor_match.py`): `match` is `best`, then
+`general` (a general physician), then `other`; within each group featured (paid) first, then nearest. A paid listing
+never rises above a better clinical match. `run_id` is the finished analysis to attach when booking (absent when there
+is none). The location is used for the one query and never stored. The patient screen does not name the suggested
+specialist (see `no-internals.test.tsx`); it shows "Best match for your report".
+
+### Booking
+
+`POST /appointments` (unchanged) with `case_id` + `run_id` shares the report with the clinic, only when the person
+ticks the consent box. `POST /appointments/{id}/cancel` now also revokes the shared report unless another waiting or
+confirmed appointment at that clinic still uses it (migration `20261213000001_doctor_brief.sql`).
+
+### GET `/clinic/{partner_id}/appointments/{appointment_id}/brief` (`doctor_brief.v1`)
+
+Members of the clinic only, only once the appointment is **confirmed**, only while the shared link is valid; 404
+otherwise (no oracle). Opening it counts as opening the case. Sections, each capped so the brief is one phone screen
+(median about 130 words over the 32 fixture cases, at most about 270): patient (age, sex, pregnancy; never a name),
+visit, urgent + warning signs, problems, symptoms + duration, results outside range (value, H/L, reference range,
+date) + count of normal results, imaging/ECG findings, medicines in 1-0-1 notation, treatment so far (dated events),
+tests done, tests advised without a result, points where records disagree or a value is impossible, what is missing,
+the patient's top questions, the specialist the report suggested and why, and a fixed caveat.
+
+Other clinicians' and facilities' names ("Dr ...", "... Hospital/Clinic/Labs/Diagnostics/Nursing Home/Institute"),
+phone numbers, emails and record numbers are removed (`app/casemodel/doctor_brief.py`, rule-based and best-effort:
+a chain's bare brand name without such a suffix is not caught). Identity and authenticity checks (R02, R11) are
+dropped because they quote names.
+
+When a clinic confirms, its other members get a push notice (`appointment_brief`, no health or identity detail); the
+member who confirmed is taken straight to the brief.

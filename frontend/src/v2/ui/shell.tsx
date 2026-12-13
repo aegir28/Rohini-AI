@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, CirclePlus, FileText, Menu, Plus, Settings, Users, Wallet } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, CirclePlus, ClipboardList, FileText, Menu, Plus, Settings, Users, Wallet } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { patientApi } from "../lib/api";
@@ -10,6 +10,7 @@ import type { ReportListItem } from "../lib/schemas";
 import { useAccount } from "../state/account";
 import { Avatar, Btn, Sheet, Wordmark, firstName, useToast } from "./kit";
 import { reportHref } from "../lib/routes";
+import { useMyClinics } from "../screens/clinic";
 
 /** Top-bar profile switcher. Everything on screen belongs to the selected person only. */
 export function ProfileSwitcher() {
@@ -70,8 +71,10 @@ const TITLES: [RegExp, string][] = [
   [/^\/reports/, "Past reports"],
   [/^\/credits/, "Reports & credits"],
   [/^\/settings$/, "Settings"],
+  [/^\/appointments/, "Appointments"],
+  [/^\/clinic$/, "Clinic"],
 ];
-const isDetail = (p: string) => /^\/(analysis|report|ask)\/?$/.test(p) || /^\/settings\/./.test(p) || /^\/credits\/./.test(p);
+const isDetail = (p: string) => /^\/(analysis|report|ask|doctors)\/?$/.test(p) || /^\/clinic\/brief/.test(p) || /^\/settings\/./.test(p) || /^\/credits\/./.test(p);
 
 /** Chat-first shell: one slim bar (menu, title, reports left, profile) and the page. No dashboard, no tabs. */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -82,6 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const detail = isDetail(pathname);
   const title = TITLES.find(([re]) => re.test(pathname))?.[1] ?? "";
   const go = (to: string) => { setMenu(false); router.push(to); };
+  const clinics = useMyClinics();
 
   // The menu's recent reports come from the same cache as the Past reports page, so opening it is instant after the first visit.
   const profileId = active?.id;
@@ -115,6 +119,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         {recent && recent.length > 0 && recent.length <= 5 && <button type="button" className="li" onClick={() => go("/reports")}><span className="grow muted">All past reports</span></button>}
         <div className="divider" style={{ margin: "10px 0" }} />
         <button type="button" className="li" onClick={() => go("/credits")}><Wallet size={18} className="teal" /><span className="grow">Reports & credits</span><span className="chip gold">{credits?.balance ?? 0}</span></button>
+        <button type="button" className="li" onClick={() => go("/appointments")}><CalendarDays size={18} className="teal" /><span className="grow">Appointments</span></button>
+        {clinics && clinics.length > 0 && <button type="button" className="li" onClick={() => go("/clinic")}><ClipboardList size={18} className="teal" /><span className="grow">Clinic</span></button>}
         <button type="button" className="li" onClick={() => go("/settings")}><Settings size={18} className="teal" /><span className="grow">Settings</span></button>
       </Sheet>
     </div>

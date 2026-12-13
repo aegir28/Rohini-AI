@@ -33,6 +33,7 @@ from app.schemas.appointments import (
     RequestAppointment,
     SetSchedule,
 )
+from app.schemas.doctor_brief import DoctorBrief
 from app.schemas.errors import ErrorCode
 from app.schemas.partners import Code
 from app.services.appointments import Application, ClinicAppointment, MyAppointment
@@ -205,6 +206,36 @@ async def decide(
     if not await appointments.decide(user, partner_id, appointment_id, body.status, body.reply):
         raise _not_found()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/clinic/{partner_id}/appointments/{appointment_id}/brief",
+    response_model=DoctorBrief,
+    response_model_exclude_none=True,
+    operation_id="getClinicAppointmentBrief",
+    summary="The doctor brief of a confirmed appointment that carries a case (members only)",
+    description=(
+        "A short clinical summary of the records the patient attached: problems, symptoms, results outside "
+        "the range, imaging, medicines, treatment so far, tests done and pending, points where the records "
+        "disagree, what is missing and what the patient wants to ask. Built in plain code from the stored "
+        "report (no model call); other clinicians' and facilities' names are removed. 404 until the "
+        "appointment is confirmed, and once the patient takes the case back."
+    ),
+    responses=_AUTH | _NOT_FOUND,
+)
+async def appointment_brief(
+    partner_id: uuid.UUID,
+    appointment_id: uuid.UUID,
+    user: CurrentUserDep,
+    clinics: ClinicServiceDep,
+    appointments: AppointmentServiceDep,
+) -> DoctorBrief:
+    await _require_member(user, clinics, partner_id)
+    brief = await appointments.brief(user, partner_id, appointment_id)
+    if brief is None:
+        raise _not_found()
+    # WireModel rejects an explicit null (ADR 0001): absent fields are left out.
+    return DoctorBrief.model_validate({k: v for k, v in brief.items() if v is not None})
 
 
 @router.post(

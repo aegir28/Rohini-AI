@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, FolderOpen, Loader2, AlertTriangle, ChevronRight, FileText, Paperclip, Phone, ShieldAlert } from "lucide-react";
+import { ArrowRight, FolderOpen, MapPin, Loader2, AlertTriangle, ChevronRight, FileText, Paperclip, Phone, ShieldAlert } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { memo } from "react";
 import { DISCLAIMER, PARTIAL_BANNER, QUESTION_LIMIT } from "../lib/constants";
@@ -83,6 +83,10 @@ export function ReportScreen() {
         ))}</section>
         <Questions title="Questions for your current doctor" sub="For the doctor who is treating you now." qs={r.questionsCurrentDoctor} />
         <Questions title="Questions for a second-opinion doctor" sub="Take your records with you, so they can see the whole picture." qs={r.questionsSecondOpinion} />
+        <div className="card row askcard" data-testid="find-doctor">
+          <div className="grow"><div className="h3">See a doctor near you</div><div className="xs muted">Doctors within 10 km, the best match for this report first. If you agree, the doctor sees a short summary once they accept.</div></div>
+          <Btn kind="teal" onClick={() => router.push(`/doctors?id=${encodeURIComponent(r.caseId)}`)}><MapPin size={16} /> Find a doctor</Btn>
+        </div>
         <div className="card row askcard">
           <div className="grow"><div className="h3">Questions about this report?</div><div className="xs muted">{r.questionsLeft} of {r.questionLimit} questions left · no extra report used</div></div>
           <Btn kind="gold" onClick={() => router.push(caseHref("ask", r.caseId))}>Ask Rohini <ArrowRight size={16} /></Btn>

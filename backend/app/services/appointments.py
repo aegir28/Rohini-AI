@@ -17,9 +17,10 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from app.auth.dependencies import CurrentUser
+from app.casemodel.doctor_brief import PatientBasics, build_doctor_brief
 from app.core.errors import AppError
 from app.db.database import Database, SystemOperation
-from app.push.service import ANSWER_BODY, REQUEST_BODY, PushService
+from app.push.service import ANSWER_BODY, BRIEF_BODY, REQUEST_BODY, PushService
 from app.schemas.errors import ErrorCode
 from app.services.case_share import not_ready
 
@@ -163,7 +164,35 @@ class AppointmentService:
             done = bool(result.scalar_one())
         if done:
             await self._notify_patient(appointment_id)
+            if status == "confirmed":
+                await self._notify_brief(partner_id, appointment_id, decided_by=user.user_id)
         return done
+
+    async def brief(
+        self, user: CurrentUser, partner_id: uuid.UUID, appointment_id: uuid.UUID
+    ) -> dict[str, Any] | None:
+        """The doctor brief of a CONFIRMED appointment that carries a case. None for anything else (not a
+        member, not confirmed, no case attached, the patient took the case back): the caller answers 404.
+
+        Plain code over the stored report: no model call, so opening it costs no AI usage."""
+        async with self._db.user_session(user) as conn:
+            row = (
+                (
+                    await conn.execute(
+                        text("select * from public.clinic_appointment_brief_source(:p, :i)"),
+                        {"p": partner_id, "i": appointment_id},
+                    )
+                )
+                .mappings()
+                .first()
+            )
+        if row is None:
+            return None
+        payload = row["case_report"]
+        report = payload if isinstance(payload, dict) else json.loads(payload)
+        basics = PatientBasics(age_years=row["age_years"], sex=row["sex"], pregnant=row["pregnant"])
+        visit = {"date": row["preferred_date"].isoformat(), "slot": str(row["slot"])}
+        return build_doctor_brief(report, basics, visit=visit)
 
     async def attendance(
         self, user: CurrentUser, partner_id: uuid.UUID, appointment_id: uuid.UUID, attendance: str
@@ -343,6 +372,27 @@ class AppointmentService:
                 await self._push.notify_owner(member, REQUEST_BODY, {"kind": "appointment_request"})
         except Exception:  # a notice must never fail the request
             logger.warning("appointment_request_notice_failed", exc_info=True)
+
+    async def _notify_brief(
+        self, partner_id: uuid.UUID, request_id: uuid.UUID, *, decided_by: uuid.UUID
+    ) -> None:
+        """Tells the clinic's other members a brief is ready (the one who confirmed sees it on screen)."""
+        if self._push is None:
+            return
+        try:
+            async with self._db.system_session(SystemOperation.APPOINTMENTS) as conn:
+                members = (
+                    await conn.execute(
+                        text("select user_id from public.partner_member_ids(:p)"), {"p": partner_id}
+                    )
+                ).all()
+            for (member,) in members:
+                if member != decided_by:
+                    await self._push.notify_owner(
+                        member, BRIEF_BODY, {"kind": "appointment_brief", "appointment_id": str(request_id)}
+                    )
+        except Exception:  # a notice must never fail the answer, which is already saved
+            logger.warning("appointment_brief_notice_failed", exc_info=True)
 
     async def _notify_patient(self, request_id: uuid.UUID) -> None:
         if self._push is None:

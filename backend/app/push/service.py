@@ -35,6 +35,14 @@ ANSWER_BODY = {
 }
 
 
+# To the clinic once it confirms an appointment that carries a case. Nothing about the patient or health.
+BRIEF_BODY = {
+    "en": "A patient brief is ready for a confirmed appointment.",
+    "hi": "पक्के अपॉइंटमेंट के लिए मरीज़ का सार तैयार है।",
+    "hinglish": "Confirmed appointment ke liye patient brief taiyaar hai.",
+}
+
+
 REMINDER_BODY = {
     "en": "You have an appointment tomorrow.",
     "hi": "कल आपका अपॉइंटमेंट है।",
