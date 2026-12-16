@@ -64,8 +64,10 @@ def effective_effort(
     """The effort to send for this call: the highest of the configured value, the task floor and the main
     default (medium). Never lower than medium, so it is always sent, unless the owner lowered this exact call
     group on purpose (`lowered`, keyed "specialist" or "translate", values low|medium|high)."""
+    if lowered and purpose == "review.interim_comparison" and lowered.get("comparison") in ("medium", "high"):
+        return lowered["comparison"]  # the owner's choice for pass B (default medium); never below medium
     if lowered:
-        # The Interim Doctor's steps are never in these two groups, so they always keep their "high" floor.
+        # The Interim Doctor's steps are never in these groups, so they keep their floors.
         key = (
             "specialist"
             if task == "specialist"

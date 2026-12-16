@@ -158,11 +158,14 @@ class Settings(BaseSettings):
     # Owner-lowered effort for three call groups (see app/ai/reasoning.py): the 51 specialists, the report
     # translation and
     # the reading/extraction steps run at LOW by default (speed and stability round); the Interim Doctor's
-    # comparison
-    # stays HIGH and its independent analysis MEDIUM. Set any of them to "medium" to put it back.
+    # comparison is set by ai_reasoning_effort_comparison (below) and its independent analysis stays MEDIUM.
+    # Set any of them to "medium" to put it back.
     ai_reasoning_effort_specialist: Literal["low", "medium", "high"] = "low"
     ai_reasoning_effort_translate: Literal["low", "medium", "high"] = "low"
     ai_reasoning_effort_extract: Literal["low", "medium", "high"] = "low"
+    # The Interim Doctor's comparison (pass B). "medium" since 2026-12-16 to cut cost (about 5 % of a case:
+    # its hidden reasoning is billed as output, and it runs in 2-3 chunks). Set "high" to put it back.
+    ai_reasoning_effort_comparison: Literal["medium", "high"] = "medium"
     # Per-role model ids (the one place a deployment names a model). Unset = the registry route for the task.
     # FINAL: reviewer, report, second-opinion. EXTRACT: extraction, verification, questions. VISION: images.
     # SPECIALIST: the specialist agents. ROUTER: routing aids. Each must be an enabled registry model of the
@@ -182,6 +185,17 @@ class Settings(BaseSettings):
     sevoai_specialist_plan: Literal["policy", "routed", "all_enabled", "generalist"] = Field(
         default="routed",
         validation_alias=AliasChoices("SEVOAI_SPECIALIST_PLAN", "ADVISORAI_SEVOAI_SPECIALIST_PLAN"),
+    )
+    # Routed mode: how many of the most relevant specialists review a case, before Medication Safety is added.
+    # Default 4. Setting 3 saves about 12 % of a case but drops the specialist a case is about in 6 of the 11
+    # golden cases (neurosurgery for a brain tumour, urology for kidney stones, spine surgery, paediatric
+    # cardiology), so it stays 4 until the ranking keeps the case's own specialty. The plan is never more than
+    # this plus one.
+    max_routed_specialists: int = Field(
+        default=4,
+        ge=2,
+        le=4,
+        validation_alias=AliasChoices("ADVISORAI_MAX_ROUTED_SPECIALISTS", "max_routed_specialists"),
     )
     # A specialist the case's signals do not point to is skipped BEFORE its model call (reason recorded).
     specialist_signal_gate: bool = Field(

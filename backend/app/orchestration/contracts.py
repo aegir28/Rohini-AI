@@ -12,9 +12,10 @@ Three groups:
   them, and the backend decides what is kept (a removed claim stays removed whatever a model says).
 """
 
+import logging
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from app.docintel.normalize import FactConflict, NormalizedFact
 from app.docintel.timeline import Timeline
@@ -343,6 +344,61 @@ class SpecialistTriage(BaseModel):
         return self
 
 
+_TRIAGE_LISTS = {"must_rule_out": 5, "suggested_tests": 6, "med_risks": 5}
+_TRIAGE_LOG = logging.getLogger("advisorai.orchestration.triage")
+
+
+def keep_valid_triage(raw: object) -> dict[str, Any] | None:
+    """The v5 `triage` section, checked item by item instead of all or nothing.
+
+    The provider takes the answer format as guidance (not strict), and one broken triage item used to reject the WHOLE
+    specialist answer: on the release bench 44 % of specialist calls failed this way and were asked again, about 43 %
+    of all model spending, and the specialist's valid findings were lost when the re-ask failed too. Now every item is
+    checked against the same strict `TriageItem` rules on its own: a valid item is kept exactly as written, an invalid
+    one is dropped (never repaired), a list keeps its first (most important) items up to its limit, and an empty list
+    without a reason gets a fixed machine code, never invented words. Only `confidence` is lower-cased ("High" ->
+    "high"). A section that cannot be read at all, or has no valid `uncertainty`, is left out; the rest of the answer
+    still stands on its own checks. Counts are logged, never text."""
+    if raw is None or not isinstance(raw, dict):
+        return None
+
+    def lower_conf(x: object) -> object:
+        if isinstance(x, dict) and isinstance(x.get("confidence"), str):
+            return {**x, "confidence": x["confidence"].strip().lower()}
+        return x
+
+    try:
+        uncertainty = TriageUncertainty.model_validate(lower_conf(raw.get("uncertainty")))
+    except ValidationError:
+        _TRIAGE_LOG.warning("triage left out: no valid uncertainty")
+        return None
+    reasons_raw = raw.get("empty_reasons")
+    reasons = (
+        {str(k): v.strip() for k, v in reasons_raw.items() if isinstance(v, str) and v.strip()}
+        if isinstance(reasons_raw, dict)
+        else {}
+    )
+    out: dict[str, Any] = {"uncertainty": uncertainty.model_dump(mode="json")}
+    dropped = 0
+    for name, limit in _TRIAGE_LISTS.items():
+        value = raw.get(name)
+        items: list[Any] = value if isinstance(value, list) else []
+        kept = []
+        for it in items:
+            try:
+                kept.append(TriageItem.model_validate(lower_conf(it)).model_dump(mode="json"))
+            except ValidationError:
+                dropped += 1
+        dropped += max(0, len(kept) - limit)
+        out[name] = kept[:limit]
+        if not out[name] and name not in reasons:
+            reasons[name] = "invalid_items_dropped" if items else "no_reason_given"
+    out["empty_reasons"] = {k: v for k, v in reasons.items() if k in _TRIAGE_LISTS}
+    if dropped:
+        _TRIAGE_LOG.warning("triage items dropped=%d", dropped)
+    return out
+
+
 class SpecialistModelOutput(ModelOutput):
     """What a specialist model returns. The backend adds identity, version, tier, priority and routing."""
 
@@ -361,6 +417,11 @@ class SpecialistModelOutput(ModelOutput):
     medication_review: dict[str, object] | None = None
     # specialist_base_v5: possibilities for the doctor to consider (optional so a v4 answer still validates).
     triage: SpecialistTriage | None = None
+
+    @field_validator("triage", mode="before")
+    @classmethod
+    def _triage_item_by_item(cls, v: object) -> object:
+        return keep_valid_triage(v)
 
 
 class ChallengerModelFinding(BaseModel):

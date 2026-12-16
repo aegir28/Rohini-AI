@@ -249,11 +249,17 @@ class StageError(Exception):
 
 
 Outcome = tuple[str, str | None, dict[str, int], dict[str, bool]]
-LEAN_MAX_ROUTED = (
-    4  # routed mode: the most relevant specialists, before Medication Safety is added (4 + 1 = the cap)
-)
+LEAN_MAX_ROUTED = 4  # the upper bound of settings.max_routed_specialists (default 4, see app/core/config.py)
 LEAN_MIN_ROUTED = 3  # routed mode aims for at least this many when the case's signals point to that many
-LEAN_HARD_CAP = 5  # routed mode never plans more than this, Medication Safety included
+LEAN_HARD_CAP = LEAN_MAX_ROUTED + 1  # routed mode never plans more than this, Medication Safety included
+
+
+def lean_limits() -> tuple[int, int]:
+    """(most relevant specialists, the whole plan's cap) for routed mode, from the setting (default 4 and 5)."""
+    most = get_settings().max_routed_specialists
+    return most, most + 1
+
+
 # Signals that come from the KIND of document in the record, not from words in it. A specialist whose trigger fires on
 # one of these (the interpreter of a scan or a pathology report that is actually in the record) is ranked ahead of
 # the other optional and mandatory specialists when routed mode has to drop some.
@@ -1557,11 +1563,12 @@ class OrchestrationService:
         ranked = sorted(
             relevant, key=lambda sel: (rank(sel), -decision.support.get(sel.specialist, 0), order[id(sel)])
         )
-        top = ranked[:LEAN_MAX_ROUTED]
+        most, cap = lean_limits()
+        top = ranked[:most]
         if not has_medications:  # the freed place goes only to a document-reading specialist
-            top += [sel for sel in ranked[LEAN_MAX_ROUTED:LEAN_HARD_CAP] if rank(sel) == 3]
+            top += [sel for sel in ranked[most:cap] if rank(sel) == 3]
         chosen = sorted(top, key=lambda sel: order[id(sel)])  # back to registry order
-        if med_id is not None and (has_medications or len(chosen) < LEAN_HARD_CAP):
+        if med_id is not None and (has_medications or len(chosen) < cap):
             already = next((s for s in decision.plan.selected if s.specialist == med_id), None)
             chosen.append(
                 already
@@ -1571,7 +1578,7 @@ class OrchestrationService:
                     reason="Medication safety review." if has_medications else REVIEW_ALL_REASON,
                 )
             )
-        chosen = chosen[:LEAN_HARD_CAP]
+        chosen = chosen[:cap]
         kept = {c.specialist for c in chosen}
         plan = decision.plan.model_copy(
             update={
