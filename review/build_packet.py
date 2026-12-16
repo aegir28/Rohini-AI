@@ -47,6 +47,9 @@ def must_not_miss():
         rule = f"When the case mentions: {trig[:200]} - and shows an emergency sign - the report says these must be ruled out urgently: {names}."
         if r.get("labs"):
             rule += f" Also fires on a critical lab: {r['labs']}."
+        for c in conds:
+            if c.get("requires"):
+                rule += f" {c['medical']} is named only when the case also mentions: {'; '.join(c['requires'])[:200]}."
         en = " | ".join(f"{c['name']} ({c['medical']}) - check: {c['check']}" for c in conds)
         hi = " | ".join(f"{c['hi']['name']} - जाँच: {c['hi']['check']}" for c in conds if c.get("hi"))
         ex = r.get("example", "(none written; a patient describing the trigger above)")
