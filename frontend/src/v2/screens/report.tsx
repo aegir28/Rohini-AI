@@ -38,6 +38,31 @@ function UrgentHelp() {
   );
 }
 
+/** The case's own level, from the report's warning-sign check. Fixed words for each level; numbers that can be tapped. */
+export const URGENCY_TEXT = {
+  emergency: {
+    title: "This may be an emergency",
+    body: "Something in your records or your words can be a sign of an emergency. Call 112 or 108 now, or go to the nearest emergency department. Do not wait for an appointment.",
+  },
+  today: {
+    title: "Please see a doctor today",
+    body: "Something in your records or your words should be checked by a doctor today, not at a routine visit. If it gets worse, or you have chest pain, trouble breathing or you faint, call 112.",
+  },
+} as const;
+function UrgencyCard({ level }: { level: "emergency" | "today" }) {
+  const t = URGENCY_TEXT[level];
+  return (
+    <section className={`callout ${level === "emergency" ? "danger" : "warn"} col`} role="alert" aria-labelledby="urgency" data-testid={`urgency-${level}`} style={{ gap: 8, flexDirection: "column" }}>
+      <h2 className="h3 row" id="urgency" style={{ gap: 8 }}><ShieldAlert size={18} style={{ flex: "none" }} />{t.title}</h2>
+      <p style={{ margin: 0 }}>{t.body}</p>
+      <div className="row wrap" style={{ gap: 8 }}>
+        <a className={`btn ${level === "emergency" ? "gold" : "ghost"}`} href="tel:112"><Phone size={14} /> Call 112</a>
+        <a className="btn ghost" href="tel:108"><Phone size={14} /> Call 108</a>
+      </div>
+    </section>
+  );
+}
+
 function Questions({ title, sub, qs }: { title: string; sub: string; qs: string[] }) {
   return (
     <section className="card col" aria-labelledby={`q-${title.replace(/\W+/g, "-")}`}>
@@ -72,6 +97,7 @@ export function ReportScreen() {
       <Header title={r.title} sub={`${active?.name} · prepared ${new Date(r.generatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`} back="/reports" />
       <div className="scroll"><div className="page col" style={{ gap: 16 }}>
         <DemoBanner />
+        {r.urgency && <UrgencyCard level={r.urgency} />}
         <UrgentHelp />
         {(r.partial || r.partialNote) && <div className="callout warn sm" role="note" data-testid="partial-banner">{r.partialNote ?? PARTIAL_BANNER}</div>}
         <section className="card col" aria-labelledby="sum"><div className="eyebrow" id="sum">Summary</div>{r.summary.map((t, i) => (

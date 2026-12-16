@@ -37,6 +37,12 @@ T: dict[tuple[str, str], Say] = {
         "hi": "{labels} पर मरीज़ का नाम या अक्षर ({names}) लिखा है, पर {n} अन्य दस्तावेज़ों पर कोई नाम नहीं है। कुछ भी यह नहीं दिखाता कि वे एक ही व्यक्ति के हैं।",
         "hinglish": "{labels} par mareez ka naam ya akshar ({names}) likha hai, par {n} baaki documents par koi naam nahin hai. Kuch nahin dikhata ki ve ek hi vyakti ke hain.",
     },
+    ("R02", "other_person"): {
+        "en": "{Doc} seems to belong to someone else (it shows {who}, which does not match this patient). Its results have been left out of this report. Please check whose report it is.",
+        "simple": "{Doc} looks like another person's report (it shows {who}). We did not use it. Please check whose report it is.",
+        "hi": "{doc} किसी और व्यक्ति की लगती है (उस पर {who} लिखा है, जो इस मरीज़ से मेल नहीं खाता)। इसके नतीजे इस रिपोर्ट में शामिल नहीं किए गए हैं। कृपया जाँचें कि यह किसकी रिपोर्ट है।",
+        "hinglish": "{doc} kisi aur vyakti ki lagti hai (us par {who} likha hai, jo is mareez se match nahin karta). Iske results is report mein shaamil nahin kiye gaye. Kripya check karein ki yeh kiski report hai.",
+    },
     ("R02", "conflict"): {
         "en": 'Two documents carry different names: "{a}" and "{b}".',
         "simple": 'Two documents show different names: "{a}" and "{b}".',
@@ -236,6 +242,16 @@ EMERGENCY: Say = {
     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein.",
+}
+
+
+# The second banner level: signs to be seen by a doctor TODAY, not an emergency now. Draft, needs a doctor's review.
+SEE_TODAY: Say = {
+    "en": "Please see a doctor today about these signs, not at a routine visit. If they get worse, or you cannot breathe, "
+    "faint or have chest pain, call 112.",
+    "simple": "Please see a doctor today about this. Do not wait for a routine visit. If it gets worse, call 112.",
+    "hi": "इन लक्षणों के लिए आज ही डॉक्टर को दिखाएँ, अगली नियमित मुलाक़ात का इंतज़ार न करें। हालत बिगड़े, साँस न आए, बेहोशी या छाती में दर्द हो तो 112 पर कॉल करें।",
+    "hinglish": "In lakshanon ke liye aaj hi doctor ko dikhayein, routine visit ka intezaar na karein. Haalat bigde, saans na aaye, behoshi ya chest mein dard ho to 112 par call karein.",
 }
 
 

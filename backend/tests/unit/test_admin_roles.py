@@ -7,7 +7,8 @@ import pytest
 from app.auth.roles import allowed, parse_roles, role_of
 from app.core.config import Settings
 
-A, B, C, D = (uuid.uuid4() for _ in range(4))
+# fixed ids: test names include them, and parallel workers (-n auto) must collect the same names
+A, B, C, D = (uuid.UUID(f"00000000-0000-4000-8000-00000000000{n}") for n in range(1, 5))
 
 
 def test_parse_and_levels() -> None:

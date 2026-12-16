@@ -1,0 +1,5587 @@
+{
+ "case_id": "ROH-CLIN-000076",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "skipped",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 253.6,
+ "usage": {
+  "model_calls": 11,
+  "input_tokens": 67248,
+  "output_tokens": 29489,
+  "cost_usd": 0.018439,
+  "retries": 3,
+  "failed_calls": 3
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "pregnancy",
+     "label": {
+      "en": "A pregnancy",
+      "simple": "A pregnancy",
+      "hi": "गर्भावस्था",
+      "hinglish": "Garbhavastha"
+     }
+    },
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "pregnancy",
+     "long_term"
+    ],
+    "matters_most": [
+     "week_of_pregnancy",
+     "scans",
+     "routine_tests_by_week",
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "scan_schedule",
+     "routine_tests",
+     "medicines_in_pregnancy",
+     "warning_signs",
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets"
+    ],
+    "charts": [
+     "timeline",
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "test_cards",
+    "prescription",
+    "next_steps",
+    "questions",
+    "urgent",
+    "possible_conditions"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are trouble breathing, dil ki dhadkan tez hai.",
+      "simple": "Your main problems are trouble breathing, dil ki dhadkan tez hai.",
+      "hi": "आपकी मुख्य परेशानियाँ: साँस लेने में तकलीफ़, Dil ki dhadkan tez hai।",
+      "hinglish": "Aapki mukhya pareshaniyan: saans lene mein takleef, dil ki dhadkan tez hai.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "All 1 of your results are normal.",
+      "simple": "All 1 of your results are normal.",
+      "hi": "आपके सभी 1 नतीजे सामान्य हैं।",
+      "hinglish": "Aapke sabhi 1 nateeje normal hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Your prescription has 3 medicines: Folitrax, Folic Acid, HCQS.",
+      "simple": "Your prescription has 3 medicines: Folitrax, Folic Acid, HCQS.",
+      "hi": "आपकी पर्ची में 3 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 3 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your obstetrician.",
+      "simple": "Start with your obstetrician.",
+      "hi": "सबसे पहले अपने obstetrician (pregnancy doctor) से मिलें।",
+      "hinglish": "Sabse pehle apne obstetrician (pregnancy doctor) se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "33333333-3333-4333-8333-333333333333"
+     ],
+     "badge": null
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Dil ki dhadkan tez hai",
+      "simple": "Dil ki dhadkan tez hai",
+      "hi": "Dil ki dhadkan tez hai",
+      "hinglish": "Dil ki dhadkan tez hai",
+      "translated": false
+     },
+     "label": {
+      "en": "Dil ki dhadkan tez hai",
+      "simple": "Dil ki dhadkan tez hai",
+      "hi": "Dil ki dhadkan tez hai",
+      "hinglish": "Dil ki dhadkan tez hai"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Saans phoolna",
+      "simple": "Saans phoolna",
+      "hi": "Saans phoolna",
+      "hinglish": "Saans phoolna",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Dil ki dhadkan tez hai",
+      "simple": "Dil ki dhadkan tez hai",
+      "hi": "Dil ki dhadkan tez hai",
+      "hinglish": "Dil ki dhadkan tez hai",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "simple": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "hi": "फेफड़े में खून का थक्का (pulmonary embolism) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "simple": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "hi": "फेफड़े में खून का थक्का (pulmonary embolism) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions saans phool",
+      "simple": "Because the record mentions saans phool",
+      "hi": "Because the record mentions saans phool",
+      "hinglish": "Because the record mentions saans phool",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want an urgent check of oxygen and a scan.",
+      "simple": "A doctor may want an urgent check of oxygen and a scan.",
+      "hi": "डॉक्टर शायद तुरंत ऑक्सीजन की जाँच और फेफड़ों का स्कैन करवाना चाहें।.",
+      "hinglish": "A doctor may want an urgent check of oxygen and a scan.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    },
+    {
+     "text": {
+      "en": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "simple": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "hi": "दिल की कमज़ोरी से फेफड़ों में पानी (acute heart failure) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "simple": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "hi": "दिल की कमज़ोरी से फेफड़ों में पानी (acute heart failure) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions saans phool",
+      "simple": "Because the record mentions saans phool",
+      "hi": "Because the record mentions saans phool",
+      "hinglish": "Because the record mentions saans phool",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want a chest X-ray.",
+      "simple": "A doctor may want a chest X-ray.",
+      "hi": "डॉक्टर शायद छाती का एक्स-रे.",
+      "hinglish": "A doctor may want a chest X-ray.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    },
+    {
+     "text": {
+      "en": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "simple": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "hi": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "hinglish": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03",
+      "cond_01"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "General Medicine"
+     ],
+     "confidence": "low",
+     "would_change": "An ECG and details about the heartbeat, such as how fast it is and whether it comes and goes, would change this view.",
+     "urgent": false,
+     "reviewed": false,
+     "short": {
+      "en": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "simple": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "hi": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "hinglish": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+      "translated": false
+     },
+     "why": {
+      "en": "Raised by the review team (General Medicine).",
+      "simple": "Raised by the review team (General Medicine).",
+      "hi": "Raised by the review team (General Medicine).",
+      "hinglish": "Raised by the review team (General Medicine).",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An ECG and details about the heartbeat, such as how fast it is and whether it comes and goes, would change this view.",
+      "simple": "An ECG and details about the heartbeat, such as how fast it is and whether it comes and goes, would change this view.",
+      "hi": "An ECG and details about the heartbeat, such as how fast it is and whether it comes and goes, would change this view.",
+      "hinglish": "An ECG and details about the heartbeat, such as how fast it is and whether it comes and goes, would change this view.",
+      "translated": false
+     },
+     "must_not_miss": false,
+     "rank": 3
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": "2025-03-15",
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Folitrax 15 mg: treats rheumatoid arthritis and some skin conditions.",
+      "simple": "Folitrax 15 mg: treats rheumatoid arthritis and some skin conditions.",
+      "hi": "Folitrax 15 mg: Treats rheumatoid arthritis and some skin conditions.",
+      "hinglish": "Folitrax 15 mg: Treats rheumatoid arthritis and some skin conditions.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Folitrax"
+    },
+    {
+     "text": {
+      "en": "Folic Acid 5 mg: a vitamin that helps make blood and protects the baby in pregnancy.",
+      "simple": "Folic Acid 5 mg: a vitamin that helps make blood and protects the baby in pregnancy.",
+      "hi": "Folic Acid 5 mg: A vitamin that helps make blood and protects the baby in pregnancy.",
+      "hinglish": "Folic Acid 5 mg: A vitamin that helps make blood and protects the baby in pregnancy.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "name": "Folic Acid"
+    },
+    {
+     "text": {
+      "en": "HCQS 200 mg: used for malaria, and for some joint and skin conditions; twice a day (morning, evening).",
+      "simple": "HCQS 200 mg: used for malaria, and for some joint and skin conditions; twice a day (morning, evening).",
+      "hi": "HCQS 200 mg: Used for malaria, and for some joint and skin conditions; दिन में 2 बार (सुबह, शाम).",
+      "hinglish": "HCQS 200 mg: Used for malaria, and for some joint and skin conditions; din mein 2 baar (subah, shaam).",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "name": "HCQS"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Folitrax 15 mg",
+      "simple": "Folitrax 15 mg",
+      "hi": "Folitrax 15 mg",
+      "hinglish": "Folitrax 15 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Folitrax",
+     "dose": "15 mg",
+     "how_short": null,
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Treats rheumatoid arthritis and some skin conditions.",
+      "simple": "Treats rheumatoid arthritis and some skin conditions.",
+      "hi": "Treats rheumatoid arthritis and some skin conditions.",
+      "hinglish": "Treats rheumatoid arthritis and some skin conditions.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 15 mg",
+      "simple": "Tablet 15 mg",
+      "hi": "गोली 15 mg",
+      "hinglish": "Goli 15 mg",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Taken once a WEEK only as told; needs blood tests.",
+      "simple": "Taken once a WEEK only as told; needs blood tests.",
+      "hi": "Taken once a WEEK only as told; needs blood tests.",
+      "hinglish": "Taken once a WEEK only as told; needs blood tests.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Folic Acid 5 mg",
+      "simple": "Folic Acid 5 mg",
+      "hi": "Folic Acid 5 mg",
+      "hinglish": "Folic Acid 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Folic Acid",
+     "dose": "5 mg",
+     "how_short": null,
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "simple": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "hi": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "hinglish": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 5 mg",
+      "simple": "Tablet 5 mg",
+      "hi": "गोली 5 mg",
+      "hinglish": "Goli 5 mg",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Usually safe at the dose written.",
+      "simple": "Usually safe at the dose written.",
+      "hi": "लिखी मात्रा में आम तौर पर सुरक्षित।",
+      "hinglish": "Likhi matra mein aam taur par surakshit.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "HCQS 200 mg",
+      "simple": "HCQS 200 mg",
+      "hi": "HCQS 200 mg",
+      "hinglish": "HCQS 200 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "HCQS",
+     "dose": "200 mg",
+     "how_short": {
+      "en": "twice a day (morning, evening)",
+      "simple": "twice a day (morning, evening)",
+      "hi": "दिन में 2 बार (सुबह, शाम)",
+      "hinglish": "din mein 2 baar (subah, shaam)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Used for malaria, and for some joint and skin conditions.",
+      "simple": "Used for malaria, and for some joint and skin conditions.",
+      "hi": "Used for malaria, and for some joint and skin conditions.",
+      "hinglish": "Used for malaria, and for some joint and skin conditions.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 200 mg, twice a day (morning, evening)",
+      "simple": "Tablet 200 mg, twice a day (morning, evening)",
+      "hi": "गोली 200 mg, दिन में 2 बार (सुबह, शाम)",
+      "hinglish": "Goli 200 mg, din mein 2 baar (subah, shaam)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Needs regular eye checks if taken for long.",
+      "simple": "Needs regular eye checks if taken for long.",
+      "hi": "Needs regular eye checks if taken for long.",
+      "hinglish": "Needs regular eye checks if taken for long.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [],
+    "normal_line": {
+     "en": "All 1 of your results are normal.",
+     "simple": "All 1 of your results are normal.",
+     "hi": "आपके सभी 1 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke sabhi 1 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": [
+     {
+      "text": {
+       "en": "Report (15 Mar): Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg.",
+       "simple": "Report (15 Mar): Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg.",
+       "hi": "Report (15 Mar): Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg.",
+       "hinglish": "Report (15 Mar): Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "liver",
+     "title": {
+      "en": "Liver tests",
+      "simple": "Liver tests",
+      "hi": "लिवर की जाँच",
+      "hinglish": "Liver ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "SGPT",
+       "value": "34 U/L",
+       "range": "0-40",
+       "date": "2025-03-15",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Shows how well your liver, your body's cleaning plant, is working.",
+        "simple": "Shows how well your liver, your body's cleaning plant, is working.",
+        "hi": "दिखाता है कि आपका लिवर, शरीर का सफाई केंद्र, कितना अच्छा काम कर रहा है।",
+        "hinglish": "Dikhata hai ki aapka liver, sharir ka safai kendra, kitna accha kaam kar raha hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (34 U/L) is inside the lab's normal range (0-40).",
+        "simple": "Your result (34 U/L) is inside the lab's normal range (0-40).",
+        "hi": "आपका नतीजा (34 U/L) लैब की सामान्य सीमा में है (0-40)।",
+        "hinglish": "Aapka nateeja (34 U/L) lab ki normal seema mein hai (0-40).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "SGPT"
+    ],
+    "attention": []
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "simple": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "hi": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "hinglish": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "translated": false
+     },
+     "evidence": [
+      "33333333-3333-4333-8333-333333333333"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Severe mitral stenosis",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "1",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02"
+     ],
+     "items": [
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No pregnancy ultrasound report was found.",
+      "simple": "No pregnancy ultrasound report was found.",
+      "hi": "No pregnancy ultrasound report was found.",
+      "hinglish": "No pregnancy ultrasound report was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "The prescription lists 3 medicines: Folitrax, Folic Acid, HCQS.",
+      "simple": "The prescription lists 3 medicines: Folitrax, Folic Acid, HCQS.",
+      "hi": "The prescription lists 3 medicines: Folitrax, Folic Acid, HCQS.",
+      "hinglish": "The prescription lists 3 medicines: Folitrax, Folic Acid, HCQS.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null,
+     "items": [
+      "Folitrax",
+      "Folic Acid",
+      "HCQS"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: dil ki dhadkan tez hai, saans phoolna.",
+      "simple": "You told us about: dil ki dhadkan tez hai, saans phoolna.",
+      "hi": "आपने बताया: dil ki dhadkan tez hai, saans phoolna।",
+      "hinglish": "Aapne bataya: dil ki dhadkan tez hai, saans phoolna.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "dil ki dhadkan tez hai",
+      "saans phoolna"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_03"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03",
+      "auth_05"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02",
+      "auth_04"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "1 of 1 results are in the normal range: SGPT.",
+      "simple": "1 of 1 results are in the normal range: SGPT.",
+      "hi": "1 of 1 results are in the normal range: SGPT.",
+      "hinglish": "1 of 1 results are in the normal range: SGPT.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "title": "What your tests show (15 Mar 2025)",
+     "items": [
+      "SGPT"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription dated 15 Mar 2025 lists 3 medicines: Folitrax 15 mg; Folic Acid 5 mg; HCQS 200 mg (1-0-1).",
+      "simple": "The prescription dated 15 Mar 2025 lists 3 medicines: Folitrax 15 mg; Folic Acid 5 mg; HCQS 200 mg (1-0-1).",
+      "hi": "The prescription dated 15 Mar 2025 lists 3 medicines: Folitrax 15 mg; Folic Acid 5 mg; HCQS 200 mg (1-0-1).",
+      "hinglish": "The prescription dated 15 Mar 2025 lists 3 medicines: Folitrax 15 mg; Folic Acid 5 mg; HCQS 200 mg (1-0-1).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Folitrax",
+      "Folic Acid",
+      "HCQS"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "Your imaging report (15 Mar 2025): FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+      "simple": "Your imaging report (15 Mar 2025): FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+      "hi": "Your imaging report (15 Mar 2025): FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+      "hinglish": "Your imaging report (15 Mar 2025): FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "imaging report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "simple": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "hi": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No pregnancy ultrasound report was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "simple": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "hi": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "hinglish": "Start with your obstetrician (pregnancy doctor). Your records describe a pregnancy.",
+      "translated": false
+     },
+     "evidence": [
+      "33333333-3333-4333-8333-333333333333"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Severe mitral stenosis.",
+      "simple": "Records mention: Severe mitral stenosis.",
+      "hi": "Records mention: Severe mitral stenosis.",
+      "hinglish": "Records mention: Severe mitral stenosis.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Records mention: pregnant.",
+      "simple": "Records mention: pregnant.",
+      "hi": "Records mention: pregnant.",
+      "hinglish": "Records mention: pregnant.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Records mention: Rheumatoid arthritis.",
+      "simple": "Records mention: Rheumatoid arthritis.",
+      "hi": "Records mention: Rheumatoid arthritis.",
+      "hinglish": "Records mention: Rheumatoid arthritis.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: saans phoolna.",
+      "simple": "Reported symptom: saans phoolna.",
+      "hi": "Reported symptom: saans phoolna.",
+      "hinglish": "Reported symptom: saans phoolna.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: dil ki dhadkan tez hai.",
+      "simple": "Reported symptom: dil ki dhadkan tez hai.",
+      "hi": "Reported symptom: dil ki dhadkan tez hai.",
+      "hinglish": "Reported symptom: dil ki dhadkan tez hai.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2025-03-15",
+     "date_label": "15 Mar 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2025-03-15",
+     "date_label": "15 Mar 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2025-03-15",
+     "date_label": "15 Mar 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Severe mitral stenosis",
+      "simple": "Severe mitral stenosis",
+      "hi": "Severe mitral stenosis",
+      "hinglish": "Severe mitral stenosis",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "pregnant",
+      "simple": "pregnant",
+      "hi": "pregnant",
+      "hinglish": "pregnant",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "Rheumatoid arthritis",
+      "simple": "Rheumatoid arthritis",
+      "hi": "Rheumatoid arthritis",
+      "hinglish": "Rheumatoid arthritis",
+      "translated": false
+     },
+     "evidence": [
+      "cond_03"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "saans phoolna",
+      "simple": "saans phoolna",
+      "hi": "saans phoolna",
+      "hinglish": "saans phoolna",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "dil ki dhadkan tez hai",
+      "simple": "dil ki dhadkan tez hai",
+      "hi": "dil ki dhadkan tez hai",
+      "hinglish": "dil ki dhadkan tez hai",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Severe mitral stenosis",
+        "simple": "Severe mitral stenosis",
+        "hi": "Severe mitral stenosis",
+        "hinglish": "Severe mitral stenosis",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "pregnant",
+        "simple": "pregnant",
+        "hi": "pregnant",
+        "hinglish": "pregnant",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "Rheumatoid arthritis",
+        "simple": "Rheumatoid arthritis",
+        "hi": "Rheumatoid arthritis",
+        "hinglish": "Rheumatoid arthritis",
+        "translated": false
+       },
+       "evidence": [
+        "cond_03"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "saans phoolna",
+        "simple": "saans phoolna",
+        "hi": "saans phoolna",
+        "hinglish": "saans phoolna",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "dil ki dhadkan tez hai",
+        "simple": "dil ki dhadkan tez hai",
+        "hi": "dil ki dhadkan tez hai",
+        "hinglish": "dil ki dhadkan tez hai",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg",
+      "simple": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg",
+      "hi": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg",
+      "hinglish": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "imaging",
+     "date": "2025-03-15"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "ALT (SGPT): 34 U/L",
+      "simple": "ALT (SGPT): 34 U/L",
+      "hi": "ALT (SGPT): 34 U/L",
+      "hinglish": "ALT (SGPT): 34 U/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0-40",
+     "date": "2025-03-15",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "umar: 33 saal",
+      "simple": "umar: 33 saal",
+      "hi": "umar: 33 saal",
+      "hinglish": "umar: 33 saal",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [],
+   "tests_to_discuss": [
+    {
+     "text": {
+      "en": "Ask your doctor whether an ECG is needed, because you report a fast heartbeat and shortness of breath.",
+      "simple": "Ask your doctor whether an ECG is needed, because you report a fast heartbeat and shortness of breath.",
+      "hi": "Ask your doctor whether an ECG is needed, because you report a fast heartbeat and shortness of breath.",
+      "hinglish": "Ask your doctor whether an ECG is needed, because you report a fast heartbeat and shortness of breath.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "General Medicine"
+     ],
+     "confidence": "medium",
+     "would_change": "An ECG result and current heart rate would change whether this test is useful.",
+     "urgent": false,
+     "reviewed": false
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Folitrax 15 mg",
+      "simple": "Folitrax 15 mg",
+      "hi": "Folitrax 15 mg",
+      "hinglish": "Folitrax 15 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "15 mg",
+     "frequency": null,
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Folic Acid 5 mg",
+      "simple": "Folic Acid 5 mg",
+      "hi": "Folic Acid 5 mg",
+      "hinglish": "Folic Acid 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": null,
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "HCQS 200 mg",
+      "simple": "HCQS 200 mg",
+      "hi": "HCQS 200 mg",
+      "hinglish": "HCQS 200 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "dose": "200 mg",
+     "frequency": "1-0-1",
+     "has_prescription": true,
+     "effect": null
+    }
+   ],
+   "tests": [
+    {
+     "text": {
+      "en": "imaging report present",
+      "simple": "imaging report present",
+      "hi": "imaging report present",
+      "hinglish": "imaging report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "simple": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "hi": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "hinglish": "Routine care. Usual practice: Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "topic": "Routine care",
+     "usual": "Blood pressure, blood tests and scans are usually checked at set points through the pregnancy.",
+     "records_show": "The records do not say.",
+     "question": "Which routine checks and scans are done, and which are still due?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "obstetrician (pregnancy doctor)",
+      "why": "Your records describe a pregnancy.",
+      "reviewed": false
+     },
+     {
+      "who": "Obstetrician",
+      "why": "They oversee the pregnancy, the scans and the delivery plan.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All scan reports and images",
+     "Blood group and antenatal blood tests",
+     "A list of any medicines or supplements",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no pregnancy ultrasound report was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No pregnancy ultrasound report was found.",
+      "simple": "No pregnancy ultrasound report was found.",
+      "hi": "No pregnancy ultrasound report was found.",
+      "hinglish": "No pregnancy ultrasound report was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "Scans at set stages are a normal part of antenatal care."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I continue Folic Acid, change it, or stop it?",
+      "evidence": [
+       "med_02"
+      ],
+      "trigger": "medicine",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my dil ki dhadkan tez hai, and which test should I have?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Which routine checks and scans are done, and which are still due?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "decision",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "How long should I take Folitrax, and which side effects should I watch for?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my saans phoolna, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my severe mitral stenosis settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which tests would you do to find the cause of my saans phoolna?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Would you change Folic Acid, or keep it as it is?",
+      "evidence": [
+       "med_02"
+      ],
+      "trigger": "medicine",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which risks should I watch for with my severe mitral stenosis over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Do you agree with the treatment for my severe mitral stenosis, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: bleeding from the vagina; strong pain in the belly; baby moving much less; severe headache with blurred vision; swelling of the face and hands; fever or leaking of water. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: bleeding from the vagina; strong pain in the belly; baby moving much less; severe headache with blurred vision; swelling of the face and hands; fever or leaking of water. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: bleeding from the vagina; strong pain in the belly; baby moving much less; severe headache with blurred vision; swelling of the face and hands; fever or leaking of water. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: bleeding from the vagina; strong pain in the belly; baby moving much less; severe headache with blurred vision; swelling of the face and hands; fever or leaking of water. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_01",
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "imaging report (2025-03-15): in records; No pregnancy ultrasound report was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_01",
+        "item": "imaging report (2025-03-15)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No pregnancy ultrasound report was found.",
+        "status": "not found",
+        "why": "Scans at set stages are a normal part of antenatal care."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "med_gantt",
+     "title": "Medicine courses",
+     "takeaway": "3 medicine(s) with a stated start date.",
+     "series": [
+      {
+       "entity_ids": [
+        "med_01",
+        "med_02",
+        "med_03"
+       ],
+       "label": "Medicines"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Folitrax: from 2025-03-15 (no end stated); Folic Acid: from 2025-03-15 (no end stated); HCQS: from 2025-03-15 (no end stated)",
+     "data": {
+      "rows": [
+       {
+        "id": "med_01",
+        "name": "Folitrax",
+        "start": "2025-03-15",
+        "end": null,
+        "dose": "15 mg"
+       },
+       {
+        "id": "med_02",
+        "name": "Folic Acid",
+        "start": "2025-03-15",
+        "end": null,
+        "dose": "5 mg"
+       },
+       {
+        "id": "med_03",
+        "name": "HCQS",
+        "start": "2025-03-15",
+        "end": null,
+        "dose": "200 mg"
+       }
+      ]
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Severe mitral stenosis"
+     },
+     {
+      "id": "cond_02",
+      "text": "pregnant"
+     },
+     {
+      "id": "cond_03",
+      "text": "Rheumatoid arthritis"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2025-03-15: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2025-03-15: Date"
+     },
+     {
+      "id": "evt_03",
+      "text": "2025-03-15: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "saans phoolna"
+     },
+     {
+      "id": "sym_03",
+      "text": "dil ki dhadkan tez hai"
+     }
+    ],
+    "key_results": [],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "imaging report 2025-03-15: FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg; FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg"
+     }
+    ],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Folitrax 15 mg"
+     },
+     {
+      "id": "med_02",
+      "text": "Folic Acid 5 mg"
+     },
+     {
+      "id": "med_03",
+      "text": "HCQS 200 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No pregnancy ultrasound report was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Obstetrician",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently (10 Dec)",
+   "default_words": 241,
+   "evidence_map": {
+    "33333333-3333-4333-8333-333333333333": {
+     "kind": "Document",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "date: 2025-03-15",
+     "confidence": 0.9,
+     "extractor": "docmeta_v1"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_05": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Severe mitral stenosis.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Main 17 hafte pregnant hoon.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_03": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Rheumatoid arthritis.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Rekha Yadav (SYNTHETIC)    Age/Sex: 33 years/F    Sample date: 2025-03-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2025-03-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Rekha Yadav (SYNTHETIC)   Age/Sex: 33 years/F   Date: 2025-03-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "1) Tab. Folitrax 15 mg  ONCE WEEKLY (Sunday)",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_02": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "2) Tab. Folic Acid 5 mg  weekly, not on MTX day",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_03": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "3) Tab. HCQS 200 mg  1-0-1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "ALT (SGPT)  34  U/L  0-40",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Meri umar 33 saal hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 2 hafte se saans phoolna",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 2 hafte se saans phoolna, letne pe saans phoolti hai aur dil ki dhadkan tez hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat along with shortness of breath and severe mitral stenosis.",
+       "simple": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat along with shortness of breath and severe mitral stenosis.",
+       "hi": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat along with shortness of breath and severe mitral stenosis.",
+       "hinglish": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat along with shortness of breath and severe mitral stenosis.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_03",
+       "cond_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_bf518cdd-f1a4-44f3-85c7-6add7e099838",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "bf518cdd-f1a4-44f3-85c7-6add7e099838",
+   "generated_at": "2026-12-10T16:48:57Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: saans phoolna (2 hafte se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "saans phoolna"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: letne pe saans phoolti hai (2 hafte se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "letne pe saans phoolti hai"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: dil ki dhadkan tez hai (2 hafte se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "dil ki dhadkan tez hai"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_6",
+       "text": "You describe: recurrent sore throats (in childhood).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_6",
+        "syn_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "recurrent sore throats"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_7",
+       "text": "You describe: joint pains (in childhood).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "joint pains"
+       }
+      },
+      {
+       "id": "fact_f_7716297a_7",
+       "text": "Your records document severe mitral stenosis.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_7"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "severe mitral stenosis"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: pregnant.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "pregnant"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_8",
+       "text": "You describe: rheumatoid arthritis.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_8"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "rheumatoid arthritis"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Folitrax 15 mg once weekly, Folic Acid 5 mg weekly and HCQS 200 mg 1-0-1.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_2",
+       "text": "A visit in your records: Sample date (2025-03-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_3c0e7fb2_1",
+       "text": "A visit in your records: Date (2025-03-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_7716297a_2",
+       "text": "A visit in your records: Date (2025-03-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_7716297a_3",
+       "text": "Your imaging report states: thickened mitral leaflets.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_7716297a_4",
+       "text": "Your imaging report states: MVA.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_4"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_7716297a_5",
+       "text": "Your imaging report states: mean gradient.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_5"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_7716297a_6",
+       "text": "Your imaging report states: PASP.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_6"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: age 33 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_1"
+       ]
+      },
+      {
+       "id": "syn_1",
+       "text": "The record says you were 17 weeks pregnant and had shortness of breath, worse when lying down, and a fast heartbeat for two weeks. This claim is unclear in the record.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "A heart ultrasound report dated 2025-03-15 describes severe narrowing of the mitral valve. It gives a valve area of 1.0 cm², a mean pressure difference of 14 mmHg, and lung artery pressure of 55 mmHg. This claim is unclear in the record.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The ALT result was 34 U/L on the 2025-03-15 sample. The claim says this is within the lab's range of 0–40 U/L, but it is only partly supported.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_3c0e7fb2_2",
+       "text": "Folitrax 15 mg once weekly.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_2"
+       ],
+       "meta": {
+        "medicine": "Folitrax",
+        "dose": "15 mg",
+        "frequency": "ONCE WEEKLY",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1) Tab. Folitrax 15 mg  ONCE WEEKLY (Sunday)",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_3c0e7fb2_3",
+       "text": "Folic Acid 5 mg weekly.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_3"
+       ],
+       "meta": {
+        "medicine": "Folic Acid",
+        "dose": "5 mg",
+        "frequency": "weekly",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "2) Tab. Folic Acid 5 mg  weekly, not on MTX day",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      },
+      {
+       "id": "med_f_3c0e7fb2_4",
+       "text": "HCQS 200 mg 1-0-1.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "medicine": "HCQS",
+        "dose": "200 mg",
+        "frequency": "1-0-1",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "3) Tab. HCQS 200 mg  1-0-1",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "1 other test result in your records is not marked by the document as outside the usual range and is not linked to your current problem, so it is not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      },
+      {
+       "id": "test_measurements",
+       "text": "Measurements: age 33 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_1"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "age 33 years",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "Patient: Rekha Yadav (SYNTHETIC)   Age/Sex: 33 years/F   Date: 2025-03-15",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Current vital signs and details of the breathing problem, such as how severe it is and whether it is getting worse: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "Current vital signs and details of the breathing problem, such as how severe it is and whether it is getting worse",
+        "short": "current vital signs and details of the breathing problem, such as how severe it is and whether it is getting worse",
+        "why": "These details help the doctor judge how quickly the heart and breathing symptoms need assessment.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that current vital signs and details of the breathing problem, such as how severe it is and whether it is getting worse. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "Current pregnancy care details, including the pregnancy dating and any scan or routine test results: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "Current pregnancy care details, including the pregnancy dating and any scan or routine test results",
+        "short": "current pregnancy care details, including the pregnancy dating and any scan or routine test results",
+        "why": "This would help the pregnancy team judge the pregnancy stage and plan care alongside the heart assessment.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that current pregnancy care details, including the pregnancy dating and any scan or routine test results. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m3",
+       "text": "The current medicine list, including whether Folitrax was taken after pregnancy began: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m3"
+       ],
+       "meta": {
+        "item": "The current medicine list, including whether Folitrax was taken after pregnancy began",
+        "short": "the current medicine list, including whether Folitrax was taken after pregnancy began",
+        "why": "The record lists medicines but does not show if they are current or when they were taken during pregnancy.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find the current medicine list, including whether Folitrax was taken after pregnancy began in my records. Is it available, and what does it show?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m4",
+       "text": "A recorded follow-up or care plan for the severe mitral stenosis, current symptoms, and pregnancy: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m4"
+       ],
+       "meta": {
+        "item": "A recorded follow-up or care plan for the severe mitral stenosis, current symptoms, and pregnancy",
+        "short": "a recorded follow-up or care plan for the severe mitral stenosis, current symptoms, and pregnancy",
+        "why": "No treatment history or recommendations are included in the available record.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a recorded follow-up or care plan for the severe mitral stenosis, current symptoms, and pregnancy. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "cmiss_1",
+       "text": "The reason for using Folic Acid, Folitrax and HCQS is not written in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cmiss_1"
+       ],
+       "meta": {
+        "item": "The documented purpose of: Folic Acid, Folitrax, HCQS",
+        "short": "the reason for using Folic Acid, Folitrax and HCQS is not written in your records",
+        "why": "The record does not state it, and it is not assumed.",
+        "decision": "Whether each medicine is still the right one for your documented condition.",
+        "question": "What is each of my medicines for, and where is that written in my records?",
+        "raised_by": "A check of your records",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: saans phoolna, letne pe saans phoolti hai, dil ki dhadkan tez hai, recurrent sore throats and joint pains.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "You describe severe mitral stenosis, pregnant and rheumatoid arthritis. Your records list Folitrax, Folic Acid and HCQS. They do not say what each one is for. So they do not show which medicine is for which condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4",
+        "ev_f_7716297a_7",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7",
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list three medicines: Folitrax, Folic Acid and HCQS. For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were asked and 1 completed. 1 raised a material concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 4 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_general_medicine_bf518cdd"
+       ],
+       "meta": {
+        "material_concern": "1",
+        "unable_to_complete": "4",
+        "asked": "5",
+        "completed": "1"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "The shortness of breath when lying down and fast heartbeat, together with the report of severe valve narrowing and pregnancy, make a prompt heart and pregnancy review important. The record alone cannot show the cause or how serious the symptoms are today.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "Ask a doctor urgently whether heart failure with fluid in the lungs needs to be ruled out, because you report two weeks of shortness of breath, worse when lying down, and a fast heartbeat, and the record reports severe mitral stenosis during a 17-week pregnancy.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1",
+        "persp_general_medicine_gm_c2"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "1 of 51 specialist reviews finished. The other 50 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 5 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 5 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "5",
+        "total": "5"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "The record says you were 17 weeks pregnant and had shortness of breath, worse when lying down, and a fast heartbeat for two weeks. This claim is unclear in the record. The AI summary reviewer's view: Your independent assessment is unavailable, so I cannot compare this item with it. The item itself says the pregnancy and symptom claim is unclear in the record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "A heart ultrasound report dated 2025-03-15 describes severe narrowing of the mitral valve. It gives a valve area of 1.0 cm², a mean pressure difference of 14 mmHg, and lung artery pressure of 55 mmHg. This claim is unclear in the record. The AI summary reviewer's view: Your independent assessment is unavailable, so I cannot compare this item with it. The item itself says the ultrasound claim is unclear in the record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "On 2025-03-15, the record listed Folitrax 15 mg weekly, folic acid 5 mg weekly, and HCQS 200 mg twice a day. It does not show whether you still take them. Any medicine questions are for the prescriber; the record does not support changing them. The AI summary reviewer's view: Your independent assessment is unavailable, so I cannot compare this item with it. The item lists medicines in the record but does not establish whether they are still being taken.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_4",
+       "text": "The record lists rheumatoid arthritis and repeated sore throats and joint pain in childhood. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot compare this finding with it. The finding rests on one cited fact.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "The ALT result was 34 U/L on the 2025-03-15 sample. The claim says this is within the lab's range of 0–40 U/L, but it is only partly supported. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot compare this finding with it. The synthesis says the lab-range claim is only partly supported.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Medication Safety, Obstetrics, Orthopedics, Radiology. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_3",
+       "text": "On 2025-03-15, the record listed Folitrax 15 mg weekly, folic acid 5 mg weekly, and HCQS 200 mg twice a day. It does not show whether you still take them. Any medicine questions are for the prescriber; the record does not support changing them.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "medication",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "The shortness of breath when lying down and fast heartbeat, together with the report of severe valve narrowing and pregnancy, make a prompt heart and pregnancy review important. The record alone cannot show the cause or how serious the symptoms are today.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Ask a doctor urgently whether heart failure with fluid in the lungs needs to be ruled out, because you report two weeks of shortness of breath, worse when lying down, and a fast heartbeat, and the record reports severe mitral stenosis during a 17-week pregnancy.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "No reason is written in your records for Folitrax, Folic Acid and HCQS.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Not in your records: current vital signs and details of the breathing problem, such as how severe it is and whether it is getting worse.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details help the doctor judge how quickly the heart and breathing symptoms need assessment.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Not in your records: current pregnancy care details, including the pregnancy dating and any scan or routine test results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "This would help the pregnancy team judge the pregnancy stage and plan care alongside the heart assessment.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: the current medicine list, including whether Folitrax was taken after pregnancy began.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m3"
+       ],
+       "meta": {
+        "why": "The record lists medicines but does not show if they are current or when they were taken during pregnancy.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Not in your records: a recorded follow-up or care plan for the severe mitral stenosis, current symptoms, and pregnancy.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m4"
+       ],
+       "meta": {
+        "why": "No treatment history or recommendations are included in the available record.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_bf518cdd_1",
+       "text": "I still have painful; I also have saans phoolna, letne pe saans phoolti hai, dil ki dhadkan tez hai and joint pains. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_6",
+        "fact_f_own_desc_7"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_bf518cdd_2",
+       "text": "I am taking Folitrax 15 mg once weekly, Folic Acid 5 mg weekly and HCQS 200 mg 1-0-1. My conditions include severe mitral stenosis and pregnant. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my severe mitral stenosis and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_3c0e7fb2_2",
+        "med_f_3c0e7fb2_3",
+        "med_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: saans phoolna and letne pe saans phoolti hai. Background conditions in the records: severe mitral stenosis, pregnant and rheumatoid arthritis. Recorded symptoms: saans phoolna, letne pe saans phoolti hai, dil ki dhadkan tez hai, recurrent sore throats and joint pains. Medicines identified in the records: Folitrax 15 mg once weekly, Folic Acid 5 mg weekly and HCQS 200 mg 1-0-1.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_6",
+        "fact_f_own_desc_7",
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_bf518cdd_3",
+       "text": "My conditions include severe mitral stenosis and pregnant. I take Folitrax 15 mg once weekly, Folic Acid 5 mg weekly and HCQS 200 mg 1-0-1. I also have saans phoolna, letne pe saans phoolti hai, dil ki dhadkan tez hai, recurrent sore throats and joint pains. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_3c0e7fb2_2",
+        "med_f_3c0e7fb2_3",
+        "med_f_3c0e7fb2_4",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_6",
+        "fact_f_own_desc_7"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7",
+        "ev_f_own_desc_8"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "8"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_1",
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4"
+       ],
+       "meta": {
+        "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_7716297a-b4b7-34b4-edd6-ed84afcbc346",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_7716297a_1",
+        "ev_f_7716297a_2",
+        "ev_f_7716297a_3",
+        "ev_f_7716297a_4",
+        "ev_f_7716297a_5",
+        "ev_f_7716297a_6",
+        "ev_f_7716297a_7"
+       ],
+       "meta": {
+        "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The independent assessment was unavailable, so no comparison or evidence-based revision of it can be made. What could settle it: Provide the independent assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The first two items describe their record claims as unclear, and the medication item does not say whether the medicines are current. What could settle it: Review the underlying records and, for current medication use, confirm it with the person or prescriber.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "I cannot determine whether either finding agrees with my assessment because that assessment was unavailable. What could settle it: Provide the independent assessment so both findings can be compared against it.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_2",
+        "ev_f_3c0e7fb2_3",
+        "ev_f_3c0e7fb2_4",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "5 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_general_medicine_gm_m3",
+        "j_miss_general_medicine_gm_m4",
+        "cmiss_1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The heart ultrasound is dated 2025-03-15, but the record does not give a date for the current symptoms or say when the 17-week pregnancy information was recorded. It is unclear how closely these events match in time.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The medicine list is dated 2025-03-15, but it does not say which medicines are being taken now or whether Folitrax was taken during this pregnancy.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "id": "func_f_3c0e7fb2_3",
+       "text": "A detail in your records is uncertain: worded as not taken or not stopped: the status is not recorded as active or stopped.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_3c0e7fb2_3"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Medication Safety, Obstetrics, Orthopedics, Radiology. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_bf518cdd-f1a4-44f3-85c7-6add7e099838",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record says you were 17 weeks pregnant and had shortness of breath, worse when lying down, and a fast heartbeat for two weeks. This claim is unclear in the record.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "A heart ultrasound report dated 2025-03-15 describes severe narrowing of the mitral valve. It gives a valve area of 1.0 cm², a mean pressure difference of 14 mmHg, and lung artery pressure of 55 mmHg. This claim is unclear in the record.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "On 2025-03-15, the record listed Folitrax 15 mg weekly, folic acid 5 mg weekly, and HCQS 200 mg twice a day. It does not show whether you still take them. Any medicine questions are for the prescriber; the record does not support changing them.",
+     "kind": "patient_fact",
+     "group": "medication",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record lists rheumatoid arthritis and repeated sore throats and joint pain in childhood.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The ALT result was 34 U/L on the 2025-03-15 sample. The claim says this is within the lab's range of 0–40 U/L, but it is only partly supported.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f5"
+     ],
+     "impact": "low"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_bf518cdd_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I still have painful; I also have saans phoolna, letne pe saans phoolti hai, dil ki dhadkan tez hai and joint pains. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_6",
+     "fact_f_own_desc_7"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_bf518cdd_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Folitrax 15 mg once weekly, Folic Acid 5 mg weekly and HCQS 200 mg 1-0-1. My conditions include severe mitral stenosis and pregnant. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my severe mitral stenosis and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_3c0e7fb2_2",
+     "med_f_3c0e7fb2_3",
+     "med_f_3c0e7fb2_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_bf518cdd_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My conditions include severe mitral stenosis and pregnant. I take Folitrax 15 mg once weekly, Folic Acid 5 mg weekly and HCQS 200 mg 1-0-1. I also have saans phoolna, letne pe saans phoolti hai, dil ki dhadkan tez hai, recurrent sore throats and joint pains. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_3c0e7fb2_2",
+     "med_f_3c0e7fb2_3",
+     "med_f_3c0e7fb2_4",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_6",
+     "fact_f_own_desc_7"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "general_medicine"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_bf518cdd",
+    "run_id": "bf518cdd-f1a4-44f3-85c7-6add7e099838",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record shows important heart and pregnancy concerns, but it does not give current vital signs, the date of the current symptoms, or whether the listed medicines are still being taken."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The record says you are 17 weeks pregnant and have had shortness of breath, worse when lying down, and a fast heartbeat for two weeks.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "A heart ultrasound report dated 2025-03-15 says the mitral valve is severely narrowed. It reports a valve area of 1.0 cm2, a mean pressure difference of 14 mmHg, and lung artery pressure of 55 mmHg.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_7716297a_2",
+       "f_7716297a_3",
+       "f_7716297a_4",
+       "f_7716297a_5",
+       "f_7716297a_6",
+       "f_7716297a_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The record lists Folitrax 15 mg once a week, folic acid 5 mg weekly, and HCQS 200 mg twice a day on 2025-03-15. It does not show whether these medicines are still being taken.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_3c0e7fb2_1",
+       "f_3c0e7fb2_2",
+       "f_3c0e7fb2_3",
+       "f_3c0e7fb2_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The record lists rheumatoid arthritis and a history of repeated sore throats and joint pain in childhood.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_8"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f5",
+      "statement": "The ALT blood test was 34 U/L on the 2025-03-15 sample date. This is within the lab's stated range of 0–40 U/L.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_i1",
+      "statement": "The shortness of breath when lying down and fast heartbeat, together with the report of severe valve narrowing and pregnancy, make a prompt heart and pregnancy review important. The record alone cannot show the cause or how serious the symptoms are today.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5",
+       "f_7716297a_7"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The heart ultrasound is dated 2025-03-15, but the record does not give a date for the current symptoms or say when the 17-week pregnancy information was recorded. It is unclear how closely these events match in time.",
+      "impact": "high",
+      "resolvable_by": "Confirming the current date, pregnancy week, symptom start date, and whether there is a newer heart assessment."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The medicine list is dated 2025-03-15, but it does not say which medicines are being taken now or whether Folitrax was taken during this pregnancy.",
+      "impact": "high",
+      "resolvable_by": "A current medicine list and the dates each medicine was taken."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "Current vital signs and details of the breathing problem, such as how severe it is and whether it is getting worse.",
+      "why_it_matters": "These details help the doctor judge how quickly the heart and breathing symptoms need assessment."
+     },
+     {
+      "id": "gm_m2",
+      "item": "Current pregnancy care details, including the pregnancy dating and any scan or routine test results.",
+      "why_it_matters": "This would help the pregnancy team judge the pregnancy stage and plan care alongside the heart assessment."
+     },
+     {
+      "id": "gm_m3",
+      "item": "The current medicine list, including whether Folitrax was taken after pregnancy began.",
+      "why_it_matters": "The record lists medicines but does not show if they are current or when they were taken during pregnancy."
+     },
+     {
+      "id": "gm_m4",
+      "item": "A recorded follow-up or care plan for the severe mitral stenosis, current symptoms, and pregnancy.",
+      "why_it_matters": "No treatment history or recommendations are included in the available record."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "Ask a doctor urgently whether heart failure with fluid in the lungs needs to be ruled out, because you report two weeks of shortness of breath, worse when lying down, and a fast heartbeat, and the record reports severe mitral stenosis during a 17-week pregnancy.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5",
+       "f_7716297a_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_c2",
+      "statement": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat along with shortness of breath and severe mitral stenosis.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_3",
+       "f_7716297a_7"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Can my breathing and heart symptoms, severe valve narrowing, and pregnancy be assessed urgently today?",
+      "priority": 1,
+      "linked_to": [
+       "gm_c1",
+       "gm_u1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "Is the Folitrax on my list current, and was it taken during this pregnancy?",
+      "priority": 1,
+      "linked_to": [
+       "gm_u2",
+       "gm_m3"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "Do I need an ECG or an updated heart ultrasound based on my symptoms and the dated report?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1",
+       "gm_m4"
+      ]
+     },
+     {
+      "id": "gm_q4",
+      "text": "Which heart, pregnancy, and rheumatoid arthritis teams should coordinate my care?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m2",
+       "gm_m4"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This broad review cannot tell the cause of the symptoms or judge their current severity without a current clinical assessment.",
+     "The heart report and medicine list are dated 2025-03-15, while the current symptom and pregnancy dates are not recorded."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor urgently whether heart failure with fluid in the lungs needs to be ruled out, because you report shortness of breath when lying down and a fast heartbeat, and the record reports severe mitral stenosis during pregnancy.",
+        "fact_refs": [
+         "f_own_desc_2",
+         "f_own_desc_3",
+         "f_own_desc_5",
+         "f_7716297a_7"
+        ],
+        "confidence": "medium",
+        "would_change": "Current breathing severity, vital signs, and a current heart assessment would most change this view.",
+        "urgent": true
+       },
+       {
+        "text": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat with shortness of breath and severe mitral stenosis.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_3",
+         "f_7716297a_7"
+        ],
+        "confidence": "low",
+        "would_change": "An ECG and details about the heartbeat, such as how fast it is and whether it comes and goes, would change this view.",
+        "urgent": false
+       }
+      ],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether an ECG is needed, because you report a fast heartbeat and shortness of breath.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_3"
+        ],
+        "confidence": "medium",
+        "would_change": "An ECG result and current heart rate would change whether this test is useful.",
+        "urgent": false
+       },
+       {
+        "text": "Ask your doctor whether an updated heart ultrasound is needed, because the available report is dated 2025-03-15 and you now report breathing symptoms during pregnancy.",
+        "fact_refs": [
+         "f_7716297a_2",
+         "f_own_desc_1",
+         "f_own_desc_5"
+        ],
+        "confidence": "medium",
+        "would_change": "The date of the current symptoms and any newer heart ultrasound would change this view.",
+        "urgent": false
+       }
+      ],
+      "med_risks": [
+       {
+        "text": "Ask your doctor whether the listed Folitrax 15 mg weekly is current and whether it was taken during this pregnancy, because the record lists it and says you are 17 weeks pregnant.",
+        "fact_refs": [
+         "f_3c0e7fb2_2",
+         "f_own_desc_5"
+        ],
+        "confidence": "medium",
+        "would_change": "A current medicine list and the dates of any doses during pregnancy would change this view.",
+        "urgent": false
+       }
+      ],
+      "empty_reasons": {},
+      "uncertainty": {
+       "confidence": "medium",
+       "would_change": "The most important missing information is a current assessment of breathing, vital signs, and heart status."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "orthopedics",
+     "priority": "mandatory",
+     "reason": "Bone or joint findings are documented. (4 matching mentions)"
+    },
+    {
+     "specialist": "obstetrics",
+     "priority": "mandatory",
+     "reason": "A pregnancy-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (4 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (3 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The record says you are 17 weeks pregnant and have had shortness of breath, worse when lying down, and a fast heartbeat for two weeks.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record does not clearly contain the stated numbers.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "A heart ultrasound report dated 2025-03-15 says the mitral valve is severely narrowed. It reports a valve area of 1.0 cm2, a mean pressure difference of 14 mmHg, and lung artery pressure of 55 mmHg.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_7716297a_2",
+     "f_7716297a_3",
+     "f_7716297a_4",
+     "f_7716297a_5",
+     "f_7716297a_6",
+     "f_7716297a_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The record lists Folitrax 15 mg once a week, folic acid 5 mg weekly, and HCQS 200 mg twice a day on 2025-03-15. It does not show whether these medicines are still being taken.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_3c0e7fb2_1",
+     "f_3c0e7fb2_2",
+     "f_3c0e7fb2_3",
+     "f_3c0e7fb2_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The record lists rheumatoid arthritis and a history of repeated sore throats and joint pain in childhood.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_8"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f5",
+    "text": "The ALT blood test was 34 U/L on the 2025-03-15 sample date. This is within the lab's stated range of 0–40 U/L.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "The shortness of breath when lying down and fast heartbeat, together with the report of severe valve narrowing and pregnancy, make a prompt heart and pregnancy review important. The record alone cannot show the cause or how serious the symptoms are today.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5",
+     "f_7716297a_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "Ask a doctor urgently whether heart failure with fluid in the lungs needs to be ruled out, because you report two weeks of shortness of breath, worse when lying down, and a fast heartbeat, and the record reports severe mitral stenosis during a 17-week pregnancy.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record does not clearly contain the stated numbers.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5",
+     "f_7716297a_7"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c2",
+    "text": "Ask a doctor whether an abnormal heart rhythm needs to be ruled out, because you report a fast heartbeat along with shortness of breath and severe mitral stenosis.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_3",
+     "f_7716297a_7"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 33,
+     "sex": "F"
+    },
+    "chief_concern": "Mujhe 2 hafte se saans phoolna, letne pe saans phoolti hai aur dil ki dhadkan tez hai. Meri umar 33 saal hai. Main 17 hafte pregnant hoon. Main roz 3 dawaiyan leti hoon. Maine reports upload ki hain. Please batao kya karna chahiye. My history: Recurrent sore throats and joint pains in childhood; Rheumatoid arthritis.",
+    "symptoms": [
+     {
+      "text": "saans phoolna",
+      "onset": "2 hafte se",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "letne pe saans phoolti hai",
+      "onset": "2 hafte se",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "dil ki dhadkan tez hai",
+      "onset": "2 hafte se",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Recurrent sore throats",
+      "onset": "in childhood",
+      "fact_ref": "f_own_desc_6"
+     },
+     {
+      "text": "joint pains",
+      "onset": "in childhood",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Severe mitral stenosis",
+      "status": "documented",
+      "fact_ref": "f_7716297a_7"
+     },
+     {
+      "name": "Rheumatoid arthritis",
+      "status": "documented",
+      "fact_ref": "f_own_desc_8"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_2"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_3c0e7fb2_1"
+     },
+     {
+      "text": "Age",
+      "fact_ref": "f_7716297a_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_7716297a_2"
+     },
+     {
+      "text": "umar",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "pregnant",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "allergies": [],
+    "medications": [
+     {
+      "name": "Folitrax",
+      "dose": "15 mg",
+      "freq": "ONCE WEEKLY",
+      "fact_ref": "f_3c0e7fb2_2"
+     },
+     {
+      "name": "Folic Acid",
+      "dose": "5 mg",
+      "freq": "weekly",
+      "fact_ref": "f_3c0e7fb2_3"
+     },
+     {
+      "name": "HCQS",
+      "dose": "200 mg",
+      "freq": "1-0-1",
+      "fact_ref": "f_3c0e7fb2_4"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "ALT (SGPT)",
+       "value": "34 U/L",
+       "fact_ref": "f_33333333_1",
+       "unit": "U/L"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Thickened mitral leaflets",
+       "fact_ref": "f_7716297a_3"
+      },
+      {
+       "name": "MVA",
+       "value": "1.0 cm2",
+       "fact_ref": "f_7716297a_4"
+      },
+      {
+       "name": "mean gradient",
+       "value": "14 mmHg",
+       "fact_ref": "f_7716297a_5"
+      },
+      {
+       "name": "PASP",
+       "value": "55 mmHg",
+       "fact_ref": "f_7716297a_6"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 7 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Folic Acid, Folitrax, HCQS",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_3c0e7fb2_1",
+     "ev_f_3c0e7fb2_2",
+     "ev_f_3c0e7fb2_3",
+     "ev_f_3c0e7fb2_4",
+     "ev_f_7716297a_1",
+     "ev_f_7716297a_2",
+     "ev_f_7716297a_3",
+     "ev_f_7716297a_4",
+     "ev_f_7716297a_5",
+     "ev_f_7716297a_6",
+     "ev_f_7716297a_7",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7",
+     "ev_f_own_desc_8"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "ALT (SGPT)                                      34  U/L           0-40"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Rekha Yadav (SYNTHETIC)    Age/Sex: 33 years/F    Sample date: 2025-03-15"
+     }
+    },
+    {
+     "id": "ev_f_3c0e7fb2_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+      "page": 1,
+      "snippet": "Date: 2025-03-15"
+     }
+    },
+    {
+     "id": "ev_f_3c0e7fb2_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+      "page": 1,
+      "snippet": "1) Tab. Folitrax 15 mg  ONCE WEEKLY (Sunday)"
+     }
+    },
+    {
+     "id": "ev_f_3c0e7fb2_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+      "page": 1,
+      "snippet": "2) Tab. Folic Acid 5 mg  weekly, not on MTX day"
+     }
+    },
+    {
+     "id": "ev_f_3c0e7fb2_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+      "page": 1,
+      "snippet": "3) Tab. HCQS 200 mg  1-0-1"
+     }
+    },
+    {
+     "id": "ev_f_7716297a_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+      "page": 1,
+      "snippet": "Patient: Rekha Yadav (SYNTHETIC)   Age/Sex: 33 years/F   Date: 2025-03-15"
+     }
+    },
+    {
+     "id": "ev_f_7716297a_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+      "page": 1,
+      "snippet": "Patient: Rekha Yadav (SYNTHETIC)   Age/Sex: 33 years/F   Date: 2025-03-15"
+     }
+    },
+    {
+     "id": "ev_f_7716297a_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_7716297a_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_7716297a_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_7716297a_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+      "page": 1,
+      "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg."
+     }
+    },
+    {
+     "id": "ev_f_7716297a_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+      "page": 1,
+      "snippet": "IMPRESSION: Severe mitral stenosis."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 2 hafte se saans phoolna"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 2 hafte se saans phoolna, letne pe saans phoolti hai"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 2 hafte se saans phoolna, letne pe saans phoolti hai aur dil ki dhadkan tez hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Meri umar 33 saal hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Main 17 hafte pregnant hoon."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Recurrent sore throats and joint pains in childhood;"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Recurrent sore throats and joint pains in childhood;"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Rheumatoid arthritis."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_2",
+     "date": "2025-03-15",
+     "title": "Sample date",
+     "fact_id": "f_33333333_2"
+    },
+    {
+     "id": "tl_f_3c0e7fb2_1",
+     "date": "2025-03-15",
+     "title": "Date",
+     "fact_id": "f_3c0e7fb2_1"
+    },
+    {
+     "id": "tl_f_7716297a_2",
+     "date": "2025-03-15",
+     "title": "Date",
+     "fact_id": "f_7716297a_2"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "ALT (SGPT)                                      34  U/L           0-40",
+     "category": "lab_result",
+     "label": "ALT (SGPT)",
+     "value": "34",
+     "unit": "U/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "ALT (SGPT)",
+      "value": "34",
+      "unit": "U/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Rekha Yadav (SYNTHETIC)    Age/Sex: 33 years/F    Sample date: 2025-03-15",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-03-15",
+     "unit": "",
+     "date": {
+      "text": "2025-03-15",
+      "start": "2025-03-15",
+      "end": "2025-03-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3c0e7fb2_1",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "page": 1,
+     "snippet": "Date: 2025-03-15",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-03-15",
+     "unit": "",
+     "date": {
+      "text": "2025-03-15",
+      "start": "2025-03-15",
+      "end": "2025-03-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3c0e7fb2_2",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "page": 1,
+     "snippet": "1) Tab. Folitrax 15 mg  ONCE WEEKLY (Sunday)",
+     "category": "medication",
+     "label": "Tab. Folitrax ONCE WEEKLY (Sunday)",
+     "value": "15",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Folitrax",
+      "dose": "15",
+      "unit": "mg",
+      "frequency": "ONCE WEEKLY",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3c0e7fb2_3",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "page": 1,
+     "snippet": "2) Tab. Folic Acid 5 mg  weekly, not on MTX day",
+     "category": "medication",
+     "label": "Tab. Folic Acid weekly, not on MTX day",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Folic Acid",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "weekly",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "worded as not taken or not stopped: the status is not recorded as active or stopped"
+     ],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3c0e7fb2_4",
+     "doc_id": "3c0e7fb2-6298-8c41-f4c3-0740b61c5777",
+     "page": 1,
+     "snippet": "3) Tab. HCQS 200 mg  1-0-1",
+     "category": "medication",
+     "label": "Tab. HCQS 1-0-1",
+     "value": "200",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "HCQS",
+      "dose": "200",
+      "unit": "mg",
+      "frequency": "1-0-1",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_7716297a_1",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "page": 1,
+     "snippet": "Patient: Rekha Yadav (SYNTHETIC)   Age/Sex: 33 years/F   Date: 2025-03-15",
+     "category": "measurement",
+     "label": "Age",
+     "value": "33",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_7716297a_2",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "page": 1,
+     "snippet": "Patient: Rekha Yadav (SYNTHETIC)   Age/Sex: 33 years/F   Date: 2025-03-15",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-03-15",
+     "unit": "",
+     "date": {
+      "text": "2025-03-15",
+      "start": "2025-03-15",
+      "end": "2025-03-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_7716297a_3",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "Thickened mitral leaflets",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Thickened mitral leaflets"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_7716297a_4",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "MVA",
+     "value": "1.0",
+     "unit": "cm2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "MVA"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_7716297a_5",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "mean gradient",
+     "value": "14",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "mean gradient"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_7716297a_6",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "page": 1,
+     "snippet": "FINDINGS: Thickened mitral leaflets, MVA 1.0 cm2, mean gradient 14 mmHg, PASP 55 mmHg.",
+     "category": "imaging_finding",
+     "label": "PASP",
+     "value": "55",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "PASP"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_7716297a_7",
+     "doc_id": "7716297a-b4b7-34b4-edd6-ed84afcbc346",
+     "page": 1,
+     "snippet": "IMPRESSION: Severe mitral stenosis.",
+     "category": "diagnosis",
+     "label": "Severe mitral stenosis",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 2 hafte se saans phoolna",
+     "category": "symptom",
+     "label": "saans phoolna",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "2 hafte se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2 hafte se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 2 hafte se saans phoolna, letne pe saans phoolti hai",
+     "category": "symptom",
+     "label": "letne pe saans phoolti hai",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "2 hafte se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2 hafte se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 2 hafte se saans phoolna, letne pe saans phoolti hai aur dil ki dhadkan tez hai.",
+     "category": "symptom",
+     "label": "dil ki dhadkan tez hai",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "2 hafte se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2 hafte se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Meri umar 33 saal hai.",
+     "category": "measurement",
+     "label": "umar",
+     "value": "33",
+     "unit": "saal",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Main 17 hafte pregnant hoon.",
+     "category": "condition",
+     "label": "pregnant",
+     "value": "17",
+     "unit": "hafte",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Recurrent sore throats and joint pains in childhood;",
+     "category": "symptom",
+     "label": "Recurrent sore throats",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "in childhood",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: in childhood"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Recurrent sore throats and joint pains in childhood;",
+     "category": "symptom",
+     "label": "joint pains",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "in childhood",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: in childhood"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_8",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Rheumatoid arthritis.",
+     "category": "diagnosis",
+     "label": "Rheumatoid arthritis",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-03-15",
+       "start": "2025-03-15",
+       "end": "2025-03-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-03-15",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3c0e7fb2_1",
+      "fact_ids": [
+       "f_3c0e7fb2_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-03-15",
+       "start": "2025-03-15",
+       "end": "2025-03-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-03-15",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_7716297a_2",
+      "fact_ids": [
+       "f_7716297a_2"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-03-15",
+       "start": "2025-03-15",
+       "end": "2025-03-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-03-15",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "ALT (SGPT)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3c0e7fb2_2",
+      "fact_ids": [
+       "f_3c0e7fb2_2"
+      ],
+      "title": "Tab. Folitrax ONCE WEEKLY (Sunday)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3c0e7fb2_3",
+      "fact_ids": [
+       "f_3c0e7fb2_3"
+      ],
+      "title": "Tab. Folic Acid weekly, not on MTX day",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3c0e7fb2_4",
+      "fact_ids": [
+       "f_3c0e7fb2_4"
+      ],
+      "title": "Tab. HCQS 1-0-1",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_7716297a_1",
+      "fact_ids": [
+       "f_7716297a_1"
+      ],
+      "title": "Age",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_7716297a_3",
+      "fact_ids": [
+       "f_7716297a_3"
+      ],
+      "title": "Thickened mitral leaflets",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_7716297a_4",
+      "fact_ids": [
+       "f_7716297a_4"
+      ],
+      "title": "MVA",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_7716297a_5",
+      "fact_ids": [
+       "f_7716297a_5"
+      ],
+      "title": "mean gradient",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_7716297a_6",
+      "fact_ids": [
+       "f_7716297a_6"
+      ],
+      "title": "PASP",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_7716297a_7",
+      "fact_ids": [
+       "f_7716297a_7"
+      ],
+      "title": "Severe mitral stenosis",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "saans phoolna",
+      "category": "symptom",
+      "date": {
+       "text": "2 hafte se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "letne pe saans phoolti hai",
+      "category": "symptom",
+      "date": {
+       "text": "2 hafte se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "dil ki dhadkan tez hai",
+      "category": "symptom",
+      "date": {
+       "text": "2 hafte se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "umar",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "pregnant",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Recurrent sore throats",
+      "category": "symptom",
+      "date": {
+       "text": "in childhood",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "joint pains",
+      "category": "symptom",
+      "date": {
+       "text": "in childhood",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_8",
+      "fact_ids": [
+       "f_own_desc_8"
+      ],
+      "title": "Rheumatoid arthritis",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_3c0e7fb2_3",
+     "text": "worded as not taken or not stopped: the status is not recorded as active or stopped"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: 2 hafte se"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: 2 hafte se"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: 2 hafte se"
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "text": "the date could not be read without guessing: in childhood"
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "text": "the date could not be read without guessing: in childhood"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000076-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10649,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15017,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 227,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E012",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7544,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E013",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4793,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E014",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 28,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E015",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 47,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-E016",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4086,
+   "attempts": 1,
+   "tokens_in": 972,
+   "tokens_out": 469,
+   "cost_usd": 0.000332,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5022,
+   "attempts": 1,
+   "tokens_in": 974,
+   "tokens_out": 330,
+   "cost_usd": 0.000262,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6825,
+   "attempts": 1,
+   "tokens_in": 966,
+   "tokens_out": 1030,
+   "cost_usd": 0.000612,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6553,
+   "attempts": 1,
+   "tokens_in": 947,
+   "tokens_out": 915,
+   "cost_usd": 0.000552,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M004",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 33082,
+   "attempts": 1,
+   "tokens_in": 7578,
+   "tokens_out": 4908,
+   "cost_usd": 0.003033,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M005",
+   "node_id": "specialist.orthopedics",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 10759,
+   "attempts": 2,
+   "tokens_in": 14968,
+   "tokens_out": 1342,
+   "cost_usd": 0.001313,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M006",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 72260,
+   "attempts": 2,
+   "tokens_in": 17164,
+   "tokens_out": 11866,
+   "cost_usd": 0.006656,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M007",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 49065,
+   "attempts": 2,
+   "tokens_in": 14988,
+   "tokens_out": 6324,
+   "cost_usd": 0.003806,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7537,
+   "attempts": 1,
+   "tokens_in": 1027,
+   "tokens_out": 1127,
+   "cost_usd": 0.000692,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3356,
+   "attempts": 1,
+   "tokens_in": 3763,
+   "tokens_out": 439,
+   "cost_usd": 0.000507,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000076-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4789,
+   "attempts": 1,
+   "tokens_in": 3901,
+   "tokens_out": 739,
+   "cost_usd": 0.000674,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -1,0 +1,6240 @@
+{
+ "case_id": "ROH-CLIN-000045",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "skipped",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 217.3,
+ "usage": {
+  "model_calls": 9,
+  "input_tokens": 34989,
+  "output_tokens": 16654,
+  "cost_usd": 0.010698,
+  "retries": 1,
+  "failed_calls": 1
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are trouble breathing, dono pairon mein soojan hai.",
+      "simple": "Your main problems are trouble breathing, dono pairon mein soojan hai.",
+      "hi": "आपकी मुख्य परेशानियाँ: साँस लेने में तकलीफ़, Dono pairon mein soojan hai।",
+      "hinglish": "Aapki mukhya pareshaniyan: saans lene mein takleef, dono pairon mein soojan hai.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Dono pairon mein soojan hai",
+      "simple": "Dono pairon mein soojan hai",
+      "hi": "Dono pairon mein soojan hai",
+      "hinglish": "Dono pairon mein soojan hai",
+      "translated": false
+     },
+     "label": {
+      "en": "Dono pairon mein soojan hai",
+      "simple": "Dono pairon mein soojan hai",
+      "hi": "Dono pairon mein soojan hai",
+      "hinglish": "Dono pairon mein soojan hai"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Saans phoolna",
+      "simple": "Saans phoolna",
+      "hi": "Saans phoolna",
+      "hinglish": "Saans phoolna",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "simple": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "hi": "फेफड़े में खून का थक्का (pulmonary embolism) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "simple": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "hi": "फेफड़े में खून का थक्का (pulmonary embolism) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A blood clot in the lung (pulmonary embolism) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions saans phool",
+      "simple": "Because the record mentions saans phool",
+      "hi": "Because the record mentions saans phool",
+      "hinglish": "Because the record mentions saans phool",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want an urgent check of oxygen and a scan.",
+      "simple": "A doctor may want an urgent check of oxygen and a scan.",
+      "hi": "डॉक्टर शायद तुरंत ऑक्सीजन की जाँच और फेफड़ों का स्कैन करवाना चाहें।.",
+      "hinglish": "A doctor may want an urgent check of oxygen and a scan.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    },
+    {
+     "text": {
+      "en": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "simple": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "hi": "दिल की कमज़ोरी से फेफड़ों में पानी (acute heart failure) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "simple": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "hi": "दिल की कमज़ोरी से फेफड़ों में पानी (acute heart failure) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "Fluid on the lungs from the heart (acute heart failure) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions saans phool",
+      "simple": "Because the record mentions saans phool",
+      "hi": "Because the record mentions saans phool",
+      "hinglish": "Because the record mentions saans phool",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want a chest X-ray.",
+      "simple": "A doctor may want a chest X-ray.",
+      "hi": "डॉक्टर शायद छाती का एक्स-रे.",
+      "hinglish": "A doctor may want a chest X-ray.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "NT-proBNP: High (6800 pg/mL). The lab's range is 0-125.",
+       "simple": "NT-proBNP: High (6800 pg/mL). The lab's range is 0-125.",
+       "hi": "NT-proBNP: ज़्यादा (6800 pg/mL). लैब की सीमा 0-125 है।",
+       "hinglish": "NT-proBNP: Zyada (6800 pg/mL). Lab ki seema 0-125 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "eGFR (CKD-EPI 2021): Low (37 mL/min/1.73m2). The lab's range is 60-200.",
+       "simple": "eGFR (CKD-EPI 2021): Low (37 mL/min/1.73m2). The lab's range is 60-200.",
+       "hi": "eGFR (CKD-EPI 2021): कम (37 mL/min/1.73m2). लैब की सीमा 60-200 है।",
+       "hinglish": "eGFR (CKD-EPI 2021): Kam (37 mL/min/1.73m2). Lab ki seema 60-200 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_05"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "hs-Troponin I: High (34 ng/L). The lab's range is 0-26.",
+       "simple": "hs-Troponin I: High (34 ng/L). The lab's range is 0-26.",
+       "hi": "hs-Troponin I: ज़्यादा (34 ng/L). लैब की सीमा 0-26 है।",
+       "hinglish": "hs-Troponin I: Zyada (34 ng/L). Lab ki seema 0-26 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_06"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "eGFR (CKD-EPI: Low (37 L mL/min/1.73m2). The lab's range is 60-200.",
+       "simple": "eGFR (CKD-EPI: Low (37 L mL/min/1.73m2). The lab's range is 60-200.",
+       "hi": "eGFR (CKD-EPI: कम (37 L mL/min/1.73m2). लैब की सीमा 60-200 है।",
+       "hinglish": "eGFR (CKD-EPI: Kam (37 L mL/min/1.73m2). Lab ki seema 60-200 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_08"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Sodium: Slightly low (131 mmol/L). Body salts that keep your muscles and heart working properly.",
+       "simple": "Sodium: Slightly low (131 mmol/L). Body salts that keep your muscles and heart working properly.",
+       "hi": "Sodium: थोड़ा कम (131 mmol/L). शरीर के नमक जो मांसपेशियों और दिल को ठीक से चलाते हैं।",
+       "hinglish": "Sodium: Thoda kam (131 mmol/L). Sharir ke namak jo muscles aur dil ko theek se chalate hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_02"
+      ],
+      "badge": null,
+      "colour": "amber"
+     },
+     {
+      "text": {
+       "en": "Serum creatinine: High (1.5 mg/dL). Shows how well your kidneys, your body's filters, are working.",
+       "simple": "Serum creatinine: High (1.5 mg/dL). Shows how well your kidneys, your body's filters, are working.",
+       "hi": "Serum creatinine: ज़्यादा (1.5 mg/dL). दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+       "hinglish": "Serum creatinine: Zyada (1.5 mg/dL). Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 1 results are normal.",
+     "simple": "All your other 1 results are normal.",
+     "hi": "आपके बाक़ी सभी 1 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 1 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": [
+     {
+      "text": {
+       "en": "X-ray (17 Mar): Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+       "simple": "X-ray (17 Mar): Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+       "hi": "X-ray (17 Mar): Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+       "hinglish": "X-ray (17 Mar): Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "X-ray (15 Mar): Limited study due to patient movement; no definite abnormality identified.",
+       "simple": "X-ray (15 Mar): Limited study due to patient movement; no definite abnormality identified.",
+       "hi": "X-ray (15 Mar): Limited study due to patient movement; no definite abnormality identified.",
+       "hinglish": "X-ray (15 Mar): Limited study due to patient movement; no definite abnormality identified.",
+       "translated": false
+      },
+      "evidence": [
+       "img_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "Report (17 Mar): LVEF 28%, global hypokinesia, moderate MR.",
+       "simple": "Report (17 Mar): LVEF 28%, global hypokinesia, moderate MR.",
+       "hi": "Report (17 Mar): LVEF 28%, global hypokinesia, moderate MR.",
+       "hinglish": "Report (17 Mar): LVEF 28%, global hypokinesia, moderate MR.",
+       "translated": false
+      },
+      "evidence": [
+       "img_03"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "4 of 4 results need attention: NT-proBNP, eGFR (CKD-EPI 2021), hs-Troponin I, eGFR (CKD-EPI.",
+      "simple": "4 of 4 results need attention: NT-proBNP, eGFR (CKD-EPI 2021), hs-Troponin I, eGFR (CKD-EPI.",
+      "hi": "4 में से 4 नतीजों पर ध्यान चाहिए: NT-proBNP, eGFR (CKD-EPI 2021), hs-Troponin I, eGFR (CKD-EPI।",
+      "hinglish": "4 mein se 4 nateejon par dhyan chahiye: NT-proBNP, eGFR (CKD-EPI 2021), hs-Troponin I, eGFR (CKD-EPI.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "NT-proBNP",
+       "value": "6800 pg/mL",
+       "range": "0-125",
+       "date": "2026-03-17",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (6800 pg/mL) is above the lab's range (0-125).",
+        "simple": "Your result (6800 pg/mL) is above the lab's range (0-125).",
+        "hi": "आपका नतीजा (6800 pg/mL) लैब की सीमा (0-125) से ऊपर है।",
+        "hinglish": "Aapka nateeja (6800 pg/mL) lab ki seema (0-125) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "eGFR (CKD-EPI 2021)",
+       "value": "37 mL/min/1.73m2",
+       "range": "60-200",
+       "date": "2026-03-17",
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (37 mL/min/1.73m2) is below the lab's range (60-200).",
+        "simple": "Your result (37 mL/min/1.73m2) is below the lab's range (60-200).",
+        "hi": "आपका नतीजा (37 mL/min/1.73m2) लैब की सीमा (60-200) से नीचे है।",
+        "hinglish": "Aapka nateeja (37 mL/min/1.73m2) lab ki seema (60-200) se neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "34 ng/L",
+       "range": "0-26",
+       "date": "2026-03-17",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (34 ng/L) is above the lab's range (0-26).",
+        "simple": "Your result (34 ng/L) is above the lab's range (0-26).",
+        "hi": "आपका नतीजा (34 ng/L) लैब की सीमा (0-26) से ऊपर है।",
+        "hinglish": "Aapka nateeja (34 ng/L) lab ki seema (0-26) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_06"
+       ]
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "37 L mL/min/1.73m2",
+       "range": "60-200",
+       "date": null,
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (37 L mL/min/1.73m2) is below the lab's range (60-200).",
+        "simple": "Your result (37 L mL/min/1.73m2) is below the lab's range (60-200).",
+        "hi": "आपका नतीजा (37 L mL/min/1.73m2) लैब की सीमा (60-200) से नीचे है।",
+        "hinglish": "Aapka nateeja (37 L mL/min/1.73m2) lab ki seema (60-200) se neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_08"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_05",
+      "obs_06",
+      "obs_08"
+     ],
+     "badge": null
+    },
+    {
+     "group": "salts",
+     "title": {
+      "en": "Body salts",
+      "simple": "Body salts",
+      "hi": "शरीर के नमक",
+      "hinglish": "Sharir ke namak",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 2 results needs attention: Sodium.",
+      "simple": "1 of 2 results needs attention: Sodium.",
+      "hi": "2 में से 1 नतीजों पर ध्यान चाहिए: Sodium।",
+      "hinglish": "2 mein se 1 nateejon par dhyan chahiye: Sodium.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Sodium",
+       "value": "131 mmol/L",
+       "range": "135-145",
+       "date": "2026-03-17",
+       "status": "slightly_low",
+       "status_word": {
+        "en": "Slightly low",
+        "simple": "Slightly low",
+        "hi": "थोड़ा कम",
+        "hinglish": "Thoda kam",
+        "translated": true
+       },
+       "colour": "amber",
+       "measures": {
+        "en": "Body salts that keep your muscles and heart working properly.",
+        "simple": "Body salts that keep your muscles and heart working properly.",
+        "hi": "शरीर के नमक जो मांसपेशियों और दिल को ठीक से चलाते हैं।",
+        "hinglish": "Sharir ke namak jo muscles aur dil ko theek se chalate hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (131 mmol/L) is a little below the lab's range (135-145).",
+        "simple": "Your result (131 mmol/L) is a little below the lab's range (135-145).",
+        "hi": "आपका नतीजा (131 mmol/L) लैब की सीमा (135-145) से थोड़ा नीचे है।",
+        "hinglish": "Aapka nateeja (131 mmol/L) lab ki seema (135-145) se thoda neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      },
+      {
+       "name": "Potassium",
+       "value": "4.6 mmol/L",
+       "range": "3.5-5.1",
+       "date": "2026-03-17",
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Body salts that keep your muscles and heart working properly.",
+        "simple": "Body salts that keep your muscles and heart working properly.",
+        "hi": "शरीर के नमक जो मांसपेशियों और दिल को ठीक से चलाते हैं।",
+        "hinglish": "Sharir ke namak jo muscles aur dil ko theek se chalate hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (4.6 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "simple": "Your result (4.6 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "hi": "आपका नतीजा (4.6 mmol/L) लैब की सामान्य सीमा में है (3.5-5.1)।",
+        "hinglish": "Aapka nateeja (4.6 mmol/L) lab ki normal seema mein hai (3.5-5.1).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "group": "kidney",
+     "title": {
+      "en": "Kidney tests",
+      "simple": "Kidney tests",
+      "hi": "किडनी की जाँच",
+      "hinglish": "Kidney ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Serum creatinine.",
+      "simple": "1 of 1 result needs attention: Serum creatinine.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Serum creatinine।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Serum creatinine.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum creatinine",
+       "value": "1.5 mg/dL",
+       "range": "0.6-1.1",
+       "date": "2026-03-17",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Shows how well your kidneys, your body's filters, are working.",
+        "simple": "Shows how well your kidneys, your body's filters, are working.",
+        "hi": "दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+        "hinglish": "Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (1.5 mg/dL) is above the lab's range (0.6-1.1).",
+        "simple": "Your result (1.5 mg/dL) is above the lab's range (0.6-1.1).",
+        "hi": "आपका नतीजा (1.5 mg/dL) लैब की सीमा (0.6-1.1) से ऊपर है।",
+        "hinglish": "Aapka nateeja (1.5 mg/dL) lab ki seema (0.6-1.1) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Haemoglobin.",
+      "simple": "1 of 1 result needs attention: Haemoglobin.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Haemoglobin।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Haemoglobin.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Haemoglobin",
+       "value": "11.6 g/dL",
+       "range": "12.0-15.0",
+       "date": "2026-03-17",
+       "status": "slightly_low",
+       "status_word": {
+        "en": "Slightly low",
+        "simple": "Slightly low",
+        "hi": "थोड़ा कम",
+        "hinglish": "Thoda kam",
+        "translated": true
+       },
+       "colour": "amber",
+       "measures": {
+        "en": "Carries oxygen around your body, like delivery vans.",
+        "simple": "Carries oxygen around your body, like delivery vans.",
+        "hi": "पूरे शरीर में ऑक्सीजन पहुँचाता है, डिलीवरी वैन की तरह।",
+        "hinglish": "Poore sharir mein oxygen pahunchata hai, delivery van ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (11.6 g/dL) is a little below the lab's range (12.0-15.0). A low level can make you tired or pale.",
+        "simple": "Your result (11.6 g/dL) is a little below the lab's range (12.0-15.0). A low level can make you tired or pale.",
+        "hi": "आपका नतीजा (11.6 g/dL) लैब की सीमा (12.0-15.0) से थोड़ा नीचे है। कम होने पर थकान या पीलापन हो सकता है।",
+        "hinglish": "Aapka nateeja (11.6 g/dL) lab ki seema (12.0-15.0) se thoda neeche hai. Kam hone par thakan ya peelapan ho sakta hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_07"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_07"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "Potassium"
+    ],
+    "attention": [
+     "NT-proBNP",
+     "eGFR (CKD-EPI 2021)",
+     "hs-Troponin I",
+     "eGFR (CKD-EPI",
+     "Sodium",
+     "Serum creatinine",
+     "Haemoglobin"
+    ]
+   },
+   "next_steps_short": [],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Pulmonary oedema",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "4 points to check",
+      "simple": "4 points to check",
+      "hi": "4 बातें जाँचने की हैं",
+      "hinglish": "4 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_04",
+      "sym_01",
+      "sym_04",
+      "sym_01",
+      "sym_04",
+      "sym_01",
+      "sym_04"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "5",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01"
+     ],
+     "items": [
+      "Follow-up",
+      "ECG",
+      "NT-proBNP blood test",
+      "chest X-ray",
+      "heart ultrasound (echocardiogram)"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 1 of 8 are in the normal range.",
+      "simple": "Blood values: 1 of 8 are in the normal range.",
+      "hi": "खून की जाँच: 8 में से 1 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 8 mein se 1 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05",
+      "obs_06",
+      "obs_07",
+      "obs_08"
+     ],
+     "badge": null,
+     "items": [
+      "Potassium"
+     ]
+    },
+    {
+     "text": {
+      "en": "NT-proBNP is raised: 6800 pg/mL.",
+      "simple": "NT-proBNP is raised: 6800 pg/mL.",
+      "hi": "NT-proBNP is raised: 6800 pg/mL.",
+      "hinglish": "NT-proBNP is raised: 6800 pg/mL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "NT-proBNP"
+     ]
+    },
+    {
+     "text": {
+      "en": "Sodium is low: 131 mmol/L.",
+      "simple": "Sodium is low: 131 mmol/L.",
+      "hi": "Sodium is low: 131 mmol/L.",
+      "hinglish": "Sodium is low: 131 mmol/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "items": [
+      "Sodium"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: dono pairon mein soojan hai, saans phoolna.",
+      "simple": "You told us about: dono pairon mein soojan hai, saans phoolna.",
+      "hi": "आपने बताया: dono pairon mein soojan hai, saans phoolna।",
+      "hinglish": "Aapne bataya: dono pairon mein soojan hai, saans phoolna.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "dono pairon mein soojan hai",
+      "saans phoolna"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03",
+      "auth_04",
+      "auth_05"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "1 of 8 results are in the normal range: Potassium. NT-proBNP is raised: 6800 pg/mL (the lab's range is 0-125). Sodium is low: 131 mmol/L (the lab's range is 135-145). Serum creatinine is raised: 1.5 mg/dL (the lab's range is 0.6-1.1). eGFR (CKD-EPI 2021) is low: 37 mL/min/1.73m2 (the lab's range is 60-200). hs-Troponin I is raised: 34 ng/L (the lab's range is 0-26). Haemoglobin is low: 11.6 g/dL (the lab's range is 12.0-15.0). eGFR (CKD-EPI is low: 37 L mL/min/1.73m2 (the lab's range is 60-200).",
+      "simple": "1 of 8 results are in the normal range: Potassium. NT-proBNP is raised: 6800 pg/mL (the lab's range is 0-125). Sodium is low: 131 mmol/L (the lab's range is 135-145). Serum creatinine is raised: 1.5 mg/dL (the lab's range is 0.6-1.1). eGFR (CKD-EPI 2021) is low: 37 mL/min/1.73m2 (the lab's range is 60-200). hs-Troponin I is raised: 34 ng/L (the lab's range is 0-26). Haemoglobin is low: 11.6 g/dL (the lab's range is 12.0-15.0). eGFR (CKD-EPI is low: 37 L mL/min/1.73m2 (the lab's range is 60-200).",
+      "hi": "1 of 8 results are in the normal range: Potassium. NT-proBNP is raised: 6800 pg/mL (the lab's range is 0-125). Sodium is low: 131 mmol/L (the lab's range is 135-145). Serum creatinine is raised: 1.5 mg/dL (the lab's range is 0.6-1.1). eGFR (CKD-EPI 2021) is low: 37 mL/min/1.73m2 (the lab's range is 60-200). hs-Troponin I is raised: 34 ng/L (the lab's range is 0-26). Haemoglobin is low: 11.6 g/dL (the lab's range is 12.0-15.0). eGFR (CKD-EPI is low: 37 L mL/min/1.73m2 (the lab's range is 60-200).",
+      "hinglish": "1 of 8 results are in the normal range: Potassium. NT-proBNP is raised: 6800 pg/mL (the lab's range is 0-125). Sodium is low: 131 mmol/L (the lab's range is 135-145). Serum creatinine is raised: 1.5 mg/dL (the lab's range is 0.6-1.1). eGFR (CKD-EPI 2021) is low: 37 mL/min/1.73m2 (the lab's range is 60-200). hs-Troponin I is raised: 34 ng/L (the lab's range is 0-26). Haemoglobin is low: 11.6 g/dL (the lab's range is 12.0-15.0). eGFR (CKD-EPI is low: 37 L mL/min/1.73m2 (the lab's range is 60-200).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05",
+      "obs_06",
+      "obs_07",
+      "obs_08"
+     ],
+     "badge": null,
+     "title": "What your tests show (17 Mar 2026)",
+     "items": [
+      "NT-proBNP",
+      "Sodium",
+      "Potassium",
+      "Serum creatinine",
+      "eGFR (CKD-EPI 2021)",
+      "hs-Troponin I",
+      "Haemoglobin",
+      "eGFR (CKD-EPI"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "Your X-ray report (17 Mar 2026): FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines. Your X-ray report (15 Mar 2026): FINDINGS: Limited study due to patient movement; no definite abnormality identified. Your imaging report (17 Mar 2026): FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+      "simple": "Your X-ray report (17 Mar 2026): FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines. Your X-ray report (15 Mar 2026): FINDINGS: Limited study due to patient movement; no definite abnormality identified. Your imaging report (17 Mar 2026): FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+      "hi": "Your X-ray report (17 Mar 2026): FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines. Your X-ray report (15 Mar 2026): FINDINGS: Limited study due to patient movement; no definite abnormality identified. Your imaging report (17 Mar 2026): FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+      "hinglish": "Your X-ray report (17 Mar 2026): FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines. Your X-ray report (15 Mar 2026): FINDINGS: Limited study due to patient movement; no definite abnormality identified. Your imaging report (17 Mar 2026): FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01",
+      "img_02",
+      "img_03"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "X-ray report",
+      "X-ray report",
+      "imaging report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Pulmonary oedema.",
+      "simple": "Records mention: Pulmonary oedema.",
+      "hi": "Records mention: Pulmonary oedema.",
+      "hinglish": "Records mention: Pulmonary oedema.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Reported symptom: saans phoolna.",
+      "simple": "Reported symptom: saans phoolna.",
+      "hi": "Reported symptom: saans phoolna.",
+      "hinglish": "Reported symptom: saans phoolna.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: dono pairon mein soojan hai.",
+      "simple": "Reported symptom: dono pairon mein soojan hai.",
+      "hi": "Reported symptom: dono pairon mein soojan hai.",
+      "hinglish": "Reported symptom: dono pairon mein soojan hai.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2026-03-15",
+     "date_label": "15 Mar 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-03-17",
+     "date_label": "17 Mar 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-03-17",
+     "date_label": "17 Mar 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_05"
+     ],
+     "badge": null,
+     "date": "2026-03-17",
+     "date_label": "17 Mar 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Pulmonary oedema",
+      "simple": "Pulmonary oedema",
+      "hi": "Pulmonary oedema",
+      "hinglish": "Pulmonary oedema",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "saans phoolna",
+      "simple": "saans phoolna",
+      "hi": "saans phoolna",
+      "hinglish": "saans phoolna",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "dono pairon mein soojan hai",
+      "simple": "dono pairon mein soojan hai",
+      "hi": "dono pairon mein soojan hai",
+      "hinglish": "dono pairon mein soojan hai",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Pulmonary oedema",
+        "simple": "Pulmonary oedema",
+        "hi": "Pulmonary oedema",
+        "hinglish": "Pulmonary oedema",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "saans phoolna",
+        "simple": "saans phoolna",
+        "hi": "saans phoolna",
+        "hinglish": "saans phoolna",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "dono pairon mein soojan hai",
+        "simple": "dono pairon mein soojan hai",
+        "hi": "dono pairon mein soojan hai",
+        "hinglish": "dono pairon mein soojan hai",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines",
+      "simple": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines",
+      "hi": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines",
+      "hinglish": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "X-ray",
+     "date": "2026-03-17"
+    },
+    {
+     "text": {
+      "en": "FINDINGS: Limited study due to patient movement; no definite abnormality identified; IMPRESSION: Inconclusive - repeat/alternative imaging advised",
+      "simple": "FINDINGS: Limited study due to patient movement; no definite abnormality identified; IMPRESSION: Inconclusive - repeat/alternative imaging advised",
+      "hi": "FINDINGS: Limited study due to patient movement; no definite abnormality identified; IMPRESSION: Inconclusive - repeat/alternative imaging advised",
+      "hinglish": "FINDINGS: Limited study due to patient movement; no definite abnormality identified; IMPRESSION: Inconclusive - repeat/alternative imaging advised",
+      "translated": false
+     },
+     "evidence": [
+      "img_02"
+     ],
+     "badge": null,
+     "modality": "X-ray",
+     "date": "2026-03-15"
+    },
+    {
+     "text": {
+      "en": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR; FINDINGS: LVEF 28%, global hypokinesia, moderate MR; IMPRESSION: Severe LV systolic dysfunction",
+      "simple": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR; FINDINGS: LVEF 28%, global hypokinesia, moderate MR; IMPRESSION: Severe LV systolic dysfunction",
+      "hi": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR; FINDINGS: LVEF 28%, global hypokinesia, moderate MR; IMPRESSION: Severe LV systolic dysfunction",
+      "hinglish": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR; FINDINGS: LVEF 28%, global hypokinesia, moderate MR; IMPRESSION: Severe LV systolic dysfunction",
+      "translated": false
+     },
+     "evidence": [
+      "img_03"
+     ],
+     "badge": null,
+     "modality": "imaging",
+     "date": "2026-03-17"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "NT-proBNP: 6800 pg/mL",
+      "simple": "NT-proBNP: 6800 pg/mL",
+      "hi": "NT-proBNP: 6800 pg/mL",
+      "hinglish": "NT-proBNP: 6800 pg/mL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-125",
+     "date": "2026-03-17",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Sodium: 131 mmol/L",
+      "simple": "Sodium: 131 mmol/L",
+      "hi": "Sodium: 131 mmol/L",
+      "hinglish": "Sodium: 131 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "135-145",
+     "date": "2026-03-17",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Potassium: 4.6 mmol/L",
+      "simple": "Potassium: 4.6 mmol/L",
+      "hi": "Potassium: 4.6 mmol/L",
+      "hinglish": "Potassium: 4.6 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "3.5-5.1",
+     "date": "2026-03-17",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Serum creatinine: 1.5 mg/dL",
+      "simple": "Serum creatinine: 1.5 mg/dL",
+      "hi": "Serum creatinine: 1.5 mg/dL",
+      "hinglish": "Serum creatinine: 1.5 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0.6-1.1",
+     "date": "2026-03-17",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI 2021): 37 mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI 2021): 37 mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI 2021): 37 mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI 2021): 37 mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "60-200",
+     "date": "2026-03-17",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "hs-Troponin I: 34 ng/L",
+      "simple": "hs-Troponin I: 34 ng/L",
+      "hi": "hs-Troponin I: 34 ng/L",
+      "hinglish": "hs-Troponin I: 34 ng/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-26",
+     "date": "2026-03-17",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "Haemoglobin: 11.6 g/dL",
+      "simple": "Haemoglobin: 11.6 g/dL",
+      "hi": "Haemoglobin: 11.6 g/dL",
+      "hinglish": "Haemoglobin: 11.6 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_07"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "12.0-15.0",
+     "date": "2026-03-17",
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI: 37 L mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI: 37 L mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI: 37 L mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI: 37 L mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_08"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "60-200",
+     "date": null,
+     "category": "lab",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "umar: 72 saal",
+      "simple": "umar: 72 saal",
+      "hi": "umar: 72 saal",
+      "hinglish": "umar: 72 saal",
+      "translated": false
+     },
+     "evidence": [
+      "obs_09"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [],
+   "tests_to_discuss": [
+    {
+     "text": {
+      "en": "Ask your doctor whether an ECG is needed.",
+      "simple": "Ask your doctor whether an ECG is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या ईसीजी की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether an ECG is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": null,
+     "name": "ECG",
+     "hi_name": "ईसीजी",
+     "reviewed": false,
+     "source": "report"
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether an NT-proBNP blood test is needed.",
+      "simple": "Ask your doctor whether an NT-proBNP blood test is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या NT-proBNP खून टेस्ट की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether an NT-proBNP blood test is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": null,
+     "name": "NT-proBNP blood test",
+     "hi_name": "NT-proBNP खून टेस्ट",
+     "reviewed": false,
+     "source": "report"
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether a chest X-ray is needed.",
+      "simple": "Ask your doctor whether a chest X-ray is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या छाती का एक्स-रे की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether a chest X-ray is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": null,
+     "name": "chest X-ray",
+     "hi_name": "छाती का एक्स-रे",
+     "reviewed": false,
+     "source": "report"
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether a heart ultrasound (echocardiogram) is needed.",
+      "simple": "Ask your doctor whether a heart ultrasound (echocardiogram) is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम) की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether a heart ultrasound (echocardiogram) is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_04"
+     ],
+     "badge": null,
+     "name": "heart ultrasound (echocardiogram)",
+     "hi_name": "दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम)",
+     "reviewed": false,
+     "source": "report"
+    }
+   ],
+   "medicines": [],
+   "tests": [
+    {
+     "text": {
+      "en": "X-ray report present",
+      "simple": "X-ray report present",
+      "hi": "X-ray report present",
+      "hinglish": "X-ray report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    },
+    {
+     "text": {
+      "en": "imaging report present",
+      "simple": "imaging report present",
+      "hi": "imaging report present",
+      "hinglish": "imaging report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_03"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "A specialist in the main condition named in your records",
+      "why": "A second opinion is usually most useful from a clinician who treats that condition every day.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the X-ray (film, CD or digital copy)",
+      "simple": "The pictures of the X-ray (film, CD or a digital copy)",
+      "hi": "X-ray की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "X-ray ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Ask your doctor whether an NT-proBNP blood test is needed.",
+      "evidence": [
+       "sym_01",
+       "sym_04"
+      ],
+      "trigger": "advice",
+      "score": 25.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Ask your doctor whether a chest X-ray is needed.",
+      "evidence": [
+       "sym_01",
+       "sym_04"
+      ],
+      "trigger": "advice",
+      "score": 21.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Ask your doctor whether a heart ultrasound (echocardiogram) is needed.",
+      "evidence": [
+       "sym_01",
+       "sym_04"
+      ],
+      "trigger": "advice",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "My eGFR (CKD-EPI was 37 L mL/min/1.73m2 (low). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_08"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my dono pairon mein soojan hai, and which test should I have?",
+      "evidence": [
+       "sym_04"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Could my low eGFR (CKD-EPI 2021) (37) point to something that needs treatment?",
+      "evidence": [
+       "obs_05"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long until my pulmonary oedema settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which tests would you do to find the cause of my saans phoolna?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which risks should I watch for with my pulmonary oedema over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Do you agree with the treatment for my pulmonary oedema, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-03-17",
+     "takeaway": "6 of 7 results are outside the laboratory's printed range: NT-proBNP, Sodium, Serum creatinine, eGFR (CKD-EPI 2021), hs-Troponin I, Haemoglobin.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_04",
+        "obs_05",
+        "obs_06",
+        "obs_07",
+        "obs_03"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "NT-proBNP 6800 pg/mL (above range); Sodium 131 mmol/L (below range); Serum creatinine 1.5 mg/dL (above range); eGFR (CKD-EPI 2021) 37 mL/min/1.73m2 (below range); hs-Troponin I 34 ng/L (above range); Haemoglobin 11.6 g/dL (below range); Potassium 4.6 mmol/L (in range)",
+     "data": {
+      "date": "2026-03-17",
+      "rows": [
+       {
+        "id": "obs_01",
+        "name": "NT-proBNP",
+        "value": 6800.0,
+        "unit": "pg/mL",
+        "low": 0.0,
+        "high": 125.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_02",
+        "name": "Sodium",
+        "value": 131.0,
+        "unit": "mmol/L",
+        "low": 135.0,
+        "high": 145.0,
+        "status": "low"
+       },
+       {
+        "id": "obs_04",
+        "name": "Serum creatinine",
+        "value": 1.5,
+        "unit": "mg/dL",
+        "low": 0.6,
+        "high": 1.1,
+        "status": "high"
+       },
+       {
+        "id": "obs_05",
+        "name": "eGFR (CKD-EPI 2021)",
+        "value": 37.0,
+        "unit": "mL/min/1.73m2",
+        "low": 60.0,
+        "high": 200.0,
+        "status": "low"
+       },
+       {
+        "id": "obs_06",
+        "name": "hs-Troponin I",
+        "value": 34.0,
+        "unit": "ng/L",
+        "low": 0.0,
+        "high": 26.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_07",
+        "name": "Haemoglobin",
+        "value": 11.6,
+        "unit": "g/dL",
+        "low": 12.0,
+        "high": 15.0,
+        "status": "low"
+       },
+       {
+        "id": "obs_03",
+        "name": "Potassium",
+        "value": 4.6,
+        "unit": "mmol/L",
+        "low": 3.5,
+        "high": 5.1,
+        "status": "normal"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "1 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_03",
+        "img_02",
+        "img_01",
+        "R10_01"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "imaging report (2026-03-17): in records; X-ray report (2026-03-15): in records; X-ray report (2026-03-17): in records; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_03",
+        "item": "imaging report (2026-03-17)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "img_02",
+        "item": "X-ray report (2026-03-15)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "img_01",
+        "item": "X-ray report (2026-03-17)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "1 of 8 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05",
+        "obs_06",
+        "obs_07",
+        "obs_08"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 1 (12.5%); low: 4 (50.0%); high: 3 (37.5%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 1,
+        "pct": 12.5,
+        "entity_ids": [
+         "obs_03"
+        ]
+       },
+       {
+        "label": "low",
+        "status": "low",
+        "count": 4,
+        "pct": 50.0,
+        "entity_ids": [
+         "obs_02",
+         "obs_05",
+         "obs_07",
+         "obs_08"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 3,
+        "pct": 37.5,
+        "entity_ids": [
+         "obs_01",
+         "obs_04",
+         "obs_06"
+        ]
+       }
+      ],
+      "total": 8
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Pulmonary oedema"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_03",
+      "text": "2026-03-15: Date"
+     },
+     {
+      "id": "evt_01",
+      "text": "2026-03-17: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-03-17: Date"
+     },
+     {
+      "id": "evt_05",
+      "text": "2026-03-17: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "saans phoolna"
+     },
+     {
+      "id": "sym_04",
+      "text": "dono pairon mein soojan hai"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "NT-proBNP 6800 pg/mL (high)"
+     },
+     {
+      "id": "obs_02",
+      "text": "Sodium 131 mmol/L (low)"
+     },
+     {
+      "id": "obs_04",
+      "text": "Serum creatinine 1.5 mg/dL (high)"
+     },
+     {
+      "id": "obs_05",
+      "text": "eGFR (CKD-EPI 2021) 37 mL/min/1.73m2 (low)"
+     },
+     {
+      "id": "obs_06",
+      "text": "hs-Troponin I 34 ng/L (high)"
+     },
+     {
+      "id": "obs_07",
+      "text": "Haemoglobin 11.6 g/dL (low)"
+     },
+     {
+      "id": "obs_08",
+      "text": "eGFR (CKD-EPI 37 L mL/min/1.73m2 (low)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "X-ray report 2026-03-17: FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines; FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines"
+     },
+     {
+      "id": "img_02",
+      "text": "X-ray report 2026-03-15: FINDINGS: Limited study due to patient movement; no definite abnormality identified; IMPRESSION: Inconclusive - repeat/alternative imaging advised"
+     },
+     {
+      "id": "img_03",
+      "text": "imaging report 2026-03-17: FINDINGS: LVEF 28%, global hypokinesia, moderate MR; FINDINGS: LVEF 28%, global hypokinesia, moderate MR"
+     }
+    ],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Trouble breathing and dono pairon mein soojan hai (10 Dec)",
+   "default_words": 260,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_05": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Pulmonary oedema.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Neha Kumar (SYNTHETIC)    Age/Sex: 72 years/F    Sample date: 2026-03-17",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-17",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-15",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_05": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-03-17",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "img_02": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Limited study due to patient movement; no definite abnormality identified.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "img_03": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "NT-proBNP  6800 H  pg/mL  0-125",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Sodium  131 L  mmol/L  135-145",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  4.6  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum creatinine  1.5 H  mg/dL  0.6-1.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)  37 L  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "hs-Troponin I  34 H  ng/L  0-26",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_07": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Haemoglobin  11.6 L  g/dL  12.0-15.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_08": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)                           37 L  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_09": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Meri umar 72 saal hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "Mujhe 5 din se saans phoolna,",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "dono pairon mein soojan hai.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_e5786df3-9ef5-4561-b56b-39d777a4de35",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "e5786df3-9ef5-4561-b56b-39d777a4de35",
+   "generated_at": "2026-12-10T18:13:14Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: saans phoolna (5 din se).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "saans phoolna"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: raat ko saans phoolne se neend khulti hai.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "raat ko saans phoolne se neend khulti hai"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: letne pe saans phoolti hai.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "letne pe saans phoolti hai"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: dono pairon mein soojan hai.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "dono pairon mein soojan hai"
+       }
+      },
+      {
+       "id": "fact_f_86348e2c_7",
+       "text": "Your records document pulmonary oedema.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_86348e2c_7"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "pulmonary oedema"
+       }
+      },
+      {
+       "id": "key_f_86348e2c_5",
+       "text": "The imaging report describes bilateral pleural effusions.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_86348e2c_5"
+       ],
+       "meta": {
+        "role": "key_finding"
+       }
+      },
+      {
+       "id": "rec_f_8992e860_5",
+       "text": "Your records say: repeat/alternative imaging advised.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_8992e860_5"
+       ],
+       "meta": {
+        "role": "recommendation",
+        "label": "repeat/alternative imaging advised."
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "A visit in your records: Sample date (2026-03-17).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_86348e2c_2",
+       "text": "A visit in your records: Date (2026-03-17).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_86348e2c_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_86348e2c_3",
+       "text": "Your imaging report states: cardiomegaly.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_86348e2c_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_86348e2c_4",
+       "text": "Your imaging report states: upper lobe diversion.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_86348e2c_4"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_86348e2c_6",
+       "text": "Your imaging report states: kerley B lines.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_86348e2c_6"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_8992e860_2",
+       "text": "A visit in your records: Date (2026-03-15).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_8992e860_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_8992e860_3",
+       "text": "Your imaging report states: limited study due to patient movement; no definite abnormality identified.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_8992e860_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_8992e860_4",
+       "text": "Your imaging report states: inconclusive.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_8992e860_4"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_8992e860_5",
+       "text": "A recommendation in your records: repeat/alternative imaging advised.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_8992e860_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_d37e18f3_2",
+       "text": "Your imaging report states: global hypokinesia.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_d37e18f3_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_d37e18f3_3",
+       "text": "Your imaging report states: moderate MR.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_d37e18f3_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_d37e18f3_4",
+       "text": "Your imaging report states: severe LV systolic dysfunction.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_d37e18f3_4"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_d37e18f3_5",
+       "text": "A visit in your records: Date (2026-03-17).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_d37e18f3_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: age 72 years; age 72 years; age 72 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_86348e2c_1",
+        "ev_f_8992e860_1"
+       ]
+      },
+      {
+       "id": "conf_cf_1",
+       "text": "The records disagree on the date of the same event (date). Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_86348e2c_2",
+        "ev_f_8992e860_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "conf_cf_2",
+       "text": "The records disagree on the date of the same event (date). Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_8992e860_2",
+        "ev_f_d37e18f3_5"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The 17 March blood report lists creatinine at 1.5 mg/dL and eGFR at 37, both outside the lab’s stated range. It lists sodium at 131 mmol/L, low, and potassium at 4.6 mmol/L, within range. This claim is partly supported.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_nephrology_F1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "7 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6",
+        "ev_f_33333333_7",
+        "ev_f_33333333_8",
+        "ev_f_33333333_9"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      },
+      {
+       "id": "test_measurements",
+       "text": "Measurements: age 72 years; age 72 years; age 72 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_86348e2c_1",
+        "ev_f_8992e860_1"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "age 72 years; age 72 years; age 72 years",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "Patient: Neha Kumar (SYNTHETIC)    Age/Sex: 72 years/F    Sample date: 2026-03-17",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "j_miss_nephrology_M1",
+       "text": "Earlier kidney blood results and follow-up results: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_nephrology_M1"
+       ],
+       "meta": {
+        "item": "Earlier kidney blood results and follow-up results",
+        "short": "earlier kidney blood results and follow-up results",
+        "why": "They would help show whether the creatinine and eGFR are changing or have been low over time.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find earlier kidney blood results and follow-up results in my records. Are they available, and what do they show?",
+        "raised_by": "Nephrology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_nephrology_M2",
+       "text": "Urine tests and kidney imaging results: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_nephrology_M2"
+       ],
+       "meta": {
+        "item": "Urine tests and kidney imaging results",
+        "short": "urine tests and kidney imaging results",
+        "why": "They may help check for urine protein or blood and for kidney changes that are not shown by the blood test.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find urine tests and kidney imaging results in my records. Are they available, and what do they show?",
+        "raised_by": "Nephrology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_nephrology_M3",
+       "text": "A current medicine list with doses: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_nephrology_M3"
+       ],
+       "meta": {
+        "item": "A current medicine list with doses",
+        "short": "a current medicine list with doses",
+        "why": "The record does not list medicines, so their kidney-related risks cannot be assessed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find a current medicine list with doses in my records. Is it available, and what does it show?",
+        "raised_by": "Nephrology",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: saans phoolna, raat ko saans phoolne se neend khulti hai, letne pe saans phoolti hai and dono pairon mein soojan hai.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_plan_f_8992e860_5",
+       "text": "The plan in your records is repeat/alternative imaging advised.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_8992e860_5"
+       ]
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 1 completed. 1 raised a material concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 3 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_nephrology_e5786df3"
+       ],
+       "meta": {
+        "material_concern": "1",
+        "unable_to_complete": "3",
+        "asked": "4",
+        "completed": "1"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_F2",
+       "text": "These results show reduced kidney filtration on this blood test, but one set of results cannot show whether this is a lasting problem or a recent change.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_F2",
+        "syn_2"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_C1",
+       "text": "Ask a doctor urgently whether a sudden kidney injury adding to fluid build-up (acute kidney injury with fluid overload) needs to be ruled out, because you report shortness of breath, trouble breathing when lying down, and swelling in both legs, and the blood test shows reduced kidney filtration.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_C1"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "1 of 51 specialist reviews finished. The other 50 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "General Medicine; Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 3 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 3 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "3",
+        "total": "3"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "The 17 March blood report lists creatinine at 1.5 mg/dL and eGFR at 37, both outside the lab’s stated range. It lists sodium at 131 mmol/L, low, and potassium at 4.6 mmol/L, within range. This claim is partly supported. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot compare this finding with it. The synthesis cites the blood report findings through cl_nephrology_F1.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "These results suggest reduced kidney filtering on that test. One test cannot show whether this is lasting or a recent change. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot assess agreement. The synthesis says one test cannot show whether reduced kidney filtering is lasting or recent.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "An unresolved concern is whether a sudden kidney problem with fluid build-up could explain the reported shortness of breath, difficulty breathing when lying down, and swelling in both legs. This concern is unclear from the supplied information. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot compare this concern with it. The synthesis says the supplied information does not resolve whether fluid build-up explains the breathing symptoms and leg swelling.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, General Medicine, Radiology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "These results show reduced kidney filtration on this blood test, but one set of results cannot show whether this is a lasting problem or a recent change.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_nephrology_F2"
+       ],
+       "meta": {
+        "why": "Raised by Nephrology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Ask a doctor urgently whether a sudden kidney injury adding to fluid build-up (acute kidney injury with fluid overload) needs to be ruled out, because you report shortness of breath, trouble breathing when lying down, and swelling in both legs, and the blood test shows reduced kidney filtration.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_nephrology_C1"
+       ],
+       "meta": {
+        "why": "Raised by Nephrology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The records disagree on the date of the same event (date). Both are kept; neither has been chosen.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "why": "When records disagree, a doctor needs to say which one is right.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your earlier kidney blood results and follow-up results are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_nephrology_M1"
+       ],
+       "meta": {
+        "why": "They would help show whether the creatinine and eGFR are changing or have been low over time.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your urine tests and kidney imaging results are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_nephrology_M2"
+       ],
+       "meta": {
+        "why": "They may help check for urine protein or blood and for kidney changes that are not shown by the blood test.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "A current medicine list with doses is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_nephrology_M3"
+       ],
+       "meta": {
+        "why": "The record does not list medicines, so their kidney-related risks cannot be assessed.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_e5786df3_1",
+       "text": "The records disagree on the date of the same event (date). Which one is correct for me?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "conf_cf_1"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "differing records"
+       }
+      },
+      {
+       "id": "q_e5786df3_2",
+       "text": "5 din se, I have had saans phoolna, raat ko saans phoolne se neend khulti hai, letne pe saans phoolti hai and dono pairon mein soojan hai. The latest imaging report describes a the imaging report describes bilateral pleural effusions. Could you explain what it means for my recovery and my symptoms and clarify whether my current treatment and follow-up plan are appropriate?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "key_f_86348e2c_5",
+        "j_miss_nephrology_M1"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: saans phoolna and raat ko saans phoolne se neend khulti hai. Background conditions in the records: pulmonary oedema. Advice or proposed treatment in the records: repeat/alternative imaging advised. Recorded symptoms: saans phoolna, raat ko saans phoolne se neend khulti hai, letne pe saans phoolti hai and dono pairon mein soojan hai. Documented finding (imaging report): the imaging report describes bilateral pleural effusions. The supplied records do not establish what treatment was given or what follow-up is planned; it should not be assumed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "rec_f_8992e860_5",
+        "key_f_86348e2c_5",
+        "j_miss_nephrology_M1"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_e5786df3_3",
+       "text": "My records describe a the imaging report describes bilateral pleural effusions. The advice in my records is: repeat/alternative imaging advised.. Could you independently assess what the findings mean and how they affect my recovery, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "key_f_86348e2c_5",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "rec_f_8992e860_5"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6",
+        "ev_f_33333333_7",
+        "ev_f_33333333_8",
+        "ev_f_33333333_9"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "9"
+       }
+      },
+      {
+       "id": "src_86348e2c-7d64-36bf-9b0a-1c87748965fd",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_86348e2c_1",
+        "ev_f_86348e2c_2",
+        "ev_f_86348e2c_3",
+        "ev_f_86348e2c_4",
+        "ev_f_86348e2c_5",
+        "ev_f_86348e2c_6",
+        "ev_f_86348e2c_7"
+       ],
+       "meta": {
+        "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "id": "src_8992e860-09fc-f324-3260-0578dba54e55",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_8992e860_1",
+        "ev_f_8992e860_2",
+        "ev_f_8992e860_3",
+        "ev_f_8992e860_4",
+        "ev_f_8992e860_5"
+       ],
+       "meta": {
+        "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+       "text": "Your uploaded document 4 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_d37e18f3_2",
+        "ev_f_d37e18f3_3",
+        "ev_f_d37e18f3_4",
+        "ev_f_d37e18f3_5"
+       ],
+       "meta": {
+        "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_3",
+       "text": "An unresolved concern is whether a sudden kidney problem with fluid build-up could explain the reported shortness of breath, difficulty breathing when lying down, and swelling in both legs. This concern is unclear from the supplied information.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_nephrology_C1",
+        "cl_nephrology_F1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "I cannot compare the specialist findings with my assessment because that assessment did not complete. What could settle it: Provide the completed independent assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "It remains unclear whether fluid build-up could explain the reported shortness of breath, difficulty breathing when lying down, and swelling in both legs. What could settle it: A clinician’s assessment of these symptoms and current kidney and fluid status.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "3 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_nephrology_M1",
+        "j_miss_nephrology_M2",
+        "j_miss_nephrology_M3"
+       ]
+      },
+      {
+       "id": "j_unc_nephrology_U1",
+       "text": "The Nephrology perspective was unsure: It is not clear whether the reduced kidney filtration is new, lasting, or contributing to the fluid build-up.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_nephrology_U1"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Cardiology, General Medicine, Radiology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_e5786df3-9ef5-4561-b56b-39d777a4de35",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The 17 March blood report lists creatinine at 1.5 mg/dL and eGFR at 37, both outside the lab’s stated range. It lists sodium at 131 mmol/L, low, and potassium at 4.6 mmol/L, within range. This claim is partly supported.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_nephrology_F1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_2",
+     "text": "These results suggest reduced kidney filtering on that test. One test cannot show whether this is lasting or a recent change.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_nephrology_F2"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_3",
+     "text": "An unresolved concern is whether a sudden kidney problem with fluid build-up could explain the reported shortness of breath, difficulty breathing when lying down, and swelling in both legs. This concern is unclear from the supplied information.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_nephrology_C1",
+      "cl_nephrology_F1"
+     ],
+     "impact": "high"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_e5786df3_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "differing records",
+    "text": "The records disagree on the date of the same event (date). Which one is correct for me?",
+    "trigger": "Your records or lists differ",
+    "linked_item_ids": [
+     "conf_cf_1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_e5786df3_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "5 din se, I have had saans phoolna, raat ko saans phoolne se neend khulti hai, letne pe saans phoolti hai and dono pairon mein soojan hai. The latest imaging report describes a the imaging report describes bilateral pleural effusions. Could you explain what it means for my recovery and my symptoms and clarify whether my current treatment and follow-up plan are appropriate?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "key_f_86348e2c_5",
+     "j_miss_nephrology_M1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_e5786df3_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe a the imaging report describes bilateral pleural effusions. The advice in my records is: repeat/alternative imaging advised.. Could you independently assess what the findings mean and how they affect my recovery, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "key_f_86348e2c_5",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "rec_f_8992e860_5"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "nephrology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_nephrology_e5786df3",
+    "run_id": "e5786df3-9ef5-4561-b56b-39d777a4de35",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "nephrology",
+    "name": "Nephrology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A kidney finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The kidney blood results and fluid-related symptoms are documented, but there are no earlier kidney results or urine tests to show whether kidney function has changed or why."
+    },
+    "findings": [
+     {
+      "id": "F1",
+      "statement": "The 17 March blood report shows creatinine 1.5 mg/dL, marked high, and eGFR 37, marked low. Sodium is 131 mmol/L, marked low; potassium is 4.6 mmol/L, within the lab's range.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_6",
+       "f_33333333_7",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "F2",
+      "statement": "These results show reduced kidney filtration on this blood test, but one set of results cannot show whether this is a lasting problem or a recent change.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_6",
+       "f_33333333_7",
+       "f_33333333_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "U1",
+      "text": "It is not clear whether the reduced kidney filtration is new, lasting, or contributing to the fluid build-up.",
+      "impact": "high",
+      "resolvable_by": "Earlier and follow-up kidney blood tests, urine tests, and the doctor's assessment of the current illness."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "M1",
+      "item": "Earlier kidney blood results and follow-up results.",
+      "why_it_matters": "They would help show whether the creatinine and eGFR are changing or have been low over time."
+     },
+     {
+      "id": "M2",
+      "item": "Urine tests and kidney imaging results.",
+      "why_it_matters": "They may help check for urine protein or blood and for kidney changes that are not shown by the blood test."
+     },
+     {
+      "id": "M3",
+      "item": "A current medicine list with doses.",
+      "why_it_matters": "The record does not list medicines, so their kidney-related risks cannot be assessed."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "C1",
+      "statement": "Ask a doctor urgently whether a sudden kidney injury adding to fluid build-up (acute kidney injury with fluid overload) needs to be ruled out, because you report shortness of breath, trouble breathing when lying down, and swelling in both legs, and the blood test shows reduced kidney filtration.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_33333333_6",
+       "f_33333333_7",
+       "f_86348e2c_7"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "Q1",
+      "text": "Could my kidney results be a new change, and how will they be checked over time?",
+      "priority": 1,
+      "linked_to": [
+       "U1",
+       "M1"
+      ]
+     },
+     {
+      "id": "Q2",
+      "text": "Are urine tests or kidney imaging needed to look for other kidney problems?",
+      "priority": 2,
+      "linked_to": [
+       "M2"
+      ]
+     },
+     {
+      "id": "Q3",
+      "text": "Which of my medicines, if any, need a kidney-safety review?",
+      "priority": 3,
+      "linked_to": [
+       "M3"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "Only one set of kidney blood results is available, so it cannot show a trend or establish a lasting kidney condition.",
+     "No urine results, kidney imaging results, or medicine list are included."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor urgently whether a sudden kidney injury adding to fluid build-up (acute kidney injury with fluid overload) needs to be ruled out, because you report shortness of breath, trouble breathing when lying down, and swelling in both legs, and the blood test shows reduced kidney filtration.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_2",
+         "f_own_desc_3",
+         "f_own_desc_4",
+         "f_33333333_6",
+         "f_33333333_7"
+        ],
+        "confidence": "medium",
+        "would_change": "Earlier and repeat kidney blood tests, urine results, and whether urine output has changed would help clarify this.",
+        "urgent": true
+       }
+      ],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether follow-up kidney blood tests, including creatinine, eGFR, sodium, and potassium, are needed, because these results show low eGFR, raised creatinine, and low sodium.",
+        "fact_refs": [
+         "f_33333333_4",
+         "f_33333333_5",
+         "f_33333333_6",
+         "f_33333333_7"
+        ],
+        "confidence": "medium",
+        "would_change": "Earlier kidney results and the next blood test would show whether these values are changing.",
+        "urgent": false
+       },
+       {
+        "text": "Ask your doctor whether urine tests for protein and blood are needed, because the record has reduced kidney filtration but no urine results.",
+        "fact_refs": [
+         "f_33333333_6",
+         "f_33333333_7"
+        ],
+        "confidence": "low",
+        "would_change": "A urine test result and the doctor's assessment would clarify whether this test is useful.",
+        "urgent": false
+       }
+      ],
+      "med_risks": [],
+      "empty_reasons": {
+       "med_risks": "No medicines are listed in the record, so a specific medicine risk cannot be assessed."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "Earlier and follow-up kidney blood tests, urine results, and a current medicine list would most change this view."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (9 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_nephrology_F1",
+    "text": "The 17 March blood report shows creatinine 1.5 mg/dL, marked high, and eGFR 37, marked low. Sodium is 131 mmol/L, marked low; potassium is 4.6 mmol/L, within the lab's range.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_6",
+     "f_33333333_7",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_F2",
+    "text": "These results show reduced kidney filtration on this blood test, but one set of results cannot show whether this is a lasting problem or a recent change.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_6",
+     "f_33333333_7",
+     "f_33333333_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_C1",
+    "text": "Ask a doctor urgently whether a sudden kidney injury adding to fluid build-up (acute kidney injury with fluid overload) needs to be ruled out, because you report shortness of breath, trouble breathing when lying down, and swelling in both legs, and the blood test shows reduced kidney filtration.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_33333333_6",
+     "f_33333333_7",
+     "f_86348e2c_7"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 72,
+     "sex": "F"
+    },
+    "chief_concern": "Mujhe 5 din se saans phoolna, raat ko saans phoolne se neend khulti hai, letne pe saans phoolti hai aur dono pairon mein soojan hai. Meri umar 72 saal hai. Maine reports upload ki hain. Please batao kya karna chahiye. My history: Previous myocardial infarction. No known allergies.",
+    "symptoms": [
+     {
+      "text": "saans phoolna",
+      "onset": "5 din se",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "raat ko saans phoolne se neend khulti hai",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "letne pe saans phoolti hai",
+      "onset": "",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "dono pairon mein soojan hai",
+      "onset": "",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Pulmonary oedema",
+      "status": "documented",
+      "fact_ref": "f_86348e2c_7"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "Age",
+      "fact_ref": "f_33333333_2"
+     },
+     {
+      "text": "Age",
+      "fact_ref": "f_86348e2c_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_86348e2c_2"
+     },
+     {
+      "text": "Age",
+      "fact_ref": "f_8992e860_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_8992e860_2"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_d37e18f3_5"
+     },
+     {
+      "text": "umar",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "Previous myocardial infarction",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "NT-proBNP",
+       "value": "6800 H pg/mL",
+       "fact_ref": "f_33333333_3",
+       "unit": "pg/mL"
+      },
+      {
+       "name": "Sodium",
+       "value": "131 L mmol/L",
+       "fact_ref": "f_33333333_4",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Potassium",
+       "value": "4.6 mmol/L",
+       "fact_ref": "f_33333333_5",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.5 H mg/dL",
+       "fact_ref": "f_33333333_6",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "37 L mL/min/1.73m2",
+       "fact_ref": "f_33333333_7",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "34 H ng/L",
+       "fact_ref": "f_33333333_8",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Haemoglobin",
+       "value": "11.6 L g/dL",
+       "fact_ref": "f_33333333_9",
+       "unit": "g/dL"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Cardiomegaly",
+       "fact_ref": "f_86348e2c_3"
+      },
+      {
+       "name": "upper lobe diversion",
+       "fact_ref": "f_86348e2c_4"
+      },
+      {
+       "name": "bilateral pleural effusions",
+       "fact_ref": "f_86348e2c_5"
+      },
+      {
+       "name": "Kerley B lines",
+       "fact_ref": "f_86348e2c_6"
+      },
+      {
+       "name": "Limited study due to patient movement; no definite abnormality identified.",
+       "value": "Limited study due to patient movement; no definite abnormality identified.",
+       "fact_ref": "f_8992e860_3"
+      },
+      {
+       "name": "Inconclusive",
+       "value": "Inconclusive",
+       "fact_ref": "f_8992e860_4"
+      },
+      {
+       "name": "global hypokinesia",
+       "fact_ref": "f_d37e18f3_2"
+      },
+      {
+       "name": "moderate MR",
+       "fact_ref": "f_d37e18f3_3"
+      },
+      {
+       "name": "Severe LV systolic dysfunction",
+       "fact_ref": "f_d37e18f3_4"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [
+     {
+      "by": "document",
+      "text": "repeat/alternative imaging advised.",
+      "fact_ref": "f_8992e860_5"
+     }
+    ],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 19 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_33333333_7",
+     "ev_f_33333333_8",
+     "ev_f_33333333_9",
+     "ev_f_86348e2c_1",
+     "ev_f_86348e2c_2",
+     "ev_f_86348e2c_3",
+     "ev_f_86348e2c_4",
+     "ev_f_86348e2c_5",
+     "ev_f_86348e2c_6",
+     "ev_f_86348e2c_7",
+     "ev_f_8992e860_1",
+     "ev_f_8992e860_2",
+     "ev_f_8992e860_3",
+     "ev_f_8992e860_4",
+     "ev_f_8992e860_5",
+     "ev_f_d37e18f3_2",
+     "ev_f_d37e18f3_3",
+     "ev_f_d37e18f3_4",
+     "ev_f_d37e18f3_5",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Neha Kumar (SYNTHETIC)    Age/Sex: 72 years/F    Sample date: 2026-03-17"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Neha Kumar (SYNTHETIC)    Age/Sex: 72 years/F    Sample date: 2026-03-17"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "NT-proBNP                                   6800 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Sodium                                       131 L  mmol/L        135-145"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      4.6  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                             1.5 H  mg/dL         0.6-1.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                           37 L  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                 34 H  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_9",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemoglobin                                 11.6 L  g/dL          12.0-15.0"
+     }
+    },
+    {
+     "id": "ev_f_86348e2c_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+      "page": 1,
+      "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-17"
+     }
+    },
+    {
+     "id": "ev_f_86348e2c_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+      "page": 1,
+      "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-17"
+     }
+    },
+    {
+     "id": "ev_f_86348e2c_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_86348e2c_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_86348e2c_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_86348e2c_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_86348e2c_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+      "page": 1,
+      "snippet": "IMPRESSION: Pulmonary oedema."
+     }
+    },
+    {
+     "id": "ev_f_8992e860_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+      "page": 1,
+      "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-15"
+     }
+    },
+    {
+     "id": "ev_f_8992e860_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+      "page": 1,
+      "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-15"
+     }
+    },
+    {
+     "id": "ev_f_8992e860_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+      "page": 1,
+      "snippet": "FINDINGS: Limited study due to patient movement; no definite abnormality identified."
+     }
+    },
+    {
+     "id": "ev_f_8992e860_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+      "page": 1,
+      "snippet": "IMPRESSION: Inconclusive - repeat/alternative imaging advised."
+     }
+    },
+    {
+     "id": "ev_f_8992e860_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+      "page": 1,
+      "snippet": "IMPRESSION: Inconclusive - repeat/alternative imaging advised."
+     }
+    },
+    {
+     "id": "ev_f_d37e18f3_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+      "page": 1,
+      "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR."
+     }
+    },
+    {
+     "id": "ev_f_d37e18f3_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+      "page": 1,
+      "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR."
+     }
+    },
+    {
+     "id": "ev_f_d37e18f3_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+      "page": 1,
+      "snippet": "IMPRESSION: Severe LV systolic dysfunction."
+     }
+    },
+    {
+     "id": "ev_f_d37e18f3_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+      "page": 1,
+      "snippet": "Date: 2026-03-17"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 5 din se saans phoolna,"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "raat ko saans phoolne se neend khulti hai,"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "letne pe saans phoolti hai"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "dono pairon mein soojan hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Meri umar 72 saal hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Previous myocardial infarction."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_8992e860_1",
+     "date": "2026-03-15",
+     "title": "Age",
+     "fact_id": "f_8992e860_1"
+    },
+    {
+     "id": "tl_f_8992e860_2",
+     "date": "2026-03-15",
+     "title": "Date",
+     "fact_id": "f_8992e860_2"
+    },
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2026-03-17",
+     "title": "Sample date",
+     "fact_id": "f_33333333_1"
+    },
+    {
+     "id": "tl_f_86348e2c_2",
+     "date": "2026-03-17",
+     "title": "Date",
+     "fact_id": "f_86348e2c_2"
+    },
+    {
+     "id": "tl_f_d37e18f3_5",
+     "date": "2026-03-17",
+     "title": "Date",
+     "fact_id": "f_d37e18f3_5"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Neha Kumar (SYNTHETIC)    Age/Sex: 72 years/F    Sample date: 2026-03-17",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-03-17",
+     "unit": "",
+     "date": {
+      "text": "2026-03-17",
+      "start": "2026-03-17",
+      "end": "2026-03-17",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Neha Kumar (SYNTHETIC)    Age/Sex: 72 years/F    Sample date: 2026-03-17",
+     "category": "measurement",
+     "label": "Age",
+     "value": "72",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "NT-proBNP                                   6800 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "6800 H",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "6800 H",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Sodium                                       131 L  mmol/L        135-145",
+     "category": "lab_result",
+     "label": "Sodium",
+     "value": "131 L",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sodium",
+      "value": "131 L",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      4.6  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "4.6",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "4.6",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                             1.5 H  mg/dL         0.6-1.1",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.5 H",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.5 H",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_7",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                           37 L  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "37 L",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "37 L",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_8",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                 34 H  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "34 H",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "34 H",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_9",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemoglobin                                 11.6 L  g/dL          12.0-15.0",
+     "category": "lab_result",
+     "label": "Haemoglobin",
+     "value": "11.6 L",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemoglobin",
+      "value": "11.6 L",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_86348e2c_1",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "page": 1,
+     "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-17",
+     "category": "measurement",
+     "label": "Age",
+     "value": "72",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_86348e2c_2",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "page": 1,
+     "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-17",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-03-17",
+     "unit": "",
+     "date": {
+      "text": "2026-03-17",
+      "start": "2026-03-17",
+      "end": "2026-03-17",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_86348e2c_3",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "Cardiomegaly",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Cardiomegaly"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_86348e2c_4",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "upper lobe diversion",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "upper lobe diversion"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_86348e2c_5",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "bilateral pleural effusions",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "bilateral pleural effusions"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_86348e2c_6",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "Kerley B lines",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Kerley B lines"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_86348e2c_7",
+     "doc_id": "86348e2c-7d64-36bf-9b0a-1c87748965fd",
+     "page": 1,
+     "snippet": "IMPRESSION: Pulmonary oedema.",
+     "category": "diagnosis",
+     "label": "Pulmonary oedema",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_8992e860_1",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "page": 1,
+     "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-15",
+     "category": "measurement",
+     "label": "Age",
+     "value": "72",
+     "unit": "years",
+     "date": {
+      "text": "2026-03-15",
+      "start": "2026-03-15",
+      "end": "2026-03-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_8992e860_2",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "page": 1,
+     "snippet": "Patient: Neha Kumar (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2026-03-15",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-03-15",
+     "unit": "",
+     "date": {
+      "text": "2026-03-15",
+      "start": "2026-03-15",
+      "end": "2026-03-15",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1",
+      "cf_2"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_8992e860_3",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "page": 1,
+     "snippet": "FINDINGS: Limited study due to patient movement; no definite abnormality identified.",
+     "category": "imaging_finding",
+     "label": "Limited study due to patient movement; no definite abnormality identified.",
+     "value": "Limited study due to patient movement; no definite abnormality identified.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Limited study due to patient movement; no definite abnormality identified."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_8992e860_4",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "page": 1,
+     "snippet": "IMPRESSION: Inconclusive - repeat/alternative imaging advised.",
+     "category": "imaging_finding",
+     "label": "Inconclusive",
+     "value": "Inconclusive",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Inconclusive"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_8992e860_5",
+     "doc_id": "8992e860-09fc-f324-3260-0578dba54e55",
+     "page": 1,
+     "snippet": "IMPRESSION: Inconclusive - repeat/alternative imaging advised.",
+     "category": "recommendation",
+     "label": "repeat/alternative imaging advised.",
+     "value": "repeat/alternative imaging advised.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_d37e18f3_2",
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "page": 1,
+     "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+     "category": "imaging_finding",
+     "label": "global hypokinesia",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "global hypokinesia"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_d37e18f3_3",
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "page": 1,
+     "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+     "category": "imaging_finding",
+     "label": "moderate MR",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "moderate MR"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_d37e18f3_4",
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "page": 1,
+     "snippet": "IMPRESSION: Severe LV systolic dysfunction.",
+     "category": "imaging_finding",
+     "label": "Severe LV systolic dysfunction",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Severe LV systolic dysfunction"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_d37e18f3_5",
+     "doc_id": "d37e18f3-1e6d-bd26-696c-d5a64c16309a",
+     "page": 1,
+     "snippet": "Date: 2026-03-17",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-03-17",
+     "unit": "",
+     "date": {
+      "text": "2026-03-17",
+      "start": "2026-03-17",
+      "end": "2026-03-17",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_2"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 5 din se saans phoolna,",
+     "category": "symptom",
+     "label": "saans phoolna",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "5 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 5 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "raat ko saans phoolne se neend khulti hai,",
+     "category": "symptom",
+     "label": "raat ko saans phoolne se neend khulti hai",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "letne pe saans phoolti hai",
+     "category": "symptom",
+     "label": "letne pe saans phoolti hai",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "dono pairon mein soojan hai.",
+     "category": "symptom",
+     "label": "dono pairon mein soojan hai",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Meri umar 72 saal hai.",
+     "category": "measurement",
+     "label": "umar",
+     "value": "72",
+     "unit": "saal",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Previous myocardial infarction.",
+     "category": "history",
+     "label": "Previous myocardial infarction",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_8992e860_1",
+      "fact_ids": [
+       "f_8992e860_1"
+      ],
+      "title": "Age",
+      "category": "measurement",
+      "date": {
+       "text": "2026-03-15",
+       "start": "2026-03-15",
+       "end": "2026-03-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-03-15",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_8992e860_2",
+      "fact_ids": [
+       "f_8992e860_2"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-03-15",
+       "start": "2026-03-15",
+       "end": "2026-03-15",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-03-15",
+      "conflicts": [
+       "cf_1",
+       "cf_2"
+      ],
+      "uncertain": true
+     },
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-03-17",
+       "start": "2026-03-17",
+       "end": "2026-03-17",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-03-17",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_86348e2c_2",
+      "fact_ids": [
+       "f_86348e2c_2"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-03-17",
+       "start": "2026-03-17",
+       "end": "2026-03-17",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-03-17",
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": true
+     },
+     {
+      "id": "tl_f_d37e18f3_5",
+      "fact_ids": [
+       "f_d37e18f3_5"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-03-17",
+       "start": "2026-03-17",
+       "end": "2026-03-17",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-03-17",
+      "conflicts": [
+       "cf_2"
+      ],
+      "uncertain": true
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Age",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Sodium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_7",
+      "fact_ids": [
+       "f_33333333_7"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_8",
+      "fact_ids": [
+       "f_33333333_8"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_9",
+      "fact_ids": [
+       "f_33333333_9"
+      ],
+      "title": "Haemoglobin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_86348e2c_1",
+      "fact_ids": [
+       "f_86348e2c_1"
+      ],
+      "title": "Age",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_86348e2c_3",
+      "fact_ids": [
+       "f_86348e2c_3"
+      ],
+      "title": "Cardiomegaly",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_86348e2c_4",
+      "fact_ids": [
+       "f_86348e2c_4"
+      ],
+      "title": "upper lobe diversion",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_86348e2c_5",
+      "fact_ids": [
+       "f_86348e2c_5"
+      ],
+      "title": "bilateral pleural effusions",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_86348e2c_6",
+      "fact_ids": [
+       "f_86348e2c_6"
+      ],
+      "title": "Kerley B lines",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_86348e2c_7",
+      "fact_ids": [
+       "f_86348e2c_7"
+      ],
+      "title": "Pulmonary oedema",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_8992e860_3",
+      "fact_ids": [
+       "f_8992e860_3"
+      ],
+      "title": "Limited study due to patient movement; no definite abnormality identified.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_8992e860_4",
+      "fact_ids": [
+       "f_8992e860_4"
+      ],
+      "title": "Inconclusive",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_8992e860_5",
+      "fact_ids": [
+       "f_8992e860_5"
+      ],
+      "title": "repeat/alternative imaging advised.",
+      "category": "recommendation",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_d37e18f3_2",
+      "fact_ids": [
+       "f_d37e18f3_2"
+      ],
+      "title": "global hypokinesia",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_d37e18f3_3",
+      "fact_ids": [
+       "f_d37e18f3_3"
+      ],
+      "title": "moderate MR",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_d37e18f3_4",
+      "fact_ids": [
+       "f_d37e18f3_4"
+      ],
+      "title": "Severe LV systolic dysfunction",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "saans phoolna",
+      "category": "symptom",
+      "date": {
+       "text": "5 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "raat ko saans phoolne se neend khulti hai",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "letne pe saans phoolti hai",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "dono pairon mein soojan hai",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "umar",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Previous myocardial infarction",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [
+    {
+     "id": "cf_1",
+     "kind": "date",
+     "subject": "date",
+     "fact_ids": [
+      "f_86348e2c_2",
+      "f_8992e860_2"
+     ],
+     "fields": [
+      "date"
+     ],
+     "description": "The records disagree on the date of the same event (date). Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_2",
+     "kind": "date",
+     "subject": "date",
+     "fact_ids": [
+      "f_8992e860_2",
+      "f_d37e18f3_5"
+     ],
+     "fields": [
+      "date"
+     ],
+     "description": "The records disagree on the date of the same event (date). Both are kept; neither has been chosen."
+    }
+   ],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: 5 din se"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000045-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 11409,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15011,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 187,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E012",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4764,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E013",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9599,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E014",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 23,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E015",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 35,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-E016",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5559,
+   "attempts": 1,
+   "tokens_in": 950,
+   "tokens_out": 895,
+   "cost_usd": 0.000543,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5772,
+   "attempts": 1,
+   "tokens_in": 947,
+   "tokens_out": 830,
+   "cost_usd": 0.00051,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6297,
+   "attempts": 1,
+   "tokens_in": 1105,
+   "tokens_out": 1007,
+   "cost_usd": 0.000642,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5140,
+   "attempts": 1,
+   "tokens_in": 950,
+   "tokens_out": 853,
+   "cost_usd": 0.000522,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M004",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5628,
+   "attempts": 1,
+   "tokens_in": 936,
+   "tokens_out": 909,
+   "cost_usd": 0.000548,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M005",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 27598,
+   "attempts": 1,
+   "tokens_in": 8614,
+   "tokens_out": 3751,
+   "cost_usd": 0.002584,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M006",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 48564,
+   "attempts": 2,
+   "tokens_in": 16932,
+   "tokens_out": 6746,
+   "cost_usd": 0.004148,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M007",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4758,
+   "attempts": 1,
+   "tokens_in": 681,
+   "tokens_out": 598,
+   "cost_usd": 0.000367,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000045-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9592,
+   "attempts": 1,
+   "tokens_in": 3874,
+   "tokens_out": 1065,
+   "cost_usd": 0.000834,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

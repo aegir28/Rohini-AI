@@ -30,6 +30,7 @@ dependencies = [
 dev = [
   "mypy>=1.11",
   "pytest>=8",
+  "pytest-xdist>=3.5",
   "ruff>=0.6",
   "types-pyyaml>=6.0.12",
 ]
@@ -39,7 +40,7 @@ include = ["app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers -n auto"
 markers = [
   "integration: needs the local Supabase stack (supabase start); skipped when ADVISORAI_TEST_ADMIN_DATABASE_URL is unset",
   "smoke: LIVE n8n smoke test (tests/smoke); skipped unless ADVISORAI_TEST_N8N_BIN and the admin database URL are set",

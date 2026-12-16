@@ -39,6 +39,10 @@ class ModelRequest:
     # Groups the calls that share a long prompt prefix (one run's specialists) so the provider can route them
     # to one prompt cache. An opaque hash, never a case or user id. None = no hint.
     cache_key: str | None = None
+    # Sampling controls for calls that must repeat (the bench judge). Sent only where the provider and model
+    # accept them: never alongside reasoning (OpenAI reasoning models reject `temperature`). None = default.
+    temperature: float | None = None
+    seed: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

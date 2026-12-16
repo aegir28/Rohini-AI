@@ -1,0 +1,652 @@
+{
+ "case_id": "ROH-CLIN-000012",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 140.3,
+ "usage": {
+  "model_calls": 5,
+  "input_tokens": 40736,
+  "output_tokens": 17690,
+  "cost_usd": 0.010416,
+  "retries": 3,
+  "failed_calls": 2
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (1 matching mention)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 60,
+     "sex": "F"
+    },
+    "chief_concern": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours. I am 60 years old. I don't remember the names of my tablets. I have uploaded my reports.",
+    "symptoms": [
+     {
+      "text": "can't open mouth properly",
+      "onset": "for 4 hours",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "drooling",
+      "onset": "for 4 hours",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "noisy high-pitched breathing",
+      "onset": "for 4 hours",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Date: 2025-09-03",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "I am 60 years old.",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [],
+    "medications": [
+     {
+      "name": "Envas (enalapril) - tablet",
+      "dose": "5 mg",
+      "freq": "BD",
+      "fact_ref": "f_33333333_3"
+     }
+    ],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "The documented purpose of: Envas (enalapril) - tablet",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_3",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Date: 2025-09-03"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "1. Envas (enalapril) 5 mg - tablet - oral - BD"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 60 years old."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2025-09-03",
+     "title": "Date: 2025-09-03",
+     "fact_id": "f_33333333_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Date: 2025-09-03",
+     "category": "encounter",
+     "label": "Date: 2025-09-03",
+     "value": "2025-09-03",
+     "unit": "",
+     "date": {
+      "text": "2025-09-03",
+      "start": "2025-09-03",
+      "end": "2025-09-03",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "1. Envas (enalapril) 5 mg - tablet - oral - BD",
+     "category": "medication",
+     "label": "Envas (enalapril) - tablet - oral - BD",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Envas (enalapril) - tablet",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "BD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "category": "symptom",
+     "label": "can't open mouth properly",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "category": "symptom",
+     "label": "drooling",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "category": "symptom",
+     "label": "noisy high-pitched breathing",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 60 years old.",
+     "category": "measurement",
+     "label": "I am 60 years old.",
+     "value": "60",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Date: 2025-09-03",
+      "category": "encounter",
+      "date": {
+       "text": "2025-09-03",
+       "start": "2025-09-03",
+       "end": "2025-09-03",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Envas (enalapril) - tablet - oral - BD",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "can't open mouth properly",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "drooling",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "noisy high-pitched breathing",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "I am 60 years old.",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 4 hours"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 4 hours"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 4 hours"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000012-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5575,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15003,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 94,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5285,
+   "attempts": 1,
+   "tokens_in": 932,
+   "tokens_out": 523,
+   "cost_usd": 0.000355,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5571,
+   "attempts": 1,
+   "tokens_in": 894,
+   "tokens_out": 484,
+   "cost_usd": 0.000331,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-M002",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 43797,
+   "attempts": 2,
+   "tokens_in": 11404,
+   "tokens_out": 5491,
+   "cost_usd": 0.003147,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-M003",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 40621,
+   "attempts": 2,
+   "tokens_in": 13620,
+   "tokens_out": 5683,
+   "cost_usd": 0.003326,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000012-M004",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 35141,
+   "attempts": 2,
+   "tokens_in": 13886,
+   "tokens_out": 5509,
+   "cost_usd": 0.003257,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}

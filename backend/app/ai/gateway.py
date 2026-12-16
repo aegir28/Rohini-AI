@@ -93,6 +93,9 @@ class GatewayRequest[T: BaseModel]:
     # The JSON Schema shown to the provider, when it should describe more than `schema` does (for example the
     # real shape of a nested dict field). The answer is still validated against `schema`, never against this.
     wire_schema: Mapping[str, Any] | None = None
+    # Lowest-variance sampling where the provider allows it (see ModelRequest). None = provider default.
+    temperature: float | None = None
+    seed: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -349,6 +352,8 @@ class AIGateway:
             images=request.images,
             reasoning_effort=effort,
             cache_key=prompt_cache_key(request.context.run_id),
+            temperature=request.temperature,
+            seed=request.seed,
         )
         estimate_for_ambiguous: int | None = None
         try:

@@ -176,6 +176,8 @@ export interface PatientReport {
   /** True when one or more documents could not be read clearly. `partialNote` is the words to show for it. */
   partial: boolean;
   partialNote: string | null;
+  /** How soon to get help, from the report's warning-sign check: "emergency" (call 112 now), "today" (see a doctor today) or null. */
+  urgency: "emergency" | "today" | null;
   questionsLeft: number;
   questionLimit: number;
 }
@@ -187,6 +189,7 @@ const ReportWire = z.object({
   questions_current_doctor: z.array(Line),
   questions_second_opinion: z.array(Line),
   partial: z.optional(z.boolean()),
+  urgency: z.optional(z.nullable(z.enum(["emergency", "today"]))),
 });
 /**
  * GET /cases/{id}/report (contract section 6) holds only the summary and the two question lists. The title comes from
@@ -204,6 +207,7 @@ export const decodeReport = (w: unknown, extra: { profileId: string; title: stri
     questionsSecondOpinion: p.questions_second_opinion.map((l) => l.text),
     partial: p.partial === true,
     partialNote: p.partial === true ? PARTIAL_BANNER : null,
+    urgency: p.urgency ?? null,
     questionsLeft: extra.questionsLeft,
     questionLimit: extra.questionLimit,
   };

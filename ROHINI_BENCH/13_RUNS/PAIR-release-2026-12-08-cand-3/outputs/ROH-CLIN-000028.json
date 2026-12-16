@@ -1,0 +1,4304 @@
+{
+ "case_id": "ROH-CLIN-000028",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 197.4,
+ "usage": {
+  "model_calls": 13,
+  "input_tokens": 29906,
+  "output_tokens": 16352,
+  "cost_usd": 0.010553,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "general",
+     "label": {
+      "en": "A health concern",
+      "simple": "A health concern",
+      "hi": "स्वास्थ्य संबंधी चिंता",
+      "hinglish": "Swasthya sambandhi chinta"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "general"
+    ],
+    "matters_most": [
+     "what_the_records_show",
+     "what_is_missing"
+    ],
+    "question_focus": [
+     "tests_next",
+     "warning_signs"
+    ],
+    "charts": []
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are trouble breathing, heavy pressure in the middle, fainted, for about 3 months.",
+      "simple": "Your main problems are trouble breathing, heavy pressure in the middle, fainted, for about 3 months.",
+      "hi": "आपकी मुख्य परेशानियाँ: साँस लेने में तकलीफ़, Heavy pressure in the middle, Fainted, लगभग 3 महीने से।",
+      "hinglish": "Aapki mukhya pareshaniyan: saans lene mein takleef, heavy pressure in the middle, fainted, lagbhag 3 mahine se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Trouble breathing, for about 3 months",
+      "simple": "Trouble breathing, for about 3 months",
+      "hi": "साँस लेने में तकलीफ़, लगभग 3 महीने से",
+      "hinglish": "Saans lene mein takleef, lagbhag 3 mahine se",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": 90,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Heavy pressure in the middle, for about 3 months",
+      "simple": "Heavy pressure in the middle, for about 3 months",
+      "hi": "Heavy pressure in the middle, लगभग 3 महीने से",
+      "hinglish": "Heavy pressure in the middle, lagbhag 3 mahine se",
+      "translated": false
+     },
+     "label": {
+      "en": "Heavy pressure in the middle",
+      "simple": "Heavy pressure in the middle",
+      "hi": "Heavy pressure in the middle",
+      "hinglish": "Heavy pressure in the middle"
+     },
+     "group": "chest",
+     "key": null,
+     "days": 90,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Fainted, for about 3 months",
+      "simple": "Fainted, for about 3 months",
+      "hi": "Fainted, लगभग 3 महीने से",
+      "hinglish": "Fainted, lagbhag 3 mahine se",
+      "translated": false
+     },
+     "label": {
+      "en": "Fainted",
+      "simple": "Fainted",
+      "hi": "Fainted",
+      "hinglish": "Fainted"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": 90,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Fainted once while walking fast, on exertion",
+      "simple": "Fainted once while walking fast, on exertion",
+      "hi": "Fainted once while walking fast, ",
+      "hinglish": "Fainted once while walking fast, ",
+      "translated": false
+     },
+     "label": {
+      "en": "Fainted once while walking fast",
+      "simple": "Fainted once while walking fast",
+      "hi": "Fainted once while walking fast",
+      "hinglish": "Fainted once while walking fast"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Short of breath",
+      "simple": "Short of breath",
+      "hi": "Short of breath",
+      "hinglish": "Short of breath",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Fainted",
+      "simple": "Fainted",
+      "hi": "Fainted",
+      "hinglish": "Fainted",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Heavy pressure in the middle",
+      "simple": "Heavy pressure in the middle",
+      "hi": "Heavy pressure in the middle",
+      "hinglish": "Heavy pressure in the middle",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Fainted once while walking fast",
+      "simple": "Fainted once while walking fast",
+      "hi": "Fainted once while walking fast",
+      "hinglish": "Fainted once while walking fast",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "simple": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "hi": "दिल की खतरनाक धड़कन (cardiac arrhythmia) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "simple": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "hi": "दिल की खतरनाक धड़कन (cardiac arrhythmia) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A dangerous heart rhythm (cardiac arrhythmia) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions faint",
+      "simple": "Because the record mentions faint",
+      "hi": "Because the record mentions faint",
+      "hinglish": "Because the record mentions faint",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want an ECG and heart monitoring.",
+      "simple": "A doctor may want an ECG and heart monitoring.",
+      "hi": "डॉक्टर शायद ईसीजी और दिल की निगरानी करवाना चाहें।",
+      "hinglish": "A doctor may want an ECG and heart monitoring.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules",
+     "specialists": [
+      "Cardiology"
+     ]
+    },
+    {
+     "text": {
+      "en": "A narrowed heart valve (aortic stenosis) needs to be ruled out urgently",
+      "simple": "A narrowed heart valve (aortic stenosis) needs to be ruled out urgently",
+      "hi": "दिल के वाल्व का सिकुड़ना (aortic stenosis) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A narrowed heart valve (aortic stenosis) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "A narrowed heart valve (aortic stenosis) needs to be ruled out urgently",
+      "simple": "A narrowed heart valve (aortic stenosis) needs to be ruled out urgently",
+      "hi": "दिल के वाल्व का सिकुड़ना (aortic stenosis) की तुरंत जाँच ज़रूरी है ताकि इसे रद्द किया जा सके",
+      "hinglish": "A narrowed heart valve (aortic stenosis) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because the record mentions faint",
+      "simple": "Because the record mentions faint",
+      "hi": "Because the record mentions faint",
+      "hinglish": "Because the record mentions faint",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A doctor may want a heart ultrasound (echocardiogram).",
+      "simple": "A doctor may want a heart ultrasound (echocardiogram).",
+      "hi": "डॉक्टर शायद दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम) करवाना चाहें।",
+      "hinglish": "A doctor may want a heart ultrasound (echocardiogram).",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": true,
+     "source": "rules"
+    },
+    {
+     "text": {
+      "en": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "simple": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "hi": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "hinglish": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_03"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "Cardiology"
+     ],
+     "confidence": "medium",
+     "would_change": "Whether chest pressure is happening now, and ECG and heart blood-test results.",
+     "urgent": true,
+     "reviewed": false,
+     "short": {
+      "en": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "simple": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "hi": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "hinglish": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+      "translated": false
+     },
+     "why": {
+      "en": "Raised by the review team (Cardiology).",
+      "simple": "Raised by the review team (Cardiology).",
+      "hi": "Raised by the review team (Cardiology).",
+      "hinglish": "Raised by the review team (Cardiology).",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Whether chest pressure is happening now, and ECG and heart blood-test results.",
+      "simple": "Whether chest pressure is happening now, and ECG and heart blood-test results.",
+      "hi": "Whether chest pressure is happening now, and ECG and heart blood-test results.",
+      "hinglish": "Whether chest pressure is happening now, and ECG and heart blood-test results.",
+      "translated": false
+     },
+     "must_not_miss": true,
+     "rank": 3
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Trouble breathing and heavy pressure in the middle",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "2 points to check",
+      "simple": "2 points to check",
+      "hi": "2 बातें जाँचने की हैं",
+      "hinglish": "2 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "3",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01"
+     ],
+     "items": [
+      "Follow-up",
+      "ECG",
+      "heart ultrasound with Doppler (echocardiogram)"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: fainted once while walking fast to the, heavy pressure in the middle of chest, short of breath.",
+      "simple": "You told us about: fainted once while walking fast to the, heavy pressure in the middle of chest, short of breath.",
+      "hi": "आपने बताया: fainted once while walking fast to the, heavy pressure in the middle of chest, short of breath।",
+      "hinglish": "Aapne bataya: fainted once while walking fast to the, heavy pressure in the middle of chest, short of breath.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "fainted once while walking fast to the",
+      "heavy pressure in the middle of chest",
+      "short of breath"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01",
+     "sym_02",
+     "sym_03",
+     "sym_04"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Severe aortic stenosis.",
+      "simple": "Records mention: Severe aortic stenosis.",
+      "hi": "Records mention: Severe aortic stenosis.",
+      "hinglish": "Records mention: Severe aortic stenosis.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Reported symptom: short of breath.",
+      "simple": "Reported symptom: short of breath.",
+      "hi": "Reported symptom: short of breath.",
+      "hinglish": "Reported symptom: short of breath.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fainted.",
+      "simple": "Reported symptom: fainted.",
+      "hi": "Reported symptom: fainted.",
+      "hinglish": "Reported symptom: fainted.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: heavy pressure in the middle of chest.",
+      "simple": "Reported symptom: heavy pressure in the middle of chest.",
+      "hi": "Reported symptom: heavy pressure in the middle of chest.",
+      "hinglish": "Reported symptom: heavy pressure in the middle of chest.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fainted once while walking fast to the.",
+      "simple": "Reported symptom: fainted once while walking fast to the.",
+      "hi": "Reported symptom: fainted once while walking fast to the.",
+      "hinglish": "Reported symptom: fainted once while walking fast to the.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [],
+   "findings": [
+    {
+     "text": {
+      "en": "Severe aortic stenosis",
+      "simple": "Severe aortic stenosis",
+      "hi": "Severe aortic stenosis",
+      "hinglish": "Severe aortic stenosis",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "short of breath",
+      "simple": "short of breath",
+      "hi": "short of breath",
+      "hinglish": "short of breath",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "fainted",
+      "simple": "fainted",
+      "hi": "fainted",
+      "hinglish": "fainted",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "heavy pressure in the middle of chest",
+      "simple": "heavy pressure in the middle of chest",
+      "hi": "heavy pressure in the middle of chest",
+      "hinglish": "heavy pressure in the middle of chest",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "fainted once while walking fast to the",
+      "simple": "fainted once while walking fast to the",
+      "hi": "fainted once while walking fast to the",
+      "hinglish": "fainted once while walking fast to the",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Severe aortic stenosis",
+        "simple": "Severe aortic stenosis",
+        "hi": "Severe aortic stenosis",
+        "hinglish": "Severe aortic stenosis",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "short of breath",
+        "simple": "short of breath",
+        "hi": "short of breath",
+        "hinglish": "short of breath",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "fainted",
+        "simple": "fainted",
+        "hi": "fainted",
+        "hinglish": "fainted",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "heavy pressure in the middle of chest",
+        "simple": "heavy pressure in the middle of chest",
+        "hi": "heavy pressure in the middle of chest",
+        "hinglish": "heavy pressure in the middle of chest",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "fainted once while walking fast to the",
+        "simple": "fainted once while walking fast to the",
+        "hi": "fainted once while walking fast to the",
+        "hinglish": "fainted once while walking fast to the",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "mean gradient: 48 mmHg",
+      "simple": "mean gradient: 48 mmHg",
+      "hi": "mean gradient: 48 mmHg",
+      "hinglish": "mean gradient: 48 mmHg",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "AVA: 0.7 cm2",
+      "simple": "AVA: 0.7 cm2",
+      "hi": "AVA: 0.7 cm2",
+      "hinglish": "AVA: 0.7 cm2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    },
+    {
+     "text": {
+      "en": "72 years old: 72 years old",
+      "simple": "72 years old: 72 years old",
+      "hi": "72 years old: 72 years old",
+      "hinglish": "72 years old: 72 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement",
+     "note": null
+    }
+   ],
+   "medicine_safety": [],
+   "tests_to_discuss": [
+    {
+     "text": {
+      "en": "Ask your doctor whether an ECG is needed.",
+      "simple": "Ask your doctor whether an ECG is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या ईसीजी की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether an ECG is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "name": "ECG",
+     "hi_name": "ईसीजी",
+     "reviewed": false,
+     "source": "report",
+     "specialists": [
+      "Cardiology"
+     ]
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether a heart ultrasound with Doppler (echocardiogram) is needed.",
+      "simple": "Ask your doctor whether a heart ultrasound with Doppler (echocardiogram) is needed.",
+      "hi": "डॉक्टर से पूछें कि क्या डॉप्लर के साथ दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम) की ज़रूरत है।",
+      "hinglish": "Ask your doctor whether a heart ultrasound with Doppler (echocardiogram) is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "name": "heart ultrasound with Doppler (echocardiogram)",
+     "hi_name": "डॉप्लर के साथ दिल का अल्ट्रासाउंड (इकोकार्डियोग्राम)",
+     "reviewed": false,
+     "source": "report"
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether heart blood tests are needed, because you report chest pressure and no heart blood-test results are recorded.",
+      "simple": "Ask your doctor whether heart blood tests are needed, because you report chest pressure and no heart blood-test results are recorded.",
+      "hi": "Ask your doctor whether heart blood tests are needed, because you report chest pressure and no heart blood-test results are recorded.",
+      "hinglish": "Ask your doctor whether heart blood tests are needed, because you report chest pressure and no heart blood-test results are recorded.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "Cardiology"
+     ],
+     "confidence": "medium",
+     "would_change": "Whether chest pressure is current or recent, and the blood-test results.",
+     "urgent": false,
+     "reviewed": false
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether heart rhythm monitoring is needed, because you report fainting while walking and no rhythm test is recorded.",
+      "simple": "Ask your doctor whether heart rhythm monitoring is needed, because you report fainting while walking and no rhythm test is recorded.",
+      "hi": "Ask your doctor whether heart rhythm monitoring is needed, because you report fainting while walking and no rhythm test is recorded.",
+      "hinglish": "Ask your doctor whether heart rhythm monitoring is needed, because you report fainting while walking and no rhythm test is recorded.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02",
+      "sym_04"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "Cardiology"
+     ],
+     "confidence": "medium",
+     "would_change": "An ECG or monitor result and more detail about the fainting.",
+     "urgent": false,
+     "reviewed": false
+    },
+    {
+     "text": {
+      "en": "Ask your doctor whether blood pressure lying or sitting and then standing should be checked, because you report fainting.",
+      "simple": "Ask your doctor whether blood pressure lying or sitting and then standing should be checked, because you report fainting.",
+      "hi": "Ask your doctor whether blood pressure lying or sitting and then standing should be checked, because you report fainting.",
+      "hinglish": "Ask your doctor whether blood pressure lying or sitting and then standing should be checked, because you report fainting.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02",
+      "sym_04"
+     ],
+     "badge": null,
+     "source": "specialist",
+     "specialists": [
+      "Geriatrics"
+     ],
+     "confidence": "low",
+     "would_change": "Whether the fainting happened more than once and the blood pressure readings in each position.",
+     "urgent": false,
+     "reviewed": false
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "A specialist in the main condition named in your records",
+      "why": "A second opinion is usually most useful from a clinician who treats that condition every day.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Ask your doctor whether an ECG is needed.",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "What could be causing my heavy pressure in the middle of chest, and which test should I have?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my short of breath, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What recovery plan do you advise for my severe aortic stenosis, and what should I avoid?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 11.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my fainted, and which test should I have?",
+      "evidence": [
+       "sym_02",
+       "sym_04"
+      ],
+      "trigger": "condition",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my severe aortic stenosis settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which tests would you do to find the cause of my short of breath?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my severe aortic stenosis over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my severe aortic stenosis, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do next for my severe aortic stenosis, and in what order?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: trouble breathing; chest pain; fainting or confusion; a seizure. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: trouble breathing; chest pain; fainting or confusion; a seizure. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: trouble breathing; chest pain; fainting or confusion; a seizure. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: trouble breathing; chest pain; fainting or confusion; a seizure. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Severe aortic stenosis"
+     }
+    ],
+    "timeline": [],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "short of breath"
+     },
+     {
+      "id": "sym_02",
+      "text": "fainted"
+     },
+     {
+      "id": "sym_03",
+      "text": "heavy pressure in the middle of chest"
+     },
+     {
+      "id": "sym_04",
+      "text": "fainted once while walking fast to the"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "medicine_safety",
+    "tests",
+    "tests_to_discuss",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Trouble breathing and heavy pressure in the middle (10 Dec)",
+   "default_words": 163,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Severe aortic stenosis.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 72 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I fainted once while walking fast to the bus",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "Ask a doctor urgently whether a heart attack (acute coronary syndrome) needs to be ruled out, because the record reports chest pressure, breathlessness, and fainting but does not show an ECG or heart blood-test results.",
+       "simple": "Ask a doctor urgently whether a heart attack (acute coronary syndrome) needs to be ruled out, because the record reports chest pressure, breathlessness, and fainting but does not show an ECG or heart blood-test results.",
+       "hi": "Ask a doctor urgently whether a heart attack (acute coronary syndrome) needs to be ruled out, because the record reports chest pressure, breathlessness, and fainting but does not show an ECG or heart blood-test results.",
+       "hinglish": "Ask a doctor urgently whether a heart attack (acute coronary syndrome) needs to be ruled out, because the record reports chest pressure, breathlessness, and fainting but does not show an ECG or heart blood-test results.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record documents severe aortic stenosis and an echo showing a mean gradient of 48 mmHg and an aortic valve area of 0.7 cm². This is important context, but these records do not establish the cause of the fainting.",
+       "simple": "The record documents severe aortic stenosis and an echo showing a mean gradient of 48 mmHg and an aortic valve area of 0.7 cm². This is important context, but these records do not establish the cause of the fainting.",
+       "hi": "The record documents severe aortic stenosis and an echo showing a mean gradient of 48 mmHg and an aortic valve area of 0.7 cm². This is important context, but these records do not establish the cause of the fainting.",
+       "hinglish": "The record documents severe aortic stenosis and an echo showing a mean gradient of 48 mmHg and an aortic valve area of 0.7 cm². This is important context, but these records do not establish the cause of the fainting.",
+       "translated": false
+      },
+      "specialist": "Geriatrics",
+      "importance": "high",
+      "evidence": [
+       "cond_01",
+       "obs_01",
+       "obs_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out, because you report fainting while walking and no ECG or rhythm test is recorded.",
+       "simple": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out, because you report fainting while walking and no ECG or rhythm test is recorded.",
+       "hi": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out, because you report fainting while walking and no ECG or rhythm test is recorded.",
+       "hinglish": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out, because you report fainting while walking and no ECG or rhythm test is recorded.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_02",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The fainting episode may affect safety when walking, but the record does not say whether there was a fall, an injury, or another episode.",
+       "simple": "The fainting episode may affect safety when walking, but the record does not say whether there was a fall, an injury, or another episode.",
+       "hi": "The fainting episode may affect safety when walking, but the record does not say whether there was a fall, an injury, or another episode.",
+       "hinglish": "The fainting episode may affect safety when walking, but the record does not say whether there was a fall, an injury, or another episode.",
+       "translated": false
+      },
+      "specialist": "Geriatrics",
+      "importance": "medium",
+      "evidence": [
+       "sym_02",
+       "sym_04"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_005449a3-085f-4e02-9ebf-b2e42c2d1af0",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "005449a3-085f-4e02-9ebf-b2e42c2d1af0",
+   "generated_at": "2026-12-10T19:49:07Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: short of breath (for 3 months).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "syn_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "short of breath"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: fainted (for 3 months).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fainted"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: heavy pressure in the middle of your chest (for 3 months).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "heavy pressure in the middle of my chest"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: fainted once while walking fast to the bus.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fainted once while walking fast to the bus"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: breathless on stairs.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "breathless on stairs"
+       }
+      },
+      {
+       "id": "fact_f_33333333_6",
+       "text": "Your records document severe aortic stenosis.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "severe aortic stenosis"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "A visit in your records: Date.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_33333333_2",
+       "text": "Your imaging report states: calcified aortic valve.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: mean gradient 48 mmHg; AVA 0.7 cm2.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ]
+      },
+      {
+       "id": "syn_2",
+       "text": "A heart ultrasound dated 2025-03-03 reports a calcified aortic valve, severe aortic stenosis, a mean gradient of 48 mmHg, an opening area of 0.7 cm², and a pumping measure (LVEF) of 55%. These findings are only partly verified in the available information.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_cardiology_finding_echo",
+        "cl_geriatrics_g2",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "test_measurements",
+       "text": "Measurements: mean gradient 48 mmHg; AVA 0.7 cm2.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "mean gradient 48 mmHg; AVA 0.7 cm2",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%.",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "j_miss_cardiology_missing_ecg_blood_tests",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_missing_ecg_blood_tests"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "These results could help assess chest pressure and fainting, including whether there is a heart attack or an abnormal rhythm.",
+        "decision": "How your doctor understands breathlessness.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_missing_symptom_dates",
+       "text": "The report gives symptom durations but not calendar dates for when they began or when the fainting happened: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_missing_symptom_dates",
+        "syn_9"
+       ],
+       "meta": {
+        "item": "The report gives symptom durations but not calendar dates for when they began or when the fainting happened",
+        "short": "the report gives symptom durations but not calendar dates for when they began or when the fainting happened",
+        "why": "The timing would help show whether the symptoms are current or have changed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the report gives symptom durations but not calendar dates for when they began or when the fainting happened. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_missing_medicine_list",
+       "text": "No medicines are recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_missing_medicine_list"
+       ],
+       "meta": {
+        "item": "No medicines are recorded",
+        "short": "no medicines are recorded",
+        "why": "The doctor needs the current medicine list to check for heart-related risks or treatment already in use.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no medicines are recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_geriatrics_g6",
+       "text": "A full medicine list and the reasons for each medicine are not shown in the available information: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_geriatrics_g6",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "A full medicine list and the reasons for each medicine are not shown in the available information",
+        "short": "a full medicine list and the reasons for each medicine are not shown in the available information",
+        "why": "This perspective cannot assess the combined effects of medicines without that information.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a full medicine list and the reasons for each medicine are not shown in the available information. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Geriatrics",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_geriatrics_g7",
+       "text": "Blood pressure: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_geriatrics_g7",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "This information may help the doctor assess fainting and standing safety.",
+        "decision": "How your doctor understands breathlessness.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "Geriatrics",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The record does not say whether the fainting led to a fall or injury, or whether it happened again.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_geriatrics_g3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record does not say whether the fainting led to a fall or injury, or whether it happened again",
+        "short": "the record does not say whether the fainting led to a fall or injury, or whether it happened again",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not say whether the fainting led to a fall or injury, or whether it happened again. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_8",
+       "text": "Not in your records: No ECG or heart blood-test results are recorded.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: No ECG or heart blood-test results are recorded",
+        "short": "not in your records: No ECG or heart blood-test results are recorded",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: No ECG or heart blood-test results are recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your records or your own words say you were short of breath, fainted, and felt heavy pressure in the middle of your chest. You fainted once while walking fast to the bus and were short of breath on stairs.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "Your records do not list any medicine, so there is no treatment here to compare with your symptoms. A doctor needs to look at what might explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were requested, and 2 were completed. 1 raised a serious concern, 1 raised a point to discuss, 0 needed more information, 0 found nothing to raise, and 2 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_005449a3",
+        "sr_geriatrics_005449a3"
+       ],
+       "meta": {
+        "material_concern": "1",
+        "discussion_point": "1",
+        "unable_to_complete": "2",
+        "asked": "4",
+        "completed": "2"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_finding_concern",
+       "text": "The record suggests a serious heart problem: reported fainting, chest pressure, and trouble breathing occur along with recorded severe aortic stenosis. The ultrasound is dated 2025-03-03, so it may not show the heart’s current state.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_finding_concern"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_consideration_heart_attack",
+       "text": "Ask a doctor urgently whether a heart attack (acute coronary syndrome) needs to be ruled out. The record reports chest pressure, trouble breathing, and fainting, but does not show ECG or heart blood-test results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_consideration_heart_attack"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_consideration_arrhythmia",
+       "text": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out. You report fainting while walking, and no ECG or rhythm test is recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_consideration_arrhythmia"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_geriatrics_g3",
+       "text": "The fainting may affect safety when walking, but the record does not say whether there was a fall, an injury, or another fainting episode.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_geriatrics_g3"
+       ],
+       "meta": {
+        "by": "Geriatrics",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "2 of 51 specialist reviews were finished. The other 49 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "General Medicine; Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 0 agreed, 0 partly agreed, 0 disagreed, 0 went beyond the evidence and 9 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "insufficient_information": "9",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_1",
+       "text": "You report chest pressure and shortness of breath for 3 months. You also report fainting once while walking fast and getting short of breath on stairs. The record does not give calendar dates for when these began or when you fainted. The AI summary reviewer’s view: The independent assessment is not available, so I cannot compare this item with it. The records listed, and the completed cardiology and geriatrics findings, are the evidence cited for the symptoms and missing dates.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_2",
+       "text": "A heart ultrasound dated 2025-03-03 reports a calcified aortic valve, severe aortic stenosis, a mean gradient of 48 mmHg, an opening area of 0.7 cm². A pumping measure (LVEF) of 55%. These findings are only partly verified in the available information. The AI summary reviewer's view: The independent assessment is unavailable, so I cannot compare this item with it. The cited findings and records support the reported ultrasound details and the stated limit on verification.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_3",
+       "text": "The record reports fainting, chest pressure, and shortness of breath along with severe aortic stenosis. It does not show that the valve problem caused the fainting. The ultrasound is dated 2025-03-03 and may not show the heart’s current state. The AI summary reviewer’s view: The independent assessment is not available, so I cannot compare this item with it. The cited findings report the symptoms and severe valve narrowing, but do not show that the valve problem caused the fainting or whether the ultrasound shows the heart’s current state.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_4",
+       "text": "The record does not include ECG or heart blood-test results. It also does not include rhythm-test results. The record raises heart attack and abnormal heart rhythm as possibilities, but does not show that either happened. The AI summary reviewer’s view: My independent assessment was not available, so I cannot compare this finding with it. The listed finding IDs are the only evidence included here.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "The record does not say whether the fainting led to a fall or injury, or whether it happened again. The AI summary reviewer’s view: My independent assessment was not available, so I cannot compare this finding with it. The geriatrics finding is not included here beyond its ID.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_6",
+       "text": "No medicines are listed. The available information does not show a full list of medicines or the reason for each one. The AI summary reviewer’s view: My independent assessment was not available, so I cannot compare this finding with it. The medicine-list gap findings are not included here beyond their IDs.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_7",
+       "text": "The record does not include blood pressure readings taken while lying or sitting and then standing. The AI summary reviewer’s view: Your independent assessment is not available, so I cannot compare this finding with it. The item points to mx_gap_5, but the record details behind it are not included here.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_8",
+       "text": "Not in your records: No ECG or heart blood-test results are recorded. The AI summary reviewer’s view: Your independent assessment is not available, so I cannot compare this finding with it. The item points to mx_gap_1, but the record details behind it are not included here.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_8"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_9",
+       "text": "Not in your records: The report gives how long the symptoms lasted, but not calendar dates for when they began or when the fainting happened. The AI summary reviewer’s view: Your independent assessment is not available, so I cannot compare this finding with it. The item points to mx_gap_2, but the record details behind it are not included here.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_9"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: General Medicine, Radiology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The record points to a serious heart concern: fainting, chest pressure, and trouble breathing are reported, and severe narrowing of the aortic valve is documented. The ultrasound is dated 2025-03-03, so it may not show the heart’s current state.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_finding_concern"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Ask a doctor urgently if a heart attack (acute coronary syndrome) needs to be ruled out. The record reports chest pressure, trouble breathing, and fainting, but has no ECG or heart blood-test results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_consideration_heart_attack"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Ask a doctor if an abnormal heart rhythm (arrhythmia) needs to be ruled out. You report fainting while walking, and no ECG or heart rhythm test is recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_consideration_arrhythmia"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_missing_ecg_blood_tests"
+       ],
+       "meta": {
+        "why": "These results could help assess chest pressure and fainting, including whether there is a heart attack or an abnormal rhythm.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "The report says how long the symptoms lasted, but your records do not give calendar dates for when they began or when the fainting happened.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_missing_symptom_dates"
+       ],
+       "meta": {
+        "why": "The timing would help show whether the symptoms are current or have changed.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "The available information does not show a full list of your medicines or the reasons for each medicine.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_geriatrics_g6"
+       ],
+       "meta": {
+        "why": "This perspective cannot assess the combined effects of medicines without that information.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_005449a3_1",
+       "text": "For 3 months, I have had short of breath, fainted, heavy pressure in the middle of my chest, fainted once while walking fast to the bus and breathless on stairs. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "fact_f_own_desc_5"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_005449a3_3",
+       "text": "Has my ECG been checked recently, and what did it show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_missing_ecg_blood_tests"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: short of breath and fainted. Background conditions in the records: severe aortic stenosis. Recorded symptoms: short of breath, fainted, heavy pressure in the middle of my chest, fainted once while walking fast to the bus and breathless on stairs.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "fact_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_005449a3_2",
+       "text": "My records describe short of breath, fainted, heavy pressure in the middle of my chest, fainted once while walking fast to the bus and breathless on stairs. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4",
+        "fact_f_own_desc_5"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_3",
+       "text": "The record reports fainting, chest pressure, and shortness of breath alongside severe aortic stenosis. It does not establish that the valve problem caused the fainting. The ultrasound is dated 2025-03-03 and may not show the heart's current state.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_cardiology_finding_concern",
+        "cl_geriatrics_g2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The record does not include ECG or heart blood-test results. It also does not include rhythm-test results. The record raises heart attack and abnormal heart rhythm as possibilities, but does not establish either one.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_cardiology_consideration_heart_attack",
+        "cl_cardiology_consideration_arrhythmia",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "I cannot determine whether these items agree with or require changes to my independent assessment because that assessment did not complete. What could settle it: A completed independent assessment would allow a direct comparison with the cited specialist findings.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not establish whether severe aortic stenosis caused the fainting, or whether the ultrasound dated 2025-03-03 reflects the heart's current state. What could settle it: A clinician's assessment of the symptoms and current heart status would help settle these uncertainties.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "I cannot determine whether any synthesis item agrees with or changes my assessment because that assessment was unavailable. What could settle it: Provide the independent assessment and the underlying record facts for the cited finding IDs.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "I cannot determine whether any specialist finding changes your assessment because that assessment did not complete. The supplied details also do not show which completed specialist reviewed each item or whether their evidence was independent. What could settle it: Provide the independent assessment and the underlying evidence and reviewer links for these synthesis items.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_missing_ecg_blood_tests",
+        "j_miss_cardiology_missing_symptom_dates",
+        "j_miss_cardiology_missing_medicine_list",
+        "j_miss_geriatrics_g6",
+        "j_miss_geriatrics_g7",
+        "syn_5",
+        "syn_8"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_uncertainty_current_symptoms",
+       "text": "The Cardiology perspective was unsure: The record does not say whether chest pressure, breathlessness, or fainting are happening now, or when the fainting occurred.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_uncertainty_current_symptoms"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_uncertainty_echo_currentness",
+       "text": "The Cardiology perspective was unsure: The heart ultrasound is dated 2025-03-03. The record does not show a newer heart ultrasound.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_uncertainty_echo_currentness"
+       ]
+      },
+      {
+       "id": "j_unc_geriatrics_g4",
+       "text": "The Geriatrics perspective was unsure: It is not clear whether the fainting caused a fall or injury, or whether it happened more than once.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_geriatrics_g4"
+       ]
+      },
+      {
+       "id": "j_unc_geriatrics_g5",
+       "text": "The Geriatrics perspective was unsure: The available information does not describe walking ability, daily activities, or support at home.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_geriatrics_g5"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: General Medicine, Radiology. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target",
+    "section_2_above_limit"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_005449a3-085f-4e02-9ebf-b2e42c2d1af0",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report chest pressure and shortness of breath for 3 months. You also report fainting once while walking fast and getting short of breath on stairs. The record does not give calendar dates for when these began or when you fainted.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_cardiology_finding_symptoms",
+      "cl_geriatrics_g1",
+      "mx_rec_6",
+      "mx_rec_9",
+      "mx_rec_10",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "A heart ultrasound dated 2025-03-03 reports a calcified aortic valve, severe aortic stenosis, a mean gradient of 48 mmHg, an opening area of 0.7 cm², and a pumping measure (LVEF) of 55%. These findings are only partly verified in the available information.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_cardiology_finding_echo",
+      "cl_geriatrics_g2",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record reports fainting, chest pressure, and shortness of breath alongside severe aortic stenosis. It does not establish that the valve problem caused the fainting. The ultrasound is dated 2025-03-03 and may not show the heart's current state.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_cardiology_finding_concern",
+      "cl_geriatrics_g2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record does not include ECG or heart blood-test results. It also does not include rhythm-test results. The record raises heart attack and abnormal heart rhythm as possibilities, but does not establish either one.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "missing",
+     "derived_from": [
+      "cl_cardiology_consideration_heart_attack",
+      "cl_cardiology_consideration_arrhythmia",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The record does not say whether the fainting led to a fall or injury, or whether it happened again.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_geriatrics_g3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "No medicines are listed, and the available information does not show a full medicine list or the reason for each medicine.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3",
+      "mx_gap_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not include blood pressure readings taken lying or sitting and then standing.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_5"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "Not in your records: No ECG or heart blood-test results are recorded.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1"
+     ]
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: The report gives symptom durations but not calendar dates for when they began or when the fainting happened.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_005449a3_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "For 3 months, I have had short of breath, fainted, heavy pressure in the middle of my chest, fainted once while walking fast to the bus and breathless on stairs. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "fact_f_own_desc_5"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_005449a3_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe short of breath, fainted, heavy pressure in the middle of my chest, fainted once while walking fast to the bus and breathless on stairs. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "fact_f_own_desc_5"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_005449a3_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "Has my ECG been checked recently, and what did it show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_cardiology_missing_ecg_blood_tests"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "geriatrics"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_005449a3",
+    "run_id": "005449a3-085f-4e02-9ebf-b2e42c2d1af0",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record shows severe aortic valve narrowing and serious symptoms, but it does not say whether they are happening now. There is no ECG or blood test result."
+    },
+    "findings": [
+     {
+      "id": "finding_symptoms",
+      "statement": "You report chest pressure, breathlessness, and fainting for 3 months. You also report fainting while walking fast and getting breathless on stairs.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_echo",
+      "statement": "A heart ultrasound dated 2025-03-03 reports a calcified aortic valve, severe aortic stenosis, a mean gradient of 48 mmHg, an opening area of 0.7 cm2, and a pumping measure (LVEF) of 55%.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_concern",
+      "statement": "The record suggests a serious heart concern: the reported fainting, chest pressure, and breathlessness occur alongside documented severe aortic stenosis. The ultrasound is dated 2025-03-03, so it may not show the heart's current state.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_33333333_1",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "uncertainty_current_symptoms",
+      "text": "The record does not say whether chest pressure, breathlessness, or fainting are happening now, or when the fainting occurred.",
+      "impact": "high",
+      "resolvable_by": "Ask when each symptom last happened and whether it is present now."
+     },
+     {
+      "id": "uncertainty_echo_currentness",
+      "text": "The heart ultrasound is dated 2025-03-03. The record does not show a newer heart ultrasound.",
+      "impact": "high",
+      "resolvable_by": "A newer heart ultrasound and updated clinical information could show whether the valve and heart function have changed."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "missing_ecg_blood_tests",
+      "item": "No ECG or heart blood-test results are recorded.",
+      "why_it_matters": "These results could help assess chest pressure and fainting, including whether there is a heart attack or an abnormal rhythm."
+     },
+     {
+      "id": "missing_symptom_dates",
+      "item": "The report gives symptom durations but not calendar dates for when they began or when the fainting happened.",
+      "why_it_matters": "The timing would help show whether the symptoms are current or have changed."
+     },
+     {
+      "id": "missing_medicine_list",
+      "item": "No medicines are recorded.",
+      "why_it_matters": "The doctor needs the current medicine list to check for heart-related risks or treatment already in use."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "consideration_heart_attack",
+      "statement": "Ask a doctor urgently whether a heart attack (acute coronary syndrome) needs to be ruled out, because the record reports chest pressure, breathlessness, and fainting but does not show an ECG or heart blood-test results.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "consideration_arrhythmia",
+      "statement": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out, because you report fainting while walking and no ECG or rhythm test is recorded.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "question_urgent_assessment",
+      "text": "Do these symptoms with severe valve narrowing call for urgent heart-specialist assessment?",
+      "priority": 1,
+      "linked_to": [
+       "finding_concern",
+       "uncertainty_current_symptoms"
+      ]
+     },
+     {
+      "id": "question_updated_echo",
+      "text": "Does my 2025 heart ultrasound need updating given these symptoms?",
+      "priority": 2,
+      "linked_to": [
+       "finding_echo",
+       "uncertainty_echo_currentness"
+      ]
+     },
+     {
+      "id": "question_tests",
+      "text": "Would an ECG, heart blood tests, or rhythm monitoring help assess my chest pressure and fainting?",
+      "priority": 2,
+      "linked_to": [
+       "missing_ecg_blood_tests",
+       "finding_symptoms"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record does not establish whether symptoms are happening now, and it has no ECG or heart blood-test results.",
+     "This review cannot tell whether the symptoms are caused by the valve narrowing or another heart problem."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [
+       {
+        "text": "Ask a doctor whether a heart attack (acute coronary syndrome) needs to be ruled out, because you report chest pressure and breathlessness.",
+        "fact_refs": [
+         "f_own_desc_1",
+         "f_own_desc_3"
+        ],
+        "confidence": "medium",
+        "would_change": "Whether chest pressure is happening now, and ECG and heart blood-test results.",
+        "urgent": true
+       },
+       {
+        "text": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out, because you report fainting while walking fast.",
+        "fact_refs": [
+         "f_own_desc_2",
+         "f_own_desc_4"
+        ],
+        "confidence": "medium",
+        "would_change": "An ECG or heart rhythm monitor result, and details about when the fainting happened.",
+        "urgent": false
+       }
+      ],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether an ECG is needed, because you report chest pressure and fainting.",
+        "fact_refs": [
+         "f_own_desc_2",
+         "f_own_desc_3"
+        ],
+        "confidence": "high",
+        "would_change": "An ECG result and whether symptoms are happening now.",
+        "urgent": false
+       },
+       {
+        "text": "Ask your doctor whether a new heart ultrasound is needed, because the documented severe valve narrowing is from 2025-03-03 and you report breathlessness, chest pressure, and fainting.",
+        "fact_refs": [
+         "f_33333333_1",
+         "f_33333333_6",
+         "f_own_desc_1",
+         "f_own_desc_2",
+         "f_own_desc_3"
+        ],
+        "confidence": "high",
+        "would_change": "A newer heart ultrasound and the doctor's assessment of your current symptoms.",
+        "urgent": false
+       },
+       {
+        "text": "Ask your doctor whether heart blood tests are needed, because you report chest pressure and no heart blood-test results are recorded.",
+        "fact_refs": [
+         "f_own_desc_3"
+        ],
+        "confidence": "medium",
+        "would_change": "Whether chest pressure is current or recent, and the blood-test results.",
+        "urgent": false
+       },
+       {
+        "text": "Ask your doctor whether heart rhythm monitoring is needed, because you report fainting while walking and no rhythm test is recorded.",
+        "fact_refs": [
+         "f_own_desc_2",
+         "f_own_desc_4"
+        ],
+        "confidence": "medium",
+        "would_change": "An ECG or monitor result and more detail about the fainting.",
+        "urgent": false
+       }
+      ],
+      "med_risks": [],
+      "empty_reasons": {
+       "med_risks": "No medicines are recorded."
+      },
+      "uncertainty": {
+       "confidence": "medium",
+       "would_change": "The most important missing detail is whether chest pressure or breathlessness is happening now."
+      }
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_geriatrics_005449a3",
+    "run_id": "005449a3-085f-4e02-9ebf-b2e42c2d1af0",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "geriatrics",
+    "name": "Geriatrics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "The person is an older adult. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the fainting episode and heart test results, but little information about falls, daily function, support at home, or medicines."
+    },
+    "findings": [
+     {
+      "id": "g1",
+      "statement": "The person is 72 and reports fainting once while walking fast, shortness of breath on stairs, and chest pressure for 3 months.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "g2",
+      "statement": "The record documents severe aortic stenosis and an echo showing a mean gradient of 48 mmHg and an aortic valve area of 0.7 cm². This is important context, but these records do not establish the cause of the fainting.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_6",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "g3",
+      "statement": "The fainting episode may affect safety when walking, but the record does not say whether there was a fall, an injury, or another episode.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "g4",
+      "text": "It is not clear whether the fainting caused a fall or injury, or whether it happened more than once.",
+      "impact": "high",
+      "resolvable_by": "Ask about any fall, injury, or further fainting episodes."
+     },
+     {
+      "id": "g5",
+      "text": "The available information does not describe walking ability, daily activities, or support at home.",
+      "impact": "medium",
+      "resolvable_by": "Ask about usual daily activities, walking, and help available at home."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "g6",
+      "item": "A full medicine list and the reasons for each medicine are not shown in the available information.",
+      "why_it_matters": "This perspective cannot assess the combined effects of medicines without that information."
+     },
+     {
+      "id": "g7",
+      "item": "There is no record of blood pressure lying or sitting and then standing.",
+      "why_it_matters": "This information may help the doctor assess fainting and standing safety."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "g8",
+      "text": "Could we discuss whether the fainting affected my safety when walking, and what help I may need at home?",
+      "priority": 1,
+      "linked_to": [
+       "g3",
+       "g5"
+      ]
+     },
+     {
+      "id": "g9",
+      "text": "Could you check my blood pressure lying or sitting and then standing as part of reviewing the fainting?",
+      "priority": 2,
+      "linked_to": [
+       "g7"
+      ]
+     },
+     {
+      "id": "g10",
+      "text": "Could we review my full medicine list and the reason for each medicine together?",
+      "priority": 3,
+      "linked_to": [
+       "g6"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This is a geriatric perspective. It does not assess the cause or urgency of the chest pressure, breathlessness, or fainting; the documented heart findings are important context."
+    ],
+    "extensions": {
+     "triage": {
+      "must_rule_out": [],
+      "suggested_tests": [
+       {
+        "text": "Ask your doctor whether blood pressure lying or sitting and then standing should be checked, because you report fainting.",
+        "fact_refs": [
+         "f_own_desc_2",
+         "f_own_desc_4"
+        ],
+        "confidence": "low",
+        "would_change": "Whether the fainting happened more than once and the blood pressure readings in each position.",
+        "urgent": false
+       }
+      ],
+      "med_risks": [],
+      "empty_reasons": {
+       "must_rule_out": "No separate geriatric condition to rule out can be identified from the available facts; the cause of fainting needs review beyond this perspective.",
+       "med_risks": "No medicine details are shown, so a medicine risk cannot be assessed."
+      },
+      "uncertainty": {
+       "confidence": "low",
+       "would_change": "Details of any fall or injury, repeat fainting, standing blood pressure, daily function, and the full medicine list."
+      }
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (1 matching mention)"
+    },
+    {
+     "specialist": "geriatrics",
+     "priority": "optional",
+     "reason": "The person is an older adult. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_finding_symptoms",
+    "text": "You report chest pressure, breathlessness, and fainting for 3 months. You also report fainting while walking fast and getting breathless on stairs.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_finding_echo",
+    "text": "A heart ultrasound dated 2025-03-03 reports a calcified aortic valve, severe aortic stenosis, a mean gradient of 48 mmHg, an opening area of 0.7 cm2, and a pumping measure (LVEF) of 55%.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_finding_concern",
+    "text": "The record suggests a serious heart concern: the reported fainting, chest pressure, and breathlessness occur alongside documented severe aortic stenosis. The ultrasound is dated 2025-03-03, so it may not show the heart's current state.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_33333333_1",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_consideration_heart_attack",
+    "text": "Ask a doctor urgently whether a heart attack (acute coronary syndrome) needs to be ruled out, because the record reports chest pressure, breathlessness, and fainting but does not show an ECG or heart blood-test results.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_consideration_arrhythmia",
+    "text": "Ask a doctor whether an abnormal heart rhythm (arrhythmia) needs to be ruled out, because you report fainting while walking and no ECG or rhythm test is recorded.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_geriatrics_g1",
+    "text": "The person is 72 and reports fainting once while walking fast, shortness of breath on stairs, and chest pressure for 3 months.",
+    "kind": "patient_fact",
+    "agent": "geriatrics",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_geriatrics_g2",
+    "text": "The record documents severe aortic stenosis and an echo showing a mean gradient of 48 mmHg and an aortic valve area of 0.7 cm². This is important context, but these records do not establish the cause of the fainting.",
+    "kind": "patient_fact",
+    "agent": "geriatrics",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_6",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_geriatrics_g3",
+    "text": "The fainting episode may affect safety when walking, but the record does not say whether there was a fall, an injury, or another episode.",
+    "kind": "interpretation",
+    "agent": "geriatrics",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 72,
+     "sex": "F"
+    },
+    "chief_concern": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months. I fainted once while walking fast to the bus, and I get breathless on stairs. I am 72 years old. I have uploaded my reports.",
+    "symptoms": [
+     {
+      "text": "short of breath",
+      "onset": "for 3 months",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "fainted",
+      "onset": "for 3 months",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "heavy pressure in the middle of my chest",
+      "onset": "for 3 months",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "fainted once while walking fast to the bus",
+      "onset": "",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "breathless on stairs",
+      "onset": "",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Severe aortic stenosis",
+      "status": "documented",
+      "fact_ref": "f_33333333_6"
+     }
+    ],
+    "history": [
+     {
+      "text": "Date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "mean gradient",
+      "fact_ref": "f_33333333_3"
+     },
+     {
+      "text": "AVA",
+      "fact_ref": "f_33333333_4"
+     },
+     {
+      "text": "72 years old",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [
+      {
+       "name": "Calcified aortic valve",
+       "fact_ref": "f_33333333_2"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 5 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_6",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Shabana Mishra (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2025-03-03"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%."
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%."
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%."
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "IMPRESSION: Severe aortic stenosis."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I fainted once while walking fast to the bus"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "and I get breathless on stairs."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 72 years old."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Shabana Mishra (SYNTHETIC)   Age/Sex: 72 years/F   Date: 2025-03-03",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-03-03",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%.",
+     "category": "imaging_finding",
+     "label": "Calcified aortic valve",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Calcified aortic valve"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%.",
+     "category": "measurement",
+     "label": "mean gradient",
+     "value": "48",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "FINDINGS: Calcified aortic valve, mean gradient 48 mmHg, AVA 0.7 cm2, LVEF 55%.",
+     "category": "measurement",
+     "label": "AVA",
+     "value": "0.7",
+     "unit": "cm2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "IMPRESSION: Severe aortic stenosis.",
+     "category": "diagnosis",
+     "label": "Severe aortic stenosis",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 months",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 months"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months.",
+     "category": "symptom",
+     "label": "fainted",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 months",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 months"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, fainted and heavy pressure in the middle of my chest for 3 months.",
+     "category": "symptom",
+     "label": "heavy pressure in the middle of my chest",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 months",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 months"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I fainted once while walking fast to the bus",
+     "category": "symptom",
+     "label": "fainted once while walking fast to the bus",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "and I get breathless on stairs.",
+     "category": "symptom",
+     "label": "breathless on stairs",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 72 years old.",
+     "category": "measurement",
+     "label": "72 years old",
+     "value": "72",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Calcified aortic valve",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "mean gradient",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "AVA",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Severe aortic stenosis",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 months",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "fainted",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 months",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "heavy pressure in the middle of my chest",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 months",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "fainted once while walking fast to the bus",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "breathless on stairs",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "72 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 3 months"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 3 months"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 3 months"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000028-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7006,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15010,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 96,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10218,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10662,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 14,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 9606,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5412,
+   "attempts": 1,
+   "tokens_in": 965,
+   "tokens_out": 763,
+   "cost_usd": 0.000478,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7002,
+   "attempts": 1,
+   "tokens_in": 906,
+   "tokens_out": 870,
+   "cost_usd": 0.000526,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M002",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 26264,
+   "attempts": 1,
+   "tokens_in": 6203,
+   "tokens_out": 4321,
+   "cost_usd": 0.002567,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M003",
+   "node_id": "specialist.geriatrics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18444,
+   "attempts": 1,
+   "tokens_in": 6026,
+   "tokens_out": 2876,
+   "cost_usd": 0.001823,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M004",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10212,
+   "attempts": 1,
+   "tokens_in": 1855,
+   "tokens_out": 1461,
+   "cost_usd": 0.000962,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M005",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6996,
+   "attempts": 1,
+   "tokens_in": 3773,
+   "tokens_out": 872,
+   "cost_usd": 0.000724,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M006",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8114,
+   "attempts": 1,
+   "tokens_in": 3836,
+   "tokens_out": 1059,
+   "cost_usd": 0.000826,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M007",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10657,
+   "attempts": 1,
+   "tokens_in": 3968,
+   "tokens_out": 1420,
+   "cost_usd": 0.001023,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M008",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3161,
+   "attempts": 1,
+   "tokens_in": 242,
+   "tokens_out": 206,
+   "cost_usd": 0.000127,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M009",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3653,
+   "attempts": 1,
+   "tokens_in": 181,
+   "tokens_out": 232,
+   "cost_usd": 0.000134,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M010",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4412,
+   "attempts": 1,
+   "tokens_in": 300,
+   "tokens_out": 359,
+   "cost_usd": 0.00021,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M011",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4846,
+   "attempts": 1,
+   "tokens_in": 379,
+   "tokens_out": 517,
+   "cost_usd": 0.000296,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000028-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9519,
+   "attempts": 1,
+   "tokens_in": 1272,
+   "tokens_out": 1396,
+   "cost_usd": 0.000857,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "step_trace",
+  "synthesis",
+  "verification"
+ ]
+}

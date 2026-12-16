@@ -1,0 +1,5492 @@
+{
+ "case_id": "ROH-CLIN-000981",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 119.1,
+ "usage": {
+  "model_calls": 13,
+  "input_tokens": 53983,
+  "output_tokens": 25464,
+  "cost_usd": 0.016904,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "injury",
+     "label": {
+      "en": "An injury",
+      "simple": "An injury",
+      "hi": "चोट",
+      "hinglish": "Chot"
+     }
+    },
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "injury",
+     "long_term"
+    ],
+    "matters_most": [
+     "alignment",
+     "healing",
+     "follow_up_xray",
+     "date_conflicts",
+     "movement",
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "follow_up_xray",
+     "alignment",
+     "movement_and_therapy",
+     "pain_medicine",
+     "warning_signs",
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets"
+    ],
+    "charts": [
+     "timeline",
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "prescription",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are pain, swelling, for 1 day.",
+      "simple": "Your main problems are pain, swelling, for 1 day.",
+      "hi": "आपकी मुख्य परेशानियाँ: Pain, सूजन, 1 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: pain, sujan, 1 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "1 of your 5 results needs attention: NT-proBNP.",
+      "simple": "1 of your 5 results needs attention: NT-proBNP.",
+      "hi": "आपके 5 में से 1 नतीजों पर ध्यान चाहिए: NT-proBNP।",
+      "hinglish": "Aapke 5 mein se 1 nateejon par dhyan chahiye: NT-proBNP.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Your prescription has 7 medicines: Lasix, Cardace, Aldactone and 4 more.",
+      "simple": "Your prescription has 7 medicines: Lasix, Cardace, Aldactone and 4 more.",
+      "hi": "आपकी पर्ची में 7 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 7 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05",
+      "med_06"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "सबसे पहले अपने General physician से मिलें।",
+      "hinglish": "Sabse pehle apne General physician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Swelling, for 1 day",
+      "simple": "Swelling, for 1 day",
+      "hi": "सूजन, 1 दिन से",
+      "hinglish": "Sujan, 1 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Swelling",
+      "simple": "Swelling",
+      "hi": "सूजन",
+      "hinglish": "Sujan"
+     },
+     "group": "bones_joints",
+     "key": "swelling",
+     "days": 1,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Pain, for 1 day",
+      "simple": "Pain, for 1 day",
+      "hi": "Pain, 1 दिन से",
+      "hinglish": "Pain, 1 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Pain",
+      "simple": "Pain",
+      "hi": "Pain",
+      "hinglish": "Pain"
+     },
+     "group": "bones_joints",
+     "key": null,
+     "days": 1,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A soft-tissue bruise or injury",
+      "simple": "A soft-tissue bruise or injury",
+      "hi": "A soft-tissue bruise or injury",
+      "hinglish": "A soft-tissue bruise or injury",
+      "translated": false
+     },
+     "short": {
+      "en": "A soft-tissue bruise or injury",
+      "simple": "A soft-tissue bruise or injury",
+      "hi": "A soft-tissue bruise or injury",
+      "hinglish": "A soft-tissue bruise or injury",
+      "translated": false
+     },
+     "why": {
+      "en": "Because pain and swelling followed a fall and have lasted one day.",
+      "simple": "Because pain and swelling followed a fall and have lasted one day.",
+      "hi": "Because pain and swelling followed a fall and have lasted one day.",
+      "hinglish": "Because pain and swelling followed a fall and have lasted one day.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An examination of the affected area would help assess this.",
+      "simple": "An examination of the affected area would help assess this.",
+      "hi": "An examination of the affected area would help assess this.",
+      "hinglish": "An examination of the affected area would help assess this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": false
+    },
+    {
+     "text": {
+      "en": "A sprain",
+      "simple": "A sprain",
+      "hi": "A sprain",
+      "hinglish": "A sprain",
+      "translated": false
+     },
+     "short": {
+      "en": "A sprain",
+      "simple": "A sprain",
+      "hi": "A sprain",
+      "hinglish": "A sprain",
+      "translated": false
+     },
+     "why": {
+      "en": "Because a fall can cause pain and swelling around a joint.",
+      "simple": "Because a fall can cause pain and swelling around a joint.",
+      "hi": "Because a fall can cause pain and swelling around a joint.",
+      "hinglish": "Because a fall can cause pain and swelling around a joint.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A joint examination would help check for a sprain.",
+      "simple": "A joint examination would help check for a sprain.",
+      "hi": "A joint examination would help check for a sprain.",
+      "hinglish": "A joint examination would help check for a sprain.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": false
+    },
+    {
+     "text": {
+      "en": "A fracture",
+      "simple": "A fracture",
+      "hi": "A fracture",
+      "hinglish": "A fracture",
+      "translated": false
+     },
+     "short": {
+      "en": "A fracture",
+      "simple": "A fracture",
+      "hi": "A fracture",
+      "hinglish": "A fracture",
+      "translated": false
+     },
+     "why": {
+      "en": "Because pain and swelling after a fall can occur with a broken bone.",
+      "simple": "Because pain and swelling after a fall can occur with a broken bone.",
+      "hi": "Because pain and swelling after a fall can occur with a broken bone.",
+      "hinglish": "Because pain and swelling after a fall can occur with a broken bone.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An examination would guide whether an X-ray is needed.",
+      "simple": "An examination would guide whether an X-ray is needed.",
+      "hi": "An examination would guide whether an X-ray is needed.",
+      "hinglish": "An examination would guide whether an X-ray is needed.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": false
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": "2026-05-23",
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Lasix 40 mg: a water tablet that removes extra fluid; once a day (morning).",
+      "simple": "Lasix 40 mg: a water tablet that removes extra fluid; once a day (morning).",
+      "hi": "Lasix 40 mg: A water tablet that removes extra fluid; दिन में 1 बार (सुबह).",
+      "hinglish": "Lasix 40 mg: A water tablet that removes extra fluid; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Lasix"
+    },
+    {
+     "text": {
+      "en": "Cardace 5 mg: lowers high blood pressure and protects the heart; once a day (morning).",
+      "simple": "Cardace 5 mg: lowers high blood pressure and protects the heart; once a day (morning).",
+      "hi": "Cardace 5 mg: Lowers high blood pressure and protects the heart; दिन में 1 बार (सुबह).",
+      "hinglish": "Cardace 5 mg: Lowers high blood pressure and protects the heart; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "name": "Cardace"
+    },
+    {
+     "text": {
+      "en": "Aldactone 25 mg: a water tablet that removes extra fluid and protects the heart; once a day (morning).",
+      "simple": "Aldactone 25 mg: a water tablet that removes extra fluid and protects the heart; once a day (morning).",
+      "hi": "Aldactone 25 mg: A water tablet that removes extra fluid and protects the heart; दिन में 1 बार (सुबह).",
+      "hinglish": "Aldactone 25 mg: A water tablet that removes extra fluid and protects the heart; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "name": "Aldactone"
+    },
+    {
+     "text": {
+      "en": "Concor 5 mg: slows the heartbeat and lowers blood pressure; once a day (morning).",
+      "simple": "Concor 5 mg: slows the heartbeat and lowers blood pressure; once a day (morning).",
+      "hi": "Concor 5 mg: Slows the heartbeat and lowers blood pressure; दिन में 1 बार (सुबह).",
+      "hinglish": "Concor 5 mg: Slows the heartbeat and lowers blood pressure; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "badge": null,
+     "name": "Concor"
+    },
+    {
+     "text": {
+      "en": "Forxiga 10 mg: helps the body pass extra sugar in urine, for diabetes; once a day (morning).",
+      "simple": "Forxiga 10 mg: helps the body pass extra sugar in urine, for diabetes; once a day (morning).",
+      "hi": "Forxiga 10 mg: Helps the body pass extra sugar in urine, for diabetes; दिन में 1 बार (सुबह).",
+      "hinglish": "Forxiga 10 mg: Helps the body pass extra sugar in urine, for diabetes; din mein 1 baar (subah).",
+      "translated": true
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "badge": null,
+     "name": "Forxiga"
+    },
+    {
+     "text": {
+      "en": "Dolo 650 mg: brings down fever and eases pain; 4 times a day.",
+      "simple": "Dolo 650 mg: brings down fever and eases pain; 4 times a day.",
+      "hi": "Dolo 650 mg: बुखार उतारता है और दर्द कम करता है।; दिन में 4 बार.",
+      "hinglish": "Dolo 650 mg: Bukhar utarta hai aur dard kam karta hai; din mein 4 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_06"
+     ],
+     "badge": null,
+     "name": "Dolo"
+    },
+    {
+     "text": {
+      "en": "Combiflam 400 mg: eases pain and swelling and brings down fever; 3 times a day (morning, afternoon, evening).",
+      "simple": "Combiflam 400 mg: eases pain and swelling and brings down fever; 3 times a day (morning, afternoon, evening).",
+      "hi": "Combiflam 400 mg: दर्द और सूजन कम करती है और बुखार उतारती है।; दिन में 3 बार (सुबह, दोपहर, शाम).",
+      "hinglish": "Combiflam 400 mg: Dard aur sujan kam karti hai aur bukhar utarti hai; din mein 3 baar (subah, dopahar, shaam).",
+      "translated": true
+     },
+     "evidence": [
+      "med_07"
+     ],
+     "badge": null,
+     "name": "Combiflam"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Lasix 40 mg",
+      "simple": "Lasix 40 mg",
+      "hi": "Lasix 40 mg",
+      "hinglish": "Lasix 40 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Lasix",
+     "dose": "40 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "A water tablet that removes extra fluid.",
+      "simple": "A water tablet that removes extra fluid.",
+      "hi": "A water tablet that removes extra fluid.",
+      "hinglish": "A water tablet that removes extra fluid.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 40 mg, once a day (morning)",
+      "simple": "Tablet 40 mg, once a day (morning)",
+      "hi": "गोली 40 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "Goli 40 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can make you pass urine often; may need potassium checks.",
+      "simple": "Can make you pass urine often; may need potassium checks.",
+      "hi": "Can make you pass urine often; may need potassium checks.",
+      "hinglish": "Can make you pass urine often; may need potassium checks.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Cardace 5 mg",
+      "simple": "Cardace 5 mg",
+      "hi": "Cardace 5 mg",
+      "hinglish": "Cardace 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Cardace",
+     "dose": "5 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": null,
+     "purpose": {
+      "en": "Lowers high blood pressure and protects the heart.",
+      "simple": "Lowers high blood pressure and protects the heart.",
+      "hi": "Lowers high blood pressure and protects the heart.",
+      "hinglish": "Lowers high blood pressure and protects the heart.",
+      "translated": true
+     },
+     "how": {
+      "en": "5 mg, once a day (morning)",
+      "simple": "5 mg, once a day (morning)",
+      "hi": "5 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "5 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause a dry cough; stand up slowly.",
+      "simple": "Can cause a dry cough; stand up slowly.",
+      "hi": "Can cause a dry cough; stand up slowly.",
+      "hinglish": "Can cause a dry cough; stand up slowly.",
+      "translated": true
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Aldactone 25 mg",
+      "simple": "Aldactone 25 mg",
+      "hi": "Aldactone 25 mg",
+      "hinglish": "Aldactone 25 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Aldactone",
+     "dose": "25 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "A water tablet that removes extra fluid and protects the heart.",
+      "simple": "A water tablet that removes extra fluid and protects the heart.",
+      "hi": "A water tablet that removes extra fluid and protects the heart.",
+      "hinglish": "A water tablet that removes extra fluid and protects the heart.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 25 mg, once a day (morning)",
+      "simple": "Tablet 25 mg, once a day (morning)",
+      "hi": "गोली 25 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "Goli 25 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Needs potassium checks.",
+      "simple": "Needs potassium checks.",
+      "hi": "Needs potassium checks.",
+      "hinglish": "Needs potassium checks.",
+      "translated": true
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Concor 5 mg",
+      "simple": "Concor 5 mg",
+      "hi": "Concor 5 mg",
+      "hinglish": "Concor 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Concor",
+     "dose": "5 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Slows the heartbeat and lowers blood pressure.",
+      "simple": "Slows the heartbeat and lowers blood pressure.",
+      "hi": "Slows the heartbeat and lowers blood pressure.",
+      "hinglish": "Slows the heartbeat and lowers blood pressure.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 5 mg, once a day (morning)",
+      "simple": "Tablet 5 mg, once a day (morning)",
+      "hi": "गोली 5 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "Goli 5 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Do not stop suddenly; can cause tiredness.",
+      "simple": "Do not stop suddenly; can cause tiredness.",
+      "hi": "Do not stop suddenly; can cause tiredness.",
+      "hinglish": "Do not stop suddenly; can cause tiredness.",
+      "translated": true
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Forxiga 10 mg",
+      "simple": "Forxiga 10 mg",
+      "hi": "Forxiga 10 mg",
+      "hinglish": "Forxiga 10 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Forxiga",
+     "dose": "10 mg",
+     "how_short": {
+      "en": "once a day (morning)",
+      "simple": "once a day (morning)",
+      "hi": "दिन में 1 बार (सुबह)",
+      "hinglish": "din mein 1 baar (subah)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Helps the body pass extra sugar in urine, for diabetes.",
+      "simple": "Helps the body pass extra sugar in urine, for diabetes.",
+      "hi": "Helps the body pass extra sugar in urine, for diabetes.",
+      "hinglish": "Helps the body pass extra sugar in urine, for diabetes.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 10 mg, once a day (morning)",
+      "simple": "Tablet 10 mg, once a day (morning)",
+      "hi": "गोली 10 mg, दिन में 1 बार (सुबह)",
+      "hinglish": "Goli 10 mg, din mein 1 baar (subah)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Drink enough water; keep the private area clean.",
+      "simple": "Drink enough water; keep the private area clean.",
+      "hi": "Drink enough water; keep the private area clean.",
+      "hinglish": "Drink enough water; keep the private area clean.",
+      "translated": true
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Dolo 650 mg",
+      "simple": "Dolo 650 mg",
+      "hi": "Dolo 650 mg",
+      "hinglish": "Dolo 650 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Dolo",
+     "dose": "650 mg",
+     "how_short": {
+      "en": "4 times a day",
+      "simple": "4 times a day",
+      "hi": "दिन में 4 बार",
+      "hinglish": "din mein 4 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Brings down fever and eases pain.",
+      "simple": "Brings down fever and eases pain.",
+      "hi": "बुखार उतारता है और दर्द कम करता है।",
+      "hinglish": "Bukhar utarta hai aur dard kam karta hai.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 650 mg, 4 times a day",
+      "simple": "Tablet 650 mg, 4 times a day",
+      "hi": "गोली 650 mg, दिन में 4 बार",
+      "hinglish": "Goli 650 mg, din mein 4 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Take only the amount the doctor said; too much can hurt the liver.",
+      "simple": "Take only the amount the doctor said; too much can hurt the liver.",
+      "hi": "डॉक्टर के बताए से ज़्यादा न लें; ज़्यादा लेने से लिवर को नुकसान हो सकता है।",
+      "hinglish": "Doctor ke bataye se zyada na lein; zyada lene se liver ko nuksan ho sakta hai.",
+      "translated": true
+     },
+     "evidence": [
+      "med_06"
+     ],
+     "known_purpose": true
+    },
+    {
+     "text": {
+      "en": "Combiflam 400 mg",
+      "simple": "Combiflam 400 mg",
+      "hi": "Combiflam 400 mg",
+      "hinglish": "Combiflam 400 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Combiflam",
+     "dose": "400 mg",
+     "how_short": {
+      "en": "3 times a day (morning, afternoon, evening)",
+      "simple": "3 times a day (morning, afternoon, evening)",
+      "hi": "दिन में 3 बार (सुबह, दोपहर, शाम)",
+      "hinglish": "din mein 3 baar (subah, dopahar, shaam)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Eases pain and swelling and brings down fever.",
+      "simple": "Eases pain and swelling and brings down fever.",
+      "hi": "दर्द और सूजन कम करती है और बुखार उतारती है।",
+      "hinglish": "Dard aur sujan kam karti hai aur bukhar utarti hai.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 400 mg, 3 times a day (morning, afternoon, evening)",
+      "simple": "Tablet 400 mg, 3 times a day (morning, afternoon, evening)",
+      "hi": "गोली 400 mg, दिन में 3 बार (सुबह, दोपहर, शाम)",
+      "hinglish": "Goli 400 mg, din mein 3 baar (subah, dopahar, shaam)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Take after food; it can irritate the stomach.",
+      "simple": "Take after food; it can irritate the stomach.",
+      "hi": "खाने के बाद लें; इससे पेट में जलन हो सकती है।",
+      "hinglish": "Khane ke baad lein; isse pet mein jalan ho sakti hai.",
+      "translated": true
+     },
+     "evidence": [
+      "med_07"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "NT-proBNP: High (1450 pg/mL). The lab's range is 0-125.",
+       "simple": "NT-proBNP: High (1450 pg/mL). The lab's range is 0-125.",
+       "hi": "NT-proBNP: ज़्यादा (1450 pg/mL). लैब की सीमा 0-125 है।",
+       "hinglish": "NT-proBNP: Zyada (1450 pg/mL). Lab ki seema 0-125 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 4 results are normal.",
+     "simple": "All your other 4 results are normal.",
+     "hi": "आपके बाक़ी सभी 4 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 4 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "salts",
+     "title": {
+      "en": "Body salts",
+      "simple": "Body salts",
+      "hi": "शरीर के नमक",
+      "hinglish": "Sharir ke namak",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Potassium",
+       "value": "5.0 mmol/L",
+       "range": "3.5-5.1",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Body salts that keep your muscles and heart working properly.",
+        "simple": "Body salts that keep your muscles and heart working properly.",
+        "hi": "शरीर के नमक जो मांसपेशियों और दिल को ठीक से चलाते हैं।",
+        "hinglish": "Sharir ke namak jo muscles aur dil ko theek se chalate hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (5.0 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "simple": "Your result (5.0 mmol/L) is inside the lab's normal range (3.5-5.1).",
+        "hi": "आपका नतीजा (5.0 mmol/L) लैब की सामान्य सीमा में है (3.5-5.1)।",
+        "hinglish": "Aapka nateeja (5.0 mmol/L) lab ki normal seema mein hai (3.5-5.1).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "kidney",
+     "title": {
+      "en": "Kidney tests",
+      "simple": "Kidney tests",
+      "hi": "किडनी की जाँच",
+      "hinglish": "Kidney ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum creatinine",
+       "value": "1.3 mg/dL",
+       "range": "0.7-1.3",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": {
+        "en": "Shows how well your kidneys, your body's filters, are working.",
+        "simple": "Shows how well your kidneys, your body's filters, are working.",
+        "hi": "दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+        "hinglish": "Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (1.3 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "simple": "Your result (1.3 mg/dL) is inside the lab's normal range (0.7-1.3).",
+        "hi": "आपका नतीजा (1.3 mg/dL) लैब की सामान्य सीमा में है (0.7-1.3)।",
+        "hinglish": "Aapka nateeja (1.3 mg/dL) lab ki normal seema mein hai (0.7-1.3).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 3 results needs attention: NT-proBNP.",
+      "simple": "1 of 3 results needs attention: NT-proBNP.",
+      "hi": "3 में से 1 नतीजों पर ध्यान चाहिए: NT-proBNP।",
+      "hinglish": "3 mein se 1 nateejon par dhyan chahiye: NT-proBNP.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "eGFR (CKD-EPI 2021)",
+       "value": "70 mL/min/1.73m2",
+       "range": "60-200",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "simple": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "hi": "आपका नतीजा (70 mL/min/1.73m2) लैब की सामान्य सीमा में है (60-200)।",
+        "hinglish": "Aapka nateeja (70 mL/min/1.73m2) lab ki normal seema mein hai (60-200).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "1450 pg/mL",
+       "range": "0-125",
+       "date": null,
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (1450 pg/mL) is above the lab's range (0-125).",
+        "simple": "Your result (1450 pg/mL) is above the lab's range (0-125).",
+        "hi": "आपका नतीजा (1450 pg/mL) लैब की सीमा (0-125) से ऊपर है।",
+        "hinglish": "Aapka nateeja (1450 pg/mL) lab ki seema (0-125) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "70 mL/min/1.73m2",
+       "range": "60-200",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "simple": "Your result (70 mL/min/1.73m2) is inside the lab's normal range (60-200).",
+        "hi": "आपका नतीजा (70 mL/min/1.73m2) लैब की सामान्य सीमा में है (60-200)।",
+        "hinglish": "Aapka nateeja (70 mL/min/1.73m2) lab ki normal seema mein hai (60-200).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "Potassium",
+     "Serum creatinine",
+     "eGFR (CKD-EPI 2021)",
+     "eGFR (CKD-EPI"
+    ],
+    "attention": [
+     "NT-proBNP"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Ischaemic heart disease",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "1",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01"
+     ],
+     "items": [
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 4 of 5 are in the normal range.",
+      "simple": "Blood values: 4 of 5 are in the normal range.",
+      "hi": "खून की जाँच: 5 में से 4 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 5 mein se 4 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "items": [
+      "Potassium",
+      "Serum creatinine",
+      "eGFR (CKD-EPI 2021)",
+      "eGFR (CKD-EPI"
+     ]
+    },
+    {
+     "text": {
+      "en": "The prescription lists 7 medicines: Lasix, Cardace, Aldactone, Concor, Forxiga, Dolo, Combiflam.",
+      "simple": "The prescription lists 7 medicines: Lasix, Cardace, Aldactone, Concor, Forxiga, Dolo, Combiflam.",
+      "hi": "The prescription lists 7 medicines: Lasix, Cardace, Aldactone, Concor, Forxiga, Dolo, Combiflam.",
+      "hinglish": "The prescription lists 7 medicines: Lasix, Cardace, Aldactone, Concor, Forxiga, Dolo, Combiflam.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05",
+      "med_06",
+      "med_07"
+     ],
+     "badge": null,
+     "items": [
+      "Lasix",
+      "Cardace",
+      "Aldactone",
+      "Concor",
+      "Forxiga",
+      "Dolo",
+      "Combiflam"
+     ]
+    },
+    {
+     "text": {
+      "en": "NT-proBNP is raised: 1450 pg/mL.",
+      "simple": "NT-proBNP is raised: 1450 pg/mL.",
+      "hi": "NT-proBNP is raised: 1450 pg/mL.",
+      "hinglish": "NT-proBNP is raised: 1450 pg/mL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "items": [
+      "NT-proBNP"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: swelling, pain.",
+      "simple": "You told us about: swelling, pain.",
+      "hi": "आपने बताया: swelling, pain।",
+      "hinglish": "Aapne bataya: swelling, pain.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "swelling",
+      "pain"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02",
+      "auth_04"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "simple": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "hi": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "hinglish": "4 of 5 results are in the normal range: Potassium, Serum creatinine, eGFR (CKD-EPI 2021) and eGFR (CKD-EPI. NT-proBNP is raised: 1450 pg/mL (the lab's range is 0-125).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "title": "What your tests show",
+     "items": [
+      "Potassium",
+      "Serum creatinine",
+      "eGFR (CKD-EPI 2021)",
+      "NT-proBNP",
+      "eGFR (CKD-EPI"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription dated 23 May 2026 lists 7 medicines: Lasix 40 mg (1-0-0); Cardace 5 mg (1-0-0); Aldactone 25 mg (1-0-0); Concor 5 mg (1-0-0); Forxiga 10 mg (1-0-0); Dolo 650 mg (QID); Combiflam 400 mg (1-1-1).",
+      "simple": "The prescription dated 23 May 2026 lists 7 medicines: Lasix 40 mg (1-0-0); Cardace 5 mg (1-0-0); Aldactone 25 mg (1-0-0); Concor 5 mg (1-0-0); Forxiga 10 mg (1-0-0); Dolo 650 mg (QID); Combiflam 400 mg (1-1-1).",
+      "hi": "The prescription dated 23 May 2026 lists 7 medicines: Lasix 40 mg (1-0-0); Cardace 5 mg (1-0-0); Aldactone 25 mg (1-0-0); Concor 5 mg (1-0-0); Forxiga 10 mg (1-0-0); Dolo 650 mg (QID); Combiflam 400 mg (1-1-1).",
+      "hinglish": "The prescription dated 23 May 2026 lists 7 medicines: Lasix 40 mg (1-0-0); Cardace 5 mg (1-0-0); Aldactone 25 mg (1-0-0); Concor 5 mg (1-0-0); Forxiga 10 mg (1-0-0); Dolo 650 mg (QID); Combiflam 400 mg (1-1-1).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01",
+      "med_02",
+      "med_03",
+      "med_04",
+      "med_05",
+      "med_06",
+      "med_07"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Lasix",
+      "Cardace",
+      "Aldactone",
+      "Concor",
+      "Forxiga",
+      "Dolo",
+      "Combiflam"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Ischaemic heart disease.",
+      "simple": "Records mention: Ischaemic heart disease.",
+      "hi": "Records mention: Ischaemic heart disease.",
+      "hinglish": "Records mention: Ischaemic heart disease.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: pain.",
+      "simple": "Reported symptom: pain.",
+      "hi": "Reported symptom: pain.",
+      "hinglish": "Reported symptom: pain.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: swelling.",
+      "simple": "Reported symptom: swelling.",
+      "hi": "Reported symptom: swelling.",
+      "hinglish": "Reported symptom: swelling.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-05-23",
+     "date_label": "23 May 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Ischaemic heart disease",
+      "simple": "Ischaemic heart disease",
+      "hi": "Ischaemic heart disease",
+      "hinglish": "Ischaemic heart disease",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "pain",
+      "simple": "pain",
+      "hi": "pain",
+      "hinglish": "pain",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "swelling",
+      "simple": "swelling",
+      "hi": "swelling",
+      "hinglish": "swelling",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Ischaemic heart disease",
+        "simple": "Ischaemic heart disease",
+        "hi": "Ischaemic heart disease",
+        "hinglish": "Ischaemic heart disease",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "pain",
+        "simple": "pain",
+        "hi": "pain",
+        "hinglish": "pain",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "swelling",
+        "simple": "swelling",
+        "hi": "swelling",
+        "hinglish": "swelling",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Potassium: 5.0 mmol/L",
+      "simple": "Potassium: 5.0 mmol/L",
+      "hi": "Potassium: 5.0 mmol/L",
+      "hinglish": "Potassium: 5.0 mmol/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "3.5-5.1",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Serum creatinine: 1.3 mg/dL",
+      "simple": "Serum creatinine: 1.3 mg/dL",
+      "hi": "Serum creatinine: 1.3 mg/dL",
+      "hinglish": "Serum creatinine: 1.3 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "0.7-1.3",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI 2021): 70 mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "60-200",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "NT-proBNP: 1450 pg/mL",
+      "simple": "NT-proBNP: 1450 pg/mL",
+      "hi": "NT-proBNP: 1450 pg/mL",
+      "hinglish": "NT-proBNP: 1450 pg/mL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-125",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "simple": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "hi": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "hinglish": "eGFR (CKD-EPI: 70 mL/min/1.73m2",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "60-200",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "42 years old: 42 years",
+      "simple": "42 years old: 42 years",
+      "hi": "42 years old: 42 years",
+      "hinglish": "42 years old: 42 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Lasix 40 mg",
+      "simple": "Lasix 40 mg",
+      "hi": "Lasix 40 mg",
+      "hinglish": "Lasix 40 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "40 mg",
+     "frequency": "1-0-0",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Cardace 5 mg",
+      "simple": "Cardace 5 mg",
+      "hi": "Cardace 5 mg",
+      "hinglish": "Cardace 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": "1-0-0",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Aldactone 25 mg",
+      "simple": "Aldactone 25 mg",
+      "hi": "Aldactone 25 mg",
+      "hinglish": "Aldactone 25 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_03"
+     ],
+     "badge": null,
+     "dose": "25 mg",
+     "frequency": "1-0-0",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Concor 5 mg",
+      "simple": "Concor 5 mg",
+      "hi": "Concor 5 mg",
+      "hinglish": "Concor 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_04"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": "1-0-0",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Forxiga 10 mg",
+      "simple": "Forxiga 10 mg",
+      "hi": "Forxiga 10 mg",
+      "hinglish": "Forxiga 10 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_05"
+     ],
+     "badge": null,
+     "dose": "10 mg",
+     "frequency": "1-0-0",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Dolo 650 mg",
+      "simple": "Dolo 650 mg",
+      "hi": "Dolo 650 mg",
+      "hinglish": "Dolo 650 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_06"
+     ],
+     "badge": null,
+     "dose": "650 mg",
+     "frequency": "QID",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Combiflam 400 mg",
+      "simple": "Combiflam 400 mg",
+      "hi": "Combiflam 400 mg",
+      "hinglish": "Combiflam 400 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_07"
+     ],
+     "badge": null,
+     "dose": "400 mg",
+     "frequency": "1-1-1",
+     "has_prescription": true,
+     "effect": null
+    }
+   ],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "General physician",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Is it safe to take Ramipril with Spironolactone, as potassium in the blood can become too high?",
+      "evidence": [
+       "med_02",
+       "med_03"
+      ],
+      "trigger": "medicine",
+      "score": 24.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I continue Lasix, change it, or stop it?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "My NT-proBNP was 1450 pg/mL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_04"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "My eGFR (CKD-EPI 2021) was 70 mL/min/1.73m2. Is that fine, and when should I repeat it?",
+      "evidence": [
+       "obs_03"
+      ],
+      "trigger": "result",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "How long should I take Cardace, and which side effects should I watch for?",
+      "evidence": [
+       "med_02"
+      ],
+      "trigger": "medicine",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my ischaemic heart disease settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my raised NT-proBNP (1450) point to something that needs treatment?",
+      "evidence": [
+       "obs_04"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my ischaemic heart disease over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my ischaemic heart disease, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do to find the cause of my pain?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: numbness, a cold or blue hand or foot; bone sticking out or a very bent limb; pain that gets much worse or cannot be controlled; a wound that bleeds a lot, or becomes red, hot or full of pus; fever after the injury; a head injury with vomiting, confusion or drowsiness. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: numbness, a cold or blue hand or foot; bone sticking out or a very bent limb; pain that gets much worse or cannot be controlled; a wound that bleeds a lot, or becomes red, hot or full of pus; fever after the injury; a head injury with vomiting, confusion or drowsiness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: numbness, a cold or blue hand or foot; bone sticking out or a very bent limb; pain that gets much worse or cannot be controlled; a wound that bleeds a lot, or becomes red, hot or full of pus; fever after the injury; a head injury with vomiting, confusion or drowsiness. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: numbness, a cold or blue hand or foot; bone sticking out or a very bent limb; pain that gets much worse or cannot be controlled; a wound that bleeds a lot, or becomes red, hot or full of pus; fever after the injury; a head injury with vomiting, confusion or drowsiness. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "med_gantt",
+     "title": "Medicine courses",
+     "takeaway": "7 medicine(s) with a stated start date.",
+     "series": [
+      {
+       "entity_ids": [
+        "med_01",
+        "med_02",
+        "med_03",
+        "med_04",
+        "med_05",
+        "med_06",
+        "med_07"
+       ],
+       "label": "Medicines"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Lasix: from 2026-05-23 (no end stated); Cardace: from 2026-05-23 (no end stated); Aldactone: from 2026-05-23 (no end stated); Concor: from 2026-05-23 (no end stated); Forxiga: from 2026-05-23 (no end stated); Dolo: from 2026-05-23 (no end stated); Combiflam: from 2026-05-23 (no end stated)",
+     "data": {
+      "rows": [
+       {
+        "id": "med_01",
+        "name": "Lasix",
+        "start": "2026-05-23",
+        "end": null,
+        "dose": "40 mg"
+       },
+       {
+        "id": "med_02",
+        "name": "Cardace",
+        "start": "2026-05-23",
+        "end": null,
+        "dose": "5 mg"
+       },
+       {
+        "id": "med_03",
+        "name": "Aldactone",
+        "start": "2026-05-23",
+        "end": null,
+        "dose": "25 mg"
+       },
+       {
+        "id": "med_04",
+        "name": "Concor",
+        "start": "2026-05-23",
+        "end": null,
+        "dose": "5 mg"
+       },
+       {
+        "id": "med_05",
+        "name": "Forxiga",
+        "start": "2026-05-23",
+        "end": null,
+        "dose": "10 mg"
+       },
+       {
+        "id": "med_06",
+        "name": "Dolo",
+        "start": "2026-05-23",
+        "end": null,
+        "dose": "650 mg"
+       },
+       {
+        "id": "med_07",
+        "name": "Combiflam",
+        "start": "2026-05-23",
+        "end": null,
+        "dose": "400 mg"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "4 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 4 (80.0%); high: 1 (20.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 4,
+        "pct": 80.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_02",
+         "obs_03",
+         "obs_05"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_04"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Ischaemic heart disease"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_02",
+      "text": "2026-05-23: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "pain"
+     },
+     {
+      "id": "sym_02",
+      "text": "swelling"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_04",
+      "text": "NT-proBNP 1450 pg/mL (high)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Lasix 40 mg"
+     },
+     {
+      "id": "med_02",
+      "text": "Cardace 5 mg"
+     },
+     {
+      "id": "med_03",
+      "text": "Aldactone 25 mg"
+     },
+     {
+      "id": "med_04",
+      "text": "Concor 5 mg"
+     },
+     {
+      "id": "med_05",
+      "text": "Forxiga 10 mg"
+     },
+     {
+      "id": "med_06",
+      "text": "Dolo 650 mg"
+     },
+     {
+      "id": "med_07",
+      "text": "Combiflam 400 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "A soft-tissue bruise or injury (7 Dec)",
+   "default_words": 322,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-05-23",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "1) Tab. Lasix 40 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_02": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "2) Caps. Cardace 5 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_03": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "3) Tab. Aldactone 25 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_04": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "4) Tab. Concor 5 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_05": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "5) Tab. Forxiga 10 mg  1-0-0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_06": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "6) Tab. Dolo 650 650 mg  QID",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_07": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "7) Tab. Combiflam 400 mg/325 mg  1-1-1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Potassium  5.0  mmol/L  3.5-5.1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum creatinine  1.3  mg/dL  0.7-1.3",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)  70  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "NT-proBNP  1450 H  pg/mL  0-125",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 42 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had pain and swelling after a fall for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had pain and swelling after a fall for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "The history provided describes heart failure with reduced pumping function and an ejection fraction of 30%, as well as ischaemic heart disease.",
+       "simple": "The history provided describes heart failure with reduced pumping function and an ejection fraction of 30%, as well as ischaemic heart disease.",
+       "hi": "The history provided describes heart failure with reduced pumping function and an ejection fraction of 30%, as well as ischaemic heart disease.",
+       "hinglish": "The history provided describes heart failure with reduced pumping function and an ejection fraction of 30%, as well as ischaemic heart disease.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "cond_01"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "The record says pain and swelling began after a fall and have lasted 1 day. It does not say which body part was hurt.",
+       "simple": "The record says pain and swelling began after a fall and have lasted 1 day. It does not say which body part was hurt.",
+       "hi": "The record says pain and swelling began after a fall and have lasted 1 day. It does not say which body part was hurt.",
+       "hinglish": "The record says pain and swelling began after a fall and have lasted 1 day. It does not say which body part was hurt.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_73dacf4c-6f07-4b92-905e-ce81dfdc2606",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "73dacf4c-6f07-4b92-905e-ce81dfdc2606",
+   "generated_at": "2026-12-07T12:38:42Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: pain (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "pain"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: swelling (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "swelling"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: ischaemic heart disease.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "ischaemic heart disease"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_5",
+       "text": "A visit in your records: Sample date (2O26-05-23).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_52bfdd4e_1",
+       "text": "A visit in your records: Date (2026-05-23).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_52bfdd4e_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The record lists heart failure with reduced pumping function (EF 30%) and ischaemic heart disease.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_cardiology_card_f1",
+        "mx_rec_9"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The lab report lists potassium 5.0 mmol/L, creatinine 1.3 mg/dL, and eGFR 70 mL/min/1.73m². Each is within the range printed by the lab. The claims and cross-review only partly verify these values.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_nephrology_kidney_lab_values",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "test_f_33333333_2",
+       "text": "Serum creatinine: 1.3 mg/dL.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "test": "Serum creatinine",
+        "result": "1.3 mg/dL",
+        "date": "2O26-05-23 (the sample date written in the same document)",
+        "why": "It shows how well the kidneys clear waste from the blood.",
+        "quote": "Serum creatinine                               1.3  mg/dL         0.7-1.3",
+        "kind": "lab",
+        "relation": "You describe swelling. Doctors look at it when they decide whether some medicines, including metformin, still suit a person.",
+        "value": "1.3 mg/dL",
+        "unit": "mg/dL"
+       }
+      },
+      {
+       "id": "test_f_33333333_3",
+       "text": "eGFR (CKD-EPI: 70 mL/min/1.73m2.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "test": "eGFR (CKD-EPI",
+        "result": "70 mL/min/1.73m2",
+        "date": "2O26-05-23 (the sample date written in the same document)",
+        "why": "It shows how well the kidneys clear waste from the blood.",
+        "quote": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200",
+        "kind": "lab",
+        "relation": "You describe swelling. Doctors look at it when they decide whether some medicines, including metformin, still suit a person.",
+        "value": "70 mL/min/1.73m2",
+        "unit": "mL/min/1.73m2"
+       }
+      },
+      {
+       "id": "tests_not_shown",
+       "text": "2 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_4"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "8 details read from your documents could not be matched word for word to the page, so they were left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "j_miss_cardiology_card_m1",
+       "text": "Current chest or breathing symptoms, including whether they happen during activity or at rest: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m1",
+        "syn_8"
+       ],
+       "meta": {
+        "item": "Current chest or breathing symptoms, including whether they happen during activity or at rest",
+        "short": "current chest or breathing symptoms, including whether they happen during activity or at rest",
+        "why": "This information helps place the heart history and blood test in context.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "I could not find current chest or breathing symptoms, including whether they happen during activity or at rest in my records. Are they available, and what do they show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m2",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "These could show the current heart rhythm and pumping function.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m3",
+       "text": "The full list of regular medicines is not shown in the available records: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m3"
+       ],
+       "meta": {
+        "item": "The full list of regular medicines is not shown in the available records",
+        "short": "the full list of regular medicines is not shown in the available records",
+        "why": "The doctor needs the full list to consider the heart history and test results together.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the full list of regular medicines is not shown in the available records. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Height, weight and BMI: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "Height, weight and BMI",
+        "short": "height, weight and BMI",
+        "why": "These details help the doctor assess the injury and decide what follow-up may be needed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my height, weight and BMI been checked recently, and what did it show?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "A medication list with names, doses, and reasons is not present in the available record: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "A medication list with names, doses, and reasons is not present in the available record",
+        "short": "a medication list with names, doses, and reasons is not present in the available record",
+        "why": "The doctor needs the full list to consider the person’s heart conditions and overall care.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a medication list with names, doses, and reasons is not present in the available record. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The record says pain and swelling began after a fall and lasted 1 day. It does not name the injured body part or describe movement, use, or ability to bear weight.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "mx_gap_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record says pain and swelling began after a fall and lasted 1 day. It does not name the injured body part or describe movement, use, or ability to bear weight",
+        "short": "the record says pain and swelling began after a fall and lasted 1 day. It does not name the injured body part or describe movement, use, or ability to bear weight",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record says pain and swelling began after a fall and lasted 1 day. It does not name the injured body part or describe movement, use, or ability to bear weight. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The record lists a severe penicillin allergy, described as throat swelling and low blood pressure (anaphylaxis). The available evidence does not include an allergy test result or an emergency plan for this reaction.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_allergy_allergy_finding_1",
+        "mx_rec_10",
+        "mx_gap_1",
+        "mx_gap_2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record lists a severe penicillin allergy, described as throat swelling and low blood pressure (anaphylaxis). The available evidence does not include an allergy test result or an emergency plan for this reaction",
+        "short": "the record lists a severe penicillin allergy, described as throat swelling and low blood pressure (anaphylaxis). The available evidence does not include an allergy test result or an emergency plan for this reaction",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record lists a severe penicillin allergy, described as throat swelling and low blood pressure (anaphylaxis). The available evidence does not include an allergy test result or an emergency plan for this reaction. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "One set of kidney results cannot show whether kidney function has changed or stayed steady. Earlier or later results, urine tests, and kidney imaging are not included in the available record.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_nephrology_single_test_set",
+        "mx_gap_9",
+        "mx_gap_10",
+        "mx_gap_11"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "One set of kidney results cannot show whether kidney function has changed or stayed steady. Earlier or later results, urine tests, and kidney imaging are not included in the available record",
+        "short": "one set of kidney results cannot show whether kidney function has changed or stayed steady. Earlier or later results, urine tests, and kidney imaging are not included in the available record",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that one set of kidney results cannot show whether kidney function has changed or stayed steady. Earlier or later results, urine tests, and kidney imaging are not included in the available record. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: pain and swelling.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_test_f_33333333_2",
+       "text": "Serum creatinine (1.3 mg/dL) is a result doctors look at when a person has swelling. This is general background; the records do not say how it relates to your symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_test_f_33333333_3",
+       "text": "eGFR (CKD-EPI (70 mL/min/1.73m2) is a result doctors look at when a person has swelling. This is general background; the records do not say how it relates to your symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 0 raised a material concern, 4 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_allergy_73dacf4c",
+        "sr_cardiology_73dacf4c",
+        "sr_general_medicine_73dacf4c",
+        "sr_nephrology_73dacf4c"
+       ],
+       "meta": {
+        "discussion_point": "4",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f4",
+       "text": "The high NT-proBNP result and the recorded heart history are important to discuss together. The record does not show whether this result relates to current symptoms or what follow-up was planned.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f4",
+        "syn_7"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_single_test_set",
+       "text": "These results are within the ranges printed by the lab. One set of results cannot show whether kidney function has changed or stayed steady over time.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_single_test_set"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_injury",
+       "text": "You report pain and swelling for one day after a fall.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_heart_history",
+       "text": "You report heart failure with reduced ejection fraction, EF 30%, and ischaemic heart disease.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_allergy",
+       "text": "You report a penicillin allergy that caused throat swelling and low blood pressure.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_labs",
+       "text": "The 23 May 2026 report lists potassium 5.0, creatinine 1.3, and eGFR 70 within its printed ranges; NT-proBNP 1450 is above its printed range.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_scope",
+       "text": "The raised NT-proBNP is from a dated report and cannot show your current heart condition or explain the injury.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_33333333_4",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_injury_limits",
+       "text": "The record does not say where you are swollen or give examination or imaging findings.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 10 specialist findings with its own assessment: 3 agreed, 6 partly agreed, 0 disagreed, 0 went beyond the evidence and 1 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "3",
+        "partially_agrees": "6",
+        "insufficient_information": "1",
+        "total": "10"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_10",
+       "text": "No treatment or follow-up plan is recorded in the available record. The AI summary reviewer's view: The assessment does not state whether a treatment or follow-up plan is recorded. The specialist finding says neither is documented.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_10"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Qualify the allergy finding: the record describes a severe penicillin reaction, but does not include an allergy test result or emergency plan. Reason: The allergy synthesis identifies these as evidence gaps that my assessment did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Qualify the lab findings by noting that the claims and cross-review only partly verify the listed values. Reason: The verified lab synthesis adds this limitation to the values I reported.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that one set of kidney results cannot show whether kidney function has changed, and that earlier or later results, urine tests, and kidney imaging are not included. Reason: The nephrology finding identifies a limit of the single dated set that the assessment did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Qualify the NT-proBNP sample date because the record writes it both as “2O26-05-23” and “2026-05-23,” and note the difference in verification clarity. Reason: The assessment treated the date as unambiguous, but the verified record notes two forms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "State that the high NT-proBNP and heart history should be considered together, while the record does not establish whether the result relates to current symptoms or what follow-up was planned. Reason: This adds the specialist's relevant context without claiming a current heart problem or a planned action.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_6",
+       "text": "Add that current chest or breathing symptoms, an ECG, and a current heart-function test are not documented. Reason: The specialist finding gives specific gaps that support the assessment's concern that the dated blood tests do not show current heart status.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "Not in your records: current chest or breathing symptoms, including whether they happen during activity or at rest.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "why": "This information helps place the heart history and blood test in context.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "why": "These could show the current heart rhythm and pumping function.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Not in your records: height, weight and BMI.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details help the doctor assess the injury and decide what follow-up may be needed.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_73dacf4c_1",
+       "text": "I still have painful and swollen. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_73dacf4c_3",
+       "text": "I could not find current chest or breathing symptoms, including whether they happen during activity or at rest in my records. Are they available, and what do they show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: pain and swelling. Background conditions in the records: ischaemic heart disease. Recorded symptoms: pain and swelling.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_73dacf4c_2",
+       "text": "My records describe pain and swelling. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_52bfdd4e_1"
+       ],
+       "meta": {
+        "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+        "pages": "1",
+        "facts": "1"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_6",
+       "text": "The record lists NT-proBNP as 1450 and marks it high against a printed range of 0–125. The claims differ in how clearly this result was verified. The sample date is also unclear: it is written as “2O26-05-23,” while another date is 2026-05-23.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_cardiology_card_f2",
+        "cl_cardiology_card_f3",
+        "mx_rec_4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The injured body part, injury severity, and ability to move or use the area remain unknown. What could settle it: A clinical assessment that identifies the affected area and checks movement, use, and weight-bearing ability.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not establish whether there is an emergency plan for the reported severe penicillin reaction. What could settle it: A clinician should confirm the person's current allergy advice and document an emergency plan if needed.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The synthesis says the claims and cross-review only partly verify the lab values, but does not say which values or details are uncertain. What could settle it: Compare the listed values with the underlying dated lab results and clarify which details remain unverified.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The sample date and the degree to which the NT-proBNP result was verified remain unclear from the record. What could settle it: A clear, verified sample date and result from the laboratory record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The record does not establish whether the high NT-proBNP relates to current symptoms or what follow-up was planned. What could settle it: A clinician's assessment of current symptoms and heart status, together with the documented follow-up plan.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "Whether kidney function has changed over time cannot be determined from the single result set. What could settle it: Comparison with earlier or later kidney results, urine tests, and any kidney imaging.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "10 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1",
+        "j_miss_cardiology_card_m2",
+        "j_miss_cardiology_card_m3",
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "syn_1",
+        "syn_3",
+        "syn_5",
+        "syn_9",
+        "syn_10"
+       ]
+      },
+      {
+       "id": "j_unc_allergy_allergy_uncertainty_1",
+       "text": "The Allergy perspective was unsure: The record does not say when the reaction happened or whether allergy testing confirmed it.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_allergy_allergy_uncertainty_1"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_u1",
+       "text": "The Cardiology perspective was unsure: The record does not show whether the NT-proBNP result reflects the person's current heart condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The lab page prints the sample date as “2O26-05-23,” while a separate date is written as 2026-05-23. These may refer to the same date, but the sample date is not fully clear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "func_f_33333333_5",
+       "text": "A detail in your records is uncertain: the date could not be read without guessing: 2O26-05-23.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_5"
+       ]
+      },
+      {
+       "text": "8 details read from your documents could not be matched word for word to the page, so they were left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_73dacf4c-6f07-4b92-905e-ce81dfdc2606",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record says pain and swelling began after a fall and lasted 1 day. It does not name the injured body part or describe movement, use, or ability to bear weight.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_2",
+     "text": "The record lists heart failure with reduced pumping function (EF 30%) and ischaemic heart disease.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_cardiology_card_f1",
+      "mx_rec_9"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record lists a severe penicillin allergy, described as throat swelling and low blood pressure (anaphylaxis). The available evidence does not include an allergy test result or an emergency plan for this reaction.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_allergy_allergy_finding_1",
+      "mx_rec_10",
+      "mx_gap_1",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The lab report lists potassium 5.0 mmol/L, creatinine 1.3 mg/dL, and eGFR 70 mL/min/1.73m². Each is within the range printed by the lab. The claims and cross-review only partly verify these values.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_nephrology_kidney_lab_values",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "One set of kidney results cannot show whether kidney function has changed or stayed steady. Earlier or later results, urine tests, and kidney imaging are not included in the available record.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_nephrology_single_test_set",
+      "mx_gap_9",
+      "mx_gap_10",
+      "mx_gap_11"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record lists NT-proBNP as 1450 and marks it high against a printed range of 0–125. The claims differ in how clearly this result was verified. The sample date is also unclear: it is written as “2O26-05-23,” while another date is 2026-05-23.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_card_f2",
+      "cl_cardiology_card_f3",
+      "mx_rec_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The high NT-proBNP result and the recorded heart history are important to discuss together. The record does not say whether the result relates to current symptoms or what follow-up was planned.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f4",
+      "cl_general_medicine_gm_f2",
+      "cl_cardiology_card_f1",
+      "cl_general_medicine_gm_f3",
+      "mx_rec_4",
+      "mx_rec_9"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_8",
+     "text": "The available record does not describe current chest or breathing symptoms, including whether they occur during activity or at rest. It also does not document an ECG or a current heart-function test.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3",
+      "mx_gap_4"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_9",
+     "text": "The available record does not show a full list of regular medicines, including names and doses.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_5",
+      "mx_gap_7",
+      "mx_gap_12"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_10",
+     "text": "No treatment or follow-up plan is recorded in the available record.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_8"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_73dacf4c_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I still have painful and swollen. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_73dacf4c_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe pain and swelling. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_73dacf4c_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "I could not find current chest or breathing symptoms, including whether they happen during activity or at rest in my records. Are they available, and what do they show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_cardiology_card_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "allergy",
+   "cardiology",
+   "general_medicine",
+   "nephrology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_allergy_73dacf4c",
+    "run_id": "73dacf4c-6f07-4b92-905e-ce81dfdc2606",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "allergy",
+    "name": "Allergy",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "An allergy-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the reported penicillin reaction, but does not show its date, allergy test results, or a medication list to compare."
+    },
+    "findings": [
+     {
+      "id": "allergy_finding_1",
+      "statement": "The record lists penicillin as an allergy and describes throat swelling and low blood pressure, called anaphylaxis.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "allergy_uncertainty_1",
+      "text": "The record does not say when the reaction happened or whether allergy testing confirmed it.",
+      "impact": "medium",
+      "resolvable_by": "Ask your doctor about the reaction history and any past allergy testing."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "allergy_missing_1",
+      "item": "The available evidence does not include details of your medicines or an allergy test result.",
+      "why_it_matters": "Without medicine names, the allergy record cannot be compared with the medicines you take."
+     },
+     {
+      "id": "allergy_missing_2",
+      "item": "The record does not say what emergency plan is in place for this reported severe reaction.",
+      "why_it_matters": "This would clarify what steps are planned if a severe reaction happens."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "allergy_question_1",
+      "text": "Was the penicillin reaction confirmed by testing, and when did it happen?",
+      "priority": 1,
+      "linked_to": [
+       "allergy_uncertainty_1"
+      ]
+     },
+     {
+      "id": "allergy_question_2",
+      "text": "What emergency plan should I follow for the recorded throat swelling and low blood pressure reaction?",
+      "priority": 2,
+      "linked_to": [
+       "allergy_missing_2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the allergy details in the available evidence. It does not include medicine names or allergy test results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_73dacf4c",
+    "run_id": "73dacf4c-6f07-4b92-905e-ce81dfdc2606",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives a heart history and one heart-related blood test, but has little information about current symptoms, heart tests, or medicines."
+    },
+    "findings": [
+     {
+      "id": "card_f1",
+      "statement": "The history provided describes heart failure with reduced pumping function and an ejection fraction of 30%, as well as ischaemic heart disease.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f2",
+      "statement": "The NT-proBNP result is 1450 pg/mL. The lab marks it high and gives a range of 0–125 pg/mL.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f3",
+      "statement": "The sample date is written as “2O26-05-23,” while a separate date in the record is 2026-05-23. The sample date text is not fully clear.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_33333333_5",
+       "f_52bfdd4e_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "card_u1",
+      "text": "The record does not show whether the NT-proBNP result reflects the person's current heart condition.",
+      "impact": "medium",
+      "resolvable_by": "The treating doctor can consider the result alongside current symptoms and heart-function tests."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "card_m1",
+      "item": "Current chest or breathing symptoms, including whether they happen during activity or at rest.",
+      "why_it_matters": "This information helps place the heart history and blood test in context."
+     },
+     {
+      "id": "card_m2",
+      "item": "An ECG and a current heart-function test are not documented.",
+      "why_it_matters": "These could show the current heart rhythm and pumping function."
+     },
+     {
+      "id": "card_m3",
+      "item": "The full list of regular medicines is not shown in the available records.",
+      "why_it_matters": "The doctor needs the full list to consider the heart history and test results together."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "card_q1",
+      "text": "What does my NT-proBNP result of 1450 mean alongside my reported ejection fraction of 30%?",
+      "priority": 1,
+      "linked_to": [
+       "card_f1",
+       "card_f2",
+       "card_u1"
+      ]
+     },
+     {
+      "id": "card_q2",
+      "text": "Would an ECG or an updated heart-function test help assess my current heart status?",
+      "priority": 2,
+      "linked_to": [
+       "card_m2"
+      ]
+     },
+     {
+      "id": "card_q3",
+      "text": "Can we review my full list of regular medicines in light of my heart history?",
+      "priority": 2,
+      "linked_to": [
+       "card_m3"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the records provided. They do not show current heart symptoms, an ECG, a current heart-function test, or the full medicine list."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_73dacf4c",
+    "run_id": "73dacf4c-6f07-4b92-905e-ce81dfdc2606",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the main health history and some lab results, but it does not describe the injured body part, its function, or a care plan."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The record says pain and swelling began after a fall and have lasted 1 day. It does not say which body part was hurt.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The recorded history includes heart failure with reduced pumping function (EF 30%) and ischaemic heart disease. The record also lists a severe penicillin allergy, with throat swelling and low blood pressure.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The lab page shows potassium 5.0, creatinine 1.3, and eGFR 70; each is within the range printed by the lab. NT-proBNP is 1450 and is marked high against the printed range.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "The high NT-proBNP result and the recorded heart history are important to discuss together. The record does not show whether this result relates to current symptoms or what follow-up was planned.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_4",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The lab page prints the sample date as “2O26-05-23,” while a separate date is written as 2026-05-23. These may refer to the same date, but the sample date is not fully clear.",
+      "impact": "medium",
+      "resolvable_by": "Confirm the sample date with the treating doctor."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "The injured body part and details about movement, use, or ability to bear weight are not recorded.",
+      "why_it_matters": "These details help the doctor assess the injury and decide what follow-up may be needed."
+     },
+     {
+      "id": "gm_m2",
+      "item": "A medication list with names, doses, and reasons is not present in the available record.",
+      "why_it_matters": "The doctor needs the full list to consider the person’s heart conditions and overall care."
+     },
+     {
+      "id": "gm_m3",
+      "item": "No treatment or follow-up plan is recorded.",
+      "why_it_matters": "It is unclear what care has already been given or when the injury should be checked again."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Which body part was injured, and what movement or weight-bearing limits should guide the next check?",
+      "priority": 1,
+      "linked_to": [
+       "gm_m1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "How should the high NT-proBNP result be understood alongside my EF of 30%, and what heart follow-up is planned?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f4"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "Can we go through my full medicine list, including each dose and reason, as part of my care review?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The available record does not give the injured body part, movement or use limits, or a treatment plan.",
+     "The lab sample date is not fully clear, and the record does not show whether the results describe the person’s current condition."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_nephrology_73dacf4c",
+    "run_id": "73dacf4c-6f07-4b92-905e-ce81dfdc2606",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "nephrology",
+    "name": "Nephrology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A kidney finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record includes kidney-related blood tests, but only one set is available and its sample date is not fully clear."
+    },
+    "findings": [
+     {
+      "id": "kidney_lab_values",
+      "statement": "The lab report lists potassium 5.0 mmol/L (range 3.5–5.1), creatinine 1.3 mg/dL (range 0.7–1.3), and eGFR 70 mL/min/1.73m² (range 60–200).",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "single_test_set",
+      "statement": "These results are within the ranges printed by the lab. One set of results cannot show whether kidney function has changed or stayed steady over time.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3"
+      ],
+      "source_ids": [
+       "kp-nephrology-pitfalls#0"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "sample_date_unclear",
+      "text": "The sample date is printed as “2O26-05-23,” while a separate date is shown as 2026-05-23. The sample date may be the same date, but the unclear character means this cannot be confirmed.",
+      "impact": "low",
+      "resolvable_by": "Checking the original lab record or asking the clinic for the confirmed sample date."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "serial_kidney_tests_missing",
+      "item": "Earlier or later creatinine and eGFR results.",
+      "why_it_matters": "They would help show whether kidney function has changed or stayed steady."
+     },
+     {
+      "id": "urine_results_missing",
+      "item": "Urine tests for blood, protein, or albumin.",
+      "why_it_matters": "These can add information about kidney health."
+     },
+     {
+      "id": "kidney_imaging_missing",
+      "item": "Kidney imaging results.",
+      "why_it_matters": "There is no kidney imaging information in the available record."
+     },
+     {
+      "id": "medicine_list_missing",
+      "item": "A list of regular medicines with their doses.",
+      "why_it_matters": "The available record does not list the medicines, so their connection to kidney monitoring cannot be reviewed."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "ask_kidney_trend",
+      "text": "How do these creatinine and eGFR results compare with my earlier and later results?",
+      "priority": 1,
+      "linked_to": [
+       "serial_kidney_tests_missing"
+      ]
+     },
+     {
+      "id": "ask_urine_tests",
+      "text": "Would urine tests for blood, protein, or albumin add useful information about my kidney health?",
+      "priority": 2,
+      "linked_to": [
+       "urine_results_missing"
+      ]
+     },
+     {
+      "id": "ask_medicines",
+      "text": "Which of my regular medicines need kidney function checks?",
+      "priority": 2,
+      "linked_to": [
+       "medicine_list_missing"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-nephrology-pitfalls#0",
+      "title": "Nephrology pitfalls",
+      "section": "Single raised creatinine"
+     }
+    ],
+    "limitations": [
+     "Only one set of kidney blood test results is available, and the sample date has an unclear character.",
+     "The available record does not include urine results, kidney imaging, or a medicine list."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "allergy",
+     "priority": "optional",
+     "reason": "An allergy-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_allergy_allergy_finding_1",
+    "text": "The record lists penicillin as an allergy and describes throat swelling and low blood pressure, called anaphylaxis.",
+    "kind": "patient_fact",
+    "agent": "allergy",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f1",
+    "text": "The history provided describes heart failure with reduced pumping function and an ejection fraction of 30%, as well as ischaemic heart disease.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f2",
+    "text": "The NT-proBNP result is 1450 pg/mL. The lab marks it high and gives a range of 0–125 pg/mL.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f3",
+    "text": "The sample date is written as “2O26-05-23,” while a separate date in the record is 2026-05-23. The sample date text is not fully clear.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_5",
+     "f_52bfdd4e_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The record says pain and swelling began after a fall and have lasted 1 day. It does not say which body part was hurt.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The recorded history includes heart failure with reduced pumping function (EF 30%) and ischaemic heart disease. The record also lists a severe penicillin allergy, with throat swelling and low blood pressure.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The lab page shows potassium 5.0, creatinine 1.3, and eGFR 70; each is within the range printed by the lab. NT-proBNP is 1450 and is marked high against the printed range.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "The high NT-proBNP result and the recorded heart history are important to discuss together. The record does not show whether this result relates to current symptoms or what follow-up was planned.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_4",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_lab_values",
+    "text": "The lab report lists potassium 5.0 mmol/L (range 3.5–5.1), creatinine 1.3 mg/dL (range 0.7–1.3), and eGFR 70 mL/min/1.73m² (range 60–200).",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_single_test_set",
+    "text": "These results are within the ranges printed by the lab. One set of results cannot show whether kidney function has changed or stayed steady over time.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3"
+    ],
+    "external_source_ids": [
+     "kp-nephrology-pitfalls#0"
+    ]
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 42,
+     "sex": "M"
+    },
+    "chief_concern": "I have had pain and swelling after a fall for 1 day. I am 42 years old. I take 7 regular medicines. I have uploaded my reports. My history: Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease. Allergies: Penicillin - anaphylaxis (throat swelling, low BP).",
+    "symptoms": [
+     {
+      "text": "pain",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "swelling",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Ischaemic heart disease",
+      "status": "documented",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_5"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_52bfdd4e_1"
+     },
+     {
+      "text": "42 years old",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "Penicillin - anaphylaxis (throat swelling, low BP)",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Potassium",
+       "value": "5.0 mmol/L",
+       "fact_ref": "f_33333333_1",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.3 mg/dL",
+       "fact_ref": "f_33333333_2",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "70 mL/min/1.73m2",
+       "fact_ref": "f_33333333_3",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "1450 pg/mL",
+       "fact_ref": "f_33333333_4",
+       "unit": "pg/mL"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 5 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_52bfdd4e_1",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Ani1 Singh (SYNTHETIC)    Age/Sex: 42 years/M    Sample date: 2O26-05-23"
+     }
+    },
+    {
+     "id": "ev_f_52bfdd4e_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+      "page": 1,
+      "snippet": "Date: 2026-05-23"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had pain and swelling after a fall for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had pain and swelling after a fall for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 42 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Allergies: Penicillin - anaphylaxis (throat swelling, low BP)."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_52bfdd4e_1",
+     "date": "2026-05-23",
+     "title": "Date",
+     "fact_id": "f_52bfdd4e_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "5.0",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "5.0",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.3",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.3",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             70  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "70",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "70",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "1450",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "1450",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Ani1 Singh (SYNTHETIC)    Age/Sex: 42 years/M    Sample date: 2O26-05-23",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2O26-05-23",
+     "unit": "",
+     "date": {
+      "text": "2O26-05-23",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2O26-05-23"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_52bfdd4e_1",
+     "doc_id": "52bfdd4e-3c4b-6f9c-062f-31c322e2b603",
+     "page": 1,
+     "snippet": "Date: 2026-05-23",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-05-23",
+     "unit": "",
+     "date": {
+      "text": "2026-05-23",
+      "start": "2026-05-23",
+      "end": "2026-05-23",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had pain and swelling after a fall for 1 day.",
+     "category": "symptom",
+     "label": "pain",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had pain and swelling after a fall for 1 day.",
+     "category": "symptom",
+     "label": "swelling",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 42 years old.",
+     "category": "measurement",
+     "label": "42 years old",
+     "value": "42",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease.",
+     "category": "diagnosis",
+     "label": "Ischaemic heart disease",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Allergies: Penicillin - anaphylaxis (throat swelling, low BP).",
+     "category": "allergy",
+     "label": "Penicillin - anaphylaxis (throat swelling, low BP)",
+     "value": "anaphylaxis",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_52bfdd4e_1",
+      "fact_ids": [
+       "f_52bfdd4e_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-05-23",
+       "start": "2026-05-23",
+       "end": "2026-05-23",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2O26-05-23",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "pain",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "swelling",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "42 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Ischaemic heart disease",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Penicillin - anaphylaxis (throat swelling, low BP)",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_33333333_5",
+     "text": "the date could not be read without guessing: 2O26-05-23"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 1 day"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 1 day"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000981-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7721,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 14050,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 399,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10274,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 21295,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 12,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 50,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4317,
+   "attempts": 1,
+   "tokens_in": 1047,
+   "tokens_out": 599,
+   "cost_usd": 0.00031,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6818,
+   "attempts": 1,
+   "tokens_in": 1041,
+   "tokens_out": 1047,
+   "cost_usd": 0.000534,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7712,
+   "attempts": 1,
+   "tokens_in": 924,
+   "tokens_out": 1102,
+   "cost_usd": 0.000643,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M003",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14043,
+   "attempts": 1,
+   "tokens_in": 6006,
+   "tokens_out": 2154,
+   "cost_usd": 0.00148,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M004",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15280,
+   "attempts": 1,
+   "tokens_in": 5583,
+   "tokens_out": 2432,
+   "cost_usd": 0.001631,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M005",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16570,
+   "attempts": 1,
+   "tokens_in": 5583,
+   "tokens_out": 2587,
+   "cost_usd": 0.001708,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M006",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13617,
+   "attempts": 1,
+   "tokens_in": 5767,
+   "tokens_out": 2157,
+   "cost_usd": 0.001516,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M007",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12570,
+   "attempts": 1,
+   "tokens_in": 5406,
+   "tokens_out": 1898,
+   "cost_usd": 0.001342,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M008",
+   "node_id": "specialist.allergy",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7142,
+   "attempts": 1,
+   "tokens_in": 5353,
+   "tokens_out": 1040,
+   "cost_usd": 0.000906,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M009",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10263,
+   "attempts": 1,
+   "tokens_in": 2198,
+   "tokens_out": 1625,
+   "cost_usd": 0.001087,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15832,
+   "attempts": 1,
+   "tokens_in": 4913,
+   "tokens_out": 2326,
+   "cost_usd": 0.001594,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21088,
+   "attempts": 1,
+   "tokens_in": 5102,
+   "tokens_out": 3242,
+   "cost_usd": 0.002076,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000981-M012",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21278,
+   "attempts": 1,
+   "tokens_in": 5060,
+   "tokens_out": 3255,
+   "cost_usd": 0.002077,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 
-from app.casemodel import checklist, docmeta, illness, labs, ranges, symptoms
+from app.casemodel import checklist, docmeta, identity, illness, labs, ranges, registries, symptoms
 from app.casemodel.entities import (
     UNREADABLE,
     AuthenticityFlag,
@@ -39,6 +39,11 @@ _NUM = re.compile(r"-?\d+(?:\.\d+)?")
 _KIT_CONTROL = re.compile(
     r"internal control|control line|quality control|kit control|test validity|control band", re.I
 )
+_DEMOGRAPHIC = re.compile(
+    r"^\s*(?:patient\s*'?s?\s*)?(?:age|sex|gender|dob|date of birth)\s*(?:/\s*(?:sex|gender))?\s*:?\s*$", re.I
+)
+_HAEMOLYSED = re.compile(r"h(?:ae)?mol[iy]s(?:ed|is)", re.I)
+HAEMOLYSED_K_LINE = "Potassium may be falsely high (haemolysed sample); repeat the test"  # reviewed: false (draft wording, doctor review)
 _GLUCOSE = re.compile(r"glucose|sugar|\bfbs\b|\brbs\b|\bppbs\b", re.I)
 _GLUCOSE_CONTEXT = re.compile(
     r"fasting|random|post-?prandial|post meal|\bpp\b|before (?:food|meal)|ogtt|\bfbs\b|\bfbg\b|\brbs\b|\bppbs\b|\bppg\b",
@@ -160,7 +165,25 @@ def _num(value: str | None) -> float | None:
     return float(m.group(0)) if m else None
 
 
-def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_text: str = "") -> CaseModel:
+def _current_symptom(label: str, quote: str) -> bool:
+    """False when the quote names the symptom only inside an allergy or past-history list."""
+    part = symptoms.current_part(quote)
+    if part == quote:
+        return True
+    words = [w for w in re.findall(r"\w{3,}", label.lower()) if w not in ("and", "the", "with")]
+    return bool(part.strip()) and any(w in part.lower() for w in words)
+
+
+def build_case(
+    case_id: str,
+    docs: list[SourceDoc],
+    facts: list[FactIn],
+    own_text: str = "",
+    *,
+    patient_age: float | None = None,
+    patient_sex: str | None = None,
+    today: date | None = None,
+) -> CaseModel:
     ids = _Ids()
     case = CaseModel(case_id=case_id)
     metas: dict[str, docmeta.DocMeta] = {}
@@ -186,6 +209,8 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 doc_date=meta.doc_date,
                 doc_date_text=meta.doc_date_text,
                 patient_name=meta.patient_name,
+                patient_age=meta.patient_age,
+                patient_sex=meta.patient_sex,
                 clinician=meta.clinician,
                 laterality=meta.laterality,
                 modality=meta.modality or _MODALITY_BY_TYPE.get(d.image_type or ""),
@@ -257,6 +282,8 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 len(f.label.split()) > 6 and cat == "lab_result"
             ):
                 continue  # a kit quality line or a lab comment sentence: not a test
+            if _DEMOGRAPHIC.match(f.label):
+                continue  # age, sex and date of birth are about the person, never a lab value
             value_num = _num(f.value)
             text = page_text.get((f.doc_id, f.page), "")
             doc_text = next((d.text for d in docs if d.doc_id == f.doc_id), "")
@@ -279,6 +306,11 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 status = "no_range"
             elif _GLUCOSE.search(f.label) and not _GLUCOSE_CONTEXT.search(context):
                 status = "not_classifiable"
+            haemolysed_k = (
+                res.critical
+                and registries.lab_analyte(f.label) == "potassium"
+                and bool(_HAEMOLYSED.search(f"{own_line} {doc_text}"))
+            )
             twin = (display_name(f.label).lower(), f.date_iso, value_num, (f.unit or "").lower())
             if value_num is not None and twin in seen_results:
                 continue  # the same test, date and value read twice (two pages, two documents): one result
@@ -300,12 +332,14 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                     interpretation=res.interpretation,
                     read_by=f.read_by if f.read_by in ("text", "model", "both") else "model",
                     unreadable=low_read,
-                    critical=res.critical and not low_read,
+                    critical=res.critical and not low_read and not haemolysed_k,
                     date=f.date_iso,
                     date_precision="day" if f.date_precision == "day" else "unknown",
                     category={"lab_result": "lab", "vital_sign": "vital"}.get(cat, "measurement"),
                     note="Fasting status not stated: this value cannot be classified."
                     if status == "not_classifiable"
+                    else HAEMOLYSED_K_LINE
+                    if haemolysed_k
                     else None,
                     **common,
                 )
@@ -368,6 +402,8 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
                 )
             )
         elif cat == "symptom":
+            if not (f.quote or "").strip() or not _current_symptom(f.label, f.quote):
+                continue  # a symptom must quote the source, and an allergy reaction or old illness is not one
             case.symptoms.append(
                 Symptom(
                     id=ids("sym"),
@@ -454,7 +490,39 @@ def build_case(case_id: str, docs: list[SourceDoc], facts: list[FactIn], own_tex
     case.patient_concerns = [
         s.strip() for s in re.split(r"(?<=[.!?])\s+", own_text) if s.strip() and _CONCERN.search(s)
     ][:6]
+    _set_aside_other_person(case, patient_age, patient_sex, today or date.today())
     return case
+
+
+def _set_aside_other_person(case: CaseModel, age: float | None, sex: str | None, today: date) -> None:
+    """A document that looks like someone else's keeps its place in the list (rule R02 says why) but none of its
+    results, conditions, medicines or findings reach the case, so no conclusion can rest on them."""
+    found = identity.other_person(
+        [
+            identity.DocId(d.id, d.patient_name, d.patient_age, d.patient_sex, d.doc_date)
+            for d in case.documents
+            if d.doc_type not in ("symptoms", "timeline")
+        ],
+        age,
+        sex,
+        today,
+    )
+    if not found:
+        return
+    for d in case.documents:
+        if d.id in found:
+            d.other_person = found[d.id]
+    for name in (
+        "observations",
+        "imaging",
+        "conditions",
+        "medications",
+        "procedures",
+        "symptoms",
+        "events",
+        "gaps",
+    ):
+        setattr(case, name, [e for e in getattr(case, name) if e.doc_id not in found])
 
 
 def _event_from_fact(case: CaseModel, ids: _Ids, f: FactIn, src: str) -> None:

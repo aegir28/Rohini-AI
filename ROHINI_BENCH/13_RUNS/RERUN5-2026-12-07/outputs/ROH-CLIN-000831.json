@@ -1,0 +1,3038 @@
+{
+ "case_id": "ROH-CLIN-000831",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 76.1,
+ "usage": {
+  "model_calls": 11,
+  "input_tokens": 31957,
+  "output_tokens": 13181,
+  "cost_usd": 0.008966,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "long_term"
+    ],
+    "matters_most": [
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are headache, not myself, blurred vision, for about 30 days.",
+      "simple": "Your main problems are headache, not myself, blurred vision, for about 30 days.",
+      "hi": "आपकी मुख्य परेशानियाँ: सिरदर्द, Not myself, धुंधला दिखना, लगभग 30 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: sirdard, not myself, dhundhla dikhna, lagbhag 30 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03",
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "सबसे पहले अपने General physician से मिलें।",
+      "hinglish": "Sabse pehle apne General physician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03",
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Not myself",
+      "simple": "Not myself",
+      "hi": "Not myself",
+      "hinglish": "Not myself",
+      "translated": false
+     },
+     "label": {
+      "en": "Not myself",
+      "simple": "Not myself",
+      "hi": "Not myself",
+      "hinglish": "Not myself"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Headache, for about 30 days",
+      "simple": "Headache, for about 30 days",
+      "hi": "सिरदर्द, लगभग 30 दिन से",
+      "hinglish": "Sirdard, lagbhag 30 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Headache",
+      "simple": "Headache",
+      "hi": "सिरदर्द",
+      "hinglish": "Sirdard"
+     },
+     "group": "head",
+     "key": "headache",
+     "days": 30,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Blurred vision, for about 30 days",
+      "simple": "Blurred vision, for about 30 days",
+      "hi": "धुंधला दिखना, लगभग 30 दिन से",
+      "hinglish": "Dhundhla dikhna, lagbhag 30 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Blurred vision",
+      "simple": "Blurred vision",
+      "hi": "धुंधला दिखना",
+      "hinglish": "Dhundhla dikhna"
+     },
+     "group": "eyes_senses",
+     "key": "blurred_vision",
+     "days": 30,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "head",
+     "title": {
+      "en": "Head",
+      "simple": "Head",
+      "hi": "सिर",
+      "hinglish": "Sir",
+      "translated": true
+     }
+    },
+    {
+     "id": "eyes_senses",
+     "title": {
+      "en": "Eyes and senses",
+      "simple": "Eyes and senses",
+      "hi": "आँखें और इंद्रियाँ",
+      "hinglish": "Aankhen aur indriyan",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A vision prescription problem",
+      "simple": "A vision prescription problem",
+      "hi": "A vision prescription problem",
+      "hinglish": "A vision prescription problem",
+      "translated": false
+     },
+     "short": {
+      "en": "A vision prescription problem",
+      "simple": "A vision prescription problem",
+      "hi": "A vision prescription problem",
+      "hinglish": "A vision prescription problem",
+      "translated": false
+     },
+     "why": {
+      "en": "Because blurred vision has lasted 2 years, alongside recurring headaches.",
+      "simple": "Because blurred vision has lasted 2 years, alongside recurring headaches.",
+      "hi": "Because blurred vision has lasted 2 years, alongside recurring headaches.",
+      "hinglish": "Because blurred vision has lasted 2 years, alongside recurring headaches.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An eye examination can check vision and glasses needs.",
+      "simple": "An eye examination can check vision and glasses needs.",
+      "hi": "An eye examination can check vision and glasses needs.",
+      "hinglish": "An eye examination can check vision and glasses needs.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": false
+    },
+    {
+     "text": {
+      "en": "Eye strain",
+      "simple": "Eye strain",
+      "hi": "Eye strain",
+      "hinglish": "Eye strain",
+      "translated": false
+     },
+     "short": {
+      "en": "Eye strain",
+      "simple": "Eye strain",
+      "hi": "Eye strain",
+      "hinglish": "Eye strain",
+      "translated": false
+     },
+     "why": {
+      "en": "Because blurred vision and recurring headaches are reported, but their timing is unclear.",
+      "simple": "Because blurred vision and recurring headaches are reported, but their timing is unclear.",
+      "hi": "Because blurred vision and recurring headaches are reported, but their timing is unclear.",
+      "hinglish": "Because blurred vision and recurring headaches are reported, but their timing is unclear.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An eye examination and symptom history can help check this.",
+      "simple": "An eye examination and symptom history can help check this.",
+      "hi": "An eye examination and symptom history can help check this.",
+      "hinglish": "An eye examination and symptom history can help check this.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "must_not_miss": false
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eye examination.",
+      "simple": "Ask about eye examination.",
+      "hi": "Ask about eye examination.",
+      "hinglish": "Ask about eye examination.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_eye_examination"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": null,
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "1 points to check",
+      "simple": "1 points to check",
+      "hi": "1 बातें जाँचने की हैं",
+      "hinglish": "1 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "3",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs",
+      "Eye examination"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: blurred vision, not myself, headache.",
+      "simple": "You told us about: blurred vision, not myself, headache.",
+      "hi": "आपने बताया: blurred vision, not myself, headache।",
+      "hinglish": "Aapne bataya: blurred vision, not myself, headache.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "blurred vision",
+      "not myself",
+      "headache"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": false,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [],
+   "understanding": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about eye examination.",
+      "simple": "Ask about eye examination.",
+      "hi": "Ask about eye examination.",
+      "hinglish": "Ask about eye examination.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_eye_examination"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: headache.",
+      "simple": "Reported symptom: headache.",
+      "hi": "Reported symptom: headache.",
+      "hinglish": "Reported symptom: headache.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: blurred vision.",
+      "simple": "Reported symptom: blurred vision.",
+      "hi": "Reported symptom: blurred vision.",
+      "hinglish": "Reported symptom: blurred vision.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: not myself.",
+      "simple": "Reported symptom: not myself.",
+      "hi": "Reported symptom: not myself.",
+      "hinglish": "Reported symptom: not myself.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [],
+   "findings": [
+    {
+     "text": {
+      "en": "headache",
+      "simple": "headache",
+      "hi": "headache",
+      "hinglish": "headache",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "blurred vision",
+      "simple": "blurred vision",
+      "hi": "blurred vision",
+      "hinglish": "blurred vision",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "not myself",
+      "simple": "not myself",
+      "hi": "not myself",
+      "hinglish": "not myself",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "headache",
+        "simple": "headache",
+        "hi": "headache",
+        "hinglish": "headache",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "blurred vision",
+        "simple": "blurred vision",
+        "hi": "blurred vision",
+        "hinglish": "blurred vision",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "not myself",
+        "simple": "not myself",
+        "hi": "not myself",
+        "hinglish": "not myself",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "I am 40 years old.: 40 years old",
+      "simple": "I am 40 years old.: 40 years old",
+      "hi": "I am 40 years old.: 40 years old",
+      "hinglish": "I am 40 years old.: 40 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "General physician",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have an eye examination?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my blurred vision, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my headache, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my not myself, and which test should I have?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Do you agree with the treatment for my headache, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my blurred vision?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which risks should I watch for with my headache over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "headache"
+     },
+     {
+      "id": "sym_02",
+      "text": "blurred vision"
+     },
+     {
+      "id": "sym_03",
+      "text": "not myself"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "A vision prescription problem (7 Dec)",
+   "default_words": 152,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 40 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had headache and blurred vision for 2 years, attacks twice a month.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had headache and blurred vision for 2 years, attacks twice a month.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "It doesn't feel like anything serious, just not myself.",
+     "confidence": 0.7,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "The record says you have had headaches and blurred vision for 2 years, with attacks twice a month.",
+       "simple": "The record says you have had headaches and blurred vision for 2 years, with attacks twice a month.",
+       "hi": "The record says you have had headaches and blurred vision for 2 years, with attacks twice a month.",
+       "hinglish": "The record says you have had headaches and blurred vision for 2 years, with attacks twice a month.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You also said you feel “not myself.” The record does not explain what this means or when it began.",
+       "simple": "You also said you feel “not myself.” The record does not explain what this means or when it began.",
+       "hi": "You also said you feel “not myself.” The record does not explain what this means or when it began.",
+       "hinglish": "You also said you feel “not myself.” The record does not explain what this means or when it began.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "medium",
+      "evidence": [
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The cause of the recurring headaches and blurred vision is not clear from the information available.",
+       "simple": "The cause of the recurring headaches and blurred vision is not clear from the information available.",
+       "hi": "The cause of the recurring headaches and blurred vision is not clear from the information available.",
+       "hinglish": "The cause of the recurring headaches and blurred vision is not clear from the information available.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report headaches and blurred vision for 2 years, with attacks twice a month.",
+       "simple": "You report headaches and blurred vision for 2 years, with attacks twice a month.",
+       "hi": "You report headaches and blurred vision for 2 years, with attacks twice a month.",
+       "hinglish": "You report headaches and blurred vision for 2 years, with attacks twice a month.",
+       "translated": false
+      },
+      "specialist": "Neurology",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You also say you have not felt like yourself. The record does not explain what this means.",
+       "simple": "You also say you have not felt like yourself. The record does not explain what this means.",
+       "hi": "You also say you have not felt like yourself. The record does not explain what this means.",
+       "hinglish": "You also say you have not felt like yourself. The record does not explain what this means.",
+       "translated": false
+      },
+      "specialist": "Neurology",
+      "importance": "low",
+      "evidence": [
+       "sym_03"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_ea471950-c99a-4b83-87c1-ccc08bc08e29",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "ea471950-c99a-4b83-87c1-ccc08bc08e29",
+   "generated_at": "2026-12-07T12:35:50Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: headache (for 2 years).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "headache"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: blurred vision (for 2 years).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2",
+        "syn_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "blurred vision"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: not myself.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "not myself"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "text": "No records or images were added, so there are no other findings to show.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No records were added, so there are no test results to show.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "Your records do not include a diagnosis, medical tests, past treatment, medicines, or recommendations.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "item": "No diagnosis, medical tests, treatment history, medicines, or recommendations are recorded",
+        "short": "no diagnosis, medical tests, treatment history, medicines, or recommendations are recorded",
+        "why": "Without these details, it is hard to tell what has already been checked or what follow-up is planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no diagnosis, medical tests, treatment history, medicines, or recommendations are recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "Your records do not say how bad the headache and vision changes are, how long they last, or what happens with them.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2",
+        "syn_4"
+       ],
+       "meta": {
+        "item": "Details about the headache and vision changes are not recorded, including how severe they are, how long they last, and what happens along with them",
+        "short": "details about the headache and vision changes are not recorded, including how severe they are, how long they last, and what happens along with them",
+        "why": "These details may help your doctor decide which parts of the problem need further assessment.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that details about the headache and vision changes are not recorded, including how severe they are, how long they last, and what happens along with them. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_neurology_neuro_m1",
+       "text": "Your records do not include a check of your nervous system.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_neurology_neuro_m1",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "A neurological examination is not recorded",
+        "short": "a neurological examination is not recorded",
+        "why": "The record does not show whether an examination found any nervous-system changes.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a neurological examination is not recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Neurology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_neurology_neuro_m2",
+       "text": "Your records do not include brain scans, a diagnosis, medicines, or past treatment.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_neurology_neuro_m2"
+       ],
+       "meta": {
+        "item": "No brain imaging, diagnosis, medicines, or treatment history is recorded",
+        "short": "no brain imaging, diagnosis, medicines, or treatment history is recorded",
+        "why": "These details could help the doctor understand what has been checked or tried for the headaches and blurred vision.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no brain imaging, diagnosis, medicines, or treatment history is recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Neurology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_ophthalmology_oph_m1",
+       "text": "Your records do not include vision measurements for each eye, eye pressure, or checks of the back of the eye and the optic nerve.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_ophthalmology_oph_m1",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "Vision measurements for each eye, eye pressure, and checks of the retina and optic nerve",
+        "short": "vision measurements for each eye, eye pressure, and checks of the retina and optic nerve",
+        "why": "These findings would help describe the current eye status.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that vision measurements for each eye, eye pressure, and checks of the retina and optic nerve. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Ophthalmology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The record does not include a diagnosis, brain scans, medicines, past treatment, or recommendations.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_1",
+        "mx_gap_4"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record does not include a diagnosis, brain imaging, medicines, treatment history, or recommendations",
+        "short": "the record does not include a diagnosis, brain imaging, medicines, treatment history, or recommendations",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not include a diagnosis, brain imaging, medicines, treatment history, or recommendations. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: headache, blurred vision and not myself.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_4"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "3 reviews were requested, and all 3 were completed. 1 raised a serious concern, 2 raised points to discuss, 0 needed more information, 0 found nothing to raise, and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_general_medicine_ea471950",
+        "sr_neurology_ea471950",
+        "sr_ophthalmology_ea471950"
+       ],
+       "meta": {
+        "material_concern": "1",
+        "discussion_point": "2",
+        "asked": "3",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f3",
+       "text": "The information available does not make clear what is causing the repeated headaches and blurred vision.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f3",
+        "syn_3"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_1",
+       "text": "The headaches and blurred vision have lasted 2 years, with attacks twice a month.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_2",
+       "text": "You say you do not feel like yourself, but give no more details.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_3",
+       "text": "The record does not describe a sudden, severe headache, weakness on one side, confusion, a seizure, a stiff neck, or loss of vision.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_4",
+       "text": "An eye problem could be part of the reason for the blurred vision. The eyes may need to be checked along with the headaches.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews were finished. The other 48 were not finished, so they do not count as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 7 specialist findings with its own assessment: 5 agreed, 2 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "5",
+        "partially_agrees": "2",
+        "total": "7"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "A point to discuss is adding that the record does not say how bad the symptoms are, how long each change in vision lasts, or what other symptoms happen with them. Reason: The checked finding makes these specific missing details clear. My assessment named some missing details, but not all of them.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "A point to discuss is making clear that the record does not say when the feeling of not being like oneself began. Reason: The checked finding shows that the start time is unknown, which I did not say clearly.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "A point to discuss is making clear that no nervous system exam is recorded. Not reporting warning signs is not the same as having a normal exam. Reason: The checked gap in the record means there is no recorded nervous system exam to help assess the symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "A point to discuss is making clear that the record has no recorded vision tests, eye pressure checks, retina or optic nerve checks, or related eye history. Reason: These missing details matter for the reported blurred vision and support checking the eyes.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "A point to discuss is adding that the record does not say what diagnosis was made or what treatment was tried. So, any past assessment and response to treatment are unknown. Reason: The checked gaps add useful details about the repeated headaches.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The information available does not show what is causing the repeated headaches and blurry vision.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Your records do not include a diagnosis, medical tests, past treatment, medicines, or recommendations.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "Without these details, it is hard to tell what has already been checked or what follow-up is planned.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Your records do not describe the headaches or vision changes, including how bad they are, how long they last, or what else happens with them.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "These details may help your doctor decide which parts of the problem need further assessment.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your records do not say whether a neurological exam was done.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_neurology_neuro_m1"
+       ],
+       "meta": {
+        "why": "The record does not show whether an examination found any nervous-system changes.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your records do not include brain scans, a diagnosis, medicines, or past treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_neurology_neuro_m2"
+       ],
+       "meta": {
+        "why": "These details could help the doctor understand what has been checked or tried for the headaches and blurred vision.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your records do not include vision measurements for each eye, eye pressure, or checks of the retina and optic nerve.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_ophthalmology_oph_m1"
+       ],
+       "meta": {
+        "why": "These findings would help describe the current eye status.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_ea471950_2",
+       "text": "My records say that no diagnosis, medical tests, treatment history, medicines, or recommendations are recorded. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      },
+      {
+       "id": "q_ea471950_3",
+       "text": "My records say that details about the headache and vision changes are not recorded, including how severe they are, how long they last, and what happens along with them. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: headache and blurred vision. Recorded symptoms: headache, blurred vision and not myself.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_ea471950_1",
+       "text": "My records describe headache, blurred vision and not myself. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_2",
+       "text": "You also said you do not feel like yourself. The record does not explain what you mean or when this began.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_neurology_neuro_f2",
+        "mx_rec_3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The cause of the recurring headaches and blurred vision remains unclear, and the meaning and timing of feeling unlike oneself are also unknown. What could settle it: A clinician could clarify the symptom history and assess the headaches and vision changes; an eye examination may help check for an eye or vision cause.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not settle whether the blurred vision is due to an eye problem or occurs with the headaches, and it does not include a documented neurological examination. What could settle it: A clinician can assess the headache and perform a neurological examination; an eye examination with vision measurements and checks of eye pressure, retina, and optic nerve can assess possible eye causes.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "6 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_neurology_neuro_m1",
+        "j_miss_neurology_neuro_m2",
+        "j_miss_ophthalmology_oph_m1",
+        "syn_5"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The record gives the symptoms as lasting 2 years, but not the exact start date, how long each attack lasts, or how the blurred vision happens.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_neurology_neuro_u1",
+       "text": "The Neurology perspective was unsure: The record does not say how long each headache lasts, what it feels like, or whether the blurred vision happens during the headaches.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_neurology_neuro_u1"
+       ]
+      },
+      {
+       "id": "j_unc_ophthalmology_oph_u1",
+       "text": "The Ophthalmology perspective was unsure: The record does not say whether the blurred vision began suddenly or gradually, or whether it has changed over time.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_ophthalmology_oph_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_ea471950-c99a-4b83-87c1-ccc08bc08e29",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record says you have had headaches and blurred vision for 2 years, about twice a month.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_neurology_neuro_f1",
+      "cl_ophthalmology_oph_f1",
+      "mx_rec_1",
+      "mx_rec_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "You also said you do not feel like yourself. The record does not explain what you mean or when this began.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_neurology_neuro_f2",
+      "mx_rec_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_3",
+     "text": "The cause of the recurring headaches and blurred vision is not clear from the information available.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record does not describe how severe the headaches or vision changes are, how long they last, or what happens along with them.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The record does not include a diagnosis, brain imaging, medicines, treatment history, or recommendations.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_4"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "A neurological examination is not recorded.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not include vision measurements for each eye, eye pressure, checks of the retina or optic nerve, or a history of eye disease and eye drops.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_5",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_ea471950_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe headache, blurred vision and not myself. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_ea471950_2",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that no diagnosis, medical tests, treatment history, medicines, or recommendations are recorded. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_ea471950_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that details about the headache and vision changes are not recorded, including how severe they are, how long they last, and what happens along with them. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m2"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "general_medicine",
+   "neurology",
+   "ophthalmology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_ea471950",
+    "run_id": "ea471950-c99a-4b83-87c1-ccc08bc08e29",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the symptom duration and attack frequency, but has little detail about the symptoms or any medical assessment."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The record says you have had headaches and blurred vision for 2 years, with attacks twice a month.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "You also said you feel “not myself.” The record does not explain what this means or when it began.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The cause of the recurring headaches and blurred vision is not clear from the information available.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The record gives the symptoms as lasting 2 years, but not the exact start date, how long each attack lasts, or how the blurred vision happens.",
+      "impact": "medium",
+      "resolvable_by": "A discussion of the symptom pattern with your doctor"
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No diagnosis, medical tests, treatment history, medicines, or recommendations are recorded.",
+      "why_it_matters": "Without these details, it is hard to tell what has already been checked or what follow-up is planned."
+     },
+     {
+      "id": "gm_m2",
+      "item": "Details about the headache and vision changes are not recorded, including how severe they are, how long they last, and what happens along with them.",
+      "why_it_matters": "These details may help your doctor decide which parts of the problem need further assessment."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "What checks, including eye or neurologic checks, may be useful for these recurring headaches with blurred vision?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f3",
+       "gm_m1",
+       "gm_m2"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What details about each attack should I track, including how long it lasts and what happens with my vision?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1",
+       "gm_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on a brief symptom statement. There are no examination findings or test results in the available record."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_neurology_ea471950",
+    "run_id": "ea471950-c99a-4b83-87c1-ccc08bc08e29",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "neurology",
+    "name": "Neurology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Neurological findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the duration and frequency of the symptoms, but has no examination findings or other clinical details."
+    },
+    "findings": [
+     {
+      "id": "neuro_f1",
+      "statement": "You report headaches and blurred vision for 2 years, with attacks twice a month.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "neuro_f2",
+      "statement": "You also say you have not felt like yourself. The record does not explain what this means.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "neuro_u1",
+      "text": "The record does not say how long each headache lasts, what it feels like, or whether the blurred vision happens during the headaches.",
+      "impact": "medium",
+      "resolvable_by": "Discussing the timing and details of the headaches and vision changes with your doctor."
+     },
+     {
+      "id": "neuro_u2",
+      "text": "The record does not describe what you mean by not feeling like yourself.",
+      "impact": "low",
+      "resolvable_by": "Describing what feels different and when it began to your doctor."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "neuro_m1",
+      "item": "A neurological examination is not recorded.",
+      "why_it_matters": "The record does not show whether an examination found any nervous-system changes."
+     },
+     {
+      "id": "neuro_m2",
+      "item": "No brain imaging, diagnosis, medicines, or treatment history is recorded.",
+      "why_it_matters": "These details could help the doctor understand what has been checked or tried for the headaches and blurred vision."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "neuro_q1",
+      "text": "Could the timing of my blurred vision and headaches help explain this pattern?",
+      "priority": 1,
+      "linked_to": [
+       "neuro_u1"
+      ]
+     },
+     {
+      "id": "neuro_q2",
+      "text": "What should I describe about feeling not like myself so you can assess it?",
+      "priority": 2,
+      "linked_to": [
+       "neuro_u2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the brief symptom description. It cannot determine the cause of the headaches or blurred vision."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_ophthalmology_ea471950",
+    "run_id": "ea471950-c99a-4b83-87c1-ccc08bc08e29",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "ophthalmology",
+    "name": "Ophthalmology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An eye or vision finding is documented. (2 matching mentions)",
+    "status": "incomplete",
+    "status_note": "The record describes blurred vision but has no eye examination results to review.",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptoms are documented, but there are no eye measurements or examination findings."
+    },
+    "findings": [
+     {
+      "id": "oph_f1",
+      "statement": "The record says headache and blurred vision have happened for 2 years, about twice a month.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "oph_u1",
+      "text": "The record does not say whether the blurred vision began suddenly or gradually, or whether it has changed over time.",
+      "impact": "medium",
+      "resolvable_by": "Ask about how the blurred vision began and changed."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "oph_m1",
+      "item": "Vision measurements for each eye, eye pressure, and checks of the retina and optic nerve.",
+      "why_it_matters": "These findings would help describe the current eye status."
+     },
+     {
+      "id": "oph_m2",
+      "item": "History of eye disease and a list of eye drops, if any.",
+      "why_it_matters": "This information may help put the blurred vision in context."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "oph_q1",
+      "text": "Could you check vision in each eye, eye pressure, the retina, and the optic nerve because of my blurred vision?",
+      "priority": 1,
+      "linked_to": [
+       "oph_m1"
+      ]
+     },
+     {
+      "id": "oph_q2",
+      "text": "Has my blurred vision changed suddenly or gradually, and does it happen with each headache?",
+      "priority": 2,
+      "linked_to": [
+       "oph_u1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record has no eye examination results, measurements, eye history, or eye-drop list, so the eye findings and their course cannot be assessed."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "neurology",
+     "priority": "mandatory",
+     "reason": "Neurological findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "ophthalmology",
+     "priority": "mandatory",
+     "reason": "An eye or vision finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The record says you have had headaches and blurred vision for 2 years, with attacks twice a month.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "You also said you feel “not myself.” The record does not explain what this means or when it began.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The cause of the recurring headaches and blurred vision is not clear from the information available.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_neurology_neuro_f1",
+    "text": "You report headaches and blurred vision for 2 years, with attacks twice a month.",
+    "kind": "patient_fact",
+    "agent": "neurology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_neurology_neuro_f2",
+    "text": "You also say you have not felt like yourself. The record does not explain what this means.",
+    "kind": "patient_fact",
+    "agent": "neurology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_ophthalmology_oph_f1",
+    "text": "The record says headache and blurred vision have happened for 2 years, about twice a month.",
+    "kind": "patient_fact",
+    "agent": "ophthalmology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 40,
+     "sex": "F"
+    },
+    "chief_concern": "I have had headache and blurred vision for 2 years, attacks twice a month. I am 40 years old. It doesn't feel like anything serious, just not myself.",
+    "symptoms": [
+     {
+      "text": "headache",
+      "onset": "for 2 years",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "blurred vision",
+      "onset": "for 2 years",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "not myself",
+      "onset": "",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "I am 40 years old.",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [],
+    "evidence_refs": [
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had headache and blurred vision for 2 years, attacks twice a month."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had headache and blurred vision for 2 years, attacks twice a month."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 40 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "It doesn't feel like anything serious, just not myself."
+     }
+    }
+   ],
+   "documents": [],
+   "timeline": [],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had headache and blurred vision for 2 years, attacks twice a month.",
+     "category": "symptom",
+     "label": "headache",
+     "value": "attacks twice a month",
+     "unit": "",
+     "date": {
+      "text": "for 2 years",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 years"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had headache and blurred vision for 2 years, attacks twice a month.",
+     "category": "symptom",
+     "label": "blurred vision",
+     "value": "attacks twice a month",
+     "unit": "",
+     "date": {
+      "text": "for 2 years",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 2 years"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 40 years old.",
+     "category": "measurement",
+     "label": "I am 40 years old.",
+     "value": "40",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "It doesn't feel like anything serious, just not myself.",
+     "category": "symptom",
+     "label": "not myself",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "moderate"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [],
+    "undated": [
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "headache",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 years",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "blurred vision",
+      "category": "symptom",
+      "date": {
+       "text": "for 2 years",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "I am 40 years old.",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "not myself",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 2 years"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 2 years"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000831-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4915,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 13569,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 62,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6328,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 19366,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6208,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4913,
+   "attempts": 1,
+   "tokens_in": 886,
+   "tokens_out": 654,
+   "cost_usd": 0.000416,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M001",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13543,
+   "attempts": 1,
+   "tokens_in": 5279,
+   "tokens_out": 1737,
+   "cost_usd": 0.001181,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M002",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9629,
+   "attempts": 1,
+   "tokens_in": 4606,
+   "tokens_out": 1539,
+   "cost_usd": 0.001062,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M003",
+   "node_id": "specialist.neurology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6951,
+   "attempts": 1,
+   "tokens_in": 4543,
+   "tokens_out": 1069,
+   "cost_usd": 0.000819,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M004",
+   "node_id": "specialist.ophthalmology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9048,
+   "attempts": 1,
+   "tokens_in": 4465,
+   "tokens_out": 1270,
+   "cost_usd": 0.00091,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M005",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6323,
+   "attempts": 1,
+   "tokens_in": 1288,
+   "tokens_out": 959,
+   "cost_usd": 0.00064,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M006",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11660,
+   "attempts": 1,
+   "tokens_in": 4819,
+   "tokens_out": 1739,
+   "cost_usd": 0.001289,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M007",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19354,
+   "attempts": 1,
+   "tokens_in": 4709,
+   "tokens_out": 2849,
+   "cost_usd": 0.00183,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M008",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2331,
+   "attempts": 1,
+   "tokens_in": 319,
+   "tokens_out": 265,
+   "cost_usd": 0.000164,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M009",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2671,
+   "attempts": 1,
+   "tokens_in": 362,
+   "tokens_out": 271,
+   "cost_usd": 0.000172,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000831-M010",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6158,
+   "attempts": 1,
+   "tokens_in": 681,
+   "tokens_out": 829,
+   "cost_usd": 0.000483,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -1,0 +1,1805 @@
+{
+ "case_id": "ROH-CLIN-000044",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 227.0,
+ "usage": {
+  "model_calls": 4,
+  "input_tokens": 3924,
+  "output_tokens": 3434,
+  "cost_usd": 0.002138,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (6 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 69,
+     "sex": "M"
+    },
+    "chief_concern": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days. I am 69 years old. I don't remember the names of my tablets. I have uploaded my reports. My history: Previous myocardial infarction.",
+    "symptoms": [
+     {
+      "text": "short of breath",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "waking up at night gasping",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "can't breathe lying flat",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "swelling of both legs",
+      "onset": "for 5 days",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Severe LV systolic dysfunction",
+      "status": "documented",
+      "fact_ref": "f_3a231fef_5"
+     },
+     {
+      "name": "Pulmonary oedema",
+      "status": "documented",
+      "fact_ref": "f_b91e4fba_6"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_3a231fef_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_b91e4fba_1"
+     },
+     {
+      "text": "69 years old",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "Previous myocardial infarction",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "NT-proBNP",
+       "value": "6800 pg/mL",
+       "fact_ref": "f_33333333_2",
+       "unit": "pg/mL"
+      },
+      {
+       "name": "Sodium",
+       "value": "131 mmo1/L",
+       "fact_ref": "f_33333333_3",
+       "unit": "mmo1/L"
+      },
+      {
+       "name": "Potassium",
+       "value": "4.6 mmo1/L",
+       "fact_ref": "f_33333333_4",
+       "unit": "mmo1/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.5 mg/dL",
+       "fact_ref": "f_33333333_5",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "50 mL/min/1.73m2",
+       "fact_ref": "f_33333333_6",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "34 ng/L",
+       "fact_ref": "f_33333333_7",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Haemog1obin",
+       "value": "11.6 g/dL",
+       "fact_ref": "f_33333333_8",
+       "unit": "g/dL"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "global hypokinesia",
+       "fact_ref": "f_3a231fef_3"
+      },
+      {
+       "name": "moderate MR",
+       "fact_ref": "f_3a231fef_4"
+      },
+      {
+       "name": "Cardiomegaly",
+       "fact_ref": "f_b91e4fba_2"
+      },
+      {
+       "name": "upper lobe diversion",
+       "fact_ref": "f_b91e4fba_3"
+      },
+      {
+       "name": "bilateral pleural effusions",
+       "fact_ref": "f_b91e4fba_4"
+      },
+      {
+       "name": "Kerley B lines",
+       "fact_ref": "f_b91e4fba_5"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 15 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_33333333_7",
+     "ev_f_33333333_8",
+     "ev_f_3a231fef_1",
+     "ev_f_3a231fef_3",
+     "ev_f_3a231fef_4",
+     "ev_f_3a231fef_5",
+     "ev_f_b91e4fba_1",
+     "ev_f_b91e4fba_2",
+     "ev_f_b91e4fba_3",
+     "ev_f_b91e4fba_4",
+     "ev_f_b91e4fba_5",
+     "ev_f_b91e4fba_6",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Ramesh Patel (SYNTHETIC)    Age/Sex: 69 years/M    Sample date: 2026-10-10"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "NT-proBNP                                   6800 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Sodium                                       131 L  mmo1/L        135-145"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      4.6  mmo1/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                             1.5 H  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                           50 L  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                 34 H  ng/L          O-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemog1obin                                 11.6 L  g/dL          13.O-17.0"
+     }
+    },
+    {
+     "id": "ev_f_3a231fef_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+      "page": 1,
+      "snippet": "Patient: Ramesh Patel (SYNTHETIC)   Age/Sex: 69 years/M   Date: 2026-10-10"
+     }
+    },
+    {
+     "id": "ev_f_3a231fef_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+      "page": 1,
+      "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR."
+     }
+    },
+    {
+     "id": "ev_f_3a231fef_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+      "page": 1,
+      "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR."
+     }
+    },
+    {
+     "id": "ev_f_3a231fef_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+      "page": 1,
+      "snippet": "IMPRESSION: Severe LV systolic dysfunction."
+     }
+    },
+    {
+     "id": "ev_f_b91e4fba_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+      "page": 1,
+      "snippet": "Date: 2026-10-10"
+     }
+    },
+    {
+     "id": "ev_f_b91e4fba_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_b91e4fba_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_b91e4fba_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_b91e4fba_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+      "page": 1,
+      "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines."
+     }
+    },
+    {
+     "id": "ev_f_b91e4fba_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+      "page": 1,
+      "snippet": "IMPRESSION: Pulmonary oedema."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 69 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Previous myocardial infarction."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2026-10-10",
+     "title": "Sample date",
+     "fact_id": "f_33333333_1"
+    },
+    {
+     "id": "tl_f_3a231fef_1",
+     "date": "2026-10-10",
+     "title": "Date",
+     "fact_id": "f_3a231fef_1"
+    },
+    {
+     "id": "tl_f_b91e4fba_1",
+     "date": "2026-10-10",
+     "title": "Date",
+     "fact_id": "f_b91e4fba_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Ramesh Patel (SYNTHETIC)    Age/Sex: 69 years/M    Sample date: 2026-10-10",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-10-10",
+     "unit": "",
+     "date": {
+      "text": "2026-10-10",
+      "start": "2026-10-10",
+      "end": "2026-10-10",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "NT-proBNP                                   6800 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "6800",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "6800",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Sodium                                       131 L  mmo1/L        135-145",
+     "category": "lab_result",
+     "label": "Sodium",
+     "value": "131",
+     "unit": "mmo1/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sodium",
+      "value": "131",
+      "unit": "mmo1/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      4.6  mmo1/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "4.6",
+     "unit": "mmo1/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "4.6",
+      "unit": "mmo1/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                             1.5 H  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.5",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.5",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                           50 L  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "50",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "50",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_7",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                 34 H  ng/L          O-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "34",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "34",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_8",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemog1obin                                 11.6 L  g/dL          13.O-17.0",
+     "category": "lab_result",
+     "label": "Haemog1obin",
+     "value": "11.6",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemog1obin",
+      "value": "11.6",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3a231fef_1",
+     "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+     "page": 1,
+     "snippet": "Patient: Ramesh Patel (SYNTHETIC)   Age/Sex: 69 years/M   Date: 2026-10-10",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-10-10",
+     "unit": "",
+     "date": {
+      "text": "2026-10-10",
+      "start": "2026-10-10",
+      "end": "2026-10-10",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3a231fef_3",
+     "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+     "page": 1,
+     "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+     "category": "imaging_finding",
+     "label": "global hypokinesia",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "global hypokinesia"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3a231fef_4",
+     "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+     "page": 1,
+     "snippet": "FINDINGS: LVEF 28%, global hypokinesia, moderate MR.",
+     "category": "imaging_finding",
+     "label": "moderate MR",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "moderate MR"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3a231fef_5",
+     "doc_id": "3a231fef-b566-9c6b-b03b-471599ed58e8",
+     "page": 1,
+     "snippet": "IMPRESSION: Severe LV systolic dysfunction.",
+     "category": "diagnosis",
+     "label": "Severe LV systolic dysfunction",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b91e4fba_1",
+     "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+     "page": 1,
+     "snippet": "Date: 2026-10-10",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-10-10",
+     "unit": "",
+     "date": {
+      "text": "2026-10-10",
+      "start": "2026-10-10",
+      "end": "2026-10-10",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b91e4fba_2",
+     "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "Cardiomegaly",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Cardiomegaly"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b91e4fba_3",
+     "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "upper lobe diversion",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "upper lobe diversion"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b91e4fba_4",
+     "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "bilateral pleural effusions",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "bilateral pleural effusions"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b91e4fba_5",
+     "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+     "page": 1,
+     "snippet": "FINDINGS: Cardiomegaly, upper lobe diversion, bilateral pleural effusions, Kerley B lines.",
+     "category": "imaging_finding",
+     "label": "Kerley B lines",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Kerley B lines"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_b91e4fba_6",
+     "doc_id": "b91e4fba-f196-872a-8c46-8f6f409960a6",
+     "page": 1,
+     "snippet": "IMPRESSION: Pulmonary oedema.",
+     "category": "diagnosis",
+     "label": "Pulmonary oedema",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days.",
+     "category": "symptom",
+     "label": "waking up at night gasping",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days.",
+     "category": "symptom",
+     "label": "can't breathe lying flat",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath, waking up at night gasping, can't breathe lying flat and swelling of both legs for 5 days.",
+     "category": "symptom",
+     "label": "swelling of both legs",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 5 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 5 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 69 years old.",
+     "category": "measurement",
+     "label": "69 years old",
+     "value": "69",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Previous myocardial infarction.",
+     "category": "history",
+     "label": "Previous myocardial infarction",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-10",
+       "start": "2026-10-10",
+       "end": "2026-10-10",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-10",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3a231fef_1",
+      "fact_ids": [
+       "f_3a231fef_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-10",
+       "start": "2026-10-10",
+       "end": "2026-10-10",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-10",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b91e4fba_1",
+      "fact_ids": [
+       "f_b91e4fba_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-10-10",
+       "start": "2026-10-10",
+       "end": "2026-10-10",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-10-10",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Sodium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_7",
+      "fact_ids": [
+       "f_33333333_7"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_8",
+      "fact_ids": [
+       "f_33333333_8"
+      ],
+      "title": "Haemog1obin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3a231fef_3",
+      "fact_ids": [
+       "f_3a231fef_3"
+      ],
+      "title": "global hypokinesia",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3a231fef_4",
+      "fact_ids": [
+       "f_3a231fef_4"
+      ],
+      "title": "moderate MR",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3a231fef_5",
+      "fact_ids": [
+       "f_3a231fef_5"
+      ],
+      "title": "Severe LV systolic dysfunction",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b91e4fba_2",
+      "fact_ids": [
+       "f_b91e4fba_2"
+      ],
+      "title": "Cardiomegaly",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b91e4fba_3",
+      "fact_ids": [
+       "f_b91e4fba_3"
+      ],
+      "title": "upper lobe diversion",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b91e4fba_4",
+      "fact_ids": [
+       "f_b91e4fba_4"
+      ],
+      "title": "bilateral pleural effusions",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b91e4fba_5",
+      "fact_ids": [
+       "f_b91e4fba_5"
+      ],
+      "title": "Kerley B lines",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_b91e4fba_6",
+      "fact_ids": [
+       "f_b91e4fba_6"
+      ],
+      "title": "Pulmonary oedema",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "waking up at night gasping",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "can't breathe lying flat",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "swelling of both legs",
+      "category": "symptom",
+      "date": {
+       "text": "for 5 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "69 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Previous myocardial infarction",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 5 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 5 days"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 5 days"
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: for 5 days"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000044-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 11629,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 24,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15009,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 304,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6198,
+   "attempts": 1,
+   "tokens_in": 951,
+   "tokens_out": 827,
+   "cost_usd": 0.000509,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7793,
+   "attempts": 1,
+   "tokens_in": 1113,
+   "tokens_out": 1073,
+   "cost_usd": 0.000676,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7936,
+   "attempts": 1,
+   "tokens_in": 951,
+   "tokens_out": 796,
+   "cost_usd": 0.000493,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000044-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5423,
+   "attempts": 1,
+   "tokens_in": 909,
+   "tokens_out": 738,
+   "cost_usd": 0.00046,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}

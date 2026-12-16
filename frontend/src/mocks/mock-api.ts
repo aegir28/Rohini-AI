@@ -733,7 +733,7 @@ export const mockApi: AdvisorApi = {
   },
 
   async listAdminRegistries() {
-    return { medicines: [], lab_ranges: [], red_flags: [], case_types: [], specialist_packs: [] };
+    return { medicines: [], lab_ranges: [], red_flags: [], case_types: [], specialist_packs: [], must_not_miss: [] };
   },
 
   async reviewAdminRegistryItem() {

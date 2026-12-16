@@ -39,6 +39,11 @@ class Document(Entity):
     doc_date: str | None = None  # ISO day when the document states one
     doc_date_text: str | None = None
     patient_name: str | None = None  # a name or initial written on the document; None when it carries none
+    patient_age: float | None = None  # age printed in the document's header
+    patient_sex: str | None = None  # "male" | "female" printed in the document's header
+    other_person: str | None = (
+        None  # why it looks like someone else's document ("sex, age"); its results are set aside
+    )
     clinician: str | None = None
     laterality: list[str] = Field(default_factory=list)
     modality: str | None = None

@@ -59,6 +59,8 @@ async def test_images_have_one_page() -> None:
         (make_pdf(password="x"), "application/pdf", "password protected"),
         (b"%PDF-" + b"0" * MAX_BYTES, "application/pdf", "20 MB"),
     ],
+    # fixed ids: an encrypted PDF differs on every build, and parallel workers (-n auto) must collect the same names
+    ids=["empty", "exe", "png_as_pdf", "pdf_as_jpeg", "broken_pdf", "password", "too_big"],
 )
 async def test_rejections_use_fixed_person_safe_notes(data: bytes, declared: str, fragment: str) -> None:
     result = await validate_upload(data, declared)

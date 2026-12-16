@@ -1,0 +1,5299 @@
+{
+ "case_id": "ROH-CLIN-000105",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 106.3,
+ "usage": {
+  "model_calls": 14,
+  "input_tokens": 47312,
+  "output_tokens": 24018,
+  "cost_usd": 0.016165,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, trouble breathing, for 3 days.",
+      "simple": "Your main problems are fever, trouble breathing, for 3 days.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, साँस लेने में तकलीफ़, 3 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, saans lene mein takleef, 3 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "2 of your 4 results need attention: pO2 and Total leucocyte count.",
+      "simple": "2 of your 4 results need attention: pO2 and Total leucocyte count.",
+      "hi": "आपके 4 में से 2 नतीजों पर ध्यान चाहिए: pO2 and Total leucocyte count।",
+      "hinglish": "Aapke 4 mein se 2 nateejon par dhyan chahiye: pO2 and Total leucocyte count.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency department or emergency medicine doctor.",
+      "simple": "Start with your Emergency department or emergency medicine doctor.",
+      "hi": "सबसे पहले अपने Emergency department or emergency medicine doctor से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency department or emergency medicine doctor se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Trouble breathing, for 3 days",
+      "simple": "Trouble breathing, for 3 days",
+      "hi": "साँस लेने में तकलीफ़, 3 दिन से",
+      "hinglish": "Saans lene mein takleef, 3 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": 3,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Fever, for 3 days",
+      "simple": "Fever, for 3 days",
+      "hi": "बुखार, 3 दिन से",
+      "hinglish": "Bukhar, 3 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": 3,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A viral lung infection",
+      "simple": "A viral lung infection",
+      "hi": "A viral lung infection",
+      "hinglish": "A viral lung infection",
+      "translated": false
+     },
+     "short": {
+      "en": "A viral lung infection",
+      "simple": "A viral lung infection",
+      "hi": "A viral lung infection",
+      "hinglish": "A viral lung infection",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever and widespread changes in both lungs could fit.",
+      "simple": "Because fever and widespread changes in both lungs could fit.",
+      "hi": "Because fever and widespread changes in both lungs could fit.",
+      "hinglish": "Because fever and widespread changes in both lungs could fit.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician may use infection tests to identify a virus.",
+      "simple": "A clinician may use infection tests to identify a virus.",
+      "hi": "A clinician may use infection tests to identify a virus.",
+      "hinglish": "A clinician may use infection tests to identify a virus.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "pO2: Slightly low (78 mmHg). The lab's range is 80-100.",
+       "simple": "pO2: Slightly low (78 mmHg). The lab's range is 80-100.",
+       "hi": "pO2: थोड़ा कम (78 mmHg). लैब की सीमा 80-100 है।",
+       "hinglish": "pO2: Thoda kam (78 mmHg). Lab ki seema 80-100 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "amber"
+     },
+     {
+      "text": {
+       "en": "Total leucocyte count: High (18.1 x10^3/uL). Your body's soldiers that fight germs.",
+       "simple": "Total leucocyte count: High (18.1 x10^3/uL). Your body's soldiers that fight germs.",
+       "hi": "Total leucocyte count: ज़्यादा (18.1 x10^3/uL). आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+       "hinglish": "Total leucocyte count: Zyada (18.1 x10^3/uL). Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": {
+     "en": "All your other 2 results are normal.",
+     "simple": "All your other 2 results are normal.",
+     "hi": "आपके बाक़ी सभी 2 नतीजे सामान्य हैं।",
+     "hinglish": "Aapke baaki sabhi 2 nateeje normal hain.",
+     "translated": true
+    },
+    "other_reports": [
+     {
+      "text": {
+       "en": "X-ray (1 Jan): Bilateral diffuse alveolar opacities, normal heart size.",
+       "simple": "X-ray (1 Jan): Bilateral diffuse alveolar opacities, normal heart size.",
+       "hi": "X-ray (1 Jan): Bilateral diffuse alveolar opacities, normal heart size.",
+       "hinglish": "X-ray (1 Jan): Bilateral diffuse alveolar opacities, normal heart size.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "Report (1 Jan): Normal LV function.",
+       "simple": "Report (1 Jan): Normal LV function.",
+       "hi": "Report (1 Jan): Normal LV function.",
+       "hinglish": "Report (1 Jan): Normal LV function.",
+       "translated": false
+      },
+      "evidence": [
+       "img_02"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 3 results needs attention: pO2.",
+      "simple": "1 of 3 results needs attention: pO2.",
+      "hi": "3 में से 1 नतीजों पर ध्यान चाहिए: pO2।",
+      "hinglish": "3 mein se 1 nateejon par dhyan chahiye: pO2.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "pO2",
+       "value": "78 mmHg",
+       "range": "80-100",
+       "date": null,
+       "status": "slightly_low",
+       "status_word": {
+        "en": "Slightly low",
+        "simple": "Slightly low",
+        "hi": "थोड़ा कम",
+        "hinglish": "Thoda kam",
+        "translated": true
+       },
+       "colour": "amber",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (78 mmHg) is a little below the lab's range (80-100).",
+        "simple": "Your result (78 mmHg) is a little below the lab's range (80-100).",
+        "hi": "आपका नतीजा (78 mmHg) लैब की सीमा (80-100) से थोड़ा नीचे है।",
+        "hinglish": "Aapka nateeja (78 mmHg) lab ki seema (80-100) se thoda neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      },
+      {
+       "name": "pCO2",
+       "value": "38 mmHg",
+       "range": "35-45",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (38 mmHg) is inside the lab's normal range (35-45).",
+        "simple": "Your result (38 mmHg) is inside the lab's normal range (35-45).",
+        "hi": "आपका नतीजा (38 mmHg) लैब की सामान्य सीमा में है (35-45)।",
+        "hinglish": "Aapka nateeja (38 mmHg) lab ki normal seema mein hai (35-45).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      },
+      {
+       "name": "arterial",
+       "value": "7.36",
+       "range": "7.35-7.45",
+       "date": null,
+       "status": "normal",
+       "status_word": {
+        "en": "Normal",
+        "simple": "Normal",
+        "hi": "सामान्य",
+        "hinglish": "Normal",
+        "translated": true
+       },
+       "colour": "green",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (7.36) is inside the lab's normal range (7.35-7.45).",
+        "simple": "Your result (7.36) is inside the lab's normal range (7.35-7.45).",
+        "hi": "आपका नतीजा (7.36) लैब की सामान्य सीमा में है (7.35-7.45)।",
+        "hinglish": "Aapka nateeja (7.36) lab ki normal seema mein hai (7.35-7.45).",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Total leucocyte count.",
+      "simple": "1 of 1 result needs attention: Total leucocyte count.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Total leucocyte count।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Total leucocyte count.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Total leucocyte count",
+       "value": "18.1 x10^3/uL",
+       "range": "4.0-11.0",
+       "date": null,
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Your body's soldiers that fight germs.",
+        "simple": "Your body's soldiers that fight germs.",
+        "hi": "आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+        "hinglish": "Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (18.1 x10^3/uL) is above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "simple": "Your result (18.1 x10^3/uL) is above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "hi": "आपका नतीजा (18.1 x10^3/uL) लैब की सीमा (4.0-11.0) से ऊपर है। कीटाणुओं से लड़ने वाली कोशिकाएँ ज़्यादा हैं, अक्सर संक्रमण से लड़ते समय।",
+        "hinglish": "Aapka nateeja (18.1 x10^3/uL) lab ki seema (4.0-11.0) se upar hai. Keetanuon se ladne wali cells zyada hain, aksar infection se ladte samay.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [
+     "pCO2",
+     "arterial"
+    ],
+    "attention": [
+     "pO2",
+     "Total leucocyte count"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency department or emergency medicine doctor.",
+      "simple": "Start with your Emergency department or emergency medicine doctor.",
+      "hi": "Start with your Emergency department or emergency medicine doctor.",
+      "hinglish": "Start with your Emergency department or emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about pulse oximetry.",
+      "simple": "Ask about pulse oximetry.",
+      "hi": "Ask about pulse oximetry.",
+      "hinglish": "Ask about pulse oximetry.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_pulse_oximetry"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Fever and trouble breathing",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "1 points to check",
+      "simple": "1 points to check",
+      "hi": "1 बातें जाँचने की हैं",
+      "hinglish": "1 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "3",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs",
+      "Pulse oximetry"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 2 of 4 are in the normal range.",
+      "simple": "Blood values: 2 of 4 are in the normal range.",
+      "hi": "खून की जाँच: 4 में से 2 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 4 mein se 2 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "items": [
+      "pCO2",
+      "arterial"
+     ]
+    },
+    {
+     "text": {
+      "en": "pO2 is low: 78 mmHg.",
+      "simple": "pO2 is low: 78 mmHg.",
+      "hi": "pO2 is low: 78 mmHg.",
+      "hinglish": "pO2 is low: 78 mmHg.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "pO2"
+     ]
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count is raised: 18.1 x10^3/uL.",
+      "simple": "Total leucocyte count is raised: 18.1 x10^3/uL.",
+      "hi": "Total leucocyte count is raised: 18.1 x10^3/uL.",
+      "hinglish": "Total leucocyte count is raised: 18.1 x10^3/uL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "items": [
+      "Total leucocyte count"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: short of breath, fever.",
+      "simple": "You told us about: short of breath, fever.",
+      "hi": "आपने बताया: short of breath, fever।",
+      "hinglish": "Aapne bataya: short of breath, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "short of breath",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03",
+      "auth_04"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "2 of 4 results are in the normal range: pCO2 and arterial. pO2 is low: 78 mmHg (the lab's range is 80-100). Total leucocyte count is raised: 18.1 x10^3/uL (the lab's range is 4.0-11.0). Lactate: 2.4 mmo1/L.",
+      "simple": "2 of 4 results are in the normal range: pCO2 and arterial. pO2 is low: 78 mmHg (the lab's range is 80-100). Total leucocyte count is raised: 18.1 x10^3/uL (the lab's range is 4.0-11.0). Lactate: 2.4 mmo1/L.",
+      "hi": "2 of 4 results are in the normal range: pCO2 and arterial. pO2 is low: 78 mmHg (the lab's range is 80-100). Total leucocyte count is raised: 18.1 x10^3/uL (the lab's range is 4.0-11.0). Lactate: 2.4 mmo1/L.",
+      "hinglish": "2 of 4 results are in the normal range: pCO2 and arterial. pO2 is low: 78 mmHg (the lab's range is 80-100). Total leucocyte count is raised: 18.1 x10^3/uL (the lab's range is 4.0-11.0). Lactate: 2.4 mmo1/L.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "title": "What your tests show",
+     "items": [
+      "pO2",
+      "pCO2",
+      "arterial",
+      "Total leucocyte count",
+      "Lactate"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "Your X-ray report (1 Jan 2026): FINDINGS: Bilateral diffuse alveolar opacities, normal heart size. Your imaging report (1 Jan 2026): FINDINGS: Normal LV function.",
+      "simple": "Your X-ray report (1 Jan 2026): FINDINGS: Bilateral diffuse alveolar opacities, normal heart size. Your imaging report (1 Jan 2026): FINDINGS: Normal LV function.",
+      "hi": "Your X-ray report (1 Jan 2026): FINDINGS: Bilateral diffuse alveolar opacities, normal heart size. Your imaging report (1 Jan 2026): FINDINGS: Normal LV function.",
+      "hinglish": "Your X-ray report (1 Jan 2026): FINDINGS: Bilateral diffuse alveolar opacities, normal heart size. Your imaging report (1 Jan 2026): FINDINGS: Normal LV function.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01",
+      "img_02"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "X-ray report",
+      "imaging report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency department or emergency medicine doctor.",
+      "simple": "Start with your Emergency department or emergency medicine doctor.",
+      "hi": "Start with your Emergency department or emergency medicine doctor.",
+      "hinglish": "Start with your Emergency department or emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about pulse oximetry.",
+      "simple": "Ask about pulse oximetry.",
+      "hi": "Ask about pulse oximetry.",
+      "hinglish": "Ask about pulse oximetry.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_pulse_oximetry"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: short of breath.",
+      "simple": "Reported symptom: short of breath.",
+      "hi": "Reported symptom: short of breath.",
+      "hinglish": "Reported symptom: short of breath.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-01-01",
+     "date_label": "01 Jan 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2026-01-01",
+     "date_label": "01 Jan 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "short of breath",
+      "simple": "short of breath",
+      "hi": "short of breath",
+      "hinglish": "short of breath",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "short of breath",
+        "simple": "short of breath",
+        "hi": "short of breath",
+        "hinglish": "short of breath",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; IMPRESSION: Bilateral infiltrates",
+      "simple": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; IMPRESSION: Bilateral infiltrates",
+      "hi": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; IMPRESSION: Bilateral infiltrates",
+      "hinglish": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; IMPRESSION: Bilateral infiltrates",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "X-ray",
+     "date": "2026-01-01"
+    },
+    {
+     "text": {
+      "en": "FINDINGS: Normal LV function; IMPRESSION: No cardiogenic cause",
+      "simple": "FINDINGS: Normal LV function; IMPRESSION: No cardiogenic cause",
+      "hi": "FINDINGS: Normal LV function; IMPRESSION: No cardiogenic cause",
+      "hinglish": "FINDINGS: Normal LV function; IMPRESSION: No cardiogenic cause",
+      "translated": false
+     },
+     "evidence": [
+      "img_02"
+     ],
+     "badge": null,
+     "modality": "imaging",
+     "date": "2026-01-01"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "pO2: 78 mmHg",
+      "simple": "pO2: 78 mmHg",
+      "hi": "pO2: 78 mmHg",
+      "hinglish": "pO2: 78 mmHg",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "80-100",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "pCO2: 38 mmHg",
+      "simple": "pCO2: 38 mmHg",
+      "hi": "pCO2: 38 mmHg",
+      "hinglish": "pCO2: 38 mmHg",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "35-45",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "pH (arterial): 7.36",
+      "simple": "pH (arterial): 7.36",
+      "hi": "pH (arterial): 7.36",
+      "hinglish": "pH (arterial): 7.36",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "normal",
+     "reference_range": "7.35-7.45",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count: 18.1 x10^3/uL",
+      "simple": "Total leucocyte count: 18.1 x10^3/uL",
+      "hi": "Total leucocyte count: 18.1 x10^3/uL",
+      "hinglish": "Total leucocyte count: 18.1 x10^3/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.0-11.0",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Lactate: 2.4 mmo1/L",
+      "simple": "Lactate: 2.4 mmo1/L",
+      "hi": "Lactate: 2.4 mmo1/L",
+      "hinglish": "Lactate: 2.4 mmo1/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Age: 39 years",
+      "simple": "Age: 39 years",
+      "hi": "Age: 39 years",
+      "hinglish": "Age: 39 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "I am 39 years old.: 39 years old",
+      "simple": "I am 39 years old.: 39 years old",
+      "hi": "I am 39 years old.: 39 years old",
+      "hinglish": "I am 39 years old.: 39 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_07"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [
+    {
+     "text": {
+      "en": "X-ray report present",
+      "simple": "X-ray report present",
+      "hi": "X-ray report present",
+      "hinglish": "X-ray report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    },
+    {
+     "text": {
+      "en": "imaging report present",
+      "simple": "imaging report present",
+      "hi": "imaging report present",
+      "hinglish": "imaging report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_02"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency department or emergency medicine doctor",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the X-ray (film, CD or digital copy)",
+      "simple": "The pictures of the X-ray (film, CD or a digital copy)",
+      "hi": "X-ray की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "X-ray ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have a pulse oximetry?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "My Total leucocyte count was 18.1 x10^3/uL (raised). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_04"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my short of breath, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "My pO2 was 78 mmHg (low). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my raised Total leucocyte count (18.1) point to something that needs treatment?",
+      "evidence": [
+       "obs_04"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my short of breath over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my short of breath, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which tests would you do to find the cause of my short of breath?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "1 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_02",
+        "img_01",
+        "R10_01"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "imaging report (2026-01-01): in records; X-ray report (2026-01-01): in records; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_02",
+        "item": "imaging report (2026-01-01)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "img_01",
+        "item": "X-ray report (2026-01-01)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "2 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "normal: 2 (40.0%); low: 1 (20.0%); high: 1 (20.0%); no range: 1 (20.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "normal",
+        "status": "normal",
+        "count": 2,
+        "pct": 40.0,
+        "entity_ids": [
+         "obs_02",
+         "obs_03"
+        ]
+       },
+       {
+        "label": "low",
+        "status": "low",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_01"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_04"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_05"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_02",
+      "text": "2026-01-01: Date"
+     },
+     {
+      "id": "evt_03",
+      "text": "2026-01-01: Date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "short of breath"
+     },
+     {
+      "id": "sym_02",
+      "text": "fever"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "pO2 78 mmHg (low)"
+     },
+     {
+      "id": "obs_04",
+      "text": "Total leucocyte count 18.1 x10^3/uL (high)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "X-ray report 2026-01-01: FINDINGS: Bilateral diffuse alveolar opacities, normal heart size; FINDINGS: Bilateral diffuse alveolar opacities, normal heart size"
+     },
+     {
+      "id": "img_02",
+      "text": "imaging report 2026-01-01: FINDINGS: Normal LV function; IMPRESSION: No cardiogenic cause"
+     }
+    ],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed_with_removals",
+    "removed": {
+     "conditions:new_diagnosis": 1
+    },
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and trouble breathing (10 Dec)",
+   "default_words": 198,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "doc_label": "your X-ray report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "img_02": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Normal LV function.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "pO2  78 L  mmHg  80-100",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "pCO2  38  mmHg  35-45",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "pH (arterial)  7.36  7.35-7.45",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Total leucocyte count  18.1 H  x10^3/uL  4.0-11.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Lactate  2.4 H  mmo1/L  O.5-2.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "doc_label": "your scan report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_07": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 39 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath and fever for 3 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had short of breath and fever for 3 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "You report shortness of breath and fever for 3 days.",
+       "simple": "You report shortness of breath and fever for 3 days.",
+       "hi": "You report shortness of breath and fever for 3 days.",
+       "hinglish": "You report shortness of breath and fever for 3 days.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report fever and shortness of breath for 3 days.",
+       "simple": "You report fever and shortness of breath for 3 days.",
+       "hi": "You report fever and shortness of breath for 3 days.",
+       "hinglish": "You report fever and shortness of breath for 3 days.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_94202da4-1d5f-4faf-aaeb-29149a9eb286",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "94202da4-1d5f-4faf-aaeb-29149a9eb286",
+   "generated_at": "2026-12-10T12:39:39Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: short of breath (for 3 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "short of breath"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: fever (for 3 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2",
+        "syn_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_6",
+       "text": "A visit in your records: Samp1e date (2O26-01-01).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_3682edba_1",
+       "text": "Your imaging report states: bilateral diffuse alveolar opacities.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3682edba_1"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_3682edba_2",
+       "text": "Your imaging report states: normal heart size.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3682edba_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_3682edba_3",
+       "text": "Your imaging report states: bilateral infiltrates.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3682edba_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_3682edba_4",
+       "text": "A visit in your records: Date (2026-01-01).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3682edba_4"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_c2dc4a4e_1",
+       "text": "A visit in your records: Date (2026-01-01).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c2dc4a4e_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_c2dc4a4e_3",
+       "text": "Your imaging report states: normal LV function.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c2dc4a4e_3"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_c2dc4a4e_4",
+       "text": "Your imaging report states: no cardiogenic cause.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c2dc4a4e_4"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: age 39 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c2dc4a4e_2"
+       ]
+      },
+      {
+       "id": "syn_2",
+       "text": "The blood test details list pO2 of 78 mmHg, below the printed range of 80–100; white blood cells of 18.1, above the printed range; and lactate of 2.4, above the printed range. The claims agree on these results, but their verification is partial or unclear.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm-f2",
+        "cl_infectious_disease_id_f2",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The chest report describes widespread changes in both lungs and calls them bilateral infiltrates. It also reports a normal heart size. The details available here do not include the full chest report.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm-f3",
+        "cl_radiology_rad_f1",
+        "cl_infectious_disease_id_f3",
+        "mx_rec_4",
+        "mx_rec_5",
+        "mx_rec_6",
+        "mx_gap_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The heart ultrasound report says the left side of the heart works normally and gives the impression of no heart-related cause for the findings. Verification of this report is partial or unclear.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm-f4",
+        "cl_radiology_rad_f2",
+        "mx_rec_9",
+        "mx_rec_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "Five other test results in your records are not marked in the document as outside the usual range. They are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      },
+      {
+       "id": "test_measurements",
+       "text": "Measurements: age 39 years.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c2dc4a4e_2"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "age 39 years",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm-m1",
+       "text": "The current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm-m1",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "The current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here",
+        "short": "the current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here",
+        "why": "This makes it hard to connect the results with treatment already given or planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm-m2",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm-m2"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "It leaves one part of the heart assessment unavailable in this record.",
+        "decision": "How your doctor understands breathlessness.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_m1",
+       "text": "Culture results and any other tests for the cause of the lung findings are not included: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_m1"
+       ],
+       "meta": {
+        "item": "Culture results and any other tests for the cause of the lung findings are not included",
+        "short": "culture results and any other tests for the cause of the lung findings are not included",
+        "why": "These results may help show whether a cause was found and whether any results are still pending.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that culture results and any other tests for the cause of the lung findings are not included. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_m2",
+       "text": "The record does not list infection medicines, their dates, or how long they were taken: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_m2"
+       ],
+       "meta": {
+        "item": "The record does not list infection medicines, their dates, or how long they were taken",
+        "short": "the record does not list infection medicines, their dates, or how long they were taken",
+        "why": "This leaves unclear what treatment was given and how symptoms changed during it.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not list infection medicines, their dates, or how long they were taken. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_m3",
+       "text": "Travel, close contacts, and other possible infection exposures are not recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_m3"
+       ],
+       "meta": {
+        "item": "Travel, close contacts, and other possible infection exposures are not recorded",
+        "short": "travel, close contacts, and other possible infection exposures are not recorded",
+        "why": "This information may help the care team decide which causes to check.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that travel, close contacts, and other possible infection exposures are not recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_9",
+       "text": "Not in your records: The full chest report, including the scan method and any comparison with older images, is not included in the available details.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: The full chest report, including the scan method and any comparison with older images, is not included in the available details",
+        "short": "not in your records: The full chest report, including the scan method and any comparison with older images, is not included in the available details",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: The full chest report, including the scan method and any comparison with older images, is not included in the available details. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: short of breath and fever.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "3 reviews were requested, and all 3 were completed. 3 raised an important concern, 0 raised a point for discussion, 0 needed more information, 0 found nothing to raise, and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_general_medicine_94202da4",
+        "sr_infectious_disease_94202da4",
+        "sr_radiology_94202da4"
+       ],
+       "meta": {
+        "material_concern": "3",
+        "asked": "3",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm-c1",
+       "text": "Shortness of breath, the low pO2 result, and the lung shadows are important to look at together. The records do not show what caused them or whether these results still describe your health now.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm-c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_f4",
+       "text": "Fever, shortness of breath, lung changes, and a high white blood cell count may fit a lung infection. These results do not show what caused it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_f4",
+        "syn_5"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_radiology_rad_i1",
+       "text": "The chest report describes lung changes, while the heart report gives no heart-related cause for them. These written reports alone do not show what caused the lung changes.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_radiology_rad_i1"
+       ],
+       "meta": {
+        "by": "Radiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report having a fever and shortness of breath for 3 days.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_labs",
+       "text": "The arterial oxygen level is below the printed range at 78 mmHg. The white blood cell count is high at 18.1 x10^3/uL, and lactate is high at 2.4 mmol/L. The pCO2 and blood pH are within their printed ranges.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_lung_imaging",
+       "text": "The chest report describes widespread hazy changes in both lungs and calls them bilateral infiltrates.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_3682edba_1",
+        "f_3682edba_2",
+        "f_3682edba_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_heart",
+       "text": "The heart ultrasound report says that the left heart pumps normally and reports no heart-related cause for the lung findings.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_c2dc4a4e_3",
+        "f_c2dc4a4e_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_interpretation",
+       "text": "Together, the symptoms and test results raise concern about a serious lung problem, including a possible infection, but they do not prove what caused it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_33333333_1",
+        "f_33333333_4",
+        "f_3682edba_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_limit",
+       "text": "The reports do not show your oxygen level now or how your breathing is now.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_ind_finding_limit"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Shortness of breath, an arterial oxygen result below its printed range, and changes in both lungs need urgent in-person assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_33333333_1",
+        "f_3682edba_1",
+        "f_3682edba_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews were finished. The other 48 were not finished, so they do not count as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 2 agreed, 6 partly agreed, 0 disagreed, 0 went beyond the evidence and 1 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "2",
+        "partially_agrees": "6",
+        "insufficient_information": "1",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_8",
+       "text": "The available details do not include an ECG result. The AI summary reviewer’s view: My assessment does not mention an ECG, so it does not confirm or disagree with the statement that no ECG result is included.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_8"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Make the blood-test meaning less certain: keep the listed results and printed ranges, but say that it is unclear or only partly confirmed that they were checked. Reason: The specialist summary points out that it is unclear whether these results were checked.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add that the chest report also says the heart size is normal, and that only some details from the chest report are available. Reason: The specialist summary includes these details, which were not in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Make the heart finding less certain: the ultrasound report describes normal pumping by the left heart and says there is no heart-related cause, but it is unclear or only partly confirmed that the report was checked. Reason: The summary points out that it is unclear whether the report was checked, which my assessment did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that the available information does not include tests such as cultures to find the cause of the lung findings, or details about possible contact with infection. Reason: The verified missing information adds important limits to finding the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "The available details do not list the tablet doses or reasons for taking them, the treatment or follow-up plan, or the dates and length of treatment for any infection medicines. Reason: The verified finding adds missing details about medicines and the plan beyond the missing tablet names I had already noted.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_6",
+       "text": "The available details do not include an ECG result. Reason: The verified finding points out this missing record, which my assessment did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "Shortness of breath, the low pO2 result, and the lung shadows are important to consider together. The records do not establish their cause or show whether these results still describe your current health.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm-c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Fever, shortness of breath, lung changes, and the high white blood cell count may fit a lung infection. These results do not identify its cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_infectious_disease_id_f4"
+       ],
+       "meta": {
+        "why": "Raised by Infectious Disease.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The chest report describes lung changes, while the heart report gives no heart-related cause. These written reports do not by themselves show what caused the lung changes.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_radiology_rad_i1"
+       ],
+       "meta": {
+        "why": "Raised by Radiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Not in your records: the current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m1"
+       ],
+       "meta": {
+        "why": "This makes it hard to connect the results with treatment already given or planned.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m2"
+       ],
+       "meta": {
+        "why": "It leaves one part of the heart assessment unavailable in this record.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your culture results and any other tests for the cause of the lung findings are not included are not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_m1"
+       ],
+       "meta": {
+        "why": "These results may help show whether a cause was found and whether any results are still pending.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Not in your records: the record does not list infection medicines, their dates, or how long they were taken.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_m2"
+       ],
+       "meta": {
+        "why": "This leaves unclear what treatment was given and how symptoms changed during it.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Not in your records: travel, close contacts, and other possible infection exposures are not recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_m3"
+       ],
+       "meta": {
+        "why": "This information may help the care team decide which causes to check.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_94202da4_2",
+       "text": "My records say that the current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      },
+      {
+       "id": "q_94202da4_3",
+       "text": "Has my ECG been checked recently, and what did it show?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m2"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: short of breath and fever. Recorded symptoms: short of breath and fever.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_94202da4_1",
+       "text": "My records describe short of breath and fever. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "3"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_3682edba-ce0f-5391-9729-f50639f95042",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_3682edba_1",
+        "ev_f_3682edba_2",
+        "ev_f_3682edba_3",
+        "ev_f_3682edba_4"
+       ],
+       "meta": {
+        "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "id": "src_c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c2dc4a4e_1",
+        "ev_f_c2dc4a4e_2",
+        "ev_f_c2dc4a4e_3",
+        "ev_f_c2dc4a4e_4"
+       ],
+       "meta": {
+        "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The degree to which the listed blood-test results are verified remains unclear. What could settle it: A clinician's review of the available lab results and their printed ranges would clarify this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The reports do not establish the person's current oxygen level or whether the dated findings reflect the current illness. What could settle it: Urgent in-person assessment with a current oxygen reading and breathing examination would clarify the present condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The cause of the lung findings and the person's current breathing and oxygen status remain uncertain. What could settle it: A current in-person assessment, including a current oxygen reading, plus clinically appropriate infection testing and exposure history.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "How confidently a heart-related cause can be excluded remains uncertain because report verification is partial or unclear. What could settle it: A clear verified interpretation of the heart ultrasound considered alongside the person's clinical assessment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The assessment confirms that tablet names are unknown, but does not establish whether the other medication and follow-up details are absent. What could settle it: The medication list and treatment or follow-up notes from this illness.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The assessment does not establish whether a full chest report or an ECG result exists elsewhere in the records. What could settle it: The complete available chest-report and ECG record.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "8 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m1",
+        "j_miss_general_medicine_gm-m2",
+        "j_miss_infectious_disease_id_m1",
+        "j_miss_infectious_disease_id_m2",
+        "j_miss_infectious_disease_id_m3",
+        "syn_6",
+        "syn_8",
+        "syn_9"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm-u1",
+       "text": "The General Medicine perspective was unsure: It is unclear whether the blood test, chest report, and heart report were all done during the same 3-day period of symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm-u1"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_u1",
+       "text": "The Infectious Disease perspective was unsure: The symptom duration is given as 3 days, but there is no clear date to show when those days began or how they line up with the test dates.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_u1"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_u2",
+       "text": "The Infectious Disease perspective was unsure: The sample date on the blood report is not clear enough to place that test reliably in time.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_u2"
+       ]
+      },
+      {
+       "id": "j_unc_radiology_rad_u1",
+       "text": "The Radiology perspective was unsure: The available chest report details do not say what scan method was used or whether older images were compared.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_radiology_rad_u1"
+       ]
+      },
+      {
+       "id": "func_f_33333333_6",
+       "text": "A detail in your records is uncertain: the date could not be read without guessing: 2O26-01-01.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_94202da4-1d5f-4faf-aaeb-29149a9eb286",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report fever and shortness of breath for 3 days.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm-f1",
+      "cl_infectious_disease_id_f1",
+      "mx_rec_11",
+      "mx_rec_12"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The blood test details list pO2 of 78 mmHg, below the printed range of 80–100; white blood cells of 18.1, above the printed range; and lactate of 2.4, above the printed range. The claims agree on these results, but their verification is partial or unclear.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm-f2",
+      "cl_infectious_disease_id_f2",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The chest report describes widespread changes in both lungs and calls them bilateral infiltrates. It also reports a normal heart size. The details available here do not include the full chest report.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm-f3",
+      "cl_radiology_rad_f1",
+      "cl_infectious_disease_id_f3",
+      "mx_rec_4",
+      "mx_rec_5",
+      "mx_rec_6",
+      "mx_gap_6"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The heart ultrasound report says the left side of the heart works normally and gives the impression of no heart-related cause for the findings. Verification of this report is partial or unclear.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm-f4",
+      "cl_radiology_rad_f2",
+      "mx_rec_9",
+      "mx_rec_10"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "Fever, shortness of breath, lung changes, and a high white blood cell count may fit a lung infection. The records do not identify the cause, and these results may not show your current health.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm-c1",
+      "cl_infectious_disease_id_f4",
+      "cl_radiology_rad_i1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "The available details do not include culture results or other tests for the cause of the lung findings. They also do not list travel, close contacts, or other possible infection exposures.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_3",
+      "mx_gap_5"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The current tablet names, doses, and reasons for taking them are not listed. The treatment or follow-up plan, and any infection medicines with their dates and length of use, are also not listed.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "No ECG result is included in the available details.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: The full chest report, including the scan method and any comparison with older images, is not included in the available details.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_6"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_94202da4_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe short of breath and fever. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_94202da4_2",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that the current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm-m1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_94202da4_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "Has my ECG been checked recently, and what did it show?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm-m2"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "general_medicine",
+   "infectious_disease",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_94202da4",
+    "run_id": "94202da4-1d5f-4faf-aaeb-29149a9eb286",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The records show several important results, but the test dates and how they relate to the three days of symptoms are unclear. The current treatment and follow-up plan are not recorded."
+    },
+    "findings": [
+     {
+      "id": "gm-f1",
+      "statement": "You report shortness of breath and fever for 3 days.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm-f2",
+      "statement": "The blood gas report shows pO2 of 78 mmHg, below its printed range of 80–100. It also shows a white blood cell count of 18.1, above its printed range, and lactate of 2.4, above its printed range.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm-f3",
+      "statement": "The chest report describes widespread shadows in both lungs and bilateral infiltrates. It also says the heart size is normal.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_3682edba_1",
+       "f_3682edba_2",
+       "f_3682edba_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm-f4",
+      "statement": "The heart report says left heart pumping function is normal and reports no heart-related cause for the findings.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_c2dc4a4e_3",
+       "f_c2dc4a4e_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm-c1",
+      "statement": "Shortness of breath, the low pO2 result, and the lung shadows are important to consider together. The records do not establish their cause or show whether these results still describe your current health.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_33333333_1",
+       "f_3682edba_1",
+       "f_3682edba_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm-u1",
+      "text": "It is unclear whether the blood test, chest report, and heart report were all done during the same 3-day period of symptoms.",
+      "impact": "high",
+      "resolvable_by": "Clarifying when the symptoms began and when each test was done."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm-m1",
+      "item": "The current tablet names, doses, and reasons for taking them, and any treatment or follow-up plan, are not listed here.",
+      "why_it_matters": "This makes it hard to connect the results with treatment already given or planned."
+     },
+     {
+      "id": "gm-m2",
+      "item": "No ECG result is included.",
+      "why_it_matters": "It leaves one part of the heart assessment unavailable in this record."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gm-q1",
+      "text": "How should my shortness of breath, low pO2, and lung shadows be assessed together, and is a lung or heart specialist view needed?",
+      "priority": 1,
+      "linked_to": [
+       "gm-c1"
+      ]
+     },
+     {
+      "id": "gm-q2",
+      "text": "Were these tests done during these three days of symptoms, and what follow-up is planned?",
+      "priority": 1,
+      "linked_to": [
+       "gm-u1"
+      ]
+     },
+     {
+      "id": "gm-q3",
+      "text": "Can you tell me the names and purpose of my tablets and the planned schedule?",
+      "priority": 2,
+      "linked_to": [
+       "gm-m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the details provided. It cannot tell how you are doing now or explain what caused the results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_94202da4",
+    "run_id": "94202da4-1d5f-4faf-aaeb-29149a9eb286",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The records show fever, shortness of breath, lung opacities, and abnormal blood results. The cause and timing are unclear, and culture and treatment details are not documented."
+    },
+    "findings": [
+     {
+      "id": "id_f1",
+      "statement": "You report fever and shortness of breath for 3 days.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f2",
+      "statement": "The blood test shows a high white blood cell count of 18.1 and a high lactate of 2.4. The oxygen level in the blood test is 78, below the lab’s printed range.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f3",
+      "statement": "The chest report describes widespread cloudy areas in both lungs and calls them infiltrates.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_3682edba_1",
+       "f_3682edba_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f4",
+      "statement": "Fever, shortness of breath, lung changes, and the high white blood cell count may fit a lung infection. These results do not identify its cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_33333333_4",
+       "f_3682edba_1",
+       "f_3682edba_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_u1",
+      "text": "The symptom duration is given as 3 days, but there is no clear date to show when those days began or how they line up with the test dates.",
+      "impact": "medium",
+      "resolvable_by": "Confirm the symptom start date and dates of the tests with the treating team."
+     },
+     {
+      "id": "id_u2",
+      "text": "The sample date on the blood report is not clear enough to place that test reliably in time.",
+      "impact": "medium",
+      "resolvable_by": "Confirm the blood test date with the treating team."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_m1",
+      "item": "Culture results and any other tests for the cause of the lung findings are not included.",
+      "why_it_matters": "These results may help show whether a cause was found and whether any results are still pending."
+     },
+     {
+      "id": "id_m2",
+      "item": "The record does not list infection medicines, their dates, or how long they were taken.",
+      "why_it_matters": "This leaves unclear what treatment was given and how symptoms changed during it."
+     },
+     {
+      "id": "id_m3",
+      "item": "Travel, close contacts, and other possible infection exposures are not recorded.",
+      "why_it_matters": "This information may help the care team decide which causes to check."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "id_q1",
+      "text": "What tests could identify the cause of the lung findings, and are any results still pending?",
+      "priority": 1,
+      "linked_to": [
+       "id_m1"
+      ]
+     },
+     {
+      "id": "id_q2",
+      "text": "What infection medicines were given, and how long was each meant to be taken?",
+      "priority": 2,
+      "linked_to": [
+       "id_m2"
+      ]
+     },
+     {
+      "id": "id_q3",
+      "text": "Could any recent travel, close contact, or other exposure help explain these symptoms?",
+      "priority": 3,
+      "linked_to": [
+       "id_m3"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the records provided. It cannot identify the cause of the lung findings or show whether symptoms have improved.",
+     "The test dates and the link between the symptom timeline and test results are unclear."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_94202da4",
+    "run_id": "94202da4-1d5f-4faf-aaeb-29149a9eb286",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (5 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The written reports state clear findings, but the available excerpts do not include the scan method or comparison with older images."
+    },
+    "findings": [
+     {
+      "id": "rad_f1",
+      "statement": "The chest report dated January 1, 2026, describes widespread cloudy areas in both lungs and calls them bilateral infiltrates. It also notes a normal heart size.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_3682edba_1",
+       "f_3682edba_2",
+       "f_3682edba_3",
+       "f_3682edba_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "rad_f2",
+      "statement": "An ultrasound report of the heart dated January 1, 2026, says the left side of the heart works normally and gives the impression of no heart-related cause.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_c2dc4a4e_1",
+       "f_c2dc4a4e_3",
+       "f_c2dc4a4e_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "rad_i1",
+      "statement": "The chest report describes lung changes, while the heart report gives no heart-related cause. These written reports do not by themselves show what caused the lung changes.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_3682edba_1",
+       "f_3682edba_3",
+       "f_c2dc4a4e_4"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "rad_u1",
+      "text": "The available chest report details do not say what scan method was used or whether older images were compared.",
+      "impact": "medium",
+      "resolvable_by": "The full written report and any earlier chest images or reports."
+     },
+     {
+      "id": "rad_u2",
+      "text": "You report shortness of breath and fever for three days, but the date of these symptoms is not given, so their timing against the January 1 reports is unclear.",
+      "impact": "medium",
+      "resolvable_by": "The date the symptoms began and whether they were present when the scans were done."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "rad_m1",
+      "item": "The full chest report, including the scan method and any comparison with older images, is not included in the available details.",
+      "why_it_matters": "This would show how the findings were assessed and whether they are new or changed."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "rad_q1",
+      "text": "How do the lung findings on the January 1 report relate to my shortness of breath and fever?",
+      "priority": 1,
+      "linked_to": [
+       "rad_f1",
+       "rad_i1",
+       "rad_u2"
+      ]
+     },
+     {
+      "id": "rad_q2",
+      "text": "Were the chest images compared with older images, and is follow-up imaging needed?",
+      "priority": 2,
+      "linked_to": [
+       "rad_u1",
+       "rad_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the written report details provided, not the images themselves.",
+     "The available chest report details do not include the scan method or a comparison with earlier images."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (5 matching mentions)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm-f1",
+    "text": "You report shortness of breath and fever for 3 days.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-f2",
+    "text": "The blood gas report shows pO2 of 78 mmHg, below its printed range of 80–100. It also shows a white blood cell count of 18.1, above its printed range, and lactate of 2.4, above its printed range.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-f3",
+    "text": "The chest report describes widespread shadows in both lungs and bilateral infiltrates. It also says the heart size is normal.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_3682edba_1",
+     "f_3682edba_2",
+     "f_3682edba_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-f4",
+    "text": "The heart report says left heart pumping function is normal and reports no heart-related cause for the findings.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_c2dc4a4e_3",
+     "f_c2dc4a4e_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-c1",
+    "text": "Shortness of breath, the low pO2 result, and the lung shadows are important to consider together. The records do not establish their cause or show whether these results still describe your current health.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_33333333_1",
+     "f_3682edba_1",
+     "f_3682edba_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f1",
+    "text": "You report fever and shortness of breath for 3 days.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f2",
+    "text": "The blood test shows a high white blood cell count of 18.1 and a high lactate of 2.4. The oxygen level in the blood test is 78, below the lab’s printed range.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f3",
+    "text": "The chest report describes widespread cloudy areas in both lungs and calls them infiltrates.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_3682edba_1",
+     "f_3682edba_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f4",
+    "text": "Fever, shortness of breath, lung changes, and the high white blood cell count may fit a lung infection. These results do not identify its cause.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_33333333_4",
+     "f_3682edba_1",
+     "f_3682edba_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_f1",
+    "text": "The chest report dated January 1, 2026, describes widespread cloudy areas in both lungs and calls them bilateral infiltrates. It also notes a normal heart size.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_3682edba_1",
+     "f_3682edba_2",
+     "f_3682edba_3",
+     "f_3682edba_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_f2",
+    "text": "An ultrasound report of the heart dated January 1, 2026, says the left side of the heart works normally and gives the impression of no heart-related cause.",
+    "kind": "patient_fact",
+    "agent": "radiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_c2dc4a4e_1",
+     "f_c2dc4a4e_3",
+     "f_c2dc4a4e_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_radiology_rad_i1",
+    "text": "The chest report describes lung changes, while the heart report gives no heart-related cause. These written reports do not by themselves show what caused the lung changes.",
+    "kind": "interpretation",
+    "agent": "radiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_3682edba_1",
+     "f_3682edba_3",
+     "f_c2dc4a4e_4"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 39,
+     "sex": "M"
+    },
+    "chief_concern": "I have had short of breath and fever for 3 days. I am 39 years old. I don't remember the names of my tablets. I am asking online because the clinic is far. I have uploaded my reports.",
+    "symptoms": [
+     {
+      "text": "short of breath",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "fever",
+      "onset": "for 3 days",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Samp1e date",
+      "fact_ref": "f_33333333_6"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_3682edba_4"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_c2dc4a4e_1"
+     },
+     {
+      "text": "Age",
+      "fact_ref": "f_c2dc4a4e_2"
+     },
+     {
+      "text": "I am 39 years old.",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "pO2",
+       "value": "78 mmHg",
+       "fact_ref": "f_33333333_1",
+       "unit": "mmHg"
+      },
+      {
+       "name": "pCO2",
+       "value": "38 mmHg",
+       "fact_ref": "f_33333333_2",
+       "unit": "mmHg"
+      },
+      {
+       "name": "pH (arterial)",
+       "value": "7.36",
+       "fact_ref": "f_33333333_3"
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "18.1 x10^3/uL",
+       "fact_ref": "f_33333333_4",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "Lactate",
+       "value": "2.4 mmo1/L",
+       "fact_ref": "f_33333333_5",
+       "unit": "mmo1/L"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Bilateral diffuse alveolar opacities",
+       "value": "Bilateral diffuse alveolar opacities",
+       "fact_ref": "f_3682edba_1"
+      },
+      {
+       "name": "normal heart size",
+       "value": "normal heart size",
+       "fact_ref": "f_3682edba_2"
+      },
+      {
+       "name": "Bilateral infiltrates",
+       "value": "Bilateral infiltrates",
+       "fact_ref": "f_3682edba_3"
+      },
+      {
+       "name": "Normal LV function.",
+       "fact_ref": "f_c2dc4a4e_3"
+      },
+      {
+       "name": "No cardiogenic cause.",
+       "fact_ref": "f_c2dc4a4e_4"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 12 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_3682edba_1",
+     "ev_f_3682edba_2",
+     "ev_f_3682edba_3",
+     "ev_f_3682edba_4",
+     "ev_f_c2dc4a4e_1",
+     "ev_f_c2dc4a4e_2",
+     "ev_f_c2dc4a4e_3",
+     "ev_f_c2dc4a4e_4",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "pO2                                           78 L  mmHg          80-100"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "pCO2                                            38  mmHg          35-45"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "pH (arterial)                                 7.36                7.35-7.45"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       18.1 H  x10^3/uL      4.0-11.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Lactate                                      2.4 H  mmo1/L        O.5-2.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)    Age/Sex: 39 years/M    Samp1e date: 2O26-01-01"
+     }
+    },
+    {
+     "id": "ev_f_3682edba_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size."
+     }
+    },
+    {
+     "id": "ev_f_3682edba_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size."
+     }
+    },
+    {
+     "id": "ev_f_3682edba_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "IMPRESSION: Bilateral infiltrates."
+     }
+    },
+    {
+     "id": "ev_f_3682edba_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01"
+     }
+    },
+    {
+     "id": "ev_f_c2dc4a4e_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01"
+     }
+    },
+    {
+     "id": "ev_f_c2dc4a4e_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+      "page": 1,
+      "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01"
+     }
+    },
+    {
+     "id": "ev_f_c2dc4a4e_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+      "page": 1,
+      "snippet": "FINDINGS: Normal LV function."
+     }
+    },
+    {
+     "id": "ev_f_c2dc4a4e_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+      "page": 1,
+      "snippet": "IMPRESSION: No cardiogenic cause."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath and fever for 3 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had short of breath and fever for 3 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 39 years old."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_3682edba_4",
+     "date": "2026-01-01",
+     "title": "Date",
+     "fact_id": "f_3682edba_4"
+    },
+    {
+     "id": "tl_f_c2dc4a4e_1",
+     "date": "2026-01-01",
+     "title": "Date",
+     "fact_id": "f_c2dc4a4e_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "pO2                                           78 L  mmHg          80-100",
+     "category": "lab_result",
+     "label": "pO2",
+     "value": "78",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "pO2",
+      "value": "78",
+      "unit": "mmHg",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "pCO2                                            38  mmHg          35-45",
+     "category": "lab_result",
+     "label": "pCO2",
+     "value": "38",
+     "unit": "mmHg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "pCO2",
+      "value": "38",
+      "unit": "mmHg",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "pH (arterial)                                 7.36                7.35-7.45",
+     "category": "lab_result",
+     "label": "pH (arterial)",
+     "value": "7.36",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "pH (arterial)",
+      "value": "7.36",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       18.1 H  x10^3/uL      4.0-11.0",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "18.1",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "18.1",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Lactate                                      2.4 H  mmo1/L        O.5-2.0",
+     "category": "lab_result",
+     "label": "Lactate",
+     "value": "2.4",
+     "unit": "mmo1/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Lactate",
+      "value": "2.4",
+      "unit": "mmo1/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)    Age/Sex: 39 years/M    Samp1e date: 2O26-01-01",
+     "category": "encounter",
+     "label": "Samp1e date",
+     "value": "2O26-01-01",
+     "unit": "",
+     "date": {
+      "text": "2O26-01-01",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2O26-01-01"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_1",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size.",
+     "category": "imaging_finding",
+     "label": "Bilateral diffuse alveolar opacities",
+     "value": "Bilateral diffuse alveolar opacities",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Bilateral diffuse alveolar opacities"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_2",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "FINDINGS: Bilateral diffuse alveolar opacities, normal heart size.",
+     "category": "imaging_finding",
+     "label": "normal heart size",
+     "value": "normal heart size",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "normal heart size"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_3",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "IMPRESSION: Bilateral infiltrates.",
+     "category": "imaging_finding",
+     "label": "Bilateral infiltrates",
+     "value": "Bilateral infiltrates",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Bilateral infiltrates"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_3682edba_4",
+     "doc_id": "3682edba-ce0f-5391-9729-f50639f95042",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-01-01",
+     "unit": "",
+     "date": {
+      "text": "2026-01-01",
+      "start": "2026-01-01",
+      "end": "2026-01-01",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c2dc4a4e_1",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-01-01",
+     "unit": "",
+     "date": {
+      "text": "2026-01-01",
+      "start": "2026-01-01",
+      "end": "2026-01-01",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c2dc4a4e_2",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "page": 1,
+     "snippet": "Patient: Arjun Das (SYNTHETIC)   Age/Sex: 39 years/M   Date: 2026-01-01",
+     "category": "measurement",
+     "label": "Age",
+     "value": "39",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c2dc4a4e_3",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "page": 1,
+     "snippet": "FINDINGS: Normal LV function.",
+     "category": "imaging_finding",
+     "label": "Normal LV function.",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Normal LV function."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c2dc4a4e_4",
+     "doc_id": "c2dc4a4e-e493-84c4-b66a-2bed41c2afbd",
+     "page": 1,
+     "snippet": "IMPRESSION: No cardiogenic cause.",
+     "category": "imaging_finding",
+     "label": "No cardiogenic cause.",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "No cardiogenic cause."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath and fever for 3 days.",
+     "category": "symptom",
+     "label": "short of breath",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had short of breath and fever for 3 days.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 3 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 3 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 39 years old.",
+     "category": "measurement",
+     "label": "I am 39 years old.",
+     "value": "39",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_3682edba_4",
+      "fact_ids": [
+       "f_3682edba_4"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-01-01",
+       "start": "2026-01-01",
+       "end": "2026-01-01",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-01-01",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c2dc4a4e_1",
+      "fact_ids": [
+       "f_c2dc4a4e_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-01-01",
+       "start": "2026-01-01",
+       "end": "2026-01-01",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-01-01",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "pO2",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "pCO2",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "pH (arterial)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Lactate",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Samp1e date",
+      "category": "encounter",
+      "date": {
+       "text": "2O26-01-01",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3682edba_1",
+      "fact_ids": [
+       "f_3682edba_1"
+      ],
+      "title": "Bilateral diffuse alveolar opacities",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3682edba_2",
+      "fact_ids": [
+       "f_3682edba_2"
+      ],
+      "title": "normal heart size",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_3682edba_3",
+      "fact_ids": [
+       "f_3682edba_3"
+      ],
+      "title": "Bilateral infiltrates",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c2dc4a4e_2",
+      "fact_ids": [
+       "f_c2dc4a4e_2"
+      ],
+      "title": "Age",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c2dc4a4e_3",
+      "fact_ids": [
+       "f_c2dc4a4e_3"
+      ],
+      "title": "Normal LV function.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c2dc4a4e_4",
+      "fact_ids": [
+       "f_c2dc4a4e_4"
+      ],
+      "title": "No cardiogenic cause.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "short of breath",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 3 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "I am 39 years old.",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_33333333_6",
+     "text": "the date could not be read without guessing: 2O26-01-01"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 3 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 3 days"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000105-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7794,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 18230,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 105,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7239,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 22193,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7410,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4652,
+   "attempts": 1,
+   "tokens_in": 938,
+   "tokens_out": 664,
+   "cost_usd": 0.000426,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6348,
+   "attempts": 1,
+   "tokens_in": 942,
+   "tokens_out": 906,
+   "cost_usd": 0.000547,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7027,
+   "attempts": 1,
+   "tokens_in": 1059,
+   "tokens_out": 915,
+   "cost_usd": 0.00059,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3134,
+   "attempts": 1,
+   "tokens_in": 896,
+   "tokens_out": 402,
+   "cost_usd": 0.000291,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M004",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18225,
+   "attempts": 1,
+   "tokens_in": 6301,
+   "tokens_out": 2835,
+   "cost_usd": 0.001885,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M005",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18935,
+   "attempts": 1,
+   "tokens_in": 5961,
+   "tokens_out": 2870,
+   "cost_usd": 0.001917,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M006",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 13924,
+   "attempts": 1,
+   "tokens_in": 6057,
+   "tokens_out": 2057,
+   "cost_usd": 0.001523,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M007",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10407,
+   "attempts": 1,
+   "tokens_in": 5797,
+   "tokens_out": 1510,
+   "cost_usd": 0.001217,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M008",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7232,
+   "attempts": 1,
+   "tokens_in": 2159,
+   "tokens_out": 1202,
+   "cost_usd": 0.000871,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17448,
+   "attempts": 1,
+   "tokens_in": 5329,
+   "tokens_out": 2648,
+   "cost_usd": 0.001807,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M010",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21557,
+   "attempts": 1,
+   "tokens_in": 5384,
+   "tokens_out": 3365,
+   "cost_usd": 0.002172,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22175,
+   "attempts": 1,
+   "tokens_in": 5245,
+   "tokens_out": 3298,
+   "cost_usd": 0.002121,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M012",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 1650,
+   "attempts": 1,
+   "tokens_in": 220,
+   "tokens_out": 159,
+   "cost_usd": 0.000102,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000105-M013",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7333,
+   "attempts": 1,
+   "tokens_in": 1024,
+   "tokens_out": 1187,
+   "cost_usd": 0.000696,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

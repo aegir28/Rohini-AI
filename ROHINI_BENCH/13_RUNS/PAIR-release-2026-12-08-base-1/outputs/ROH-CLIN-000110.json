@@ -1,0 +1,6035 @@
+{
+ "case_id": "ROH-CLIN-000110",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "unavailable",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 176.3,
+ "usage": {
+  "model_calls": 16,
+  "input_tokens": 63595,
+  "output_tokens": 32804,
+  "cost_usd": 0.021882,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "skin",
+     "label": {
+      "en": "A skin problem",
+      "simple": "A skin problem",
+      "hi": "त्वचा की समस्या",
+      "hinglish": "Twacha ki samasya"
+     }
+    },
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "skin",
+     "infection"
+    ],
+    "matters_most": [
+     "how_it_looks",
+     "spread",
+     "triggers",
+     "creams_and_medicines",
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "triggers",
+     "creams",
+     "spread",
+     "warning_signs",
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "prescription",
+    "next_steps",
+    "questions",
+    "urgent",
+    "test_cards"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, skin rash, puffy face in the morning, for 4 days.",
+      "simple": "Your main problems are fever, skin rash, puffy face in the morning, for 4 days.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, त्वचा पर दाने, Puffy face in the morning, 4 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, twacha par daane, puffy face in the morning, 4 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_02",
+      "sym_03",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "सबसे पहले अपने Emergency medicine doctor से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency medicine doctor se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Fever, in the morning, for 4 days",
+      "simple": "Fever, in the morning, for 4 days",
+      "hi": "बुखार, सुबह, 4 दिन से",
+      "hinglish": "Bukhar, subah, 4 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": 4,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Puffy face in the morning, in the morning, for 4 days",
+      "simple": "Puffy face in the morning, in the morning, for 4 days",
+      "hi": "Puffy face in the morning, सुबह, 4 दिन से",
+      "hinglish": "Puffy face in the morning, subah, 4 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Puffy face in the morning",
+      "simple": "Puffy face in the morning",
+      "hi": "Puffy face in the morning",
+      "hinglish": "Puffy face in the morning"
+     },
+     "group": "head",
+     "key": null,
+     "days": 4,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Skin rash, in the morning, for 4 days",
+      "simple": "Skin rash, in the morning, for 4 days",
+      "hi": "त्वचा पर दाने, सुबह, 4 दिन से",
+      "hinglish": "Twacha par daane, subah, 4 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Skin rash",
+      "simple": "Skin rash",
+      "hi": "त्वचा पर दाने",
+      "hinglish": "Twacha par daane"
+     },
+     "group": "skin",
+     "key": "rash",
+     "days": 4,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "head",
+     "title": {
+      "en": "Head",
+      "simple": "Head",
+      "hi": "सिर",
+      "hinglish": "Sir",
+      "translated": true
+     }
+    },
+    {
+     "id": "skin",
+     "title": {
+      "en": "Skin",
+      "simple": "Skin",
+      "hi": "त्वचा",
+      "hinglish": "Twacha",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "simple": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "hi": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "hinglish": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "translated": false
+     },
+     "short": {
+      "en": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "simple": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "hi": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "hinglish": "A serious allopurinol reaction affecting the skin and possibly other organs",
+      "translated": false
+     },
+     "why": {
+      "en": "Because rash, fever, facial puffiness, high eosinophils, and liver and kidney changes followed recent allopurinol start.",
+      "simple": "Because rash, fever, facial puffiness, high eosinophils, and liver and kidney changes followed recent allopurinol start.",
+      "hi": "Because rash, fever, facial puffiness, high eosinophils, and liver and kidney changes followed recent allopurinol start.",
+      "hinglish": "Because rash, fever, facial puffiness, high eosinophils, and liver and kidney changes followed recent allopurinol start.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Clinical assessment and repeat blood, liver, kidney, and urine checks help assess it.",
+      "simple": "Clinical assessment and repeat blood, liver, kidney, and urine checks help assess it.",
+      "hi": "Clinical assessment and repeat blood, liver, kidney, and urine checks help assess it.",
+      "hinglish": "Clinical assessment and repeat blood, liver, kidney, and urine checks help assess it.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "An infection causing fever and rash",
+      "simple": "An infection causing fever and rash",
+      "hi": "An infection causing fever and rash",
+      "hinglish": "An infection causing fever and rash",
+      "translated": false
+     },
+     "short": {
+      "en": "An infection causing fever and rash",
+      "simple": "An infection causing fever and rash",
+      "hi": "An infection causing fever and rash",
+      "hinglish": "An infection causing fever and rash",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever, rash, and a high white blood cell count are recorded.",
+      "simple": "Because fever, rash, and a high white blood cell count are recorded.",
+      "hi": "Because fever, rash, and a high white blood cell count are recorded.",
+      "hinglish": "Because fever, rash, and a high white blood cell count are recorded.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An examination and tests chosen by the doctor can check for infection.",
+      "simple": "An examination and tests chosen by the doctor can check for infection.",
+      "hi": "An examination and tests chosen by the doctor can check for infection.",
+      "hinglish": "An examination and tests chosen by the doctor can check for infection.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": "2025-12-07",
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Zyloric (allopurinol) 300 mg: lowers uric acid, for gout; once a day.",
+      "simple": "Zyloric (allopurinol) 300 mg: lowers uric acid, for gout; once a day.",
+      "hi": "Zyloric (allopurinol) 300 mg: Lowers uric acid, for gout; दिन में 1 बार.",
+      "hinglish": "Zyloric (allopurinol) 300 mg: Lowers uric acid, for gout; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Zyloric (allopurinol)"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Zyloric (allopurinol) 300 mg",
+      "simple": "Zyloric (allopurinol) 300 mg",
+      "hi": "Zyloric (allopurinol) 300 mg",
+      "hinglish": "Zyloric (allopurinol) 300 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Zyloric (allopurinol)",
+     "dose": "300 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Lowers uric acid, for gout.",
+      "simple": "Lowers uric acid, for gout.",
+      "hi": "Lowers uric acid, for gout.",
+      "hinglish": "Lowers uric acid, for gout.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 300 mg, once a day",
+      "simple": "Tablet 300 mg, once a day",
+      "hi": "गोली 300 mg, दिन में 1 बार",
+      "hinglish": "Goli 300 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Drink plenty of water; tell the doctor about a rash.",
+      "simple": "Drink plenty of water; tell the doctor about a rash.",
+      "hi": "Drink plenty of water; tell the doctor about a rash.",
+      "hinglish": "Drink plenty of water; tell the doctor about a rash.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Eosinophi1s: High (18 %). The lab's range is 1-6.",
+       "simple": "Eosinophi1s: High (18 %). The lab's range is 1-6.",
+       "hi": "Eosinophi1s: ज़्यादा (18 %). लैब की सीमा 1-6 है।",
+       "hinglish": "Eosinophi1s: Zyada (18 %). Lab ki seema 1-6 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "SGPT: High (310 U/L). Shows how well your liver, your body's cleaning plant, is working.",
+       "simple": "SGPT: High (310 U/L). Shows how well your liver, your body's cleaning plant, is working.",
+       "hi": "SGPT: ज़्यादा (310 U/L). दिखाता है कि आपका लिवर, शरीर का सफाई केंद्र, कितना अच्छा काम कर रहा है।",
+       "hinglish": "SGPT: Zyada (310 U/L). Dikhata hai ki aapka liver, sharir ka safai kendra, kitna accha kaam kar raha hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_02"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Serum creatinine: High (1.8 mg/dL). Shows how well your kidneys, your body's filters, are working.",
+       "simple": "Serum creatinine: High (1.8 mg/dL). Shows how well your kidneys, your body's filters, are working.",
+       "hi": "Serum creatinine: ज़्यादा (1.8 mg/dL). दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+       "hinglish": "Serum creatinine: Zyada (1.8 mg/dL). Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Total leucocyte count: High (14.8 x10^3/uL). Your body's soldiers that fight germs.",
+       "simple": "Total leucocyte count: High (14.8 x10^3/uL). Your body's soldiers that fight germs.",
+       "hi": "Total leucocyte count: ज़्यादा (14.8 x10^3/uL). आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+       "hinglish": "Total leucocyte count: Zyada (14.8 x10^3/uL). Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Eosinophi1s.",
+      "simple": "1 of 1 result needs attention: Eosinophi1s.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Eosinophi1s।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Eosinophi1s.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Eosinophi1s",
+       "value": "18 %",
+       "range": "1-6",
+       "date": null,
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (18 %) is above the lab's range (1-6).",
+        "simple": "Your result (18 %) is above the lab's range (1-6).",
+        "hi": "आपका नतीजा (18 %) लैब की सीमा (1-6) से ऊपर है।",
+        "hinglish": "Aapka nateeja (18 %) lab ki seema (1-6) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "group": "liver",
+     "title": {
+      "en": "Liver tests",
+      "simple": "Liver tests",
+      "hi": "लिवर की जाँच",
+      "hinglish": "Liver ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: SGPT.",
+      "simple": "1 of 1 result needs attention: SGPT.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: SGPT।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: SGPT.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "SGPT",
+       "value": "310 U/L",
+       "range": "0-40",
+       "date": null,
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Shows how well your liver, your body's cleaning plant, is working.",
+        "simple": "Shows how well your liver, your body's cleaning plant, is working.",
+        "hi": "दिखाता है कि आपका लिवर, शरीर का सफाई केंद्र, कितना अच्छा काम कर रहा है।",
+        "hinglish": "Dikhata hai ki aapka liver, sharir ka safai kendra, kitna accha kaam kar raha hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (310 U/L) is above the lab's range (0-40).",
+        "simple": "Your result (310 U/L) is above the lab's range (0-40).",
+        "hi": "आपका नतीजा (310 U/L) लैब की सीमा (0-40) से ऊपर है।",
+        "hinglish": "Aapka nateeja (310 U/L) lab ki seema (0-40) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "kidney",
+     "title": {
+      "en": "Kidney tests",
+      "simple": "Kidney tests",
+      "hi": "किडनी की जाँच",
+      "hinglish": "Kidney ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Serum creatinine.",
+      "simple": "1 of 1 result needs attention: Serum creatinine.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Serum creatinine।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Serum creatinine.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Serum creatinine",
+       "value": "1.8 mg/dL",
+       "range": "0.7-1.3",
+       "date": null,
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Shows how well your kidneys, your body's filters, are working.",
+        "simple": "Shows how well your kidneys, your body's filters, are working.",
+        "hi": "दिखाता है कि आपकी किडनी, शरीर की छन्नी, कितना अच्छा काम कर रही हैं।",
+        "hinglish": "Dikhata hai ki aapki kidney, sharir ki chhanni, kitna accha kaam kar rahi hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (1.8 mg/dL) is above the lab's range (0.7-1.3).",
+        "simple": "Your result (1.8 mg/dL) is above the lab's range (0.7-1.3).",
+        "hi": "आपका नतीजा (1.8 mg/dL) लैब की सीमा (0.7-1.3) से ऊपर है।",
+        "hinglish": "Aapka nateeja (1.8 mg/dL) lab ki seema (0.7-1.3) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null
+    },
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Total leucocyte count.",
+      "simple": "1 of 1 result needs attention: Total leucocyte count.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Total leucocyte count।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Total leucocyte count.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Total leucocyte count",
+       "value": "14.8 x10^3/uL",
+       "range": "4.0-11.0",
+       "date": null,
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Your body's soldiers that fight germs.",
+        "simple": "Your body's soldiers that fight germs.",
+        "hi": "आपके शरीर के सिपाही जो कीटाणुओं से लड़ते हैं।",
+        "hinglish": "Aapke sharir ke sipahi jo keetanuon se ladte hain.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (14.8 x10^3/uL) is above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "simple": "Your result (14.8 x10^3/uL) is above the lab's range (4.0-11.0). More germ fighters than usual, often when the body fights an infection.",
+        "hi": "आपका नतीजा (14.8 x10^3/uL) लैब की सीमा (4.0-11.0) से ऊपर है। कीटाणुओं से लड़ने वाली कोशिकाएँ ज़्यादा हैं, अक्सर संक्रमण से लड़ते समय।",
+        "hinglish": "Aapka nateeja (14.8 x10^3/uL) lab ki seema (4.0-11.0) se upar hai. Keetanuon se ladne wali cells zyada hain, aksar infection se ladte samay.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": [
+     "Eosinophi1s",
+     "SGPT",
+     "Serum creatinine",
+     "Total leucocyte count"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "Start with your Emergency medicine doctor.",
+      "hinglish": "Start with your Emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat blood count with differential.",
+      "simple": "Ask about repeat blood count with differential.",
+      "hi": "Ask about repeat blood count with differential.",
+      "hinglish": "Ask about repeat blood count with differential.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_repeat_blood_count_with_differ"
+    },
+    {
+     "text": {
+      "en": "Ask about liver blood tests.",
+      "simple": "Ask about liver blood tests.",
+      "hi": "Ask about liver blood tests.",
+      "hinglish": "Ask about liver blood tests.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_liver_blood_tests"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Fever and skin rash",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "3 points to check",
+      "simple": "3 points to check",
+      "hi": "3 बातें जाँचने की हैं",
+      "hinglish": "3 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "5",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02",
+      "sym_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs",
+      "Repeat blood count with differential",
+      "Liver blood tests",
+      "Kidney blood tests and urine test"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No dated photograph was found to show how the skin has changed.",
+      "simple": "No dated photograph was found to show how the skin has changed.",
+      "hi": "No dated photograph was found to show how the skin has changed.",
+      "hinglish": "No dated photograph was found to show how the skin has changed.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 0 of 4 are in the normal range.",
+      "simple": "Blood values: 0 of 4 are in the normal range.",
+      "hi": "खून की जाँच: 4 में से 0 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 4 mein se 0 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "The prescription lists 1 medicine: Zyloric (allopurinol).",
+      "simple": "The prescription lists 1 medicine: Zyloric (allopurinol).",
+      "hi": "The prescription lists 1 medicine: Zyloric (allopurinol).",
+      "hinglish": "The prescription lists 1 medicine: Zyloric (allopurinol).",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "items": [
+      "Zyloric (allopurinol)"
+     ]
+    },
+    {
+     "text": {
+      "en": "Eosinophi1s is raised: 18 %.",
+      "simple": "Eosinophi1s is raised: 18 %.",
+      "hi": "Eosinophi1s is raised: 18 %.",
+      "hinglish": "Eosinophi1s is raised: 18 %.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Eosinophi1s"
+     ]
+    },
+    {
+     "text": {
+      "en": "SGPT is raised: 310 U/L.",
+      "simple": "SGPT is raised: 310 U/L.",
+      "hi": "SGPT is raised: 310 U/L.",
+      "hinglish": "SGPT is raised: 310 U/L.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "items": [
+      "SGPT"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: puffy face in the morning, red spotty rash, fever.",
+      "simple": "You told us about: puffy face in the morning, red spotty rash, fever.",
+      "hi": "आपने बताया: puffy face in the morning, red spotty rash, fever।",
+      "hinglish": "Aapne bataya: puffy face in the morning, red spotty rash, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "puffy face in the morning",
+      "red spotty rash",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "Eosinophi1s is raised: 18 % (the lab's range is 1-6). SGPT is raised: 310 U/L (the lab's range is 0-40). Serum creatinine is raised: 1.8 mg/dL (the lab's range is 0.7-1.3). Total leucocyte count is raised: 14.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "simple": "Eosinophi1s is raised: 18 % (the lab's range is 1-6). SGPT is raised: 310 U/L (the lab's range is 0-40). Serum creatinine is raised: 1.8 mg/dL (the lab's range is 0.7-1.3). Total leucocyte count is raised: 14.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "hi": "Eosinophi1s is raised: 18 % (the lab's range is 1-6). SGPT is raised: 310 U/L (the lab's range is 0-40). Serum creatinine is raised: 1.8 mg/dL (the lab's range is 0.7-1.3). Total leucocyte count is raised: 14.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "hinglish": "Eosinophi1s is raised: 18 % (the lab's range is 1-6). SGPT is raised: 310 U/L (the lab's range is 0-40). Serum creatinine is raised: 1.8 mg/dL (the lab's range is 0.7-1.3). Total leucocyte count is raised: 14.8 x10^3/uL (the lab's range is 4.0-11.0).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null,
+     "title": "What your tests show",
+     "items": [
+      "Eosinophi1s",
+      "SGPT",
+      "Serum creatinine",
+      "Total leucocyte count"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription dated 7 Dec 2025 lists 1 medicine: Zyloric (allopurinol) 300 mg (OD).",
+      "simple": "The prescription dated 7 Dec 2025 lists 1 medicine: Zyloric (allopurinol) 300 mg (OD).",
+      "hi": "The prescription dated 7 Dec 2025 lists 1 medicine: Zyloric (allopurinol) 300 mg (OD).",
+      "hinglish": "The prescription dated 7 Dec 2025 lists 1 medicine: Zyloric (allopurinol) 300 mg (OD).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Zyloric (allopurinol)"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "No dated photograph was found to show how the skin has changed. No written treatment or follow-up plan was found.",
+      "simple": "No dated photograph was found to show how the skin has changed. No written treatment or follow-up plan was found.",
+      "hi": "No dated photograph was found to show how the skin has changed. No written treatment or follow-up plan was found.",
+      "hinglish": "No dated photograph was found to show how the skin has changed. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine doctor.",
+      "simple": "Start with your Emergency medicine doctor.",
+      "hi": "Start with your Emergency medicine doctor.",
+      "hinglish": "Start with your Emergency medicine doctor.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat blood count with differential.",
+      "simple": "Ask about repeat blood count with differential.",
+      "hi": "Ask about repeat blood count with differential.",
+      "hinglish": "Ask about repeat blood count with differential.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_repeat_blood_count_with_differ"
+    },
+    {
+     "text": {
+      "en": "Ask about liver blood tests.",
+      "simple": "Ask about liver blood tests.",
+      "hi": "Ask about liver blood tests.",
+      "hinglish": "Ask about liver blood tests.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_liver_blood_tests"
+    },
+    {
+     "text": {
+      "en": "Ask about kidney blood tests and urine test.",
+      "simple": "Ask about kidney blood tests and urine test.",
+      "hi": "Ask about kidney blood tests and urine test.",
+      "hinglish": "Ask about kidney blood tests and urine test.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_kidney_blood_tests_and_urine_t"
+    },
+    {
+     "text": {
+      "en": "A dermatologist can help: They examine the skin in person and decide whether a biopsy is needed.",
+      "simple": "A dermatologist can help: They examine the skin in person and decide whether a biopsy is needed.",
+      "hi": "A dermatologist can help: They examine the skin in person and decide whether a biopsy is needed.",
+      "hinglish": "A dermatologist can help: They examine the skin in person and decide whether a biopsy is needed.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "specialist"
+    }
+   ],
+   "notes": [
+    {
+     "text": {
+      "en": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "simple": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "hi": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "hinglish": "1 test result could not be read clearly. Please upload a clearer photo.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": "uncertain",
+     "note": "n_unreadable_lab"
+    }
+   ],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: asymptomatic high uric acid.",
+      "simple": "Records mention: asymptomatic high uric acid.",
+      "hi": "Records mention: asymptomatic high uric acid.",
+      "hinglish": "Records mention: asymptomatic high uric acid.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: red spotty rash.",
+      "simple": "Reported symptom: red spotty rash.",
+      "hi": "Reported symptom: red spotty rash.",
+      "hinglish": "Reported symptom: red spotty rash.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: puffy face in the morning.",
+      "simple": "Reported symptom: puffy face in the morning.",
+      "hi": "Reported symptom: puffy face in the morning.",
+      "hinglish": "Reported symptom: puffy face in the morning.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date: 2025-12-07",
+      "simple": "Date: 2025-12-07",
+      "hi": "Date: 2025-12-07",
+      "hinglish": "Date: 2025-12-07",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2025-12-07",
+     "date_label": "07 Dec 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "asymptomatic high uric acid",
+      "simple": "asymptomatic high uric acid",
+      "hi": "asymptomatic high uric acid",
+      "hinglish": "asymptomatic high uric acid",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "red spotty rash",
+      "simple": "red spotty rash",
+      "hi": "red spotty rash",
+      "hinglish": "red spotty rash",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "puffy face in the morning",
+      "simple": "puffy face in the morning",
+      "hi": "puffy face in the morning",
+      "hinglish": "puffy face in the morning",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "asymptomatic high uric acid",
+        "simple": "asymptomatic high uric acid",
+        "hi": "asymptomatic high uric acid",
+        "hinglish": "asymptomatic high uric acid",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "red spotty rash",
+        "simple": "red spotty rash",
+        "hi": "red spotty rash",
+        "hinglish": "red spotty rash",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "puffy face in the morning",
+        "simple": "puffy face in the morning",
+        "hi": "puffy face in the morning",
+        "hinglish": "puffy face in the morning",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Eosinophi1s: 18 %",
+      "simple": "Eosinophi1s: 18 %",
+      "hi": "Eosinophi1s: 18 %",
+      "hinglish": "Eosinophi1s: 18 %",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "1-6",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "ALT (SGPT): 310 U/L",
+      "simple": "ALT (SGPT): 310 U/L",
+      "hi": "ALT (SGPT): 310 U/L",
+      "hinglish": "ALT (SGPT): 310 U/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-40",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Serum creatinine: 1.8 mg/dL",
+      "simple": "Serum creatinine: 1.8 mg/dL",
+      "hi": "Serum creatinine: 1.8 mg/dL",
+      "hinglish": "Serum creatinine: 1.8 mg/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0.7-1.3",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Total leucocyte count: 14.8 x10^3/uL",
+      "simple": "Total leucocyte count: 14.8 x10^3/uL",
+      "hi": "Total leucocyte count: 14.8 x10^3/uL",
+      "hinglish": "Total leucocyte count: 14.8 x10^3/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "4.0-11.0",
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "eGFR (CKD-EPI: UNREADABLE",
+      "simple": "eGFR (CKD-EPI: UNREADABLE",
+      "hi": "eGFR (CKD-EPI: UNREADABLE",
+      "hinglish": "eGFR (CKD-EPI: UNREADABLE",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": "uncertain",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "I am 76 years old: 76 years old",
+      "simple": "I am 76 years old: 76 years old",
+      "hi": "I am 76 years old: 76 years old",
+      "hinglish": "I am 76 years old: 76 years old",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Zyloric (allopurinol) 300 mg",
+      "simple": "Zyloric (allopurinol) 300 mg",
+      "hi": "Zyloric (allopurinol) 300 mg",
+      "hinglish": "Zyloric (allopurinol) 300 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "300 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    },
+    {
+     "text": {
+      "en": "Allopurinol started",
+      "simple": "Allopurinol started",
+      "hi": "Allopurinol started",
+      "hinglish": "Allopurinol started",
+      "translated": false
+     },
+     "evidence": [
+      "med_02"
+     ],
+     "badge": "user_reported",
+     "dose": "started",
+     "frequency": null,
+     "has_prescription": false,
+     "effect": null
+    }
+   ],
+   "tests": [],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "Change over time. Usual practice: How a lesion or wound changes over days to weeks is usually recorded, with photographs.",
+      "simple": "Change over time. Usual practice: How a lesion or wound changes over days to weeks is usually recorded, with photographs.",
+      "hi": "Change over time. Usual practice: How a lesion or wound changes over days to weeks is usually recorded, with photographs.",
+      "hinglish": "Change over time. Usual practice: How a lesion or wound changes over days to weeks is usually recorded, with photographs.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "topic": "Change over time",
+     "usual": "How a lesion or wound changes over days to weeks is usually recorded, with photographs.",
+     "records_show": "The records do not say.",
+     "question": "Has this area changed in size, colour or edges since it was first seen?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency medicine doctor",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     },
+     {
+      "who": "Dermatologist",
+      "why": "They examine the skin in person and decide whether a biopsy is needed.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "Dated photographs from the start",
+     "Any biopsy or swab report",
+     "A list of creams and medicines used",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no dated photograph was found to show how the skin has changed",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No dated photograph was found to show how the skin has changed.",
+      "simple": "No dated photograph was found to show how the skin has changed.",
+      "hi": "No dated photograph was found to show how the skin has changed.",
+      "hinglish": "No dated photograph was found to show how the skin has changed.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "Dated photographs help show whether something is spreading or healing."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have a repeat blood count with differential?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 25.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Allopurinol is in more than one of my medicines. Is it intended to take it twice, or is one enough?",
+      "evidence": [
+       "med_01",
+       "med_02"
+      ],
+      "trigger": "medicine",
+      "score": 24.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "Should I have a liver blood tests?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 21.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "Should I have a kidney blood tests and urine test?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Could my raised Total leucocyte count (14.8) point to something that needs treatment?",
+      "evidence": [
+       "obs_04"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which risks should I watch for with my asymptomatic high uric acid over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Do you agree with the treatment for my asymptomatic high uric acid, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: swelling of the lips or face with the rash; trouble breathing with the rash; blisters in the mouth or eyes; fever with a spreading rash; skin that becomes very red, hot and painful; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: swelling of the lips or face with the rash; trouble breathing with the rash; blisters in the mouth or eyes; fever with a spreading rash; skin that becomes very red, hot and painful; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: swelling of the lips or face with the rash; trouble breathing with the rash; blisters in the mouth or eyes; fever with a spreading rash; skin that becomes very red, hot and painful; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: swelling of the lips or face with the rash; trouble breathing with the rash; blisters in the mouth or eyes; fever with a spreading rash; skin that becomes very red, hot and painful; fever that does not come down for 3 days or goes above 103 F. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "No dated photograph was found to show how the skin has changed.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "R10_01",
+        "item": "No dated photograph was found to show how the skin has changed.",
+        "status": "not found",
+        "why": "Dated photographs help show whether something is spreading or healing."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "med_gantt",
+     "title": "Medicine courses",
+     "takeaway": "1 medicine(s) with a stated start date.",
+     "series": [
+      {
+       "entity_ids": [
+        "med_01"
+       ],
+       "label": "Medicines"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Zyloric (allopurinol): from 2025-12-07 (no end stated)",
+     "data": {
+      "rows": [
+       {
+        "id": "med_01",
+        "name": "Zyloric (allopurinol)",
+        "start": "2025-12-07",
+        "end": null,
+        "dose": "300 mg"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v3",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "0 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "high: 4 (80.0%); no range: 1 (20.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "high",
+        "status": "high",
+        "count": 4,
+        "pct": 80.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_02",
+         "obs_03",
+         "obs_04"
+        ]
+       },
+       {
+        "label": "no range",
+        "status": "no_range",
+        "count": 1,
+        "pct": 20.0,
+        "entity_ids": [
+         "obs_05"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "asymptomatic high uric acid"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_02",
+      "text": "2025-12-07: Date: 2025-12-07"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "red spotty rash"
+     },
+     {
+      "id": "sym_02",
+      "text": "fever"
+     },
+     {
+      "id": "sym_03",
+      "text": "puffy face in the morning"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Eosinophi1s 18 % (high)"
+     },
+     {
+      "id": "obs_02",
+      "text": "ALT (SGPT) 310 U/L (high)"
+     },
+     {
+      "id": "obs_03",
+      "text": "Serum creatinine 1.8 mg/dL (high)"
+     },
+     {
+      "id": "obs_04",
+      "text": "Total leucocyte count 14.8 x10^3/uL (high)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Zyloric (allopurinol) 300 mg"
+     },
+     {
+      "id": "med_02",
+      "text": "Allopurinol started"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No dated photograph was found to show how the skin has changed."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Dermatologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and skin rash (10 Dec)",
+   "default_words": 258,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2025-12-07",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "1. Zyloric (allopurinol) 300 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_02": {
+     "kind": "MedicationStatement",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Eosinophi1s  18 H  %  1-6",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "ALT (SGPT)  310 H  U/L  0-40",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Serum creatinine  1.8 H  mg/dL  0.7-1.3",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Total leucocyte count  14.8 H  x10^3/uL  4.0-11.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "eGFR (CKD-EPI 2O21)  39 L  mL/min/1.73m2 60-200",
+     "confidence": 0.0,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 76 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had red spotty rash, fever and puffy face in the morning for 4 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had red spotty rash, fever and puffy face in the morning for 4 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had red spotty rash, fever and puffy face in the morning for 4 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "You report starting allopurinol 5 weeks ago. A record lists Zyloric (allopurinol) 300 mg by mouth once daily.",
+       "simple": "You report starting allopurinol 5 weeks ago. A record lists Zyloric (allopurinol) 300 mg by mouth once daily.",
+       "hi": "You report starting allopurinol 5 weeks ago. A record lists Zyloric (allopurinol) 300 mg by mouth once daily.",
+       "hinglish": "You report starting allopurinol 5 weeks ago. A record lists Zyloric (allopurinol) 300 mg by mouth once daily.",
+       "translated": false
+      },
+      "specialist": "Dermatology",
+      "importance": "high",
+      "evidence": [
+       "med_02",
+       "med_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report a spotty red rash, fever, and a puffy face for four days.",
+       "simple": "You report a spotty red rash, fever, and a puffy face for four days.",
+       "hi": "You report a spotty red rash, fever, and a puffy face for four days.",
+       "hinglish": "You report a spotty red rash, fever, and a puffy face for four days.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report a red spotty rash, fever, and puffy face in the morning for 4 days.",
+       "simple": "You report a red spotty rash, fever, and puffy face in the morning for 4 days.",
+       "hi": "You report a red spotty rash, fever, and puffy face in the morning for 4 days.",
+       "hinglish": "You report a red spotty rash, fever, and puffy face in the morning for 4 days.",
+       "translated": false
+      },
+      "specialist": "Dermatology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The patient reports a red spotty rash, fever, and morning facial puffiness for 4 days. The calendar date when these symptoms began is not stated.",
+       "simple": "The patient reports a red spotty rash, fever, and morning facial puffiness for 4 days. The calendar date when these symptoms began is not stated.",
+       "hi": "The patient reports a red spotty rash, fever, and morning facial puffiness for 4 days. The calendar date when these symptoms began is not stated.",
+       "hinglish": "The patient reports a red spotty rash, fever, and morning facial puffiness for 4 days. The calendar date when these symptoms began is not stated.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The records list allopurinol (Zyloric) 300 mg once daily. You report starting allopurinol 5 weeks ago for high uric acid without symptoms.",
+       "simple": "The records list allopurinol (Zyloric) 300 mg once daily. You report starting allopurinol 5 weeks ago for high uric acid without symptoms.",
+       "hi": "The records list allopurinol (Zyloric) 300 mg once daily. You report starting allopurinol 5 weeks ago for high uric acid without symptoms.",
+       "hinglish": "The records list allopurinol (Zyloric) 300 mg once daily. You report starting allopurinol 5 weeks ago for high uric acid without symptoms.",
+       "translated": false
+      },
+      "specialist": "Nephrology",
+      "importance": "medium",
+      "evidence": [
+       "med_01",
+       "med_02",
+       "cond_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_dde3e8e7-9dfe-4061-b403-5cfe441e190b",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "dde3e8e7-9dfe-4061-b403-5cfe441e190b",
+   "generated_at": "2026-12-10T12:44:50Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: red spotty rash (for 4 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "syn_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "red spotty rash"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: fever (for 4 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: puffy face in the morning (for 4 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "puffy face in the morning"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_6",
+       "text": "You describe: asymptomatic high uric acid.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "asymptomatic high uric acid"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Zyloric (allopurinol) 300 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_60c541b3_2"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      },
+      {
+       "id": "sum_treatment_own",
+       "text": "You say you also take Allopurinol.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "disc_medicines",
+       "text": "In your own description you name Allopurinol. Your records also list Zyloric (allopurinol).",
+       "kind": "interpretation",
+       "flag": "disagreement",
+       "evidence_ids": [
+        "ev_f_60c541b3_2"
+       ]
+      },
+      {
+       "id": "fact_f_33333333_6",
+       "text": "A visit in your records: Samp1e date (2O25-12-07).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_60c541b3_1",
+       "text": "A visit in your records: Date: 2025-12-07 (2025-12-07).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_60c541b3_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_3",
+       "text": "The lab report lists high eosinophils (18%), ALT (310 U/L), creatinine (1.8 mg/dL), and white blood cells (14.8 x10^3/uL), and low eGFR (39 mL/min/1.73m2). These results are reported as outside the printed ranges, but their verification is partial or unclear across the records.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_dermatology_skin_fact_blood_tests",
+        "cl_infectious_disease_id_f2",
+        "mx_rec_1",
+        "mx_rec_2",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_60c541b3_2",
+       "text": "Zyloric (allopurinol) 300 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_60c541b3_2"
+       ],
+       "meta": {
+        "medicine": "Zyloric (allopurinol)",
+        "dose": "300 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1. Zyloric (allopurinol) 300 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides.",
+        "note": "You did not mention this medicine in your own description."
+       }
+      },
+      {
+       "id": "med_f_own_desc_5",
+       "text": "Allopurinol.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5",
+        "syn_2"
+       ],
+       "meta": {
+        "medicine": "Allopurinol",
+        "dose": "Not written in your records",
+        "frequency": "Not written in your records",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "description",
+        "quote": "My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid.",
+        "missing": "the reason it is used; the dose; how often it is taken; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides.",
+        "note": "You mention this medicine, but it is not in your uploaded records."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "5 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_dermatology_skin_missing_description",
+       "text": "A more complete description or photos of the rash over time, including where it is, whether it itches or spreads, and whether there are blisters, peeling, or sores in the mouth or eyes: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_dermatology_skin_missing_description"
+       ],
+       "meta": {
+        "item": "A fuller description or photos of the rash over time, including where it is, whether it itches or spreads, and whether there are blisters, peeling, or mouth or eye sores",
+        "short": "a fuller description or photos of the rash over time, including where it is, whether it itches or spreads, and whether there are blisters, peeling, or mouth or eye sores",
+        "why": "These details help the clinician assess the skin changes and whether other areas are involved.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a fuller description or photos of the rash over time, including where it is, whether it itches or spreads, and whether there are blisters, peeling, or mouth or eye sores. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Dermatology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_dermatology_skin_missing_biopsy",
+       "text": "A skin biopsy result is not recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_dermatology_skin_missing_biopsy",
+        "miss_dermatology_skin_missing_treatment"
+       ],
+       "meta": {
+        "item": "No skin biopsy result is documented",
+        "short": "no skin biopsy result is documented",
+        "why": "If a biopsy was taken, its result could add information about the rash.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no skin biopsy result is documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Dermatology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "A recorded medical check and follow-up plan for the rash, fever, puffy face, and unusual blood test results: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "A recorded clinical assessment and follow-up plan for the rash, fever, facial puffiness, and abnormal blood results",
+        "short": "a recorded clinical assessment and follow-up plan for the rash, fever, facial puffiness, and abnormal blood results",
+        "why": "Without this, the record does not show how the symptoms and results were assessed or what follow-up was planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a recorded clinical assessment and follow-up plan for the rash, fever, facial puffiness, and abnormal blood results. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_m1",
+       "text": "Culture results or other infection test results are not included in the records available: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_m1",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "No culture results or other infection test results are included in the available records",
+        "short": "no culture results or other infection test results are included in the available records",
+        "why": "Without test results, the records do not show whether an infection was found or what may have caused the fever.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no culture results or other infection test results are included in the available records. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_m2",
+       "text": "Travel, mosquito exposure, and contact with anyone who was sick are not recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_m2"
+       ],
+       "meta": {
+        "item": "Travel, mosquito exposure, and contact with anyone who was sick are not recorded",
+        "short": "travel, mosquito exposure, and contact with anyone who was sick are not recorded",
+        "why": "These details may help the doctor decide which infections or tests fit the illness.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that travel, mosquito exposure, and contact with anyone who was sick are not recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_8",
+       "text": "Not in your records: No course of antibiotics or antiviral medicine is recorded.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_7"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: No antibiotic or antiviral course is documented",
+        "short": "not in your records: No antibiotic or antiviral course is documented",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: No antibiotic or antiviral course is documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: red spotty rash, fever and puffy face in the morning.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "You describe asymptomatic high uric acid. Your records list Zyloric (allopurinol). They do not say what it is for. So they do not show which medicine is for which condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_60c541b3_2",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_60c541b3_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list one medicine: Zyloric (allopurinol). For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_60c541b3_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were requested and 4 were completed. 4 raised a major concern, 0 raised a point to discuss, 0 needed more information, 0 found nothing to raise, and 1 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_dermatology_dde3e8e7",
+        "sr_general_medicine_dde3e8e7",
+        "sr_infectious_disease_dde3e8e7",
+        "sr_nephrology_dde3e8e7"
+       ],
+       "meta": {
+        "material_concern": "4",
+        "unable_to_complete": "1",
+        "asked": "5",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_dermatology_skin_consideration_systemic",
+       "text": "The rash began after allopurinol was started. Along with the fever, puffy face, and blood test changes, this raises concern about a reaction to the medicine and is a point to discuss. These records do not prove the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_dermatology_skin_consideration_systemic"
+       ],
+       "meta": {
+        "by": "Dermatology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_i1",
+       "text": "The new rash, fever, and puffy face started after allopurinol began. The listed liver and kidney results and high eosinophils are also concerning and could be linked. The records cannot show if the medicine caused this or if something else did. A broad medical review is needed, including the skin, liver, and kidneys.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "The reported dates when the medicine started and symptoms began, along with the abnormal blood results, make it important to ask the treating doctor how soon a review is needed and which specialist views may be needed. This does not prove a cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_f3",
+       "text": "These records do not show what, if anything, caused the fever. The symptoms and lab results alone do not point to an infection.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_f3"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_kidney_interpretation_1",
+       "text": "This test shows reduced kidney function. One test during an illness cannot show whether this is a lasting problem or a new change.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_kidney_interpretation_1",
+        "syn_4"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_dermatology_skin_external_eosinophils",
+       "text": "A skin reference says that high eosinophils can happen with allergies or medicine reactions. This finding alone does not show what caused the rash.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_dermatology_skin_external_eosinophils"
+       ],
+       "meta": {
+        "by": "Dermatology",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_f4",
+       "text": "When checking for infection, the fever pattern, travel, mosquito exposure, and close contacts can help guide what to check.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_f4"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_nephrology_kidney_consideration_1",
+       "text": "The record also notes a fever and rash for 4 days, and that allopurinol was started 5 weeks ago. These records do not establish what caused the kidney results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_nephrology_kidney_consideration_1"
+       ],
+       "meta": {
+        "by": "Nephrology",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "The person reports a red, spotty rash, fever, and a puffy face in the morning for 4 days.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_allopurinol",
+       "text": "He reports starting allopurinol 5 weeks ago for asymptomatic high uric acid. The prescription lists Zyloric (allopurinol) 300 mg by mouth once daily.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_5",
+        "f_own_desc_6",
+        "f_60c541b3_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_lab_results",
+       "text": "The report shows eosinophils at 18%, ALT at 310 U/L, creatinine at 1.8 mg/dL, white blood cell count at 14.8 x10^3/uL, and eGFR at 39 mL/min/1.73m2. Each is outside the range printed on the report.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_lab_date",
+       "text": "The report gives the sample date as 2025-12-07.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_possible_drug_reaction",
+       "text": "The timing and mix of symptoms and test changes could fit a medicine reaction that affects more than the skin, but the records cannot confirm the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_5",
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_limits",
+       "text": "There is no exam or detail about how far the rash spread, blisters, sores in the mouth or eyes, breathing, amount of urine, or yellowing of the eyes.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_ind_finding_limits"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Fever, rash, and a puffy face after recently starting allopurinol, along with high eosinophils and abnormal liver and kidney tests, need an urgent in-person check.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_5",
+        "f_33333333_1",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews were finished. The other 47 did not finish, so they do not count as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 8 specialist findings with its own assessment: 3 agreed, 5 partly agreed, 0 disagreed, 0 went beyond the evidence, and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "3",
+        "partially_agrees": "5",
+        "total": "8"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Say that the report lists these lab results as abnormal, but it is partly unclear whether they were checked against the records. Reason: The specialist summary notes uncertainty about this check, which my original wording did not mention.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Say that this kidney test cannot show whether reduced kidney function is new or has lasted a long time, and that its cause is not known from the records. Reason: The kidney specialist findings add this limit to what can be concluded from one test.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that the records do not give a fuller description of the rash or photos taken over time, a skin biopsy result, or details about skin treatment and its effect. Reason: The checked skin-related findings point out these gaps, in addition to the missing exam details I had noted.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Make clear that the records include no infection test results or history of travel, mosquito exposure, or contact with someone sick, so the cause of the fever is still unclear. Reason: These are important gaps when checking for infection, and my assessment did not name them.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_5",
+       "text": "Add that the records do not show a medical assessment or follow-up plan, earlier kidney tests, urine or electrolyte results, blood pressure history, or kidney scans. Reason: These gaps matter when checking the rash, fever, puffy face, and abnormal kidney results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_6",
+       "text": "Say that no course of antibiotics or antiviral medicine is recorded. Reason: This matters when considering a possible infection and was not covered in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Medication Safety. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "The rash started after you began taking allopurinol. Along with the fever, facial puffiness, and blood test changes in the records, this raises concern about a reaction to the medicine that should be discussed. The records do not prove what caused it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_dermatology_skin_consideration_systemic"
+       ],
+       "meta": {
+        "why": "Raised by Dermatology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "The new rash, fever, and facial puffiness started after you began taking allopurinol. Along with the liver and kidney results and high eosinophil levels, this is concerning and could be connected. The records cannot show whether the medicine caused this or whether something else did. This needs a wide medical review, including concerns about the skin, liver, and kidneys.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_i1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "The reported timing of when you started the medicine and when your symptoms began, along with the abnormal blood results, make it important to ask the treating doctor how soon this needs to be reviewed and which specialist opinions may be needed. This does not prove a cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "These records do not show what, if anything, caused the fever. The symptoms and lab results alone do not identify an infection.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_infectious_disease_id_f3"
+       ],
+       "meta": {
+        "why": "Raised by Infectious Disease.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "These results show reduced kidney function on this test. One test during an illness cannot show whether this is a lasting problem or a new change.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_nephrology_kidney_interpretation_1"
+       ],
+       "meta": {
+        "why": "Raised by Nephrology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your records list Zyloric (allopurinol), which you did not mention in your own description.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "disc_medicines"
+       ],
+       "meta": {
+        "why": "A doctor should confirm which medicines you really take.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Your records do not give a reason for Zyloric (allopurinol) or Allopurinol.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_60c541b3_2",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_9",
+       "text": "Your records do not include a fuller description or photos of the rash over time. They do not show where it is, whether it itches or spreads, or whether there are blisters, peeling, or sores in your mouth or eyes.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_dermatology_skin_missing_description"
+       ],
+       "meta": {
+        "why": "These details help the clinician assess the skin changes and whether other areas are involved.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_10",
+       "text": "Your records do not document a skin biopsy result.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_dermatology_skin_missing_biopsy"
+       ],
+       "meta": {
+        "why": "If a biopsy was taken, its result could add information about the rash.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_11",
+       "text": "Your records do not include a recorded medical assessment and follow-up plan for the rash, fever, facial puffiness, and abnormal blood results.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "Without this, the record does not show how the symptoms and results were assessed or what follow-up was planned.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_12",
+       "text": "The available records do not include culture results or results from other infection tests.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_m1"
+       ],
+       "meta": {
+        "why": "Without test results, the records do not show whether an infection was found or what may have caused the fever.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_dde3e8e7_1",
+       "text": "My own list of medicines and my records do not match. Which medicines am I meant to be taking, and what is each one for?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "disc_medicines"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "differing records"
+       }
+      },
+      {
+       "id": "q_dde3e8e7_2",
+       "text": "I still have swollen; I also have red spotty rash and fever. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_dde3e8e7_3",
+       "text": "I am taking Zyloric (allopurinol) 300 mg od and Allopurinol. My conditions include asymptomatic high uric acid. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my asymptomatic high uric acid and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_60c541b3_2",
+        "med_f_own_desc_5"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: red spotty rash and fever. Background conditions in the records: asymptomatic high uric acid. Recorded symptoms: red spotty rash, fever and puffy face in the morning. Medicines identified in the records: Zyloric (allopurinol) 300 mg od and Allopurinol.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "ev_f_60c541b3_2",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_dde3e8e7_4",
+       "text": "My conditions include asymptomatic high uric acid. I take Zyloric (allopurinol) 300 mg od and Allopurinol. I also have red spotty rash, fever and puffy face in the morning. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_60c541b3_2",
+        "med_f_own_desc_5",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "7"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_60c541b3_1",
+        "ev_f_60c541b3_2"
+       ],
+       "meta": {
+        "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The records do not establish whether allopurinol caused the rash, fever, facial puffiness, or lab changes, or whether another cause is responsible. What could settle it: An in-person clinical assessment, a complete medicine and exposure history, and follow-up tests chosen by the treating clinician.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The lab values are reported as outside the printed ranges, but their verification across the records is partial or unclear; the kidney result also does not show whether the change is new. What could settle it: Clinical review of the reported values, comparison with prior kidney results if available, and repeat tests as judged appropriate by the treating clinician.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "The records do not establish whether a medicine reaction, infection, or another cause explains the rash, fever, facial puffiness, and abnormal tests. What could settle it: Urgent in-person clinical assessment, including a full medicine and exposure history, examination of the rash, and tests selected based on the findings.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The severity and course of the liver and kidney changes are unclear. What could settle it: Clinical review with comparison to earlier results if available, and follow-up blood and urine testing as directed by the treating clinician.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_60c541b3_2",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_dermatology_skin_missing_description",
+        "j_miss_dermatology_skin_missing_biopsy",
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_infectious_disease_id_m1",
+        "j_miss_infectious_disease_id_m2",
+        "syn_5",
+        "syn_8"
+       ]
+      },
+      {
+       "id": "j_unc_dermatology_skin_uncertain_cause",
+       "text": "The Dermatology perspective was unsure: The records do not establish whether allopurinol caused the rash or whether another cause is involved.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_dermatology_skin_uncertain_cause"
+       ]
+      },
+      {
+       "id": "j_unc_dermatology_skin_uncertain_timing",
+       "text": "The Dermatology perspective was unsure: The exact calendar dates for the 4 days of symptoms and for starting allopurinol are not given, so their timing compared with the 2025-12-07 blood test is unclear.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_dermatology_skin_uncertain_timing"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The lab report shows a sample date written as 2O25-12-07, while a separate record is dated 2025-12-07. The symptoms are described as lasting 4 days, but their calendar dates are not given, so it is unclear how recent the symptoms and lab results are.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u2",
+       "text": "The General Medicine perspective was unsure: The records do not show whether the patient has had earlier liver or kidney test results, or what happened after these results and symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u2"
+       ]
+      },
+      {
+       "id": "func_f_33333333_6",
+       "text": "A detail in your records is uncertain: the date could not be read without guessing: 2O25-12-07.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_6"
+       ]
+      },
+      {
+       "text": "These parts of the review could not be completed, so they were NOT checked and are not included: Medication Safety. Your medicines were not reviewed for safety. This report does not cover them. Please ask your doctor or pharmacist about anything they would have looked at.",
+       "kind": "template",
+       "flag": "uncertain",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_dde3e8e7-9dfe-4061-b403-5cfe441e190b",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report a red, spotty rash, fever, and morning facial puffiness for 4 days. The calendar date these symptoms began is not stated.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "derived_from": [
+      "cl_dermatology_skin_fact_symptoms",
+      "cl_infectious_disease_id_f1",
+      "cl_general_medicine_gm_f1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "You report starting allopurinol 5 weeks before the symptoms. A record lists Zyloric (allopurinol) 300 mg once daily, but it is not clear whether this shows your current use.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_nephrology_kidney_fact_2",
+      "cl_dermatology_skin_fact_allopurinol"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The lab report lists high eosinophils (18%), ALT (310 U/L), creatinine (1.8 mg/dL), and white blood cells (14.8 x10^3/uL), and low eGFR (39 mL/min/1.73m2). These results are reported as outside the printed ranges, but their verification is partial or unclear across the records.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_dermatology_skin_fact_blood_tests",
+      "cl_infectious_disease_id_f2",
+      "mx_rec_1",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The kidney results show reduced kidney function on this test. One test during an illness cannot show whether this is lasting or a new change; the cause is not established in the records.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_nephrology_kidney_fact_1",
+      "cl_nephrology_kidney_interpretation_1",
+      "cl_nephrology_kidney_consideration_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "The records do not include a fuller description or photos of the rash over time, a skin biopsy result, or a record of skin treatment and its effect.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2",
+      "mx_gap_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "No culture or other infection test results are included. Travel, mosquito exposure, and contact with anyone who was sick are also not recorded. The available information does not identify what caused the fever.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_infectious_disease_id_f3",
+      "mx_gap_5",
+      "mx_gap_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The records do not show a clinical assessment or follow-up plan for the rash, fever, facial puffiness, and abnormal blood results. They also do not show earlier kidney tests, urine or electrolyte results, blood pressure history, or kidney imaging.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_4",
+      "mx_gap_8",
+      "mx_gap_9"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_8",
+     "text": "Not in your records: No antibiotic or antiviral course is documented.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_7"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_dde3e8e7_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "differing records",
+    "text": "My own list of medicines and my records do not match. Which medicines am I meant to be taking, and what is each one for?",
+    "trigger": "Your records or lists differ",
+    "linked_item_ids": [
+     "disc_medicines"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_dde3e8e7_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I still have swollen; I also have red spotty rash and fever. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_dde3e8e7_3",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Zyloric (allopurinol) 300 mg od and Allopurinol. My conditions include asymptomatic high uric acid. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my asymptomatic high uric acid and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_60c541b3_2",
+     "med_f_own_desc_5"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_dde3e8e7_4",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My conditions include asymptomatic high uric acid. I take Zyloric (allopurinol) 300 mg od and Allopurinol. I also have red spotty rash, fever and puffy face in the morning. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_60c541b3_2",
+     "med_f_own_desc_5",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "dermatology",
+   "general_medicine",
+   "infectious_disease",
+   "nephrology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_dermatology_dde3e8e7",
+    "run_id": "dde3e8e7-9dfe-4061-b403-5cfe441e190b",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "dermatology",
+    "name": "Dermatology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A skin finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The records show a new rash with fever and facial puffiness, along with blood test changes, but there is little detail about how the rash looks or whether other skin or mouth symptoms are present."
+    },
+    "findings": [
+     {
+      "id": "skin_fact_symptoms",
+      "statement": "You report a red spotty rash, fever, and puffy face in the morning for 4 days.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "skin_fact_allopurinol",
+      "statement": "You report starting allopurinol 5 weeks ago. A record lists Zyloric (allopurinol) 300 mg by mouth once daily.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_60c541b3_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "skin_fact_blood_tests",
+      "statement": "The blood test dated 2025-12-07 shows eosinophils 18%, ALT 310 U/L, creatinine 1.8 mg/dL, white blood cells 14.8 x10^3/uL, and eGFR 39 mL/min/1.73m2. The report marks these results as outside its printed ranges.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "skin_consideration_systemic",
+      "statement": "The timing of the rash after starting allopurinol, together with fever, facial puffiness, and the recorded blood test changes, makes a medicine-related reaction a concern to discuss. These records do not prove the cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "skin_external_eosinophils",
+      "statement": "A dermatology reference notes that high eosinophils can occur with allergy or medicine reactions. This finding alone does not show the cause of your rash.",
+      "kind": "external_evidence",
+      "importance": "medium",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-dermatology-tests#0"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "skin_uncertain_cause",
+      "text": "The records do not establish whether allopurinol caused the rash or whether another cause is involved.",
+      "impact": "high",
+      "resolvable_by": "Assessment by your treating clinician, using the timing, skin findings, and other health information."
+     },
+     {
+      "id": "skin_uncertain_timing",
+      "text": "The exact calendar dates for the 4 days of symptoms and for starting allopurinol are not given, so their timing compared with the 2025-12-07 blood test is unclear.",
+      "impact": "medium",
+      "resolvable_by": "Confirming the dates when symptoms began and allopurinol was started."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "skin_missing_description",
+      "item": "A fuller description or photos of the rash over time, including where it is, whether it itches or spreads, and whether there are blisters, peeling, or mouth or eye sores.",
+      "why_it_matters": "These details help the clinician assess the skin changes and whether other areas are involved."
+     },
+     {
+      "id": "skin_missing_biopsy",
+      "item": "No skin biopsy result is documented.",
+      "why_it_matters": "If a biopsy was taken, its result could add information about the rash."
+     },
+     {
+      "id": "skin_missing_treatment",
+      "item": "No skin treatment or response to treatment is documented.",
+      "why_it_matters": "Knowing what creams or tablets were used, and their effect, helps assess the rash."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "skin_question_medicine_link",
+      "text": "Could the rash and fever, facial puffiness, raised eosinophils, and liver and kidney results be related to allopurinol?",
+      "priority": 1,
+      "linked_to": [
+       "skin_consideration_systemic",
+       "skin_uncertain_cause"
+      ]
+     },
+     {
+      "id": "skin_question_warning_signs",
+      "text": "Are there blisters, peeling, mouth or eye sores, or lip swelling that change how urgently this needs assessment?",
+      "priority": 1,
+      "linked_to": [
+       "skin_missing_description"
+      ]
+     },
+     {
+      "id": "skin_question_skin_records",
+      "text": "What skin description or photos, and any biopsy or treatments, would help clarify the rash?",
+      "priority": 2,
+      "linked_to": [
+       "skin_missing_description",
+       "skin_missing_biopsy",
+       "skin_missing_treatment"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-dermatology-tests#0",
+      "title": "Dermatology knowledge item",
+      "section": "Eosinophils"
+     }
+    ],
+    "limitations": [
+     "The records do not describe the rash's location, itch, spread, or detailed appearance. They also do not document a biopsy or skin treatment."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_dde3e8e7",
+    "run_id": "dde3e8e7-9dfe-4061-b403-5cfe441e190b",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The reported symptoms and blood results raise a clear concern, but the symptom dates and lab date are not fully clear, and there is no examination or follow-up plan in the record."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The patient reports a red spotty rash, fever, and morning facial puffiness for 4 days. The calendar date when these symptoms began is not stated.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The patient reports starting allopurinol 5 weeks before the symptoms for asymptomatic high uric acid. A prescription lists Zyloric (allopurinol) 300 mg by mouth once daily, dated 2025-12-07; it is not clear whether this shows the current use.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_60c541b3_1",
+       "f_60c541b3_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The lab report lists eosinophils at 18% (high), ALT at 310 U/L (high), creatinine at 1.8 mg/dL (high), white blood cells at 14.8 x10^3/uL (high), and eGFR at 39 mL/min/1.73m2 (low).",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_i1",
+      "statement": "The timing of the new rash, fever, and facial puffiness after allopurinol began, together with the listed liver and kidney results and high eosinophils, is concerning and could be connected. The records cannot show whether the medicine caused this or whether there is another cause. This needs broad medical review, including skin, liver, and kidney concerns.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The lab report shows a sample date written as 2O25-12-07, while a separate record is dated 2025-12-07. The symptoms are described as lasting 4 days, but their calendar dates are not given, so it is unclear how recent the symptoms and lab results are.",
+      "impact": "high",
+      "resolvable_by": "Confirm the dates of the symptoms and blood tests."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The records do not show whether the patient has had earlier liver or kidney test results, or what happened after these results and symptoms.",
+      "impact": "high",
+      "resolvable_by": "Ask the treating doctor about earlier results and any assessment or follow-up since these symptoms began."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "A recorded clinical assessment and follow-up plan for the rash, fever, facial puffiness, and abnormal blood results.",
+      "why_it_matters": "Without this, the record does not show how the symptoms and results were assessed or what follow-up was planned."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "The reported medicine start and symptom timing, together with the abnormal blood results, make it important to ask the treating doctor how soon this needs review and which specialist views may be needed. This does not establish a cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5",
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Could these symptoms and blood results be linked to allopurinol, and how soon should they be reviewed across skin, liver, and kidney care?",
+      "priority": 1,
+      "linked_to": [
+       "gm_i1",
+       "gm_c1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What were the exact dates of these blood tests, and how do the liver and kidney results compare with earlier tests?",
+      "priority": 2,
+      "linked_to": [
+       "gm_u1",
+       "gm_u2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record does not give a clear calendar date for the symptoms, a clearly readable lab sample date, or an examination of the rash and facial puffiness.",
+     "The information here cannot determine the cause of the symptoms or whether the lab results still reflect the patient's current health."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_dde3e8e7",
+    "run_id": "dde3e8e7-9dfe-4061-b403-5cfe441e190b",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives symptoms and lab results, but no infection test results, cultures, or exposure history to clarify whether an infection is present."
+    },
+    "findings": [
+     {
+      "id": "id_f1",
+      "statement": "You report a spotty red rash, fever, and a puffy face for four days.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f2",
+      "statement": "The lab report lists white blood cells at 14.8, eosinophils at 18%, ALT at 310 U/L, creatinine at 1.8 mg/dL, and eGFR at 39.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f3",
+      "statement": "These records do not show what, if anything, caused the fever. The symptoms and lab results alone do not identify an infection.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_33333333_1",
+       "f_33333333_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_f4",
+      "statement": "For an infection review, fever pattern, travel, mosquito exposure, and close contacts can help guide what to check.",
+      "kind": "external_evidence",
+      "importance": "medium",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-infectious_disease-checklist#0"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_u1",
+      "text": "It is not clear whether an infection was tested for or found.",
+      "impact": "high",
+      "resolvable_by": "Ask the treating doctor which infection tests were done and whether any results are still pending."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_m1",
+      "item": "No culture results or other infection test results are included in the available records.",
+      "why_it_matters": "Without test results, the records do not show whether an infection was found or what may have caused the fever."
+     },
+     {
+      "id": "id_m2",
+      "item": "Travel, mosquito exposure, and contact with anyone who was sick are not recorded.",
+      "why_it_matters": "These details may help the doctor decide which infections or tests fit the illness."
+     },
+     {
+      "id": "id_m3",
+      "item": "No antibiotic or antiviral course is documented.",
+      "why_it_matters": "The available records do not show whether treatment for an infection was given or how symptoms changed afterward."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "id_q1",
+      "text": "Has any test found an infection that could explain my fever and rash, or are test results still pending?",
+      "priority": 1,
+      "linked_to": [
+       "id_u1",
+       "id_m1"
+      ]
+     },
+     {
+      "id": "id_q2",
+      "text": "Could my travel, mosquito exposure, or contact with sick people help decide which infection tests fit my four days of fever?",
+      "priority": 2,
+      "linked_to": [
+       "id_f4",
+       "id_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-infectious_disease-checklist#0",
+      "title": "Infectious disease checklist",
+      "section": "Fever pattern and exposures"
+     }
+    ],
+    "limitations": [
+     "This infection-focused view cannot tell whether the symptoms are due to an infection. The record does not include cultures, infection test results, or exposure history, and the lab results are not dated in the timeline."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_nephrology_dde3e8e7",
+    "run_id": "dde3e8e7-9dfe-4061-b403-5cfe441e190b",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "nephrology",
+    "name": "Nephrology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A kidney finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives creatinine and eGFR results, but there are no earlier kidney results or urine tests to show whether this is a lasting change."
+    },
+    "findings": [
+     {
+      "id": "kidney_fact_1",
+      "statement": "The lab report shows creatinine of 1.8 mg/dL, above its printed range, and eGFR of 39, below its printed range. The report's sample date is written as 2O25-12-07.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_3",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "kidney_interpretation_1",
+      "statement": "These results show reduced kidney function on this test. One test during an illness cannot show whether this is a lasting problem or a new change.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_3",
+       "f_33333333_5",
+       "f_own_desc_2"
+      ],
+      "source_ids": [
+       "kp-nephrology-pitfalls#0",
+       "kp-nephrology-checklist#0"
+      ]
+     },
+     {
+      "id": "kidney_fact_2",
+      "statement": "The records list allopurinol (Zyloric) 300 mg once daily. You report starting allopurinol 5 weeks ago for high uric acid without symptoms.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_60c541b3_2",
+       "f_own_desc_5",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "kidney_uncertainty_1",
+      "text": "It is not clear whether the creatinine and eGFR results are new or have been present for some time. The lab sample date is not fully clear in the record.",
+      "impact": "high",
+      "resolvable_by": "Compare with earlier and later kidney blood tests and confirm the sample date."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "kidney_missing_1",
+      "item": "Earlier kidney blood tests, urine protein or blood tests, and electrolyte results are not shown.",
+      "why_it_matters": "These results can help show whether kidney function has changed and whether there are other kidney-related findings."
+     },
+     {
+      "id": "kidney_missing_2",
+      "item": "Blood pressure history and kidney imaging are not shown.",
+      "why_it_matters": "They may help put the kidney results in context."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "kidney_consideration_1",
+      "statement": "The record also notes fever and a rash for 4 days, and allopurinol started 5 weeks ago. The cause of the kidney results is not established in these records.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_5",
+       "f_33333333_3",
+       "f_33333333_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "kidney_question_1",
+      "text": "How do these creatinine and eGFR results compare with my earlier kidney tests?",
+      "priority": 1,
+      "linked_to": [
+       "kidney_uncertainty_1"
+      ]
+     },
+     {
+      "id": "kidney_question_2",
+      "text": "Should urine and electrolyte tests help explain these kidney results?",
+      "priority": 2,
+      "linked_to": [
+       "kidney_missing_1"
+      ]
+     },
+     {
+      "id": "kidney_question_3",
+      "text": "How are my kidney results considered alongside the allopurinol listed in my records?",
+      "priority": 2,
+      "linked_to": [
+       "kidney_fact_2",
+       "kidney_fact_1"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-nephrology-pitfalls#0",
+      "title": "Nephrology pitfalls",
+      "section": "Single raised creatinine"
+     },
+     {
+      "source_id": "kp-nephrology-checklist#0",
+      "title": "Nephrology checklist",
+      "section": "Creatinine and eGFR over time"
+     }
+    ],
+    "limitations": [
+     "This review is limited to the kidney information in the records provided. It cannot establish the cause or duration of the kidney findings."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "dermatology",
+     "priority": "mandatory",
+     "reason": "A skin finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (2 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_dermatology_skin_fact_symptoms",
+    "text": "You report a red spotty rash, fever, and puffy face in the morning for 4 days.",
+    "kind": "patient_fact",
+    "agent": "dermatology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_dermatology_skin_fact_allopurinol",
+    "text": "You report starting allopurinol 5 weeks ago. A record lists Zyloric (allopurinol) 300 mg by mouth once daily.",
+    "kind": "patient_fact",
+    "agent": "dermatology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_60c541b3_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_dermatology_skin_fact_blood_tests",
+    "text": "The blood test dated 2025-12-07 shows eosinophils 18%, ALT 310 U/L, creatinine 1.8 mg/dL, white blood cells 14.8 x10^3/uL, and eGFR 39 mL/min/1.73m2. The report marks these results as outside its printed ranges.",
+    "kind": "patient_fact",
+    "agent": "dermatology",
+    "status": "unclear",
+    "rationale": "The cited record does not clearly contain the stated numbers.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": [],
+    "removed": true,
+    "removal_reason": "claim_check:number_not_in_record"
+   },
+   {
+    "id": "cl_dermatology_skin_consideration_systemic",
+    "text": "The timing of the rash after starting allopurinol, together with fever, facial puffiness, and the recorded blood test changes, makes a medicine-related reaction a concern to discuss. These records do not prove the cause.",
+    "kind": "interpretation",
+    "agent": "dermatology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_dermatology_skin_external_eosinophils",
+    "text": "A dermatology reference notes that high eosinophils can occur with allergy or medicine reactions. This finding alone does not show the cause of your rash.",
+    "kind": "external_evidence",
+    "agent": "dermatology",
+    "status": "unclear",
+    "rationale": "The cited reference passage shares little with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-dermatology-tests#0"
+    ]
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The patient reports a red spotty rash, fever, and morning facial puffiness for 4 days. The calendar date when these symptoms began is not stated.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The patient reports starting allopurinol 5 weeks before the symptoms for asymptomatic high uric acid. A prescription lists Zyloric (allopurinol) 300 mg by mouth once daily, dated 2025-12-07; it is not clear whether this shows the current use.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_60c541b3_1",
+     "f_60c541b3_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The lab report lists eosinophils at 18% (high), ALT at 310 U/L (high), creatinine at 1.8 mg/dL (high), white blood cells at 14.8 x10^3/uL (high), and eGFR at 39 mL/min/1.73m2 (low).",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_i1",
+    "text": "The timing of the new rash, fever, and facial puffiness after allopurinol began, together with the listed liver and kidney results and high eosinophils, is concerning and could be connected. The records cannot show whether the medicine caused this or whether there is another cause. This needs broad medical review, including skin, liver, and kidney concerns.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "The reported medicine start and symptom timing, together with the abnormal blood results, make it important to ask the treating doctor how soon this needs review and which specialist views may be needed. This does not establish a cause.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5",
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f1",
+    "text": "You report a spotty red rash, fever, and a puffy face for four days.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f2",
+    "text": "The lab report lists white blood cells at 14.8, eosinophils at 18%, ALT at 310 U/L, creatinine at 1.8 mg/dL, and eGFR at 39.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f3",
+    "text": "These records do not show what, if anything, caused the fever. The symptoms and lab results alone do not identify an infection.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_33333333_1",
+     "f_33333333_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_f4",
+    "text": "For an infection review, fever pattern, travel, mosquito exposure, and close contacts can help guide what to check.",
+    "kind": "external_evidence",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited reference passage overlaps with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-infectious_disease-checklist#0"
+    ]
+   },
+   {
+    "id": "cl_nephrology_kidney_fact_1",
+    "text": "The lab report shows creatinine of 1.8 mg/dL, above its printed range, and eGFR of 39, below its printed range. The report's sample date is written as 2O25-12-07.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_interpretation_1",
+    "text": "These results show reduced kidney function on this test. One test during an illness cannot show whether this is a lasting problem or a new change.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3",
+     "f_33333333_5",
+     "f_own_desc_2"
+    ],
+    "external_source_ids": [
+     "kp-nephrology-pitfalls#0",
+     "kp-nephrology-checklist#0"
+    ]
+   },
+   {
+    "id": "cl_nephrology_kidney_fact_2",
+    "text": "The records list allopurinol (Zyloric) 300 mg once daily. You report starting allopurinol 5 weeks ago for high uric acid without symptoms.",
+    "kind": "patient_fact",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_60c541b3_2",
+     "f_own_desc_5",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_nephrology_kidney_consideration_1",
+    "text": "The record also notes fever and a rash for 4 days, and allopurinol started 5 weeks ago. The cause of the kidney results is not established in these records.",
+    "kind": "interpretation",
+    "agent": "nephrology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_5",
+     "f_33333333_3",
+     "f_33333333_5"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 76,
+     "sex": "M"
+    },
+    "chief_concern": "I have had red spotty rash, fever and puffy face in the morning for 4 days. I am 76 years old. I take 1 regular medicine. I have uploaded my reports. My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid. No known allergies.",
+    "symptoms": [
+     {
+      "text": "red spotty rash",
+      "onset": "for 4 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "fever",
+      "onset": "for 4 days",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "puffy face in the morning",
+      "onset": "for 4 days",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Samp1e date",
+      "fact_ref": "f_33333333_6"
+     },
+     {
+      "text": "Date: 2025-12-07",
+      "fact_ref": "f_60c541b3_1"
+     },
+     {
+      "text": "I am 76 years old",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "asymptomatic high uric acid",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_7"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Zyloric (allopurinol)",
+      "dose": "300 mg",
+      "freq": "OD",
+      "fact_ref": "f_60c541b3_2"
+     },
+     {
+      "name": "Allopurinol",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Eosinophi1s",
+       "value": "18 %",
+       "fact_ref": "f_33333333_1",
+       "unit": "%"
+      },
+      {
+       "name": "ALT (SGPT)",
+       "value": "310 U/L",
+       "fact_ref": "f_33333333_2",
+       "unit": "U/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.8 mg/dL",
+       "fact_ref": "f_33333333_3",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "14.8 x10^3/uL",
+       "fact_ref": "f_33333333_4",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "39 mL/min/1.73m2",
+       "fact_ref": "f_33333333_5",
+       "unit": "mL/min/1.73m2"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 6 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Zyloric (allopurinol)",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_60c541b3_1",
+     "ev_f_60c541b3_2",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Eosinophi1s                                   18 H  %             1-6"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "ALT (SGPT)                                   310 H  U/L           0-40"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                             1.8 H  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       14.8 H  x10^3/uL      4.0-11.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2O21)                           39 L  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Deepak Iyer (SYNTHETIC)    Age/Sex: 76 years/M    Samp1e date: 2O25-12-07"
+     }
+    },
+    {
+     "id": "ev_f_60c541b3_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+      "page": 1,
+      "snippet": "Date: 2025-12-07"
+     }
+    },
+    {
+     "id": "ev_f_60c541b3_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+      "page": 1,
+      "snippet": "1. Zyloric (allopurinol) 300 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had red spotty rash, fever and puffy face in the morning for 4 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had red spotty rash, fever and puffy face in the morning for 4 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had red spotty rash, fever and puffy face in the morning for 4 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 76 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_60c541b3_1",
+     "date": "2025-12-07",
+     "title": "Date: 2025-12-07",
+     "fact_id": "f_60c541b3_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Eosinophi1s                                   18 H  %             1-6",
+     "category": "lab_result",
+     "label": "Eosinophi1s",
+     "value": "18",
+     "unit": "%",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Eosinophi1s",
+      "value": "18",
+      "unit": "%",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "ALT (SGPT)                                   310 H  U/L           0-40",
+     "category": "lab_result",
+     "label": "ALT (SGPT)",
+     "value": "310",
+     "unit": "U/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "ALT (SGPT)",
+      "value": "310",
+      "unit": "U/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                             1.8 H  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.8",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.8",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       14.8 H  x10^3/uL      4.0-11.0",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "14.8",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "14.8",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2O21)                           39 L  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2O21)",
+     "value": "39",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "39",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Deepak Iyer (SYNTHETIC)    Age/Sex: 76 years/M    Samp1e date: 2O25-12-07",
+     "category": "encounter",
+     "label": "Samp1e date",
+     "value": "2O25-12-07",
+     "unit": "",
+     "date": {
+      "text": "2O25-12-07",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2O25-12-07"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_60c541b3_1",
+     "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+     "page": 1,
+     "snippet": "Date: 2025-12-07",
+     "category": "encounter",
+     "label": "Date: 2025-12-07",
+     "value": "2025-12-07",
+     "unit": "",
+     "date": {
+      "text": "2025-12-07",
+      "start": "2025-12-07",
+      "end": "2025-12-07",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_60c541b3_2",
+     "doc_id": "60c541b3-78b4-5e78-f571-d6bf8b89ade6",
+     "page": 1,
+     "snippet": "1. Zyloric (allopurinol) 300 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Zyloric (allopurinol)",
+     "value": "300",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Zyloric (allopurinol)",
+      "dose": "300",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had red spotty rash, fever and puffy face in the morning for 4 days.",
+     "category": "symptom",
+     "label": "red spotty rash",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had red spotty rash, fever and puffy face in the morning for 4 days.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had red spotty rash, fever and puffy face in the morning for 4 days.",
+     "category": "symptom",
+     "label": "puffy face in the morning",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 76 years old.",
+     "category": "measurement",
+     "label": "I am 76 years old",
+     "value": "76",
+     "unit": "years old",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid.",
+     "category": "medication",
+     "label": "Allopurinol",
+     "value": "started",
+     "unit": "",
+     "date": {
+      "text": "5 weeks ago",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Allopurinol",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 5 weeks ago"
+     ],
+     "missing": [
+      "dose",
+      "frequency",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Allopurinol started 5 weeks ago for asymptomatic high uric acid.",
+     "category": "condition",
+     "label": "asymptomatic high uric acid",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_60c541b3_1",
+      "fact_ids": [
+       "f_60c541b3_1"
+      ],
+      "title": "Date: 2025-12-07",
+      "category": "encounter",
+      "date": {
+       "text": "2025-12-07",
+       "start": "2025-12-07",
+       "end": "2025-12-07",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Eosinophi1s",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "ALT (SGPT)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "eGFR (CKD-EPI 2O21)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Samp1e date",
+      "category": "encounter",
+      "date": {
+       "text": "2O25-12-07",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_60c541b3_2",
+      "fact_ids": [
+       "f_60c541b3_2"
+      ],
+      "title": "Zyloric (allopurinol)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "red spotty rash",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "puffy face in the morning",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "I am 76 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Allopurinol",
+      "category": "medication",
+      "date": {
+       "text": "5 weeks ago",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "asymptomatic high uric acid",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_33333333_6",
+     "text": "the date could not be read without guessing: 2O25-12-07"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 4 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 4 days"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 4 days"
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "text": "the date could not be read without guessing: 5 weeks ago"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000110-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 8787,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 24599,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 196,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9616,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 19575,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 20,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9545,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3684,
+   "attempts": 1,
+   "tokens_in": 934,
+   "tokens_out": 469,
+   "cost_usd": 0.000328,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4858,
+   "attempts": 1,
+   "tokens_in": 1076,
+   "tokens_out": 786,
+   "cost_usd": 0.000527,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8782,
+   "attempts": 1,
+   "tokens_in": 916,
+   "tokens_out": 1378,
+   "cost_usd": 0.000781,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M003",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 24595,
+   "attempts": 1,
+   "tokens_in": 6173,
+   "tokens_out": 3750,
+   "cost_usd": 0.002326,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M004",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21334,
+   "attempts": 1,
+   "tokens_in": 5979,
+   "tokens_out": 3155,
+   "cost_usd": 0.002062,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M005",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11178,
+   "attempts": 1,
+   "tokens_in": 5751,
+   "tokens_out": 1827,
+   "cost_usd": 0.00137,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M006",
+   "node_id": "specialist.dermatology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17137,
+   "attempts": 1,
+   "tokens_in": 5711,
+   "tokens_out": 2654,
+   "cost_usd": 0.001778,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M007",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15240,
+   "attempts": 1,
+   "tokens_in": 5924,
+   "tokens_out": 2202,
+   "cost_usd": 0.001579,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M008",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19924,
+   "attempts": 1,
+   "tokens_in": 7038,
+   "tokens_out": 3317,
+   "cost_usd": 0.002208,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M009",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19084,
+   "attempts": 1,
+   "tokens_in": 7183,
+   "tokens_out": 3350,
+   "cost_usd": 0.002243,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M010",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9604,
+   "attempts": 1,
+   "tokens_in": 3160,
+   "tokens_out": 1509,
+   "cost_usd": 0.001149,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16962,
+   "attempts": 1,
+   "tokens_in": 5636,
+   "tokens_out": 2566,
+   "cost_usd": 0.001804,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M012",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19567,
+   "attempts": 1,
+   "tokens_in": 5801,
+   "tokens_out": 2985,
+   "cost_usd": 0.002034,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M013",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2682,
+   "attempts": 1,
+   "tokens_in": 372,
+   "tokens_out": 353,
+   "cost_usd": 0.000214,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M014",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5373,
+   "attempts": 1,
+   "tokens_in": 607,
+   "tokens_out": 832,
+   "cost_usd": 0.000477,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000110-M015",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9467,
+   "attempts": 1,
+   "tokens_in": 1334,
+   "tokens_out": 1671,
+   "cost_usd": 0.001002,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

@@ -1,0 +1,4008 @@
+{
+ "case_id": "ROH-CLIN-000009",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 77.5,
+ "usage": {
+  "model_calls": 10,
+  "input_tokens": 38601,
+  "output_tokens": 15861,
+  "cost_usd": 0.010985,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "prescription",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are noisy high-pitched breathing, can't open mouth, drooling.",
+      "simple": "Your main problems are noisy high-pitched breathing, can't open mouth, drooling.",
+      "hi": "आपकी मुख्य परेशानियाँ: Noisy high-pitched breathing, Can't open mouth, Drooling।",
+      "hinglish": "Aapki mukhya pareshaniyan: noisy high-pitched breathing, can't open mouth, drooling.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03",
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Your prescription has 1 medicine: Envas.",
+      "simple": "Your prescription has 1 medicine: Envas.",
+      "hi": "आपकी पर्ची में 1 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 1 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "सबसे पहले अपने Emergency medicine से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency medicine se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03",
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Noisy high-pitched breathing",
+      "simple": "Noisy high-pitched breathing",
+      "hi": "Noisy high-pitched breathing",
+      "hinglish": "Noisy high-pitched breathing",
+      "translated": false
+     },
+     "label": {
+      "en": "Noisy high-pitched breathing",
+      "simple": "Noisy high-pitched breathing",
+      "hi": "Noisy high-pitched breathing",
+      "hinglish": "Noisy high-pitched breathing"
+     },
+     "group": "chest",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Can't open mouth",
+      "simple": "Can't open mouth",
+      "hi": "Can't open mouth",
+      "hinglish": "Can't open mouth",
+      "translated": false
+     },
+     "label": {
+      "en": "Can't open mouth",
+      "simple": "Can't open mouth",
+      "hi": "Can't open mouth",
+      "hinglish": "Can't open mouth"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Drooling",
+      "simple": "Drooling",
+      "hi": "Drooling",
+      "hinglish": "Drooling",
+      "translated": false
+     },
+     "label": {
+      "en": "Drooling",
+      "simple": "Drooling",
+      "hi": "Drooling",
+      "hinglish": "Drooling"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "A throat or mouth infection with swelling",
+      "simple": "A throat or mouth infection with swelling",
+      "hi": "A throat or mouth infection with swelling",
+      "hinglish": "A throat or mouth infection with swelling",
+      "translated": false
+     },
+     "short": {
+      "en": "A throat or mouth infection with swelling",
+      "simple": "A throat or mouth infection with swelling",
+      "hi": "A throat or mouth infection with swelling",
+      "hinglish": "A throat or mouth infection with swelling",
+      "translated": false
+     },
+     "why": {
+      "en": "Because trouble opening your mouth, drooling, and noisy breathing began 4 hours ago.",
+      "simple": "Because trouble opening your mouth, drooling, and noisy breathing began 4 hours ago.",
+      "hi": "Because trouble opening your mouth, drooling, and noisy breathing began 4 hours ago.",
+      "hinglish": "Because trouble opening your mouth, drooling, and noisy breathing began 4 hours ago.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An urgent examination of your mouth and throat would help check this.",
+      "simple": "An urgent examination of your mouth and throat would help check this.",
+      "hi": "An urgent examination of your mouth and throat would help check this.",
+      "hinglish": "An urgent examination of your mouth and throat would help check this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Sudden swelling in the throat",
+      "simple": "Sudden swelling in the throat",
+      "hi": "Sudden swelling in the throat",
+      "hinglish": "Sudden swelling in the throat",
+      "translated": false
+     },
+     "short": {
+      "en": "Sudden swelling in the throat",
+      "simple": "Sudden swelling in the throat",
+      "hi": "Sudden swelling in the throat",
+      "hinglish": "Sudden swelling in the throat",
+      "translated": false
+     },
+     "why": {
+      "en": "Because high-pitched breathing and drooling can occur when the throat is narrowed.",
+      "simple": "Because high-pitched breathing and drooling can occur when the throat is narrowed.",
+      "hi": "Because high-pitched breathing and drooling can occur when the throat is narrowed.",
+      "hinglish": "Because high-pitched breathing and drooling can occur when the throat is narrowed.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An urgent examination would check for swelling and its cause.",
+      "simple": "An urgent examination would check for swelling and its cause.",
+      "hi": "An urgent examination would check for swelling and its cause.",
+      "hinglish": "An urgent examination would check for swelling and its cause.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": null,
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Envas 5 mg: lowers high blood pressure; twice a day (morning, evening).",
+      "simple": "Envas 5 mg: lowers high blood pressure; twice a day (morning, evening).",
+      "hi": "Envas 5 mg: ऊँचा ब्लड प्रेशर कम करती है।; दिन में 2 बार (सुबह, शाम).",
+      "hinglish": "Envas 5 mg: Unchaa blood pressure kam karti hai; din mein 2 baar (subah, shaam).",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Envas"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Envas 5 mg",
+      "simple": "Envas 5 mg",
+      "hi": "Envas 5 mg",
+      "hinglish": "Envas 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Envas",
+     "dose": "5 mg",
+     "how_short": {
+      "en": "twice a day (morning, evening)",
+      "simple": "twice a day (morning, evening)",
+      "hi": "दिन में 2 बार (सुबह, शाम)",
+      "hinglish": "din mein 2 baar (subah, shaam)",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "Lowers high blood pressure.",
+      "simple": "Lowers high blood pressure.",
+      "hi": "ऊँचा ब्लड प्रेशर कम करती है।",
+      "hinglish": "Unchaa blood pressure kam karti hai.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 5 mg, twice a day (morning, evening)",
+      "simple": "Tablet 5 mg, twice a day (morning, evening)",
+      "hi": "गोली 5 mg, दिन में 2 बार (सुबह, शाम)",
+      "hinglish": "Goli 5 mg, din mein 2 baar (subah, shaam)",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Can cause a dry cough; tell the doctor.",
+      "simple": "Can cause a dry cough; tell the doctor.",
+      "hi": "Can cause a dry cough; tell the doctor.",
+      "hinglish": "Can cause a dry cough; tell the doctor.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "All 1 result are fine.",
+      "simple": "All 1 result are fine.",
+      "hi": "सभी 1 नतीजे ठीक हैं।",
+      "hinglish": "Sabhi 1 nateeje theek hain.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Envas",
+       "value": "5 mg",
+       "range": null,
+       "date": "2025-07-02",
+       "status": "not_judged",
+       "status_word": {
+        "en": "Result noted",
+        "simple": "Result noted",
+        "hi": "नतीजा दर्ज",
+        "hinglish": "Nateeja darj",
+        "translated": true
+       },
+       "colour": "grey",
+       "measures": null,
+       "meaning": {
+        "en": "The result is 5 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "simple": "The result is 5 mg. The report printed no range for it, so ask your doctor what it means for you.",
+        "hi": "नतीजा 5 mg है। रिपोर्ट में इसकी कोई सीमा नहीं छपी, इसलिए डॉक्टर से पूछें कि आपके लिए इसका क्या मतलब है।",
+        "hinglish": "Nateeja 5 mg hai. Report mein iski koi seema nahin chhapi, isliye doctor se poochein ki aapke liye iska kya matlab hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": []
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "Start with your Emergency medicine.",
+      "hinglish": "Start with your Emergency medicine.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Noisy high-pitched breathing and can't open mouth",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "2",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R06_01",
+      "med_01",
+      "R10_01"
+     ],
+     "items": [
+      "Prescription",
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "Medicines are mentioned, but there is no prescription.",
+      "simple": "Medicines are mentioned, but there is no prescription.",
+      "hi": "दवाइयों का ज़िक्र है, पर पर्ची नहीं है।",
+      "hinglish": "Dawaiyon ka zikr hai, par prescription nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R06_01",
+      "med_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: noisy high-pitched breathing, can't open mouth properly, drooling.",
+      "simple": "You told us about: noisy high-pitched breathing, can't open mouth properly, drooling.",
+      "hi": "आपने बताया: noisy high-pitched breathing, can't open mouth properly, drooling।",
+      "hinglish": "Aapne bataya: noisy high-pitched breathing, can't open mouth properly, drooling.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "noisy high-pitched breathing",
+      "can't open mouth properly",
+      "drooling"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "Envas: 5 mg.",
+      "simple": "Envas: 5 mg.",
+      "hi": "Envas: 5 mg.",
+      "hinglish": "Envas: 5 mg.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "title": "What your tests show (2 Jul 2025)",
+     "items": [
+      "Envas"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription lists 1 medicine: Envas 5 mg (1-0-1).",
+      "simple": "The prescription lists 1 medicine: Envas 5 mg (1-0-1).",
+      "hi": "The prescription lists 1 medicine: Envas 5 mg (1-0-1).",
+      "hinglish": "The prescription lists 1 medicine: Envas 5 mg (1-0-1).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Envas"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "Medicines are mentioned (Envas), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "simple": "Medicines are mentioned (Envas), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "hi": "Medicines are mentioned (Envas), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "hinglish": "Medicines are mentioned (Envas), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R06_01",
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "Start with your Emergency medicine.",
+      "hinglish": "Start with your Emergency medicine.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: can't open mouth properly.",
+      "simple": "Reported symptom: can't open mouth properly.",
+      "hi": "Reported symptom: can't open mouth properly.",
+      "hinglish": "Reported symptom: can't open mouth properly.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: drooling.",
+      "simple": "Reported symptom: drooling.",
+      "hi": "Reported symptom: drooling.",
+      "hinglish": "Reported symptom: drooling.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: noisy high-pitched breathing.",
+      "simple": "Reported symptom: noisy high-pitched breathing.",
+      "hi": "Reported symptom: noisy high-pitched breathing.",
+      "hinglish": "Reported symptom: noisy high-pitched breathing.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R06_01",
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Date: 2025-07-02",
+      "simple": "Date: 2025-07-02",
+      "hi": "Date: 2025-07-02",
+      "hinglish": "Date: 2025-07-02",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2025-07-02",
+     "date_label": "02 Jul 2025",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "can't open mouth properly",
+      "simple": "can't open mouth properly",
+      "hi": "can't open mouth properly",
+      "hinglish": "can't open mouth properly",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "drooling",
+      "simple": "drooling",
+      "hi": "drooling",
+      "hinglish": "drooling",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "noisy high-pitched breathing",
+      "simple": "noisy high-pitched breathing",
+      "hi": "noisy high-pitched breathing",
+      "hinglish": "noisy high-pitched breathing",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "can't open mouth properly",
+        "simple": "can't open mouth properly",
+        "hi": "can't open mouth properly",
+        "hinglish": "can't open mouth properly",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "drooling",
+        "simple": "drooling",
+        "hi": "drooling",
+        "hinglish": "drooling",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "noisy high-pitched breathing",
+        "simple": "noisy high-pitched breathing",
+        "hi": "noisy high-pitched breathing",
+        "hinglish": "noisy high-pitched breathing",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Envas: 5 mg",
+      "simple": "Envas: 5 mg",
+      "hi": "Envas: 5 mg",
+      "hinglish": "Envas: 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": "2025-07-02",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "60 years old: 60 years",
+      "simple": "60 years old: 60 years",
+      "hi": "60 years old: 60 years",
+      "hinglish": "60 years old: 60 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Envas 5 mg",
+      "simple": "Envas 5 mg",
+      "hi": "Envas 5 mg",
+      "hinglish": "Envas 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": "1-0-1",
+     "has_prescription": false,
+     "effect": null
+    }
+   ],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency medicine",
+      "why": "",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "The prescription, or the medicine packs and strips themselves",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "Medicines are mentioned (Envas), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed.",
+      "simple": "Medicines are mentioned (Envas), but there is no prescription. So the names, doses and directions cannot be checked.",
+      "hi": "दवाइयों का ज़िक्र है (Envas), पर पर्ची (प्रिस्क्रिप्शन) नहीं दी गई, इसलिए दवा का नाम, मात्रा और तरीका पक्का नहीं किया जा सकता।",
+      "hinglish": "Dawaiyon ka zikr hai (Envas), par prescription nahin di gayi, isliye dawa ka naam, matra aur tareeka pakka nahin kiya ja sakta.",
+      "translated": true
+     },
+     "evidence": [
+      "R06_01",
+      "med_01"
+     ],
+     "badge": null,
+     "severity": "high",
+     "why": "Medicine safety and effect cannot be reviewed without the prescription."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The prescription for the medicines",
+      "simple": "The prescription (doctor's slip) for the medicines",
+      "hi": "दवाइयों की पर्ची (प्रिस्क्रिप्शन)",
+      "hinglish": "Dawaiyon ki parchi (prescription)",
+      "translated": true
+     },
+     "kind": "prescription",
+     "evidence": [
+      "R06_01",
+      "med_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "What could be causing my can't open mouth properly, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Which of these medicines should I take now, and for how long: Envas?",
+      "evidence": [
+       "R06_01",
+       "med_01"
+      ],
+      "trigger": "gap",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Should I continue Envas, change it, or stop it?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my noisy high-pitched breathing, and which test should I have?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "What could be causing my drooling, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my can't open mouth properly settles, and which signs should worry me?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which risks should I watch for with my can't open mouth properly over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Do you agree with the treatment for my can't open mouth properly, or advise something different?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my drooling?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Would you change Envas, or keep it as it is?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2025-07-02: Date: 2025-07-02"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "can't open mouth properly"
+     },
+     {
+      "id": "sym_02",
+      "text": "drooling"
+     },
+     {
+      "id": "sym_03",
+      "text": "noisy high-pitched breathing"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Envas 5 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R06_01",
+      "text": "Medicines are mentioned (Envas), but no prescription was provided, so the medicine names, doses and directions cannot be confirmed."
+     },
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Noisy high-pitched breathing and can't open mouth (10 Dec)",
+   "default_words": 169,
+   "evidence_map": {
+    "R06_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R06"
+    },
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2025-07-02",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "1) Tab. Envas 5 mg  1-0-1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Envas 5 mg  1-0-1",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 60 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+       "simple": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+       "hi": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+       "hinglish": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+       "simple": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+       "hi": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+       "hinglish": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "The person reports trouble opening the mouth, drooling, and high-pitched noisy breathing for 4 hours.",
+       "simple": "The person reports trouble opening the mouth, drooling, and high-pitched noisy breathing for 4 hours.",
+       "hi": "The person reports trouble opening the mouth, drooling, and high-pitched noisy breathing for 4 hours.",
+       "hinglish": "The person reports trouble opening the mouth, drooling, and high-pitched noisy breathing for 4 hours.",
+       "translated": false
+      },
+      "specialist": "Allergy",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+       "simple": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+       "hi": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+       "hinglish": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record lists Envas 5 mg, taken 1-0-1. It does not say why it was prescribed.",
+       "simple": "The record lists Envas 5 mg, taken 1-0-1. It does not say why it was prescribed.",
+       "hi": "The record lists Envas 5 mg, taken 1-0-1. It does not say why it was prescribed.",
+       "hinglish": "The record lists Envas 5 mg, taken 1-0-1. It does not say why it was prescribed.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "medium",
+      "evidence": [
+       "med_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_f78ac95a-18ea-4132-b125-2c012e1684ed",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "f78ac95a-18ea-4132-b125-2c012e1684ed",
+   "generated_at": "2026-12-10T13:01:04Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: can't open mouth properly (for 4 hours).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "can't open mouth properly"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: drooling (for 4 hours).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "drooling"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: noisy high-pitched breathing (for 4 hours).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "noisy high-pitched breathing"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Envas 5 mg 1-0-1.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "A visit in your records: Date: 2025-07-02 (2025-07-02).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_allergy_allergy_finding_2",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "The person reports no known allergies, and the record also says no known allergies. This information is only partly supported.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_medication_safety_finding_allergy",
+        "cl_allergy_allergy_finding_1",
+        "mx_rec_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_33333333_3",
+       "text": "Envas 5 mg 1-0-1.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "syn_6"
+       ],
+       "meta": {
+        "medicine": "Envas",
+        "dose": "5 mg",
+        "frequency": "1-0-1",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1) Tab. Envas 5 mg  1-0-1",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "points_raised": "Ask the prescriber what Envas is for, as its purpose is not stated in the record. Ask the prescriber how long Envas was intended to be taken, as no duration is stated in the record.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No test results were found in your records.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m1",
+       "text": "The record does not include an examination, tests, diagnosis, or treatment for these symptoms: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m1",
+        "syn_3"
+       ],
+       "meta": {
+        "item": "The record does not include an examination, tests, diagnosis, or treatment for these symptoms",
+        "short": "the record does not include an examination, tests, diagnosis, or treatment for these symptoms",
+        "why": "These details are needed to understand how serious the breathing concern is and what care has already been given.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not include an examination, tests, diagnosis, or treatment for these symptoms. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_gm_m2",
+       "text": "The reason for taking Envas is not stated: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "The reason for taking Envas is not stated",
+        "short": "the reason for taking Envas is not stated",
+        "why": "Knowing why it was prescribed helps place the medicine in the context of the person's health.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the reason for taking Envas is not stated. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_missing_purpose_duration",
+       "text": "The purpose and intended duration of Envas are not stated: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_missing_purpose_duration"
+       ],
+       "meta": {
+        "item": "The purpose and intended duration of Envas are not stated",
+        "short": "the purpose and intended duration of Envas are not stated",
+        "why": "This information helps the prescriber check that the medicine matches the current treatment plan.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the purpose and intended duration of Envas are not stated. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_missing_current_medicine_details",
+       "text": "The record does not say who prescribed Envas or whether any over-the-counter medicines or supplements are also being taken: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_missing_current_medicine_details",
+        "syn_9"
+       ],
+       "meta": {
+        "item": "The record does not say who prescribed Envas or whether any over-the-counter medicines or supplements are also being taken",
+        "short": "the record does not say who prescribed Envas or whether any over-the-counter medicines or supplements are also being taken",
+        "why": "These details would help complete the medicine review.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not say who prescribed Envas or whether any over-the-counter medicines or supplements are also being taken. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_medication_safety_missing_relevant_labs",
+       "text": "Liver tests (ALT, AST): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_medication_safety_missing_relevant_labs"
+       ],
+       "meta": {
+        "item": "Liver tests (ALT, AST)",
+        "short": "liver tests",
+        "why": "The record does not provide these results for medicine review.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Have my liver tests been checked recently, and what did it show?",
+        "raised_by": "Medication Safety",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The record does not say whether there was a recent exposure, or whether there has been a past allergy reaction or allergy test. So a link between the symptoms and an allergy cannot be assessed from these details.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_allergy_allergy_finding_3",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record does not say whether there was a recent exposure, or whether there has been a past allergy reaction or allergy test. So a link between the symptoms and an allergy cannot be assessed from these details",
+        "short": "the record does not say whether there was a recent exposure, or whether there has been a past allergy reaction or allergy test. So a link between the symptoms and an allergy cannot be assessed from these details",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not say whether there was a recent exposure, or whether there has been a past allergy reaction or allergy test. So a link between the symptoms and an allergy cannot be assessed from these details. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: can't open mouth properly, drooling and noisy high-pitched breathing.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "Your records list Envas. They do not say what it is for.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list one medicine: Envas. For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "3 reviews were asked and 3 completed. 1 raised a material concern, 2 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_allergy_f78ac95a",
+        "sr_general_medicine_f78ac95a",
+        "sr_medication_safety_f78ac95a"
+       ],
+       "meta": {
+        "discussion_point": "2",
+        "material_concern": "1",
+        "asked": "3",
+        "completed": "3"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f2",
+       "text": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f2",
+        "syn_2"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_c1",
+       "text": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_allergy_allergy_finding_3",
+       "text": "The record does not connect these symptoms to a medicine, food, sting, or other exposure. This means an allergy link cannot be assessed from the available details.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_allergy_allergy_finding_3"
+       ],
+       "meta": {
+        "by": "Allergy",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c1",
+       "text": "Ask the prescriber what Envas is for, as its purpose is not stated in the record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_c2",
+       "text": "Ask the prescriber how long Envas was intended to be taken, as no duration is stated in the record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report trouble opening your mouth, drooling, and high-pitched noisy breathing for 4 hours.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_age",
+       "text": "The record says you are 60 years old.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_medicine",
+       "text": "The record lists Envas 5 mg, taken 1-0-1; its purpose is not stated.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_airway_concern",
+       "text": "The combination of noisy breathing, drooling, and difficulty opening the mouth is concerning for a problem affecting the throat or airway.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_cause_unclear",
+       "text": "The record does not explain what is causing these symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_ind_finding_cause_unclear"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "High-pitched noisy breathing with drooling and trouble opening the mouth needs urgent human assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "3 of 51 specialist reviews finished. The other 48 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 4 agreed, 4 partly agreed, 0 disagreed, 0 went beyond the evidence and 1 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "4",
+        "partially_agrees": "4",
+        "insufficient_information": "1",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_stance_syn_5",
+       "text": "The person reports no known allergies, and the record also says no known allergies. This information is only partly supported. The AI summary reviewer's view: The assessment did not discuss allergy status, so it neither confirms nor contradicts this partly supported information.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_stance_syn_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "stance": "insufficient_information"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that the record does not document tests, a diagnosis, or treatment for these acute symptoms. Envas 5 mg is listed, but its purpose is not stated. Reason: The specialist finding identifies these gaps; the independent assessment mentioned the missing examination and unclear cause but did not specify the other gaps.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add that the record includes a partly supported statement of no known allergies; it does not establish whether an allergy caused these symptoms. Reason: The verified findings identify allergy information that the independent assessment did not include.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that the Envas 5 mg, 1-0-1 entry is dated 2025-07-02 and gives no intended duration. Reason: The verified medication finding adds the date and confirms that the duration is not stated.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that the record does not state how long Envas is intended to be taken, who prescribed it, or whether other medicines or supplements are being used. Reason: The medication findings identify these relevant gaps, which were not included in the original assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f2"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "syn_7",
+       "text": "The purpose and intended length of Envas are points to clarify with the prescriber. The record also does not say who prescribed it or whether other medicines or supplements are being taken.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_medication_safety_c1",
+        "cl_medication_safety_c2",
+        "mx_gap_5"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "medication",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "No reason is written in your records for Envas.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your records do not show whether your symptoms fit your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Not in your records: the record does not include an examination, tests, diagnosis, or treatment for these symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "why": "These details are needed to understand how serious the breathing concern is and what care has already been given.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "The reason for taking Envas is not stated is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "why": "Knowing why it was prescribed helps place the medicine in the context of the person's health.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "The purpose and intended duration of Envas are not stated is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_medication_safety_missing_purpose_duration"
+       ],
+       "meta": {
+        "why": "This information helps the prescriber check that the medicine matches the current treatment plan.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_f78ac95a_1",
+       "text": "I am taking Envas 5 mg 1-0-1. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_33333333_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      },
+      {
+       "id": "q_f78ac95a_3",
+       "text": "My records say that the record does not include an examination, tests, diagnosis, or treatment for these symptoms. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: can't open mouth properly and drooling. Recorded symptoms: can't open mouth properly, drooling and noisy high-pitched breathing. Medicines identified in the records: Envas 5 mg 1-0-1.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_f78ac95a_2",
+       "text": "I take Envas 5 mg 1-0-1. I also have can't open mouth properly, drooling and noisy high-pitched breathing. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_33333333_3",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "5"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_3"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The record does not establish the cause of the symptoms or how much the airway is affected. What could settle it: Urgent in-person assessment of the breathing and throat, with any tests the treating clinician considers necessary.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "Whether an allergy or recent exposure is related to the symptoms remains unclear. What could settle it: A history of recent exposures and past reactions or allergy testing, together with urgent human assessment of the throat and breathing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "Envas’s purpose and intended length, who prescribed it, and whether other medicines or supplements are being taken remain unclear. What could settle it: Confirm these details with the person or prescriber and review the full current medicine list.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_33333333_3",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm_m1",
+        "j_miss_general_medicine_gm_m2",
+        "j_miss_medication_safety_missing_purpose_duration",
+        "j_miss_medication_safety_missing_current_medicine_details",
+        "j_miss_medication_safety_missing_relevant_labs",
+        "syn_4",
+        "syn_8"
+       ]
+      },
+      {
+       "id": "j_unc_allergy_allergy_uncertainty_1",
+       "text": "The Allergy perspective was unsure: It is unclear whether the symptoms began after contact with anything that might cause an allergic reaction.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_allergy_allergy_uncertainty_1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The symptoms are reported as lasting 4 hours, but the record does not show when they began or whether they were present at the dated visit.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "id": "j_unc_medication_safety_uncertainty_current_use",
+       "text": "The Medication Safety perspective was unsure: The record does not show whether Envas is still being taken or whether a later record changed it.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_medication_safety_uncertainty_current_use"
+       ]
+      },
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_f78ac95a-18ea-4132-b125-2c012e1684ed",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_allergy_allergy_finding_2",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "These symptoms raise concern for a possible urgent breathing or airway problem. The cause is not known from the available information.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_general_medicine_gm_c1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The record does not include an examination, tests, diagnosis, or treatment for these symptoms.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The record does not say whether there was a recent exposure, or whether there has been a past allergy reaction or allergy test. So a link between the symptoms and an allergy cannot be assessed from these details.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_allergy_allergy_finding_3",
+      "mx_gap_1"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The person reports no known allergies, and the record also says no known allergies. This information is only partly supported.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_medication_safety_finding_allergy",
+      "cl_allergy_allergy_finding_1",
+      "mx_rec_6"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "A record dated 2025-07-02 lists Envas 5 mg, taken 1-0-1. The record does not state why it was prescribed or how long it was meant to be taken.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "low",
+     "flag": "missing",
+     "derived_from": [
+      "cl_medication_safety_finding_med",
+      "cl_general_medicine_gm_f3",
+      "mx_rec_2",
+      "mx_gap_3",
+      "mx_gap_4"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The purpose and intended length of Envas are points to clarify with the prescriber. The record also does not say who prescribed it or whether other medicines or supplements are being taken.",
+     "kind": "interpretation",
+     "group": "medication",
+     "confidence": "low",
+     "flag": "missing",
+     "derived_from": [
+      "cl_medication_safety_c1",
+      "cl_medication_safety_c2",
+      "mx_gap_5"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "No kidney or liver test results are documented.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_6"
+     ],
+     "impact": "low"
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: The record does not say who prescribed Envas or whether any over-the-counter medicines or supplements are also being taken.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_5"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_f78ac95a_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Envas 5 mg 1-0-1. Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_33333333_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_f78ac95a_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "I take Envas 5 mg 1-0-1. I also have can't open mouth properly, drooling and noisy high-pitched breathing. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_33333333_3",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_f78ac95a_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that the record does not include an examination, tests, diagnosis, or treatment for these symptoms. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm_m1"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "allergy",
+   "general_medicine",
+   "medication_safety"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_allergy_f78ac95a",
+    "run_id": "f78ac95a-18ea-4132-b125-2c012e1684ed",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "allergy",
+    "name": "Allergy",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "An allergy-related finding is documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record states there are no known allergies and lists symptoms, but it does not say whether they followed an exposure."
+    },
+    "findings": [
+     {
+      "id": "allergy_finding_1",
+      "statement": "The record says there are no known allergies.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "allergy_finding_2",
+      "statement": "The person reports trouble opening the mouth, drooling, and high-pitched noisy breathing for 4 hours.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "allergy_finding_3",
+      "statement": "The record does not connect these symptoms to a medicine, food, sting, or other exposure. This means an allergy link cannot be assessed from the available details.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "allergy_uncertainty_1",
+      "text": "It is unclear whether the symptoms began after contact with anything that might cause an allergic reaction.",
+      "impact": "medium",
+      "resolvable_by": "A history of possible exposures before the symptoms began."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "allergy_missing_1",
+      "item": "Any possible exposure shortly before the symptoms began, and any past allergy reaction or allergy test result.",
+      "why_it_matters": "This would help the doctor assess whether an allergy could be related."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "allergy_question_1",
+      "text": "Could any medicine, food, sting, or other exposure before these symptoms help explain whether an allergy is involved?",
+      "priority": 1,
+      "linked_to": [
+       "allergy_uncertainty_1",
+       "allergy_missing_1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The available record does not describe an allergy reaction, a trigger, or allergy test results."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_f78ac95a",
+    "run_id": "f78ac95a-18ea-4132-b125-2c012e1684ed",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptoms are clearly reported, but their date, cause, examination findings, and any care given are not in the record."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "The record lists Envas 5 mg, taken 1-0-1. It does not say why it was prescribed.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The symptoms are reported as lasting 4 hours, but the record does not show when they began or whether they were present at the dated visit.",
+      "impact": "high",
+      "resolvable_by": "A clinician can clarify when the symptoms began and how they have changed."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "The record does not include an examination, tests, diagnosis, or treatment for these symptoms.",
+      "why_it_matters": "These details are needed to understand how serious the breathing concern is and what care has already been given."
+     },
+     {
+      "id": "gm_m2",
+      "item": "The reason for taking Envas is not stated.",
+      "why_it_matters": "Knowing why it was prescribed helps place the medicine in the context of the person's health."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm_c1",
+      "statement": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "Do these symptoms need immediate emergency airway assessment, and which specialist should assess me first?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f2",
+       "gm_c1"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What is the reason for Envas, and could it matter for assessing these symptoms?",
+      "priority": 2,
+      "linked_to": [
+       "gm_f3",
+       "gm_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based on the reported symptoms and a brief medicine entry. No examination or test results are provided.",
+     "The record gives a date of 2025-07-02, but it does not clearly link that date to the 4-hour symptom period."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_medication_safety_f78ac95a",
+    "run_id": "f78ac95a-18ea-4132-b125-2c012e1684ed",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "medication_safety",
+    "name": "Medication Safety",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A medicine list is present, so it is always reviewed. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record lists one medicine and an allergy statement, but does not say whether the medicine is still being taken or what it is for."
+    },
+    "findings": [
+     {
+      "id": "finding_med",
+      "statement": "A record dated 2025-07-02 lists Envas 5 mg, taken 1-0-1. The record does not state its purpose or how long it is meant to be taken.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_allergy",
+      "statement": "The person reports no known allergies.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "uncertainty_current_use",
+      "text": "The record does not show whether Envas is still being taken or whether a later record changed it.",
+      "impact": "medium",
+      "resolvable_by": "The person or prescriber can confirm the current medicine list."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "missing_purpose_duration",
+      "item": "The purpose and intended duration of Envas are not stated.",
+      "why_it_matters": "This information helps the prescriber check that the medicine matches the current treatment plan."
+     },
+     {
+      "id": "missing_current_medicine_details",
+      "item": "The record does not say who prescribed Envas or whether any over-the-counter medicines or supplements are also being taken.",
+      "why_it_matters": "These details would help complete the medicine review."
+     },
+     {
+      "id": "missing_relevant_labs",
+      "item": "No kidney or liver test results are documented.",
+      "why_it_matters": "The record does not provide these results for medicine review."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "question_med",
+      "text": "Is Envas 5 mg still being taken, what is it for, and how long was it intended?",
+      "priority": 2,
+      "linked_to": [
+       "finding_med"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based on the listed medicine information only; it cannot confirm current use or assess other medicines that are not listed.",
+     "The reported trouble opening the mouth, drooling, and noisy high-pitched breathing are outside this medicine review and may need an emergency or airway-care perspective."
+    ],
+    "extensions": {
+     "medication_review": {
+      "schema_version": "medication_review.v1",
+      "medicines": [
+       {
+        "id": "m1",
+        "medication": "Envas",
+        "fact_refs": [
+         "f_33333333_3"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "5 mg"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "1-0-1"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       }
+      ],
+      "concerns": [
+       {
+        "id": "c1",
+        "kind": "purpose_not_documented",
+        "statement": "Ask the prescriber what Envas is for, as its purpose is not stated in the record.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1"
+        ],
+        "fact_refs": [
+         "f_33333333_3"
+        ],
+        "source_ids": []
+       },
+       {
+        "id": "c2",
+        "kind": "duration_not_documented",
+        "statement": "Ask the prescriber how long Envas was intended to be taken, as no duration is stated in the record.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1"
+        ],
+        "fact_refs": [
+         "f_33333333_3"
+        ],
+        "source_ids": []
+       }
+      ],
+      "discussion_points": [
+       {
+        "id": "d1",
+        "text": "Is Envas still being taken, what is it for, and how long was it intended?",
+        "linked_to": [
+         "c1",
+         "c2"
+        ]
+       }
+      ],
+      "missing_information": [
+       "The record does not state the purpose or intended duration of Envas.",
+       "The record does not confirm whether Envas is still being taken or whether other medicines or supplements are also used.",
+       "No kidney or liver test results are documented."
+      ],
+      "limitations": [
+       "Only one medicine is listed, so this record does not allow a review of possible overlaps with other medicines.",
+       "The record does not provide enough information to check current use, prescribing details, or relevant test results."
+      ]
+     }
+    }
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "allergy",
+     "priority": "optional",
+     "reason": "An allergy-related finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (1 matching mention)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_allergy_allergy_finding_1",
+    "text": "The record says there are no known allergies.",
+    "kind": "patient_fact",
+    "agent": "allergy",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_allergy_allergy_finding_2",
+    "text": "The person reports trouble opening the mouth, drooling, and high-pitched noisy breathing for 4 hours.",
+    "kind": "patient_fact",
+    "agent": "allergy",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_allergy_allergy_finding_3",
+    "text": "The record does not connect these symptoms to a medicine, food, sting, or other exposure. This means an allergy link cannot be assessed from the available details.",
+    "kind": "interpretation",
+    "agent": "allergy",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The person reports trouble opening the mouth, drooling, and noisy, high-pitched breathing for 4 hours.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "These symptoms together raise concern for a possible urgent breathing or airway problem. The cause cannot be determined from the information provided.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "The record lists Envas 5 mg, taken 1-0-1. It does not say why it was prescribed.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_c1",
+    "text": "This concern may need an emergency or airway-focused assessment, as well as broad medical review. The record is too limited to say which cause or specialist is most relevant.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_finding_med",
+    "text": "A record dated 2025-07-02 lists Envas 5 mg, taken 1-0-1. The record does not state its purpose or how long it is meant to be taken.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_finding_allergy",
+    "text": "The person reports no known allergies.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c1",
+    "text": "Ask the prescriber what Envas is for, as its purpose is not stated in the record.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_c2",
+    "text": "Ask the prescriber how long Envas was intended to be taken, as no duration is stated in the record.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 60,
+     "sex": "M"
+    },
+    "chief_concern": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours. I am 60 years old. I take 1 regular medicine. I have uploaded my reports. No known allergies.",
+    "symptoms": [
+     {
+      "text": "can't open mouth properly",
+      "onset": "for 4 hours",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "drooling",
+      "onset": "for 4 hours",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "noisy high-pitched breathing",
+      "onset": "for 4 hours",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Date: 2025-07-02",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "60 years old",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Envas",
+      "dose": "5 mg",
+      "freq": "1-0-1",
+      "fact_ref": "f_33333333_3"
+     }
+    ],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "The documented purpose of: Envas",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_3",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Date: 2025-07-02"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "1) Tab. Envas 5 mg  1-0-1"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 60 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2025-07-02",
+     "title": "Date: 2025-07-02",
+     "fact_id": "f_33333333_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Date: 2025-07-02",
+     "category": "encounter",
+     "label": "Date: 2025-07-02",
+     "value": "2025-07-02",
+     "unit": "",
+     "date": {
+      "text": "2025-07-02",
+      "start": "2025-07-02",
+      "end": "2025-07-02",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "1) Tab. Envas 5 mg  1-0-1",
+     "category": "medication",
+     "label": "Tab. Envas 1-0-1",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Envas",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "1-0-1",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "category": "symptom",
+     "label": "can't open mouth properly",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "category": "symptom",
+     "label": "drooling",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had can't open mouth properly and drooling and noisy high-pitched breathing for 4 hours.",
+     "category": "symptom",
+     "label": "noisy high-pitched breathing",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 4 hours",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 4 hours"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 60 years old.",
+     "category": "measurement",
+     "label": "60 years old",
+     "value": "60",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Date: 2025-07-02",
+      "category": "encounter",
+      "date": {
+       "text": "2025-07-02",
+       "start": "2025-07-02",
+       "end": "2025-07-02",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Tab. Envas 1-0-1",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "can't open mouth properly",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "drooling",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "noisy high-pitched breathing",
+      "category": "symptom",
+      "date": {
+       "text": "for 4 hours",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "60 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 4 hours"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 4 hours"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 4 hours"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000009-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5022,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 12766,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 107,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5485,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 18822,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 19,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 38,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3913,
+   "attempts": 1,
+   "tokens_in": 935,
+   "tokens_out": 560,
+   "cost_usd": 0.000374,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5018,
+   "attempts": 1,
+   "tokens_in": 896,
+   "tokens_out": 738,
+   "cost_usd": 0.000459,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12762,
+   "attempts": 1,
+   "tokens_in": 5331,
+   "tokens_out": 1637,
+   "cost_usd": 0.001164,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11079,
+   "attempts": 1,
+   "tokens_in": 4839,
+   "tokens_out": 1624,
+   "cost_usd": 0.001154,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M004",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14360,
+   "attempts": 1,
+   "tokens_in": 5902,
+   "tokens_out": 2427,
+   "cost_usd": 0.001621,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M005",
+   "node_id": "specialist.allergy",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9793,
+   "attempts": 1,
+   "tokens_in": 4619,
+   "tokens_out": 1464,
+   "cost_usd": 0.001047,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M006",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5481,
+   "attempts": 1,
+   "tokens_in": 1715,
+   "tokens_out": 940,
+   "cost_usd": 0.000684,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M007",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9841,
+   "attempts": 1,
+   "tokens_in": 4775,
+   "tokens_out": 1455,
+   "cost_usd": 0.001141,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16128,
+   "attempts": 1,
+   "tokens_in": 4754,
+   "tokens_out": 2307,
+   "cost_usd": 0.001565,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000009-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18811,
+   "attempts": 1,
+   "tokens_in": 4835,
+   "tokens_out": 2709,
+   "cost_usd": 0.001776,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

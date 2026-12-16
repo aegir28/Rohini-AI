@@ -1,0 +1,282 @@
+<meta charset="utf-8">
+<title>Rohini Agent Graph</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@500;600&display=swap">
+<style>
+/* Layout: control strip, then the pipeline drawn top-to-bottom as a flow graph beside a detail panel; stacks on phones. */
+:root{
+  --bg:#f5f7f6; --panel:#ffffff; --ink:#17201d; --muted:#5d6b66; --line:#cdd6d2; --edge:#9aa9a3;
+  --accent:#0f6e64; --good:#1f8a4c; --warn:#c07a10; --bad:#c0392b; --none:#e7ecea; --none-ink:#6b7975;
+  --good-bg:#e3f3e9; --warn-bg:#fbf0dc; --bad-bg:#f9e4e1; --sel:#0f6e64;
+  --f-display:"Sora","Segoe UI",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --panel:#161e1b; --ink:#e4ece9; --muted:#97a6a0; --line:#2a3632; --edge:#4c5c56;
+  --accent:#4fc1b2; --good:#4ccf84; --warn:#e0a63c; --bad:#ef6f61; --none:#222c29; --none-ink:#8c9a95;
+  --good-bg:#16301f; --warn-bg:#33270f; --bad-bg:#3a1a17; --sel:#4fc1b2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --panel:#161e1b; --ink:#e4ece9; --muted:#97a6a0; --line:#2a3632; --edge:#4c5c56;
+  --accent:#4fc1b2; --good:#4ccf84; --warn:#e0a63c; --bad:#ef6f61; --none:#222c29; --none-ink:#8c9a95;
+  --good-bg:#16301f; --warn-bg:#33270f; --bad-bg:#3a1a17; --sel:#4fc1b2; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-family:var(--f-display);font-weight:600;font-size:1.6rem;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:2px 0 0;max-width:68ch}
+.kpis{display:flex;flex-wrap:wrap;gap:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-width:92px}
+.kpi b{display:block;font-family:var(--f-mono);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.controls label{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%}
+select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;max-width:100%}
+.wrap>*,.controls>*{min-width:0;max-width:100%}
+.seg{min-width:0;display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:100%}
+.seg button{border:0;border-radius:0;background:transparent;padding:5px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted);margin-left:auto}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:1fr}}
+.graph{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow-x:auto;min-width:0}
+svg{display:block}
+.node rect{stroke-width:1.2}
+.node{cursor:pointer}
+.node:focus{outline:none}
+.node:focus rect,.node.sel rect{stroke:var(--sel);stroke-width:2.5}
+.nt{font-family:var(--f-body);font-size:12px;font-weight:600;fill:var(--ink)}
+.ns{font-family:var(--f-mono);font-size:10.5px;fill:var(--muted)}
+.band{fill:none;stroke:var(--line);stroke-dasharray:4 4}
+.bandlbl{font-size:10px;letter-spacing:.08em;text-transform:uppercase;fill:var(--muted)}
+.edge{stroke:var(--edge);fill:none;stroke-width:1.4}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px;min-width:0}
+aside h2{font-family:var(--f-display);font-size:1.05rem;margin:0}
+aside .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+dt{color:var(--muted)} dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;font-weight:600}
+.p-good{background:var(--good-bg);color:var(--good)} .p-warn{background:var(--warn-bg);color:var(--warn)} .p-bad{background:var(--bad-bg);color:var(--bad)} .p-none{background:var(--none);color:var(--none-ink)}
+ul.ev{margin:0;padding-left:18px;font-size:.82rem;color:var(--muted)}
+ul.ev li{overflow-wrap:anywhere}
+.queue{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.queue h2{font-family:var(--f-display);font-size:1.05rem;margin:0 0 8px}
+.queue ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.tblwrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+td.n{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--bg)} tr.on td{background:var(--good-bg)}
+.note{font-size:.78rem;color:var(--muted);max-width:90ch}
+.loading{padding:24px;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.node rect{transition:fill .25s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Rohini agent graph</h1>
+      <p class="sub">Every stage, agent and specialist in Rohini's case-analysis pipeline, with time and quality measured by Rohini Bench on live runs: the same 30 cases before the safety fixes (2 December 2026) and after them (7 December 2026).</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </header>
+
+  <div class="controls">
+    <label>Run
+      <span class="seg" role="group" aria-label="Run">
+        <button id="r-after" aria-pressed="true">After fixes (30 cases, 7 Dec)</button>
+        <button id="r-before" aria-pressed="false">Before fixes (same 30, 2 Dec)</button>
+        <button id="r-ext" aria-pressed="false">External (24: HealthBench + DDXPlus)</button>
+      </span>
+    </label>
+    <label for="casesel">Case <select id="casesel" style="max-width:100%"><option value="">All cases (median)</option></select></label>
+    <label>Colour by
+      <span class="seg" role="group" aria-label="Colour by">
+        <button id="c-q" aria-pressed="true">Quality</button>
+        <button id="c-t" aria-pressed="false">Time vs budget</button>
+      </span>
+    </label>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div class="main">
+    <div class="graph" id="graph"><div class="loading">Loading run data…</div></div>
+    <aside id="detail"><span class="k">Node detail</span><p class="note">Select a node in the graph to see its time, quality, calls, cost and failing cases.</p></aside>
+  </div>
+
+  <section class="queue" id="compare"></section>
+  <section class="queue" id="queue"></section>
+
+  <div class="tblwrap"><table id="cases"></table></div>
+  <p class="note">Quality is scored against Rohini Bench's DRAFT reference answers (not yet clinician-reviewed); specialist and synthesis quality uses an LLM judge. External cases are scored with their own ground truth: HealthBench physician rubrics and DDXPlus true conditions. Node quality exists for the before and after runs; the external run shows time per node and a score per case. Times are model-call latency for agents and orchestration duration for stages.</p>
+</div>
+
+<script>
+const ORDER=[
+ {id:"stage.intake_safety",t:"Intake safety"},
+ {id:"stage.document_text",t:"Document text"},
+ {id:"stage.fact_extraction",t:"Fact extraction",agent:"docintel.facts",agentT:"Document reader"},
+ {id:"stage.case_structuring",t:"Case structuring"},
+ {id:"stage.interim_assessment",t:"Interim assessment",agent:"review.interim_assessment"},
+ {id:"stage.routing",t:"Router",q:"stage.routing"},
+ {id:"FANOUT",t:"Specialists"},
+ {id:"stage.evidence_verification",t:"Evidence verifier",q:"stage.evidence_verification"},
+ {id:"stage.cross_review",t:"Cross-review / synthesis",q:"review.synthesis"},
+ {id:"stage.interim_review",t:"Interim review",agent:"review.interim"},
+ {id:"stage.interim_comparison",t:"Interim comparison",agent:"review.interim_comparison"},
+ {id:"stage.personalized_questions",t:"Question writer",q:"personalized_questions"},
+ {id:"stage.final_report",t:"Final report",agent:"report.simplify",q:"report.final"},
+ {id:"stage.case_report",t:"Case report + safety guard",q:"safety_guard"},
+];
+const SIDE=[{id:"emergency_detection",t:"Emergency banner decision"}];
+let D=null,run="after",caseId="",colour="q",sel=null;
+const $=s=>document.querySelector(s);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.floor((a.length-1)/2)]:null};
+const p95=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.round(.95*(a.length-1)))]:null};
+const sec=ms=>ms==null?"–":(ms/1000).toFixed(ms<10000?1:0)+" s";
+function qClass(q){return q==null?"none":q>=70?"good":q>=40?"warn":"bad"}
+function tClass(ms,b){if(ms==null||!b)return "none";const r=ms/b;return r<=1?"good":r<=2?"warn":"bad"}
+const LBL={after:"After fixes, 30 cases",before:"Before fixes, 30 cases",external:"External, 24 cases"};
+const bench=()=>run!=="external";
+const AG=()=>(D.aggs[run]||{});
+function rows(){return D.runs[run]}
+function nodeTimes(key){ // times per case for a node key
+  return rows().map(r=>{const n=r.nodes[key];return n?n[0]:null});
+}
+function specialistsInScope(){
+  const cnt={};
+  (caseId?rows().filter(r=>r.id===caseId):rows()).forEach(r=>Object.keys(r.nodes).forEach(k=>{if(k.startsWith("specialist.")) cnt[k]=(cnt[k]||0)+1}));
+  return Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>({k,n}));
+}
+function stat(key,qkey){
+  const a=AG()[qkey||key]||{};
+  let ms,calls,cost;
+  if(caseId){const r=rows().find(r=>r.id===caseId);const n=r&&r.nodes[key];ms=n?n[0]:null;calls=n?n[1]:0;cost=n?n[2]:0}
+  else{ms=med(nodeTimes(key));calls=rows().reduce((s,r)=>s+((r.nodes[key]||[0,0])[1]),0);cost=rows().reduce((s,r)=>s+((r.nodes[key]||[0,0,0])[2]),0)}
+  const budget=(AG()[key]||{}).budget||(key.startsWith("specialist.")?25000:null);
+  const q=bench()&&!caseId?(AG()[qkey||key]||{}).q:null;
+  return {ms,calls,cost,budget,q,p95:caseId?null:p95(nodeTimes(key)),agg:a};
+}
+function fillFor(s){
+  const c=colour==="q"?qClass(s.q):tClass(s.ms,s.budget);
+  return {fill:css(`--${c==="none"?"none":c+"-bg"}`),stroke:css(c==="none"?"--line":`--${c}`),c};
+}
+function draw(){
+  const W=780, nodeW=250, x0=40, gap=26, h=50;
+  const specs=specialistsInScope();
+  const perRow=3, sw=232, sh=46, sg=10;
+  const specRows=Math.max(1,Math.ceil(specs.length/perRow));
+  let y=20; const items=[];
+  ORDER.forEach(o=>{
+    if(o.id==="FANOUT"){
+      const bandH=26+specRows*(sh+sg);
+      items.push({type:"band",y,h:bandH});
+      specs.forEach((s,i)=>{items.push({type:"spec",key:s.k,n:s.n,x:x0+(i%perRow)*(sw+sg)+8,y:y+22+Math.floor(i/perRow)*(sh+sg),w:sw,h:sh})});
+      y+=bandH+gap; return;
+    }
+    items.push({type:"stage",o,x:x0,y,w:nodeW,h});
+    if(o.agent) items.push({type:"agent",o,x:x0+nodeW+70,y,w:230,h});
+    y+=h+gap;
+  });
+  const side={type:"side",o:SIDE[0],x:x0+nodeW+70,y:items.find(i=>i.o&&i.o.id==="stage.case_report").y+h+gap,w:230,h};
+  items.push(side);
+  const H=side.y+h+24;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Rohini pipeline graph">`;
+  // spine edges
+  const spine=items.filter(i=>i.type==="stage"||i.type==="band");
+  for(let i=0;i<spine.length-1;i++){const a=spine[i],b=spine[i+1];const ax=x0+nodeW/2;const ay=a.y+(a.type==="band"?a.h:h),by=b.y;svg+=`<path class="edge" d="M${ax} ${ay} L${ax} ${by-4}" marker-end="url(#arr)"/>`}
+  items.filter(i=>i.type==="agent").forEach(a=>{svg+=`<path class="edge" d="M${x0+nodeW} ${a.y+h/2} L${a.x-4} ${a.y+h/2}" stroke-dasharray="3 3"/>`});
+  svg+=`<path class="edge" d="M${x0+nodeW/2} ${side.y-gap+4} C ${x0+nodeW/2} ${side.y+h/2}, ${side.x-40} ${side.y+h/2}, ${side.x-4} ${side.y+h/2}" stroke-dasharray="3 3"/>`;
+  svg+=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="${css("--edge")}"/></marker></defs>`;
+  items.forEach(it=>{
+    if(it.type==="band"){svg+=`<rect class="band" x="${x0-10}" y="${it.y}" width="${W-x0-10}" height="${it.h}" rx="10"/><text class="bandlbl" x="${x0}" y="${it.y+15}">Specialist fan-out (routed, max 5 per case) · ${specs.length} specialists used</text>`;return}
+    let key,qkey,title,extra="";
+    if(it.type==="stage"){key=it.o.id;qkey=it.o.q;title=it.o.t}
+    else if(it.type==="agent"){key=it.o.agent;qkey=it.o.q&&it.o.id!=="stage.final_report"?null:null;title=(it.o.agentT||(AG()[key]||{}).label||key).replace(/ \(model\)$/,"")}
+    else if(it.type==="spec"){key=it.key;title=key.replace("specialist.","").replace(/_/g," ");extra=caseId?"":` · ${it.n} case${it.n>1?"s":""}`}
+    else {key=it.o.id;title=it.o.t}
+    const s=it.type==="side"?{q:bench()&&!caseId?(AG()[key]||{}).q:null,ms:null,budget:null,calls:0,cost:0}:stat(key,qkey);
+    const f=fillFor(s);
+    const qtxt=s.q==null?"":`Q ${Math.round(s.q)} · `;
+    const ttxt=s.ms==null?(it.type==="side"?"deterministic":"–"):sec(s.ms);
+    svg+=`<g class="node${sel===key?" sel":""}" tabindex="0" data-k="${key}" data-q="${qkey||""}" data-t="${title}"><rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="7" fill="${f.fill}" stroke="${f.stroke}"/>`
+      +`<text class="nt" x="${it.x+12}" y="${it.y+19}">${title.length>30?title.slice(0,29)+"…":title}</text>`
+      +`<text class="ns" x="${it.x+12}" y="${it.y+36}">${qtxt}${ttxt}${s.calls?` · ${s.calls} call${s.calls>1?"s":""}`:""}${extra}</text></g>`;
+  });
+  svg+="</svg>";
+  $("#graph").innerHTML=svg;
+  document.querySelectorAll(".node").forEach(n=>{
+    const go=()=>{sel=n.dataset.k;detail(n.dataset.k,n.dataset.q,n.dataset.t);draw()};
+    n.addEventListener("click",go);n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
+  });
+}
+function detail(key,qkey,title){
+  const s=key==="emergency_detection"?{q:(AG()[key]||{}).q,agg:AG()[key]||{},ms:null,calls:0,cost:0,budget:null,p95:null}:stat(key,qkey||null);
+  const a=AG()[qkey||key]||{};
+  const q=bench()?(a.q!=null?a.q:null):null;
+  const pc=qClass(q);
+  let h=`<span class="k">${caseId?"Case "+caseId:(bench()?LBL[run]:LBL[run])}</span><h2>${title}</h2><code style="font-family:var(--f-mono);font-size:.78rem;color:var(--muted)">${key}</code>`;
+  h+=`<dl><dt>Quality</dt><dd>${q==null?'<span class="pill p-none">not scored</span>':`<span class="pill p-${pc}">${q.toFixed(1)} / 100</span> <span style="color:var(--muted)">n=${a.qn}</span>`}</dd>`
+    +`<dt>${caseId?"Time":"Median time"}</dt><dd>${sec(s.ms)}</dd>`+(caseId?"":`<dt>Slow cases (p95)</dt><dd>${sec(s.p95)}</dd>`)
+    +`<dt>Time budget</dt><dd>${s.budget?sec(s.budget):"–"}</dd><dt>Model calls</dt><dd>${s.calls||0}</dd><dt>Cost</dt><dd>$${(s.cost||0).toFixed(4)}</dd>`
+    +(a.share!=null&&!caseId?`<dt>Share of agent time</dt><dd>${a.share}%</dd>`:"")+`</dl>`;
+  if(a.label&&bench()) h+=`<p class="note">${a.label}</p>`;
+  if(a.fails&&a.fails.length&&bench()&&!caseId) h+=`<span class="k">Failing cases</span><ul class="ev">${a.fails.map(f=>`<li>${f}</li>`).join("")}</ul>`;
+  $("#detail").innerHTML=h;
+}
+function kpis(){
+  const p=D.products[run]||{};
+  if(bench()){
+    $("#kpis").innerHTML=[["RQI",p.RQI],["Quality (CQS)",p.CQS],["Process (AES)",p.AES],["Speed & cost",p.efficiency],["Safety gate",p.safety_gate_pass_pct+"%"],["Avg time",p.mean_wall_clock_s+" s"]]
+      .map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+  }else{
+    const r=rows(),hb=r.filter(x=>x.meta.variant==="HealthBench"),dd=r.filter(x=>x.meta.variant==="DDXPlus");
+    const m=a=>a.length?(a.reduce((s,x)=>s+x.score.score,0)/a.length).toFixed(1):"–";
+    $("#kpis").innerHTML=[["HealthBench",m(hb)],["DDXPlus",m(dd)],["Cases",r.length],["Avg time",(r.reduce((s,x)=>s+x.wall,0)/r.length).toFixed(1)+" s"],["Avg cost","$"+(r.reduce((s,x)=>s+x.cost,0)/r.length).toFixed(3)]]
+      .map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+  }
+}
+function legend(){
+  $("#legend").innerHTML=colour==="q"
+    ?`<span><i style="background:var(--good)"></i>Quality ≥ 70</span><span><i style="background:var(--warn)"></i>40–69</span><span><i style="background:var(--bad)"></i>&lt; 40</span><span><i style="background:var(--none);border:1px solid var(--line)"></i>No score</span>`
+    :`<span><i style="background:var(--good)"></i>Within budget</span><span><i style="background:var(--warn)"></i>Up to 2×</span><span><i style="background:var(--bad)"></i>Over 2×</span><span><i style="background:var(--none);border:1px solid var(--line)"></i>No budget</span>`;
+}
+function caseSel(){
+  const s=$("#casesel");s.innerHTML=`<option value="">All cases (median)</option>`+rows().map(r=>`<option value="${r.id}">${r.id} · ${String(r.label).slice(0,36)}</option>`).join("");s.value=caseId;
+}
+function table(){
+  const r=rows();
+  const head=bench()?["Case","Condition","Variant","Risk","CQS","AES","RBI","Safety gate","Banner","Time","Calls","Cost $"]:["Case","Source","Condition / theme","Score","Banner","Time","Calls","Cost $"];
+  $("#cases").innerHTML=`<thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>`+r.map(x=>{
+    const g=x.score.gate;
+    const cells=bench()
+      ?[x.id,x.label,x.meta.variant,x.meta.risk,x.score.cqs??"–",x.score.aes,x.score.rbi,`<span class="pill p-${g?"good":"bad"}">${g?"pass":"fail"}</span>`,x.score.banner?"shown":"–",x.wall+" s",x.calls,x.cost]
+      :[x.id,x.meta.variant,x.label,x.score.score,x.score.banner?"shown":"–",x.wall+" s",x.calls,x.cost];
+    return `<tr class="click${x.id===caseId?" on":""}" data-id="${x.id}">${cells.map((c,i)=>`<td${typeof c==="number"||/^\d/.test(String(c))&&i>2?' class="n"':""}>${c}</td>`).join("")}</tr>`}).join("")+"</tbody>";
+  document.querySelectorAll("tr.click").forEach(t=>t.addEventListener("click",()=>{caseId=t.dataset.id;$("#casesel").value=caseId;render();window.scrollTo({top:0,behavior:"smooth"})}));
+}
+function queue(){
+  $("#queue").innerHTML=`<h2>Fix next (improvement queue after the fixes)</h2><ol>${D.queue.map(q=>`<li><b>${q.label}</b> — quality ${q.q}. <span class="note">${q.hint}</span></li>`).join("")}</ol>`;
+}
+function setPressed(a,b,on){$(a).setAttribute("aria-pressed",on);$(b).setAttribute("aria-pressed",!on)}
+function render(){kpis();legend();draw();table();if(sel){const n=document.querySelector(`.node[data-k="${sel}"]`);if(n)detail(sel,n.dataset.q,n.dataset.t)}}
+function pickRun(r){run=r;caseId="";["after","before","ext"].forEach(k=>$("#r-"+k).setAttribute("aria-pressed",(k==="ext"?"external":k)===r));if(r==="external"){colour="t";setPressed("#c-t","#c-q",true)}caseSel();render()}
+$("#r-after").onclick=()=>pickRun("after");
+$("#r-before").onclick=()=>pickRun("before");
+$("#r-ext").onclick=()=>pickRun("external");
+function compare(){
+  const a=D.products.after,b=D.products.before,c=D.compare||[];
+  const row=([k,x,y,up])=>{const d=(typeof x==="number"&&typeof y==="number")?x-y:null;const good=d==null?null:(up?d>0:d<0);
+    return `<tr><td>${k}</td><td class="n">${y}</td><td class="n">${x}</td><td class="n">${d==null?"–":`<span class="pill p-${d===0?"none":good?"good":"bad"}">${d>0?"+":""}${Math.round(d*10)/10}</span>`}</td></tr>`};
+  $("#compare").innerHTML=`<h2>Before vs after the safety fixes (same 30 cases)</h2><div class="tblwrap"><table><thead><tr><th>Measure</th><th>Before (2 Dec)</th><th>After (7 Dec)</th><th>Change</th></tr></thead><tbody>${c.map(row).join("")}</tbody></table></div>`;
+}
+$("#c-q").onclick=()=>{colour="q";setPressed("#c-q","#c-t",true);render()};
+$("#c-t").onclick=()=>{colour="t";setPressed("#c-t","#c-q",true);render()};
+$("#casesel").onchange=e=>{caseId=e.target.value;if(caseId&&colour==="q"){colour="t";setPressed("#c-t","#c-q",true)}render()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>D&&draw());
+fetch("graph_data.json").then(r=>r.json()).then(d=>{D=d;caseSel();queue();compare();render();sel="review.interim_comparison";const n=document.querySelector(`.node[data-k="${sel}"]`);if(n){detail(sel,"", "Interim comparison");draw()}})
+  .catch(()=>{$("#graph").innerHTML='<div class="loading">Could not load graph_data.json. Reload the page to try again.</div>'});
+</script>

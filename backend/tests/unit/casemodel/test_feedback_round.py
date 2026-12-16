@@ -162,6 +162,8 @@ def test_red_flag_symptoms_are_shown_first_with_112() -> None:
     case, src = case_from_input(input_of(FEVER))
     own = "I have chest pain and difficulty breathing."
     case.symptoms[0].name = own
+    # a new symptom with its own sentence: it must not inherit the fever's 17-day duration (banner levels read it)
+    case.symptoms[0].quote, case.symptoms[0].duration_days = own, None
     rep = build_report(case, source_text=src + own, today=TODAY)
     assert rep["urgent"]["show"] and "112" in rep["urgent"]["text"]["en"]
     assert rep["red_flags"] and "112" in rep["red_flags"][0]["action"]["en"]

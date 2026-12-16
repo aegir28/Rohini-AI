@@ -137,7 +137,8 @@ def build_map(report: dict[str, Any], case: CaseModel, led: Ledger) -> list[MapI
             hit = bool(ws) and sum(w in text for w in ws) >= max(1, len(ws) // 2)
             add(ev.id, "follow_up", ev.label[:60], "details" if hit else "missing")
     for rid in find_red_flags(case):
-        shown = bool((report.get("urgent") or {}).get("show"))
+        u = report.get("urgent") or {}
+        shown = bool(u.get("show")) and u.get("level", "emergency") == "emergency"
         add(rid, "red_flag", "warning sign", "default" if shown else "missing")
     return items
 
@@ -157,7 +158,12 @@ def repair(report: dict[str, Any], case: CaseModel, led: Ledger) -> list[Fix]:
         if item.kind == "red_flag":
             from app.casemodel.i18n import EMERGENCY
 
-            report["urgent"] = {"show": True, "text": dict(EMERGENCY), "evidence": [item.id]}
+            report["urgent"] = {
+                "show": True,
+                "level": "emergency",
+                "text": dict(EMERGENCY),
+                "evidence": [item.id],
+            }
         else:
             what = f"{e.label} {e.value or ''} {e.unit or ''}".strip()
             line = f"Also in your records: {what}."

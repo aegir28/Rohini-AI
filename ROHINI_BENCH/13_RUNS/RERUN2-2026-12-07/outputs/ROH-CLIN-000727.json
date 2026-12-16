@@ -1,0 +1,4942 @@
+{
+ "case_id": "ROH-CLIN-000727",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 115.7,
+ "usage": {
+  "model_calls": 10,
+  "input_tokens": 43343,
+  "output_tokens": 21530,
+  "cost_usd": 0.014336,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "infection",
+     "label": {
+      "en": "A short-term infection",
+      "simple": "A short-term infection",
+      "hi": "कुछ समय का संक्रमण",
+      "hinglish": "Kuch samay ka infection"
+     }
+    },
+    {
+     "type": "child",
+     "label": {
+      "en": "A child's illness",
+      "simple": "A child's illness",
+      "hi": "बच्चे की बीमारी",
+      "hinglish": "Bachche ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "infection",
+     "child"
+    ],
+    "matters_most": [
+     "how_long",
+     "fever_pattern",
+     "tests_by_day_of_illness",
+     "course_end_date",
+     "follow_up",
+     "age_and_weight_based_dose",
+     "hydration",
+     "feeding",
+     "warning_signs"
+    ],
+    "question_focus": [
+     "repeat_tests",
+     "infection_tests",
+     "chest_xray",
+     "sinus",
+     "course_ended",
+     "warning_signs",
+     "dose_for_weight",
+     "hydration",
+     "feeding"
+    ],
+    "charts": [
+     "tests_at_a_glance"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fever, cough, headache, for 7 days.",
+      "simple": "Your main problems are fever, cough, headache, for 7 days.",
+      "hi": "आपकी मुख्य परेशानियाँ: बुखार, खाँसी, सिरदर्द, 7 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: bukhar, khansi, sirdard, 7 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_03",
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "4 of your 4 results need attention: Platelet count, SGPT, SGOT and 1 more.",
+      "simple": "4 of your 4 results need attention: Platelet count, SGPT, SGOT and 1 more.",
+      "hi": "4 of your 4 results need attention: Platelet count, SGPT, SGOT and 1 more.",
+      "hinglish": "4 of your 4 results need attention: Platelet count, SGPT, SGOT and 1 more.",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "सबसे पहले अपने General physician से मिलें।",
+      "hinglish": "Sabse pehle apne General physician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Cough, for 7 days",
+      "simple": "Cough, for 7 days",
+      "hi": "खाँसी, 7 दिन से",
+      "hinglish": "Khansi, 7 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Cough",
+      "simple": "Cough",
+      "hi": "खाँसी",
+      "hinglish": "Khansi"
+     },
+     "group": "chest",
+     "key": "cough",
+     "days": 7,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Fever, for 7 days",
+      "simple": "Fever, for 7 days",
+      "hi": "बुखार, 7 दिन से",
+      "hinglish": "Bukhar, 7 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Fever",
+      "simple": "Fever",
+      "hi": "बुखार",
+      "hinglish": "Bukhar"
+     },
+     "group": "whole_body",
+     "key": "fever",
+     "days": 7,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Body ache, for 7 days",
+      "simple": "Body ache, for 7 days",
+      "hi": "बदन दर्द, 7 दिन से",
+      "hinglish": "Badan dard, 7 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Body ache",
+      "simple": "Body ache",
+      "hi": "बदन दर्द",
+      "hinglish": "Badan dard"
+     },
+     "group": "whole_body",
+     "key": "body_ache",
+     "days": 7,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Headache, for 7 days",
+      "simple": "Headache, for 7 days",
+      "hi": "सिरदर्द, 7 दिन से",
+      "hinglish": "Sirdard, 7 din se",
+      "translated": true
+     },
+     "label": {
+      "en": "Headache",
+      "simple": "Headache",
+      "hi": "सिरदर्द",
+      "hinglish": "Sirdard"
+     },
+     "group": "head",
+     "key": "headache",
+     "days": 7,
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "head",
+     "title": {
+      "en": "Head",
+      "simple": "Head",
+      "hi": "सिर",
+      "hinglish": "Sir",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [],
+   "conditions": [
+    {
+     "text": {
+      "en": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "simple": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "hi": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "hinglish": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "translated": false
+     },
+     "short": {
+      "en": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "simple": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "hi": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "hinglish": "Serious scrub typhus (complicated scrub typhus) needs to be ruled out urgently",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever for 7 days, positive IgM, low platelets and raised liver enzymes.",
+      "simple": "Because fever for 7 days, positive IgM, low platelets and raised liver enzymes.",
+      "hi": "Because fever for 7 days, positive IgM, low platelets and raised liver enzymes.",
+      "hinglish": "Because fever for 7 days, positive IgM, low platelets and raised liver enzymes.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "Urgent examination and blood tests for organ problems.",
+      "simple": "Urgent examination and blood tests for organ problems.",
+      "hi": "Urgent examination and blood tests for organ problems.",
+      "hinglish": "Urgent examination and blood tests for organ problems.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Another viral infection",
+      "simple": "Another viral infection",
+      "hi": "Another viral infection",
+      "hinglish": "Another viral infection",
+      "translated": false
+     },
+     "short": {
+      "en": "Another viral infection",
+      "simple": "Another viral infection",
+      "hi": "Another viral infection",
+      "hinglish": "Another viral infection",
+      "translated": false
+     },
+     "why": {
+      "en": "Because fever, body aches, dry cough and headache have lasted 7 days.",
+      "simple": "Because fever, body aches, dry cough and headache have lasted 7 days.",
+      "hi": "Because fever, body aches, dry cough and headache have lasted 7 days.",
+      "hinglish": "Because fever, body aches, dry cough and headache have lasted 7 days.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinical examination and targeted tests may help.",
+      "simple": "A clinical examination and targeted tests may help.",
+      "hi": "A clinical examination and targeted tests may help.",
+      "hinglish": "A clinical examination and targeted tests may help.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Platelet count: Low (92 x10^3/uL). Tiny helpers that stop bleeding, like a plaster from the inside.",
+       "simple": "Platelet count: Low (92 x10^3/uL). Tiny helpers that stop bleeding, like a plaster from the inside.",
+       "hi": "Platelet count: कम (92 x10^3/uL). छोटे मददगार जो खून बहना रोकते हैं, अंदर के प्लास्टर की तरह।",
+       "hinglish": "Platelet count: Kam (92 x10^3/uL). Chhote madadgaar jo khoon behna rokte hain, andar ke plaster ki tarah.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_02"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "SGPT: High (140 U/L). Shows how well your liver, your body's cleaning plant, is working.",
+       "simple": "SGPT: High (140 U/L). Shows how well your liver, your body's cleaning plant, is working.",
+       "hi": "SGPT: ज़्यादा (140 U/L). दिखाता है कि आपका लिवर, शरीर का सफाई केंद्र, कितना अच्छा काम कर रहा है।",
+       "hinglish": "SGPT: Zyada (140 U/L). Dikhata hai ki aapka liver, sharir ka safai kendra, kitna accha kaam kar raha hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_03"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "SGOT: High (180 U/L). Shows how well your liver, your body's cleaning plant, is working.",
+       "simple": "SGOT: High (180 U/L). Shows how well your liver, your body's cleaning plant, is working.",
+       "hi": "SGOT: ज़्यादा (180 U/L). दिखाता है कि आपका लिवर, शरीर का सफाई केंद्र, कितना अच्छा काम कर रहा है।",
+       "hinglish": "SGOT: Zyada (180 U/L). Dikhata hai ki aapka liver, sharir ka safai kendra, kitna accha kaam kar raha hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_04"
+      ],
+      "badge": null,
+      "colour": "red"
+     },
+     {
+      "text": {
+       "en": "Albumin: Low (3.0 g/dL). The lab's range is 3.5-5.2.",
+       "simple": "Albumin: Low (3.0 g/dL). The lab's range is 3.5-5.2.",
+       "hi": "Albumin: कम (3.0 g/dL). लैब की सीमा 3.5-5.2 है।",
+       "hinglish": "Albumin: Kam (3.0 g/dL). Lab ki seema 3.5-5.2 hai.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_05"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Platelet count.",
+      "simple": "1 of 1 result needs attention: Platelet count.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Platelet count।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Platelet count.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Platelet count",
+       "value": "92 x10^3/uL",
+       "range": "150-450",
+       "date": "2026-05-23",
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Tiny helpers that stop bleeding, like a plaster from the inside.",
+        "simple": "Tiny helpers that stop bleeding, like a plaster from the inside.",
+        "hi": "छोटे मददगार जो खून बहना रोकते हैं, अंदर के प्लास्टर की तरह।",
+        "hinglish": "Chhote madadgaar jo khoon behna rokte hain, andar ke plaster ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (92 x10^3/uL) is below the lab's range (150-450). Fewer helpers to stop bleeding. Your doctor may want to watch it.",
+        "simple": "Your result (92 x10^3/uL) is below the lab's range (150-450). Fewer helpers to stop bleeding. Your doctor may want to watch it.",
+        "hi": "आपका नतीजा (92 x10^3/uL) लैब की सीमा (150-450) से नीचे है। खून रोकने वाले मददगार कम हैं। डॉक्टर इस पर नज़र रखना चाहेंगे।",
+        "hinglish": "Aapka nateeja (92 x10^3/uL) lab ki seema (150-450) se neeche hai. Khoon rokne wale madadgaar kam hain. Doctor is par nazar rakhna chahenge.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_02"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null
+    },
+    {
+     "group": "liver",
+     "title": {
+      "en": "Liver tests",
+      "simple": "Liver tests",
+      "hi": "लिवर की जाँच",
+      "hinglish": "Liver ki jaanch",
+      "translated": true
+     },
+     "summary": {
+      "en": "2 of 2 results need attention: SGPT, SGOT.",
+      "simple": "2 of 2 results need attention: SGPT, SGOT.",
+      "hi": "2 में से 2 नतीजों पर ध्यान चाहिए: SGPT, SGOT।",
+      "hinglish": "2 mein se 2 nateejon par dhyan chahiye: SGPT, SGOT.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "SGPT",
+       "value": "140 U/L",
+       "range": "0-40",
+       "date": "2026-05-23",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Shows how well your liver, your body's cleaning plant, is working.",
+        "simple": "Shows how well your liver, your body's cleaning plant, is working.",
+        "hi": "दिखाता है कि आपका लिवर, शरीर का सफाई केंद्र, कितना अच्छा काम कर रहा है।",
+        "hinglish": "Dikhata hai ki aapka liver, sharir ka safai kendra, kitna accha kaam kar raha hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (140 U/L) is above the lab's range (0-40).",
+        "simple": "Your result (140 U/L) is above the lab's range (0-40).",
+        "hi": "आपका नतीजा (140 U/L) लैब की सीमा (0-40) से ऊपर है।",
+        "hinglish": "Aapka nateeja (140 U/L) lab ki seema (0-40) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_03"
+       ]
+      },
+      {
+       "name": "SGOT",
+       "value": "180 U/L",
+       "range": "0-40",
+       "date": "2026-05-23",
+       "status": "high",
+       "status_word": {
+        "en": "High",
+        "simple": "High",
+        "hi": "ज़्यादा",
+        "hinglish": "Zyada",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Shows how well your liver, your body's cleaning plant, is working.",
+        "simple": "Shows how well your liver, your body's cleaning plant, is working.",
+        "hi": "दिखाता है कि आपका लिवर, शरीर का सफाई केंद्र, कितना अच्छा काम कर रहा है।",
+        "hinglish": "Dikhata hai ki aapka liver, sharir ka safai kendra, kitna accha kaam kar raha hai.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (180 U/L) is above the lab's range (0-40).",
+        "simple": "Your result (180 U/L) is above the lab's range (0-40).",
+        "hi": "आपका नतीजा (180 U/L) लैब की सीमा (0-40) से ऊपर है।",
+        "hinglish": "Aapka nateeja (180 U/L) lab ki seema (0-40) se upar hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_04"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_03",
+      "obs_04"
+     ],
+     "badge": null
+    },
+    {
+     "group": "other_tests",
+     "title": {
+      "en": "Other tests",
+      "simple": "Other tests",
+      "hi": "अन्य जाँचें",
+      "hinglish": "Anya jaanchein",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Albumin.",
+      "simple": "1 of 1 result needs attention: Albumin.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Albumin।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Albumin.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Albumin",
+       "value": "3.0 g/dL",
+       "range": "3.5-5.2",
+       "date": "2026-05-23",
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": null,
+       "meaning": {
+        "en": "Your result (3.0 g/dL) is below the lab's range (3.5-5.2).",
+        "simple": "Your result (3.0 g/dL) is below the lab's range (3.5-5.2).",
+        "hi": "आपका नतीजा (3.0 g/dL) लैब की सीमा (3.5-5.2) से नीचे है।",
+        "hinglish": "Aapka nateeja (3.0 g/dL) lab ki seema (3.5-5.2) se neeche hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_05"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": [
+     "Platelet count",
+     "SGPT",
+     "SGOT",
+     "Albumin"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat complete blood count, including platelets.",
+      "simple": "Ask about repeat complete blood count, including platelets.",
+      "hi": "Ask about repeat complete blood count, including platelets.",
+      "hinglish": "Ask about repeat complete blood count, including platelets.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_repeat_complete_blood_count_in"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat liver blood tests.",
+      "simple": "Ask about repeat liver blood tests.",
+      "hi": "Ask about repeat liver blood tests.",
+      "hinglish": "Ask about repeat liver blood tests.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_repeat_liver_blood_tests"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Fever and cough",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "3 points to check",
+      "simple": "3 points to check",
+      "hi": "3 बातें जाँचने की हैं",
+      "hinglish": "3 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "5",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "sym_01",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs",
+      "Repeat complete blood count, including platelets",
+      "Repeat liver blood tests",
+      "Dengue testing, if the doctor considers it appropriate"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Blood values: 0 of 5 are in the normal range.",
+      "simple": "Blood values: 0 of 5 are in the normal range.",
+      "hi": "खून की जाँच: 5 में से 0 सामान्य सीमा में हैं।",
+      "hinglish": "Khoon ki jaanch: 5 mein se 0 normal range mein hain.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "Scrub typhus IgM ELISA is raised: Positive.",
+      "simple": "Scrub typhus IgM ELISA is raised: Positive.",
+      "hi": "Scrub typhus IgM ELISA is raised: Positive.",
+      "hinglish": "Scrub typhus IgM ELISA is raised: Positive.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Scrub typhus IgM ELISA"
+     ]
+    },
+    {
+     "text": {
+      "en": "Platelet count is low: 92 x10^3/uL.",
+      "simple": "Platelet count is low: 92 x10^3/uL.",
+      "hi": "Platelet count is low: 92 x10^3/uL.",
+      "hinglish": "Platelet count is low: 92 x10^3/uL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "items": [
+      "Platelet count"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: body aches, dry cough, headache, fever.",
+      "simple": "You told us about: body aches, dry cough, headache, fever.",
+      "hi": "आपने बताया: body aches, dry cough, headache, fever।",
+      "hinglish": "Aapne bataya: body aches, dry cough, headache, fever.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "body aches",
+      "dry cough",
+      "headache",
+      "fever"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": false,
+    "text": null,
+    "evidence": []
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "Scrub typhus IgM ELISA is raised: Positive. Platelet count is low: 92 x10^3/uL (the lab's range is 150-450). SGPT is raised: 140 U/L (the lab's range is 0-40). SGOT is raised: 180 U/L (the lab's range is 0-40). Albumin is low: 3.0 g/dL (the lab's range is 3.5-5.2).",
+      "simple": "Scrub typhus IgM ELISA is raised: Positive. Platelet count is low: 92 x10^3/uL (the lab's range is 150-450). SGPT is raised: 140 U/L (the lab's range is 0-40). SGOT is raised: 180 U/L (the lab's range is 0-40). Albumin is low: 3.0 g/dL (the lab's range is 3.5-5.2).",
+      "hi": "Scrub typhus IgM ELISA is raised: Positive. Platelet count is low: 92 x10^3/uL (the lab's range is 150-450). SGPT is raised: 140 U/L (the lab's range is 0-40). SGOT is raised: 180 U/L (the lab's range is 0-40). Albumin is low: 3.0 g/dL (the lab's range is 3.5-5.2).",
+      "hinglish": "Scrub typhus IgM ELISA is raised: Positive. Platelet count is low: 92 x10^3/uL (the lab's range is 150-450). SGPT is raised: 140 U/L (the lab's range is 0-40). SGOT is raised: 180 U/L (the lab's range is 0-40). Albumin is low: 3.0 g/dL (the lab's range is 3.5-5.2).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01",
+      "obs_02",
+      "obs_03",
+      "obs_04",
+      "obs_05"
+     ],
+     "badge": null,
+     "title": "What your tests show (23 May 2026)",
+     "items": [
+      "Scrub typhus IgM ELISA",
+      "Platelet count",
+      "SGPT",
+      "SGOT",
+      "Albumin"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment or follow-up plan was found.",
+      "hi": "No written treatment or follow-up plan was found.",
+      "hinglish": "No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat complete blood count, including platelets.",
+      "simple": "Ask about repeat complete blood count, including platelets.",
+      "hi": "Ask about repeat complete blood count, including platelets.",
+      "hinglish": "Ask about repeat complete blood count, including platelets.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_repeat_complete_blood_count_in"
+    },
+    {
+     "text": {
+      "en": "Ask about repeat liver blood tests.",
+      "simple": "Ask about repeat liver blood tests.",
+      "hi": "Ask about repeat liver blood tests.",
+      "hinglish": "Ask about repeat liver blood tests.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_repeat_liver_blood_tests"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Reported symptom: fever.",
+      "simple": "Reported symptom: fever.",
+      "hi": "Reported symptom: fever.",
+      "hinglish": "Reported symptom: fever.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: body aches.",
+      "simple": "Reported symptom: body aches.",
+      "hi": "Reported symptom: body aches.",
+      "hinglish": "Reported symptom: body aches.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: dry cough.",
+      "simple": "Reported symptom: dry cough.",
+      "hi": "Reported symptom: dry cough.",
+      "hinglish": "Reported symptom: dry cough.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: headache.",
+      "simple": "Reported symptom: headache.",
+      "hi": "Reported symptom: headache.",
+      "hinglish": "Reported symptom: headache.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 1 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-05-23",
+     "date_label": "23 May 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "fever",
+      "simple": "fever",
+      "hi": "fever",
+      "hinglish": "fever",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "body aches",
+      "simple": "body aches",
+      "hi": "body aches",
+      "hinglish": "body aches",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "dry cough",
+      "simple": "dry cough",
+      "hi": "dry cough",
+      "hinglish": "dry cough",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "headache",
+      "simple": "headache",
+      "hi": "headache",
+      "hinglish": "headache",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "fever",
+        "simple": "fever",
+        "hi": "fever",
+        "hinglish": "fever",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "body aches",
+        "simple": "body aches",
+        "hi": "body aches",
+        "hinglish": "body aches",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "dry cough",
+        "simple": "dry cough",
+        "hi": "dry cough",
+        "hinglish": "dry cough",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "headache",
+        "simple": "headache",
+        "hi": "headache",
+        "hinglish": "headache",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [
+    {
+     "text": {
+      "en": "Scrub typhus IgM ELISA: Positive",
+      "simple": "Scrub typhus IgM ELISA: Positive",
+      "hi": "Scrub typhus IgM ELISA: Positive",
+      "hinglish": "Scrub typhus IgM ELISA: Positive",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": null,
+     "date": "2026-05-23",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Platelet count: 92 x10^3/uL",
+      "simple": "Platelet count: 92 x10^3/uL",
+      "hi": "Platelet count: 92 x10^3/uL",
+      "hinglish": "Platelet count: 92 x10^3/uL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "150-450",
+     "date": "2026-05-23",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "ALT (SGPT): 140 U/L",
+      "simple": "ALT (SGPT): 140 U/L",
+      "hi": "ALT (SGPT): 140 U/L",
+      "hinglish": "ALT (SGPT): 140 U/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-40",
+     "date": "2026-05-23",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "AST (SGOT): 180 U/L",
+      "simple": "AST (SGOT): 180 U/L",
+      "hi": "AST (SGOT): 180 U/L",
+      "hinglish": "AST (SGOT): 180 U/L",
+      "translated": false
+     },
+     "evidence": [
+      "obs_04"
+     ],
+     "badge": null,
+     "status": "high",
+     "reference_range": "0-40",
+     "date": "2026-05-23",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "Albumin: 3.0 g/dL",
+      "simple": "Albumin: 3.0 g/dL",
+      "hi": "Albumin: 3.0 g/dL",
+      "hinglish": "Albumin: 3.0 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_05"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "3.5-5.2",
+     "date": "2026-05-23",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "15 years old: 15 years",
+      "simple": "15 years old: 15 years",
+      "hi": "15 years old: 15 years",
+      "hinglish": "15 years old: 15 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_06"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [],
+   "specialist": {
+    "who": [
+     {
+      "who": "General physician",
+      "why": "A fever and cough without any warning sign are first looked at by a general physician.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I have a repeat complete blood count, including platelets?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 27.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "Should I have a repeat liver blood tests?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "My Scrub typhus IgM ELISA was positive. What does this mean, and what should happen next?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "Which tests would you do next, and in what order?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "advice",
+      "score": 20.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Could my low Platelet count (92) point to something that needs treatment?",
+      "evidence": [
+       "obs_02"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which tests would you do to find the cause of my body aches?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which risks should I watch for with my fever over the next few weeks?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: fever that does not come down for 3 days or goes above 103 F; trouble breathing or fast breathing; stiff neck or a bad headache with vomiting; not passing urine, or very sleepy and hard to wake; bleeding from the gums or nose, or black stools; a rash with high fever. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "range_bullets",
+     "title": "Laboratory results on 2026-05-23",
+     "takeaway": "4 of 4 results are outside the laboratory's printed range: Platelet count, ALT (SGPT), AST (SGOT), Albumin.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 2,
+     "alt_text": "Platelet count 92 x10^3/uL (below range); ALT (SGPT) 140 U/L (above range); AST (SGOT) 180 U/L (above range); Albumin 3.0 g/dL (below range)",
+     "data": {
+      "date": "2026-05-23",
+      "rows": [
+       {
+        "id": "obs_02",
+        "name": "Platelet count",
+        "value": 92.0,
+        "unit": "x10^3/uL",
+        "low": 150.0,
+        "high": 450.0,
+        "status": "low"
+       },
+       {
+        "id": "obs_03",
+        "name": "ALT (SGPT)",
+        "value": 140.0,
+        "unit": "U/L",
+        "low": 0.0,
+        "high": 40.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_04",
+        "name": "AST (SGOT)",
+        "value": 180.0,
+        "unit": "U/L",
+        "low": 0.0,
+        "high": 40.0,
+        "status": "high"
+       },
+       {
+        "id": "obs_05",
+        "name": "Albumin",
+        "value": 3.0,
+        "unit": "g/dL",
+        "low": 3.5,
+        "high": 5.2,
+        "status": "low"
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "donut",
+     "title": "Blood and other lab results",
+     "takeaway": "0 of 5 results are in the normal range.",
+     "series": [
+      {
+       "entity_ids": [
+        "obs_01",
+        "obs_02",
+        "obs_03",
+        "obs_04",
+        "obs_05"
+       ],
+       "label": "Results"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 4,
+     "alt_text": "low: 2 (40.0%); high: 3 (60.0%)",
+     "data": {
+      "parts": [
+       {
+        "label": "low",
+        "status": "low",
+        "count": 2,
+        "pct": 40.0,
+        "entity_ids": [
+         "obs_02",
+         "obs_05"
+        ]
+       },
+       {
+        "label": "high",
+        "status": "high",
+        "count": 3,
+        "pct": 60.0,
+        "entity_ids": [
+         "obs_01",
+         "obs_03",
+         "obs_04"
+        ]
+       }
+      ],
+      "total": 5
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-05-23: Sample date"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "fever"
+     },
+     {
+      "id": "sym_02",
+      "text": "body aches"
+     },
+     {
+      "id": "sym_03",
+      "text": "dry cough"
+     },
+     {
+      "id": "sym_04",
+      "text": "headache"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Scrub typhus IgM ELISA Positive (high)"
+     },
+     {
+      "id": "obs_02",
+      "text": "Platelet count 92 x10^3/uL (low)"
+     },
+     {
+      "id": "obs_03",
+      "text": "ALT (SGPT) 140 U/L (high)"
+     },
+     {
+      "id": "obs_04",
+      "text": "AST (SGOT) 180 U/L (high)"
+     },
+     {
+      "id": "obs_05",
+      "text": "Albumin 3.0 g/dL (low)"
+     }
+    ],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed_with_removals",
+    "removed": {
+     "conditions:new_diagnosis": 1,
+     "test_cards:new_diagnosis": 1,
+     "next_steps:new_diagnosis": 1,
+     "questions:new_diagnosis": 1
+    },
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "Fever and cough (7 Dec)",
+   "default_words": 224,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Fatima Pillai (SYNTHETIC)    Age/Sex: 15 years/F    Sample date: 2026-05-23",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Scrub typhus IgM ELISA  Positive *  Negative",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Platelet count  92 L  x10^3/uL  150-450",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "ALT (SGPT)  140 H  U/L  0-40",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_04": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "AST (SGOT)  180 H  U/L  0-40",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_05": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Albumin  3.0 L  g/dL  3.5-5.2",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_06": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 15 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "The patient reports fever, body aches, dry cough and headache for 7 days. The date these symptoms began is not stated.",
+       "simple": "The patient reports fever, body aches, dry cough and headache for 7 days. The date these symptoms began is not stated.",
+       "hi": "The patient reports fever, body aches, dry cough and headache for 7 days. The date these symptoms began is not stated.",
+       "hinglish": "The patient reports fever, body aches, dry cough and headache for 7 days. The date these symptoms began is not stated.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report fever, body aches, dry cough, and headache for 7 days. The record does not give a calendar date for when they began.",
+       "simple": "You report fever, body aches, dry cough, and headache for 7 days. The record does not give a calendar date for when they began.",
+       "hi": "You report fever, body aches, dry cough, and headache for 7 days. The record does not give a calendar date for when they began.",
+       "hinglish": "You report fever, body aches, dry cough, and headache for 7 days. The record does not give a calendar date for when they began.",
+       "translated": false
+      },
+      "specialist": "Infectious Disease",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The report says you have had a headache and fever for 7 days, along with body aches and a dry cough. The symptom start date is not clear.",
+       "simple": "The report says you have had a headache and fever for 7 days, along with body aches and a dry cough. The symptom start date is not clear.",
+       "hi": "The report says you have had a headache and fever for 7 days, along with body aches and a dry cough. The symptom start date is not clear.",
+       "hinglish": "The report says you have had a headache and fever for 7 days, along with body aches and a dry cough. The symptom start date is not clear.",
+       "translated": false
+      },
+      "specialist": "Neurology",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03",
+       "sym_04"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record says you had a dry cough with fever for 7 days. It does not describe shortness of breath or wheezing.",
+       "simple": "The record says you had a dry cough with fever for 7 days. It does not describe shortness of breath or wheezing.",
+       "hi": "The record says you had a dry cough with fever for 7 days. It does not describe shortness of breath or wheezing.",
+       "hinglish": "The record says you had a dry cough with fever for 7 days. It does not describe shortness of breath or wheezing.",
+       "translated": false
+      },
+      "specialist": "Pulmonology",
+      "importance": "medium",
+      "evidence": [
+       "sym_01",
+       "sym_03"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_88fd1e07-0fe5-43b6-8083-9778e7b0b743",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "88fd1e07-0fe5-43b6-8083-9778e7b0b743",
+   "generated_at": "2026-12-07T10:55:58Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: fever (for 7 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fever"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: body aches (for 7 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "body aches"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: dry cough (for 7 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "dry cough"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: headache (for 7 days).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "headache"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_1",
+       "text": "A visit in your records: Sample date (2026-05-23).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "syn_1",
+       "text": "The record says there was fever, body aches, a dry cough, and headache for 7 days. It does not give the date these symptoms began.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "cl_general_medicine_gm-f1",
+        "cl_neurology_n_f1",
+        "cl_infectious_disease_id_fever_symptoms",
+        "mx_rec_7",
+        "mx_rec_8",
+        "mx_rec_9",
+        "mx_rec_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "A sample dated May 23, 2026, shows platelets at 92, ALT at 140, AST at 180, and albumin at 3.0. These are outside the lab's printed ranges: platelets and albumin are low, and ALT and AST are high.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "cl_general_medicine_gm-f2",
+        "cl_infectious_disease_id_lab_results",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5",
+        "mx_rec_6"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The history mentions farm work during the monsoon.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "cl_general_medicine_gm-f4",
+        "cl_infectious_disease_id_exposure",
+        "mx_rec_11"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "5 other test results in your records are not marked by the document as outside the usual range and are not linked to your current problem, so they are not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_general_medicine_gm-m1",
+       "text": "The available record does not show a diagnosis, medicines, treatment, or planned follow-up: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_gm-m1",
+        "syn_7"
+       ],
+       "meta": {
+        "item": "The available record does not show a diagnosis, medicines, treatment, or planned follow-up",
+        "short": "the available record does not show a diagnosis, medicines, treatment, or planned follow-up",
+        "why": "This leaves unclear what care was given for the symptoms and test results, and what follow-up is planned.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the available record does not show a diagnosis, medicines, treatment, or planned follow-up. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_infectious_disease_id_missing_treatment_course",
+       "text": "Whether infection treatment was given, its dates and length, and whether symptoms improved: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_infectious_disease_id_missing_treatment_course"
+       ],
+       "meta": {
+        "item": "Whether infection treatment was given, its dates and length, and whether symptoms improved",
+        "short": "whether infection treatment was given, its dates and length, and whether symptoms improved",
+        "why": "This would help show what care was given and how the illness changed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that whether infection treatment was given, its dates and length, and whether symptoms improved. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Infectious Disease",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_neurology_n_m1",
+       "text": "A neurological examination and details about the headache, such as where it hurts and whether it is changing, are not included: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_neurology_n_m1"
+       ],
+       "meta": {
+        "item": "A neurological examination and details about the headache, such as where it hurts and whether it is changing, are not included",
+        "short": "a neurological examination and details about the headache, such as where it hurts and whether it is changing, are not included",
+        "why": "These details help the doctor assess the headache in the setting of fever.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a neurological examination and details about the headache, such as where it hurts and whether it is changing, are not included. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Neurology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_pulmonology_pulm_m1",
+       "text": "No breathing exam or oxygen level is recorded: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_pulmonology_pulm_m1",
+        "syn_8"
+       ],
+       "meta": {
+        "item": "No breathing exam or oxygen level is recorded",
+        "short": "no breathing exam or oxygen level is recorded",
+        "why": "These details would help show how the cough affected breathing.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no breathing exam or oxygen level is recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Pulmonology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_pulmonology_pulm_m2",
+       "text": "No chest imaging is documented: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_pulmonology_pulm_m2"
+       ],
+       "meta": {
+        "item": "No chest imaging is documented",
+        "short": "no chest imaging is documented",
+        "why": "The record does not show whether the lungs were checked with imaging.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no chest imaging is documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Pulmonology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_6",
+       "text": "A review notes that headache with fever and a stiff neck can be a warning pattern. The record does not say whether there is a stiff neck, so it is unclear whether this applies. It also lacks a neurological exam and details about where the headache hurts or whether it is changing.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "cl_neurology_n_f2",
+        "mx_gap_3"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "A review notes that headache with fever and a stiff neck can be a warning pattern. The record does not say whether there is a stiff neck, so it is unclear whether this applies. It also lacks a neurological exam and details about where the headache hurts or whether it is changing",
+        "short": "a review notes that headache with fever and a stiff neck can be a warning pattern. The record does not say whether there is a stiff neck, so it is unclear whether this applies. It also lacks a neurological exam and details about where the headache hurts or whether it is changing",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that a review notes that headache with fever and a stiff neck can be a warning pattern. The record does not say whether there is a stiff neck, so it is unclear whether this applies. It also lacks a neurological exam and details about where the headache hurts or whether it is changing. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: fever, body aches, dry cough and headache.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 1 raised a material concern, 3 raised a point to discuss, 0 needed more information, 0 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_general_medicine_88fd1e07",
+        "sr_infectious_disease_88fd1e07",
+        "sr_neurology_88fd1e07",
+        "sr_pulmonology_88fd1e07"
+       ],
+       "meta": {
+        "material_concern": "1",
+        "discussion_point": "3",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm-c1",
+       "text": "Ask a doctor urgently whether a severe infection affecting the whole body (sepsis) needs to be ruled out, because fever has lasted 7 days and the platelet count is low at 92. The record does not show whether the platelet count is falling.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm-c1"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_infectious_disease_id_interpretation",
+       "text": "The positive test is important, but the record does not state a final diagnosis or document treatment. These records alone do not show how the test was interpreted or whether symptoms improved.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_infectious_disease_id_interpretation"
+       ],
+       "meta": {
+        "by": "Infectious Disease",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_neurology_n_f2",
+       "text": "Headache with fever and a stiff neck is a warning pattern. A stiff neck is not mentioned in the information provided, so it is not clear whether this applies to you.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_neurology_n_f2"
+       ],
+       "meta": {
+        "by": "Neurology",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "Fever, body aches, dry cough and headache have lasted 7 days.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3",
+        "f_own_desc_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_exposure",
+       "text": "The person is 15 and reports farm work during the monsoon.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_5",
+        "f_own_desc_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_scrub_test",
+       "text": "Scrub typhus IgM ELISA was positive. The report gives a sample date of 2026-05-23.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_platelets",
+       "text": "Platelets were 92 x10^3/uL, below the report range of 150–450.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_liver_results",
+       "text": "ALT was 140 U/L and AST was 180 U/L, both above the report range of 0–40. Albumin was 3.0 g/dL, below the report range of 3.5–5.2.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_4",
+        "f_33333333_5",
+        "f_33333333_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_overall",
+       "text": "Together, the positive test and reported exposure support scrub typhus as a possibility; the blood results show changes that need clinical follow-up.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_6",
+        "f_33333333_2",
+        "f_33333333_3",
+        "f_33333333_4",
+        "f_33333333_5",
+        "f_33333333_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Fever for 7 days with platelets of 92 x10^3/uL and raised liver enzymes needs prompt medical assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_33333333_3",
+        "f_33333333_4",
+        "f_33333333_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Cardiology; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 8 specialist findings with its own assessment: 7 agreed, 1 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "7",
+        "partially_agrees": "1",
+        "total": "8"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that sepsis may need to be considered during prompt clinical assessment, without treating it as a diagnosis. Reason: A review raises this concern based on the 7 days of fever and low platelet count; the record does not show whether the platelet count is falling.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Add a check for stiff neck, a neurological exam, and details about where the headache hurts and whether it is changing. Reason: These details are not recorded and would help assess the headache with fever.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "State that no final diagnosis, treatment plan, follow-up plan, or response to treatment is documented. Reason: The specialist review identifies these gaps, which limit assessment of what has happened since the sample date.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that breathing symptoms, a breathing exam, and an oxygen level should be assessed; do not assume chest imaging is needed. Reason: The record includes a dry cough but no breathing exam or oxygen level, leaving respiratory status unclear.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_3",
+       "text": "The scrub typhus IgM ELISA result is positive. The record does not state a final diagnosis or explain how the result was interpreted.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "cl_general_medicine_gm-f3",
+        "cl_infectious_disease_id_test_date_and_result",
+        "cl_infectious_disease_id_interpretation",
+        "mx_rec_2",
+        "mx_gap_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "clarification",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "Ask a doctor urgently whether a severe infection affecting the whole body (sepsis) needs to be ruled out, because fever has lasted 7 days and the platelet count is low at 92. The record does not show whether the platelet count is falling.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm-c1"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "Not in your records: the available record does not show a diagnosis, medicines, treatment, or planned follow-up.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m1"
+       ],
+       "meta": {
+        "why": "This leaves unclear what care was given for the symptoms and test results, and what follow-up is planned.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Not in your records: whether infection treatment was given, its dates and length, and whether symptoms improved.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_treatment_course"
+       ],
+       "meta": {
+        "why": "This would help show what care was given and how the illness changed.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Not in your records: a neurological examination and details about the headache, such as where it hurts and whether it is changing, are not included.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_neurology_n_m1"
+       ],
+       "meta": {
+        "why": "These details help the doctor assess the headache in the setting of fever.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your no breathing exam or oxygen level is recorded is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_pulmonology_pulm_m1"
+       ],
+       "meta": {
+        "why": "These details would help show how the cough affected breathing.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your no chest imaging is documented is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_pulmonology_pulm_m2"
+       ],
+       "meta": {
+        "why": "The record does not show whether the lungs were checked with imaging.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_88fd1e07_2",
+       "text": "My records say that the available record does not show a diagnosis, medicines, treatment, or planned follow-up. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m1"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      },
+      {
+       "id": "q_88fd1e07_3",
+       "text": "My records say that whether infection treatment was given, its dates and length, and whether symptoms improved. Could you tell me whether this information is available, and what it shows?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_infectious_disease_id_missing_treatment_course"
+       ],
+       "meta": {
+        "priority": "3",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: fever and body aches. Recorded symptoms: fever, body aches, dry cough and headache.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_88fd1e07_1",
+       "text": "My records describe fever, body aches, dry cough and headache. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "fact_f_own_desc_4"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2",
+        "ev_f_33333333_3",
+        "ev_f_33333333_4",
+        "ev_f_33333333_5",
+        "ev_f_33333333_6"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_5",
+       "text": "One review raises concern about whether sepsis needs to be considered, based on 7 days of fever and the low platelet count. This is a concern raised in the review, not a confirmed diagnosis. The record does not show whether the platelet count is falling.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm-c1",
+        "cl_general_medicine_gm-f1",
+        "cl_general_medicine_gm-f2",
+        "mx_rec_3",
+        "mx_rec_7"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "It is not clear when the symptoms began or whether they were present on the May 23 sample date. What could settle it: Confirm the symptom start date and whether symptoms were present on the sample date.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The record does not establish whether scrub typhus caused the illness or how the results and blood changes have changed since the sample. What could settle it: A clinician's assessment, including review of the current symptoms and follow-up findings, would help determine the cause and current severity.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "It is unclear whether sepsis needs further evaluation, and whether the platelet count is falling. What could settle it: A clinician’s assessment of the person’s current condition and repeat blood counts showing the platelet trend.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "It is unclear whether the headache occurs with a stiff neck or other neurological findings. What could settle it: A direct history about the headache and stiff neck, plus a neurological examination.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The record does not establish whether treatment was given or whether symptoms improved. What could settle it: A current history from the person or caregiver and review of the treatment and follow-up plan.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The person’s current breathing status is unknown. What could settle it: A history about breathing symptoms and a clinical breathing assessment, including an oxygen level.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "6 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_gm-m1",
+        "j_miss_infectious_disease_id_missing_treatment_course",
+        "j_miss_neurology_n_m1",
+        "j_miss_pulmonology_pulm_m1",
+        "j_miss_pulmonology_pulm_m2",
+        "syn_6"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm-u1",
+       "text": "The General Medicine perspective was unsure: It is unclear whether the 7 days of symptoms included the sample date, 2026-05-23, or whether the patient is still unwell now.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm-u1"
+       ]
+      },
+      {
+       "id": "j_unc_infectious_disease_id_timing_uncertainty",
+       "text": "The Infectious Disease perspective was unsure: The fever is reported as lasting 7 days, but its start date is not given. The report has a sample date, but the record does not clearly place the symptoms and results on the same timeline.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_infectious_disease_id_timing_uncertainty"
+       ]
+      },
+      {
+       "id": "j_unc_neurology_n_u1",
+       "text": "The Neurology perspective was unsure: It is not clear whether the headache came with neck stiffness, weakness, speech or vision changes, confusion, or a seizure.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_neurology_n_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_88fd1e07-0fe5-43b6-8083-9778e7b0b743",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record says there was fever, body aches, a dry cough, and headache for 7 days. It does not give the date these symptoms began.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "derived_from": [
+      "cl_general_medicine_gm-f1",
+      "cl_neurology_n_f1",
+      "cl_infectious_disease_id_fever_symptoms",
+      "mx_rec_7",
+      "mx_rec_8",
+      "mx_rec_9",
+      "mx_rec_10"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_2",
+     "text": "A sample dated May 23, 2026, shows platelets at 92, ALT at 140, AST at 180, and albumin at 3.0. These are outside the lab's printed ranges: platelets and albumin are low, and ALT and AST are high.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "derived_from": [
+      "cl_general_medicine_gm-f2",
+      "cl_infectious_disease_id_lab_results",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5",
+      "mx_rec_6"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The scrub typhus IgM ELISA result is positive. The record does not state a final diagnosis or explain how the result was interpreted.",
+     "kind": "patient_fact",
+     "group": "clarification",
+     "confidence": "high",
+     "derived_from": [
+      "cl_general_medicine_gm-f3",
+      "cl_infectious_disease_id_test_date_and_result",
+      "cl_infectious_disease_id_interpretation",
+      "mx_rec_2",
+      "mx_gap_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The history mentions farm work during the monsoon.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "derived_from": [
+      "cl_general_medicine_gm-f4",
+      "cl_infectious_disease_id_exposure",
+      "mx_rec_11"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "One review raises concern about whether sepsis needs to be considered, based on 7 days of fever and the low platelet count. This is a concern raised in the review, not a confirmed diagnosis. The record does not show whether the platelet count is falling.",
+     "kind": "interpretation",
+     "group": "uncertainty",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm-c1",
+      "cl_general_medicine_gm-f1",
+      "cl_general_medicine_gm-f2",
+      "mx_rec_3",
+      "mx_rec_7"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_6",
+     "text": "A review notes that headache with fever and a stiff neck can be a warning pattern. The record does not say whether there is a stiff neck, so it is unclear whether this applies. It also lacks a neurological exam and details about where the headache hurts or whether it is changing.",
+     "kind": "external_evidence",
+     "group": "missing",
+     "confidence": "low",
+     "flag": "missing",
+     "derived_from": [
+      "cl_neurology_n_f2",
+      "mx_gap_3"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not show a final diagnosis, medicines, treatment, or planned follow-up. It also does not say whether treatment was given, for how long, or whether symptoms improved.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_infectious_disease_id_interpretation",
+      "mx_gap_1",
+      "mx_gap_2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_8",
+     "text": "The record does not describe shortness of breath or wheezing. It also has no breathing exam, oxygen level, or chest imaging recorded.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_pulmonology_pulm_f1",
+      "mx_gap_4",
+      "mx_gap_5"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_88fd1e07_1",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe fever, body aches, dry cough and headache. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_88fd1e07_2",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that the available record does not show a diagnosis, medicines, treatment, or planned follow-up. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_general_medicine_gm-m1"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_88fd1e07_3",
+    "audience": "current_doctor",
+    "priority": 3,
+    "category": "missing information",
+    "text": "My records say that whether infection treatment was given, its dates and length, and whether symptoms improved. Could you tell me whether this information is available, and what it shows?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_infectious_disease_id_missing_treatment_course"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "general_medicine",
+   "infectious_disease",
+   "neurology",
+   "pulmonology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_88fd1e07",
+    "run_id": "88fd1e07-0fe5-43b6-8083-9778e7b0b743",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives symptoms and several important blood test results, but it does not show the current condition, an examination, or a care plan."
+    },
+    "findings": [
+     {
+      "id": "gm-f1",
+      "statement": "The patient reports fever, body aches, dry cough and headache for 7 days. The date these symptoms began is not stated.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm-f2",
+      "statement": "A sample dated 2026-05-23 had a low platelet count of 92, high ALT of 140 and AST of 180, and low albumin of 3.0, using the lab's printed ranges.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm-f3",
+      "statement": "The scrub typhus IgM ELISA result is positive.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm-f4",
+      "statement": "The patient reports farm work during the monsoon.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm-u1",
+      "text": "It is unclear whether the 7 days of symptoms included the sample date, 2026-05-23, or whether the patient is still unwell now.",
+      "impact": "high",
+      "resolvable_by": "Ask when the symptoms began and how the patient is feeling now."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm-m1",
+      "item": "The available record does not show a diagnosis, medicines, treatment, or planned follow-up.",
+      "why_it_matters": "This leaves unclear what care was given for the symptoms and test results, and what follow-up is planned."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "gm-c1",
+      "statement": "Ask a doctor urgently whether a severe infection affecting the whole body (sepsis) needs to be ruled out, because fever has lasted 7 days and the platelet count is low at 92. The record does not show whether the platelet count is falling.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_33333333_3"
+      ],
+      "source_ids": [
+       "kp-general_medicine-red-flags#2"
+      ]
+     }
+    ],
+    "questions": [
+     {
+      "id": "gm-q1",
+      "text": "Does the positive scrub typhus test, together with these symptoms, help explain the illness, and what other causes are being considered?",
+      "priority": 1,
+      "linked_to": [
+       "gm-f1",
+       "gm-f3"
+      ]
+     },
+     {
+      "id": "gm-q2",
+      "text": "What treatment and follow-up are planned, and when should the platelet and liver tests be checked again?",
+      "priority": 1,
+      "linked_to": [
+       "gm-f2",
+       "gm-m1"
+      ]
+     },
+     {
+      "id": "gm-q3",
+      "text": "Are the symptoms still present, and what signs should prompt urgent medical care?",
+      "priority": 1,
+      "linked_to": [
+       "gm-f1",
+       "gm-u1"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-general_medicine-red-flags#2",
+      "title": "General medicine red flags",
+      "section": "Fever lasting more than a few days with low platelets"
+     }
+    ],
+    "limitations": [
+     "The lab sample is dated 2026-05-23, but the symptom start date and current condition are not recorded, so the results may not describe the patient's health now.",
+     "No physical examination or vital signs are provided. The record does not show whether there are other warning signs."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_infectious_disease_88fd1e07",
+    "run_id": "88fd1e07-0fe5-43b6-8083-9778e7b0b743",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "infectious_disease",
+    "name": "Infectious Disease",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "An infection-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptoms and test results are clear, but the dates of the fever and lab results cannot be matched, and treatment and symptom response are not recorded."
+    },
+    "findings": [
+     {
+      "id": "id_fever_symptoms",
+      "statement": "You report fever, body aches, dry cough, and headache for 7 days. The record does not give a calendar date for when they began.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_test_date_and_result",
+      "statement": "The report gives a sample date of May 23, 2026, and lists a positive scrub typhus IgM test.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_lab_results",
+      "statement": "The report shows platelets at 92, below its range of 150–450. ALT is 140 and AST is 180, both above the report's upper limit of 40. Albumin is 3.0, below its range of 3.5–5.2.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_exposure",
+      "statement": "The history mentions farm work during the monsoon.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "id_interpretation",
+      "statement": "The positive test is important, but the record does not state a final diagnosis or document treatment. These records alone do not show how the test was interpreted or whether symptoms improved.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_33333333_2",
+       "f_own_desc_1",
+       "f_33333333_3",
+       "f_33333333_4",
+       "f_33333333_5",
+       "f_33333333_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "id_timing_uncertainty",
+      "text": "The fever is reported as lasting 7 days, but its start date is not given. The report has a sample date, but the record does not clearly place the symptoms and results on the same timeline.",
+      "impact": "medium",
+      "resolvable_by": "The patient or treating team may be able to confirm when the fever began and when the sample was taken."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "id_missing_treatment_course",
+      "item": "Whether infection treatment was given, its dates and length, and whether symptoms improved.",
+      "why_it_matters": "This would help show what care was given and how the illness changed."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "id_q_test",
+      "text": "How do the positive scrub typhus IgM and the low platelets and abnormal liver tests affect the working explanation and follow-up?",
+      "priority": 1,
+      "linked_to": [
+       "id_test_date_and_result",
+       "id_lab_results"
+      ]
+     },
+     {
+      "id": "id_q_timing",
+      "text": "Was the blood sample taken after 7 days of fever, and does that timing affect how these results are read?",
+      "priority": 2,
+      "linked_to": [
+       "id_timing_uncertainty"
+      ]
+     },
+     {
+      "id": "id_q_treatment",
+      "text": "What treatment was given, for how many days, and did the fever and other symptoms improve?",
+      "priority": 2,
+      "linked_to": [
+       "id_missing_treatment_course"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The records do not clearly connect the fever dates to the lab sample date.",
+     "No treatment course or symptom response is documented here."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_neurology_88fd1e07",
+    "run_id": "88fd1e07-0fe5-43b6-8083-9778e7b0b743",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "neurology",
+    "name": "Neurology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Neurological findings are documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the headache duration and fever, but does not include a neurological exam or details about warning signs."
+    },
+    "findings": [
+     {
+      "id": "n_f1",
+      "statement": "The report says you have had a headache and fever for 7 days, along with body aches and a dry cough. The symptom start date is not clear.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3",
+       "f_own_desc_4"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "n_f2",
+      "statement": "Headache with fever and a stiff neck is a warning pattern. A stiff neck is not mentioned in the information provided, so it is not clear whether this applies to you.",
+      "kind": "external_evidence",
+      "importance": "medium",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-neurology-red-flags#1"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "n_u1",
+      "text": "It is not clear whether the headache came with neck stiffness, weakness, speech or vision changes, confusion, or a seizure.",
+      "impact": "medium",
+      "resolvable_by": "Tell your doctor whether any of these symptoms occurred and when."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "n_m1",
+      "item": "A neurological examination and details about the headache, such as where it hurts and whether it is changing, are not included.",
+      "why_it_matters": "These details help the doctor assess the headache in the setting of fever."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "n_q1",
+      "text": "With my 7-day fever and headache, were there signs such as neck stiffness, weakness, vision or speech changes, confusion, or a seizure?",
+      "priority": 2,
+      "linked_to": [
+       "n_u1",
+       "n_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-neurology-red-flags#1",
+      "title": "Neurology red flags",
+      "section": "Headache with fever and a stiff neck"
+     }
+    ],
+    "limitations": [
+     "This review is limited to the information provided. It cannot tell whether warning signs were absent or simply not recorded."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_pulmonology_88fd1e07",
+    "run_id": "88fd1e07-0fe5-43b6-8083-9778e7b0b743",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "pulmonology",
+    "name": "Pulmonology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A lung or breathing finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the cough duration, but does not include a breathing exam, oxygen level, or chest imaging."
+    },
+    "findings": [
+     {
+      "id": "pulm_f1",
+      "statement": "The record says you had a dry cough with fever for 7 days. It does not describe shortness of breath or wheezing.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "pulm_u1",
+      "text": "The exact date the cough began is not clear, so its timing compared with the dated sample is uncertain.",
+      "impact": "low",
+      "resolvable_by": "Confirming when the cough began."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "pulm_m1",
+      "item": "No breathing exam or oxygen level is recorded.",
+      "why_it_matters": "These details would help show how the cough affected breathing."
+     },
+     {
+      "id": "pulm_m2",
+      "item": "No chest imaging is documented.",
+      "why_it_matters": "The record does not show whether the lungs were checked with imaging."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "pulm_q1",
+      "text": "With my dry cough and 7 days of fever, were my breathing exam and oxygen level reassuring?",
+      "priority": 2,
+      "linked_to": [
+       "pulm_m1"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record has little lung-specific information. It does not document oxygen levels, a breathing exam, or chest imaging."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "neurology",
+     "priority": "mandatory",
+     "reason": "Neurological findings are documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "pulmonology",
+     "priority": "mandatory",
+     "reason": "A lung or breathing finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "infectious_disease",
+     "priority": "mandatory",
+     "reason": "An infection-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_general_medicine_gm-f1",
+    "text": "The patient reports fever, body aches, dry cough and headache for 7 days. The date these symptoms began is not stated.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-f2",
+    "text": "A sample dated 2026-05-23 had a low platelet count of 92, high ALT of 140 and AST of 180, and low albumin of 3.0, using the lab's printed ranges.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-f3",
+    "text": "The scrub typhus IgM ELISA result is positive.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-f4",
+    "text": "The patient reports farm work during the monsoon.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm-c1",
+    "text": "Ask a doctor urgently whether a severe infection affecting the whole body (sepsis) needs to be ruled out, because fever has lasted 7 days and the platelet count is low at 92. The record does not show whether the platelet count is falling.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_33333333_3"
+    ],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#2"
+    ]
+   },
+   {
+    "id": "cl_infectious_disease_id_fever_symptoms",
+    "text": "You report fever, body aches, dry cough, and headache for 7 days. The record does not give a calendar date for when they began.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_test_date_and_result",
+    "text": "The report gives a sample date of May 23, 2026, and lists a positive scrub typhus IgM test.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_lab_results",
+    "text": "The report shows platelets at 92, below its range of 150–450. ALT is 140 and AST is 180, both above the report's upper limit of 40. Albumin is 3.0, below its range of 3.5–5.2.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_exposure",
+    "text": "The history mentions farm work during the monsoon.",
+    "kind": "patient_fact",
+    "agent": "infectious_disease",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_infectious_disease_id_interpretation",
+    "text": "The positive test is important, but the record does not state a final diagnosis or document treatment. These records alone do not show how the test was interpreted or whether symptoms improved.",
+    "kind": "interpretation",
+    "agent": "infectious_disease",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_2",
+     "f_own_desc_1",
+     "f_33333333_3",
+     "f_33333333_4",
+     "f_33333333_5",
+     "f_33333333_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_neurology_n_f1",
+    "text": "The report says you have had a headache and fever for 7 days, along with body aches and a dry cough. The symptom start date is not clear.",
+    "kind": "patient_fact",
+    "agent": "neurology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3",
+     "f_own_desc_4"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_neurology_n_f2",
+    "text": "Headache with fever and a stiff neck is a warning pattern. A stiff neck is not mentioned in the information provided, so it is not clear whether this applies to you.",
+    "kind": "external_evidence",
+    "agent": "neurology",
+    "status": "partially_supported",
+    "rationale": "The cited reference passage overlaps with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-neurology-red-flags#1"
+    ]
+   },
+   {
+    "id": "cl_pulmonology_pulm_f1",
+    "text": "The record says you had a dry cough with fever for 7 days. It does not describe shortness of breath or wheezing.",
+    "kind": "patient_fact",
+    "agent": "pulmonology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 15,
+     "sex": "F"
+    },
+    "chief_concern": "I have had fever, body aches, dry cough and headache for 7 days. I am 15 years old. I have uploaded my reports. My history: Farm work in monsoon.",
+    "symptoms": [
+     {
+      "text": "fever",
+      "onset": "for 7 days",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "body aches",
+      "onset": "for 7 days",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "dry cough",
+      "onset": "for 7 days",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "headache",
+      "onset": "for 7 days",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "diagnoses": [],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_1"
+     },
+     {
+      "text": "15 years old",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "Farm work in monsoon",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Scrub typhus IgM ELISA",
+       "value": "Positive",
+       "fact_ref": "f_33333333_2"
+      },
+      {
+       "name": "Platelet count",
+       "value": "92 x10^3/uL",
+       "fact_ref": "f_33333333_3",
+       "unit": "x10^3/uL"
+      },
+      {
+       "name": "ALT (SGPT)",
+       "value": "140 U/L",
+       "fact_ref": "f_33333333_4",
+       "unit": "U/L"
+      },
+      {
+       "name": "AST (SGOT)",
+       "value": "180 U/L",
+       "fact_ref": "f_33333333_5",
+       "unit": "U/L"
+      },
+      {
+       "name": "Albumin",
+       "value": "3.0 g/dL",
+       "fact_ref": "f_33333333_6",
+       "unit": "g/dL"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 5 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Fatima Pillai (SYNTHETIC)    Age/Sex: 15 years/F    Sample date: 2026-05-23"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Scrub typhus IgM ELISA                  Positive *                Negative"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Platelet count                                92 L  x10^3/uL      150-450"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "ALT (SGPT)                                   140 H  U/L           0-40"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "AST (SGOT)                                   180 H  U/L           0-40"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Albumin                                      3.0 L  g/dL          3.5-5.2"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had fever, body aches, dry cough and headache for 7 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had fever, body aches, dry cough and headache for 7 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had fever, body aches, dry cough and headache for 7 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had fever, body aches, dry cough and headache for 7 days."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 15 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Farm work in monsoon."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_1",
+     "date": "2026-05-23",
+     "title": "Sample date",
+     "fact_id": "f_33333333_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Fatima Pillai (SYNTHETIC)    Age/Sex: 15 years/F    Sample date: 2026-05-23",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-05-23",
+     "unit": "",
+     "date": {
+      "text": "2026-05-23",
+      "start": "2026-05-23",
+      "end": "2026-05-23",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Scrub typhus IgM ELISA                  Positive *                Negative",
+     "category": "lab_result",
+     "label": "Scrub typhus IgM ELISA",
+     "value": "Positive",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Scrub typhus IgM ELISA",
+      "value": "Positive",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Platelet count                                92 L  x10^3/uL      150-450",
+     "category": "lab_result",
+     "label": "Platelet count",
+     "value": "92",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Platelet count",
+      "value": "92",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "ALT (SGPT)                                   140 H  U/L           0-40",
+     "category": "lab_result",
+     "label": "ALT (SGPT)",
+     "value": "140",
+     "unit": "U/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "ALT (SGPT)",
+      "value": "140",
+      "unit": "U/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "AST (SGOT)                                   180 H  U/L           0-40",
+     "category": "lab_result",
+     "label": "AST (SGOT)",
+     "value": "180",
+     "unit": "U/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "AST (SGOT)",
+      "value": "180",
+      "unit": "U/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Albumin                                      3.0 L  g/dL          3.5-5.2",
+     "category": "lab_result",
+     "label": "Albumin",
+     "value": "3.0",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Albumin",
+      "value": "3.0",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "category": "symptom",
+     "label": "fever",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 7 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 7 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "category": "symptom",
+     "label": "body aches",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 7 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 7 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "category": "symptom",
+     "label": "dry cough",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 7 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 7 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had fever, body aches, dry cough and headache for 7 days.",
+     "category": "symptom",
+     "label": "headache",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 7 days",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 7 days"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 15 years old.",
+     "category": "measurement",
+     "label": "15 years old",
+     "value": "15",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Farm work in monsoon.",
+     "category": "history",
+     "label": "Farm work in monsoon",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-05-23",
+       "start": "2026-05-23",
+       "end": "2026-05-23",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Scrub typhus IgM ELISA",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Platelet count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "ALT (SGPT)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "AST (SGOT)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "Albumin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "fever",
+      "category": "symptom",
+      "date": {
+       "text": "for 7 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "body aches",
+      "category": "symptom",
+      "date": {
+       "text": "for 7 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "dry cough",
+      "category": "symptom",
+      "date": {
+       "text": "for 7 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "headache",
+      "category": "symptom",
+      "date": {
+       "text": "for 7 days",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "15 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Farm work in monsoon",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 7 days"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: for 7 days"
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "text": "the date could not be read without guessing: for 7 days"
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "text": "the date could not be read without guessing: for 7 days"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000727-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4469,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 21912,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 145,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10459,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 20871,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 24,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 56,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3717,
+   "attempts": 1,
+   "tokens_in": 890,
+   "tokens_out": 499,
+   "cost_usd": 0.000339,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4464,
+   "attempts": 1,
+   "tokens_in": 1048,
+   "tokens_out": 615,
+   "cost_usd": 0.000438,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M002",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21905,
+   "attempts": 1,
+   "tokens_in": 5959,
+   "tokens_out": 3657,
+   "cost_usd": 0.002232,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M003",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19952,
+   "attempts": 1,
+   "tokens_in": 5583,
+   "tokens_out": 3277,
+   "cost_usd": 0.002057,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M004",
+   "node_id": "specialist.neurology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 11820,
+   "attempts": 1,
+   "tokens_in": 5392,
+   "tokens_out": 1754,
+   "cost_usd": 0.001272,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M005",
+   "node_id": "specialist.pulmonology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8126,
+   "attempts": 1,
+   "tokens_in": 5493,
+   "tokens_out": 1261,
+   "cost_usd": 0.001038,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M006",
+   "node_id": "specialist.infectious_disease",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17779,
+   "attempts": 1,
+   "tokens_in": 5528,
+   "tokens_out": 2829,
+   "cost_usd": 0.001826,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M007",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 10450,
+   "attempts": 1,
+   "tokens_in": 2270,
+   "tokens_out": 1802,
+   "cost_usd": 0.001185,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 15306,
+   "attempts": 1,
+   "tokens_in": 5604,
+   "tokens_out": 2469,
+   "cost_usd": 0.001752,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000727-M009",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 20839,
+   "attempts": 1,
+   "tokens_in": 5576,
+   "tokens_out": 3367,
+   "cost_usd": 0.002197,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

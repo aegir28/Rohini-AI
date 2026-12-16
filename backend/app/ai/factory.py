@@ -133,6 +133,7 @@ def build_gateway(
                 ("specialist", settings.ai_reasoning_effort_specialist),
                 ("translate", settings.ai_reasoning_effort_translate),
                 ("extract", settings.ai_reasoning_effort_extract),
+                ("comparison", settings.ai_reasoning_effort_comparison),
             ),
         ),
         sink=sink,

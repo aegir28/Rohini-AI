@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { en } from "@/i18n/en";
+import { staffEn } from "@/i18n/staff";
 import { hi } from "@/i18n/hi";
 import { PUBLIC_PAGES } from "@/content/public-pages";
 
@@ -24,8 +25,7 @@ describe("public wording", () => {
     expect(text).not.toMatch(/AI doctor|Interim Doctor/i);
   });
 
-  it("the landing line says no doctor has reviewed the report, in English and Hindi", () => {
-    expect(en["land.perspectives"]).toMatch(/No doctor has reviewed your report/);
-    expect(hi["land.perspectives"]).toMatch(/डॉक्टर ने आपकी रिपोर्ट नहीं देखी/);
+  it("the old landing line (now staff-only text) still says no doctor has reviewed the report", () => {
+    expect(staffEn["land.perspectives"]).toMatch(/No doctor has reviewed your report/);
   });
 });

@@ -16,6 +16,7 @@ from app.chat.retrieval import NoRetriever, Passage
 from app.chat.service import ChatService, shorten
 from app.orchestration import prompt_registry as pr
 from app.orchestration.promptstore import load
+from app.safety import warning_signs
 
 SYN = Path(__file__).resolve().parents[3] / "evals" / "casemodel"
 LANGS = ("en", "hi", "hinglish")
@@ -51,7 +52,7 @@ LANGS = ("en", "hi", "hinglish")
     ],
 )
 def test_red_flags_in_three_languages(message: str, category: str) -> None:
-    assert safety.urgent_category(message) == category
+    assert warning_signs.urgent_category(message) == category
 
 
 @pytest.mark.parametrize(
@@ -65,11 +66,11 @@ def test_red_flags_in_three_languages(message: str, category: str) -> None:
     ],
 )
 def test_ordinary_questions_are_not_red_flags(message: str) -> None:
-    assert safety.urgent_category(message) is None
+    assert warning_signs.urgent_category(message) is None
 
 
 def test_self_harm_wins_over_other_categories() -> None:
-    assert safety.urgent_category("chest pain and I want to end my life") == "self_harm"
+    assert warning_signs.urgent_category("chest pain and I want to end my life") == "self_harm"
 
 
 # ── requests the chat never answers ────────────────────────────────────────────────────────────────

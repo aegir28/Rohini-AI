@@ -1,6 +1,7 @@
 """Routed mode is the default (3-4 relevant specialists + Medication Safety, at most 5), `all_enabled` stays behind a
 setting, and a specialist nothing points to is skipped BEFORE its model call with the reason recorded. Offline."""
 
+from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -17,6 +18,18 @@ from app.router.contracts import RoutingDecision
 from app.schemas.routing import RoutingPlan, RoutingSelection
 from tests.golden_fracture import golden_case
 from tests.journey_support import run_case
+
+
+@pytest.fixture
+def four_relevant(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """These ranking tests were written for the earlier limit (4 relevant + Medication Safety); they still pin the
+    ranking rules at that setting. The default of 3 has its own test in test_routed_default.py."""
+    monkeypatch.setenv("ADVISORAI_MAX_ROUTED_SPECIALISTS", "4")
+    get_settings.cache_clear()
+    yield
+    monkeypatch.delenv("ADVISORAI_MAX_ROUTED_SPECIALISTS")
+    get_settings.cache_clear()
+
 
 pytestmark = pytest.mark.anyio
 
@@ -59,7 +72,18 @@ def test_all_enabled_is_still_selectable_by_setting(monkeypatch: pytest.MonkeyPa
     assert Settings(environment="test", _env_file=None).sevoai_specialist_plan == "all_enabled"
 
 
-def test_many_relevant_specialists_become_four_plus_medication_safety_and_never_more_than_five() -> None:
+def test_three_relevant_specialists_by_setting(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ADVISORAI_MAX_ROUTED_SPECIALISTS", "3")
+    get_settings.cache_clear()
+    try:
+        ids = [s.specialist for s in service()._plan_lean(decision(OTHERS)).plan.selected]
+    finally:
+        monkeypatch.delenv("ADVISORAI_MAX_ROUTED_SPECIALISTS")
+        get_settings.cache_clear()
+    assert len(ids) == 4 and ids[:3] == OTHERS[:3] and ids[-1] == MED
+
+
+def test_many_relevant_specialists_become_four_plus_medication_safety_by_default() -> None:
     plan = service()._plan_lean(decision(OTHERS)).plan
     ids = [s.specialist for s in plan.selected]
     assert len(ids) == LEAN_HARD_CAP == 5

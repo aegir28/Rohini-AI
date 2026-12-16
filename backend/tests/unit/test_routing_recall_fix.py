@@ -2,17 +2,31 @@
 proposed-operation signal that ignores past operations, and wording the starter vocabulary missed. Synthetic only.
 The signal word lists stay starter_unreviewed; these tests pin the behaviour, not the clinical correctness."""
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
 from app.agents.registry import SpecialtyRegistry
+from app.core.config import get_settings
 from app.orchestration.service import LEAN_HARD_CAP, OrchestrationService
 from app.router.contracts import RoutingDecision
 from app.router.signals import SignalConfigError, SignalExtractor
 from app.schemas import CaseV1
 from app.schemas.routing import RoutingPlan, RoutingSelection
 from tests.specialist_support import build_case
+
+
+@pytest.fixture(autouse=True)
+def four_relevant(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """These ranking tests were written for the earlier limit (4 relevant + Medication Safety); they still pin the
+    ranking rules at that setting. The default of 3 has its own test in test_routed_default.py."""
+    monkeypatch.setenv("ADVISORAI_MAX_ROUTED_SPECIALISTS", "4")
+    get_settings.cache_clear()
+    yield
+    monkeypatch.delenv("ADVISORAI_MAX_ROUTED_SPECIALISTS")
+    get_settings.cache_clear()
+
 
 REGISTRY = SpecialtyRegistry.from_file()
 EXTRACTOR = SignalExtractor.from_file()

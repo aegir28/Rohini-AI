@@ -1,0 +1,1516 @@
+{
+ "case_id": "ROH-CLIN-000070",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 198.6,
+ "usage": {
+  "model_calls": 11,
+  "input_tokens": 78442,
+  "output_tokens": 30508,
+  "cost_usd": 0.019265,
+  "retries": 4,
+  "failed_calls": 4
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "pulmonology",
+     "priority": "mandatory",
+     "reason": "A lung or breathing finding is documented. (1 matching mention)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "psychiatry",
+     "priority": "mandatory",
+     "reason": "A mental-health finding is documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (1 matching mention)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 24,
+     "sex": "F"
+    },
+    "chief_concern": "Mujhe 3 din se saans lene pe chest mein chubhan aur bukhar hai. Meri umar 24 saal hai. Main roz 1 dawaiyan leti hoon. Maine reports upload ki hain. Please batao kya karna chahiye. My history: Depression. Allergies: Aspirin / NSAIDs - wheeze and facial swelling.",
+    "symptoms": [
+     {
+      "text": "saans lene pe chest mein chubhan",
+      "onset": "3 din se",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "bukhar",
+      "onset": "3 din se",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Pericarditis pattern.",
+      "status": "documented",
+      "fact_ref": "f_1b6fd37d_3"
+     }
+    ],
+    "history": [
+     {
+      "text": "Date: 2025-04-28",
+      "fact_ref": "f_1b6fd37d_1"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_4"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_6015b3e9_1"
+     },
+     {
+      "text": "Age/Sex: 24 years/F",
+      "fact_ref": "f_9210ad4b_1"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_9210ad4b_2"
+     },
+     {
+      "text": "Meri umar",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Depression",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "Aspirin / NSAIDs - wheeze and facial swelling",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Escitalopram",
+      "dose": "10 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_6015b3e9_2"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "C-reactive protein",
+       "value": "48 H mg/L",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/L"
+      },
+      {
+       "name": "hs-Troponin I",
+       "value": "15 ng/L",
+       "fact_ref": "f_33333333_2",
+       "unit": "ng/L"
+      },
+      {
+       "name": "Total leucocyte count",
+       "value": "11.8 H x10^3/uL",
+       "fact_ref": "f_33333333_3",
+       "unit": "x10^3/uL"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "Diffuse concave ST elevation with PR depression.",
+       "value": "Diffuse concave ST elevation with PR depression.",
+       "fact_ref": "f_1b6fd37d_2"
+      },
+      {
+       "name": "Small pericardial effusion, no tamponade.",
+       "value": "Small pericardial effusion, no tamponade.",
+       "fact_ref": "f_9210ad4b_3"
+      },
+      {
+       "name": "Small effusion.",
+       "value": "Small effusion.",
+       "fact_ref": "f_9210ad4b_4"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 8 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Escitalopram",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_1b6fd37d_1",
+     "ev_f_1b6fd37d_2",
+     "ev_f_1b6fd37d_3",
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_6015b3e9_1",
+     "ev_f_6015b3e9_2",
+     "ev_f_9210ad4b_1",
+     "ev_f_9210ad4b_2",
+     "ev_f_9210ad4b_3",
+     "ev_f_9210ad4b_4",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_1b6fd37d_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1b6fd37d-8eff-5316-36ff-bfdd2809ed1e",
+      "page": 1,
+      "snippet": "Patient: Sunita Reddy (SYNTHETIC)   Age/Sex: 24 years/F   Date: 2025-04-28"
+     }
+    },
+    {
+     "id": "ev_f_1b6fd37d_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1b6fd37d-8eff-5316-36ff-bfdd2809ed1e",
+      "page": 1,
+      "snippet": "FINDINGS: Diffuse concave ST elevation with PR depression."
+     }
+    },
+    {
+     "id": "ev_f_1b6fd37d_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "1b6fd37d-8eff-5316-36ff-bfdd2809ed1e",
+      "page": 1,
+      "snippet": "IMPRESSION: Pericarditis pattern."
+     }
+    },
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "C-reactive protein                            48 H  mg/L          0-5"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "hs-Troponin I                                   15  ng/L          0-26"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Total leucocyte count                       11.8 H  x10^3/uL      4.0-11.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Sunita Reddy (SYNTHETIC)    Age/Sex: 24 years/F    Sample date: 2025-04-28"
+     }
+    },
+    {
+     "id": "ev_f_6015b3e9_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "6015b3e9-02f6-7ba4-6e06-a26424d26d1c",
+      "page": 1,
+      "snippet": "Date: 2025-04-28"
+     }
+    },
+    {
+     "id": "ev_f_6015b3e9_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "6015b3e9-02f6-7ba4-6e06-a26424d26d1c",
+      "page": 1,
+      "snippet": "1) Tab. Escitalopram 10 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_9210ad4b_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+      "page": 1,
+      "snippet": "Patient: Sunita Reddy (SYNTHETIC)   Age/Sex: 24 years/F   Date: 2025-04-28"
+     }
+    },
+    {
+     "id": "ev_f_9210ad4b_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+      "page": 1,
+      "snippet": "Patient: Sunita Reddy (SYNTHETIC)   Age/Sex: 24 years/F   Date: 2025-04-28"
+     }
+    },
+    {
+     "id": "ev_f_9210ad4b_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+      "page": 1,
+      "snippet": "FINDINGS: Small pericardial effusion, no tamponade."
+     }
+    },
+    {
+     "id": "ev_f_9210ad4b_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+      "page": 1,
+      "snippet": "IMPRESSION: Small effusion."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 3 din se saans lene pe chest mein chubhan aur bukhar hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Mujhe 3 din se saans lene pe chest mein chubhan aur bukhar hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Meri umar 24 saal hai."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Depression."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "Allergies: Aspirin / NSAIDs - wheeze and facial swelling."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "1b6fd37d-8eff-5316-36ff-bfdd2809ed1e",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "6015b3e9-02f6-7ba4-6e06-a26424d26d1c",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_1b6fd37d_1",
+     "date": "2025-04-28",
+     "title": "Date: 2025-04-28",
+     "fact_id": "f_1b6fd37d_1"
+    },
+    {
+     "id": "tl_f_33333333_4",
+     "date": "2025-04-28",
+     "title": "Sample date",
+     "fact_id": "f_33333333_4"
+    },
+    {
+     "id": "tl_f_6015b3e9_1",
+     "date": "2025-04-28",
+     "title": "Date",
+     "fact_id": "f_6015b3e9_1"
+    },
+    {
+     "id": "tl_f_9210ad4b_2",
+     "date": "2025-04-28",
+     "title": "Date",
+     "fact_id": "f_9210ad4b_2"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_1b6fd37d_1",
+     "doc_id": "1b6fd37d-8eff-5316-36ff-bfdd2809ed1e",
+     "page": 1,
+     "snippet": "Patient: Sunita Reddy (SYNTHETIC)   Age/Sex: 24 years/F   Date: 2025-04-28",
+     "category": "encounter",
+     "label": "Date: 2025-04-28",
+     "value": "2025-04-28",
+     "unit": "",
+     "date": {
+      "text": "2025-04-28",
+      "start": "2025-04-28",
+      "end": "2025-04-28",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1b6fd37d_2",
+     "doc_id": "1b6fd37d-8eff-5316-36ff-bfdd2809ed1e",
+     "page": 1,
+     "snippet": "FINDINGS: Diffuse concave ST elevation with PR depression.",
+     "category": "imaging_finding",
+     "label": "Diffuse concave ST elevation with PR depression.",
+     "value": "Diffuse concave ST elevation with PR depression.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Diffuse concave ST elevation with PR depression."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_1b6fd37d_3",
+     "doc_id": "1b6fd37d-8eff-5316-36ff-bfdd2809ed1e",
+     "page": 1,
+     "snippet": "IMPRESSION: Pericarditis pattern.",
+     "category": "diagnosis",
+     "label": "Pericarditis pattern.",
+     "value": "Pericarditis pattern.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "C-reactive protein                            48 H  mg/L          0-5",
+     "category": "lab_result",
+     "label": "C-reactive protein",
+     "value": "48 H",
+     "unit": "mg/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "C-reactive protein",
+      "value": "48 H",
+      "unit": "mg/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "hs-Troponin I                                   15  ng/L          0-26",
+     "category": "lab_result",
+     "label": "hs-Troponin I",
+     "value": "15",
+     "unit": "ng/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "hs-Troponin I",
+      "value": "15",
+      "unit": "ng/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Total leucocyte count                       11.8 H  x10^3/uL      4.0-11.0",
+     "category": "lab_result",
+     "label": "Total leucocyte count",
+     "value": "11.8 H",
+     "unit": "x10^3/uL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Total leucocyte count",
+      "value": "11.8 H",
+      "unit": "x10^3/uL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Sunita Reddy (SYNTHETIC)    Age/Sex: 24 years/F    Sample date: 2025-04-28",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-04-28",
+     "unit": "",
+     "date": {
+      "text": "2025-04-28",
+      "start": "2025-04-28",
+      "end": "2025-04-28",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_6015b3e9_1",
+     "doc_id": "6015b3e9-02f6-7ba4-6e06-a26424d26d1c",
+     "page": 1,
+     "snippet": "Date: 2025-04-28",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-04-28",
+     "unit": "",
+     "date": {
+      "text": "2025-04-28",
+      "start": "2025-04-28",
+      "end": "2025-04-28",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_6015b3e9_2",
+     "doc_id": "6015b3e9-02f6-7ba4-6e06-a26424d26d1c",
+     "page": 1,
+     "snippet": "1) Tab. Escitalopram 10 mg  1-0-0",
+     "category": "medication",
+     "label": "Escitalopram",
+     "value": "10",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Escitalopram",
+      "dose": "10",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "moderate"
+     }
+    },
+    {
+     "fact_id": "f_9210ad4b_1",
+     "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+     "page": 1,
+     "snippet": "Patient: Sunita Reddy (SYNTHETIC)   Age/Sex: 24 years/F   Date: 2025-04-28",
+     "category": "measurement",
+     "label": "Age/Sex: 24 years/F",
+     "value": "24",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_9210ad4b_2",
+     "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+     "page": 1,
+     "snippet": "Patient: Sunita Reddy (SYNTHETIC)   Age/Sex: 24 years/F   Date: 2025-04-28",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-04-28",
+     "unit": "",
+     "date": {
+      "text": "2025-04-28",
+      "start": "2025-04-28",
+      "end": "2025-04-28",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_9210ad4b_3",
+     "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+     "page": 1,
+     "snippet": "FINDINGS: Small pericardial effusion, no tamponade.",
+     "category": "imaging_finding",
+     "label": "Small pericardial effusion, no tamponade.",
+     "value": "Small pericardial effusion, no tamponade.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Small pericardial effusion, no tamponade."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_9210ad4b_4",
+     "doc_id": "9210ad4b-5763-8b1a-72f0-592e1cb57562",
+     "page": 1,
+     "snippet": "IMPRESSION: Small effusion.",
+     "category": "imaging_finding",
+     "label": "Small effusion.",
+     "value": "Small effusion.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "Small effusion."
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 3 din se saans lene pe chest mein chubhan aur bukhar hai.",
+     "category": "symptom",
+     "label": "saans lene pe chest mein chubhan",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "3 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 3 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Mujhe 3 din se saans lene pe chest mein chubhan aur bukhar hai.",
+     "category": "symptom",
+     "label": "bukhar",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "3 din se",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 3 din se"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Meri umar 24 saal hai.",
+     "category": "measurement",
+     "label": "Meri umar",
+     "value": "24",
+     "unit": "saal",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Depression.",
+     "category": "history",
+     "label": "Depression",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "Allergies: Aspirin / NSAIDs - wheeze and facial swelling.",
+     "category": "allergy",
+     "label": "Aspirin / NSAIDs - wheeze and facial swelling",
+     "value": "Aspirin / NSAIDs",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_1b6fd37d_1",
+      "fact_ids": [
+       "f_1b6fd37d_1"
+      ],
+      "title": "Date: 2025-04-28",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-28",
+       "start": "2025-04-28",
+       "end": "2025-04-28",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-28",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-28",
+       "start": "2025-04-28",
+       "end": "2025-04-28",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-28",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_6015b3e9_1",
+      "fact_ids": [
+       "f_6015b3e9_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-28",
+       "start": "2025-04-28",
+       "end": "2025-04-28",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-28",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_9210ad4b_2",
+      "fact_ids": [
+       "f_9210ad4b_2"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-04-28",
+       "start": "2025-04-28",
+       "end": "2025-04-28",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-04-28",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_1b6fd37d_2",
+      "fact_ids": [
+       "f_1b6fd37d_2"
+      ],
+      "title": "Diffuse concave ST elevation with PR depression.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_1b6fd37d_3",
+      "fact_ids": [
+       "f_1b6fd37d_3"
+      ],
+      "title": "Pericarditis pattern.",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "C-reactive protein",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "hs-Troponin I",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Total leucocyte count",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_6015b3e9_2",
+      "fact_ids": [
+       "f_6015b3e9_2"
+      ],
+      "title": "Escitalopram",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_9210ad4b_1",
+      "fact_ids": [
+       "f_9210ad4b_1"
+      ],
+      "title": "Age/Sex: 24 years/F",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_9210ad4b_3",
+      "fact_ids": [
+       "f_9210ad4b_3"
+      ],
+      "title": "Small pericardial effusion, no tamponade.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_9210ad4b_4",
+      "fact_ids": [
+       "f_9210ad4b_4"
+      ],
+      "title": "Small effusion.",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "saans lene pe chest mein chubhan",
+      "category": "symptom",
+      "date": {
+       "text": "3 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "bukhar",
+      "category": "symptom",
+      "date": {
+       "text": "3 din se",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "Meri umar",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "Depression",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Aspirin / NSAIDs - wheeze and facial swelling",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: 3 din se"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: 3 din se"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000070-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10510,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15007,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 134,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3480,
+   "attempts": 1,
+   "tokens_in": 937,
+   "tokens_out": 369,
+   "cost_usd": 0.000278,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3555,
+   "attempts": 1,
+   "tokens_in": 1017,
+   "tokens_out": 492,
+   "cost_usd": 0.000348,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5759,
+   "attempts": 1,
+   "tokens_in": 942,
+   "tokens_out": 740,
+   "cost_usd": 0.000464,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5035,
+   "attempts": 1,
+   "tokens_in": 930,
+   "tokens_out": 710,
+   "cost_usd": 0.000448,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M004",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7022,
+   "attempts": 1,
+   "tokens_in": 946,
+   "tokens_out": 922,
+   "cost_usd": 0.000556,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M005",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 49096,
+   "attempts": 2,
+   "tokens_in": 14362,
+   "tokens_out": 8059,
+   "cost_usd": 0.004631,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M006",
+   "node_id": "specialist.pulmonology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 20339,
+   "attempts": 1,
+   "tokens_in": 7190,
+   "tokens_out": 3156,
+   "cost_usd": 0.002108,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M007",
+   "node_id": "specialist.pulmonology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16700,
+   "attempts": 1,
+   "tokens_in": 7374,
+   "tokens_out": 2628,
+   "cost_usd": 0.001867,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M008",
+   "node_id": "specialist.psychiatry",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 23351,
+   "attempts": 2,
+   "tokens_in": 14048,
+   "tokens_out": 3712,
+   "cost_usd": 0.002436,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M009",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 32711,
+   "attempts": 2,
+   "tokens_in": 16626,
+   "tokens_out": 4858,
+   "cost_usd": 0.003116,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000070-M010",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 30685,
+   "attempts": 2,
+   "tokens_in": 14070,
+   "tokens_out": 4862,
+   "cost_usd": 0.003013,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}

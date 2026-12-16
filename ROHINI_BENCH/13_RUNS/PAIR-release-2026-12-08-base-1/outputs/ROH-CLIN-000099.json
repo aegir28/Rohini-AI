@@ -1,0 +1,5733 @@
+{
+ "case_id": "ROH-CLIN-000099",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "ok",
+  "case_report": "ok",
+  "finish": "complete"
+ },
+ "error": null,
+ "wall_clock_s": 134.7,
+ "usage": {
+  "model_calls": 18,
+  "input_tokens": 60507,
+  "output_tokens": 26501,
+  "cost_usd": 0.018443,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "long_term"
+    ],
+    "matters_most": [
+     "trend_over_time",
+     "medicines",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "trend",
+     "medicine_review",
+     "complication_screening",
+     "targets",
+     "warning_signs"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "test_cards",
+    "prescription",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are fainted, sweaty, feeling sick (nausea), for 1 day.",
+      "simple": "Your main problems are fainted, sweaty, feeling sick (nausea), for 1 day.",
+      "hi": "आपकी मुख्य परेशानियाँ: Fainted, Sweaty, जी मिचलाना, 1 दिन से।",
+      "hinglish": "Aapki mukhya pareshaniyan: fainted, sweaty, ji michlana, 1 din se.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "1 of your 1 results needs attention: Haemoglobin.",
+      "simple": "1 of your 1 results needs attention: Haemoglobin.",
+      "hi": "आपके 1 में से 1 नतीजों पर ध्यान चाहिए: Haemoglobin।",
+      "hinglish": "Aapke 1 mein se 1 nateejon par dhyan chahiye: Haemoglobin.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Your prescription has 1 medicine: Folic Acid (folic acid).",
+      "simple": "Your prescription has 1 medicine: Folic Acid (folic acid).",
+      "hi": "आपकी पर्ची में 1 दवाइयाँ हैं।",
+      "hinglish": "Aapki parchi mein 1 dawaiyan hain.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "सबसे पहले अपने General physician से मिलें।",
+      "hinglish": "Sabse pehle apne General physician se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Fainted, for 1 day",
+      "simple": "Fainted, for 1 day",
+      "hi": "Fainted, 1 दिन से",
+      "hinglish": "Fainted, 1 din se",
+      "translated": false
+     },
+     "label": {
+      "en": "Fainted",
+      "simple": "Fainted",
+      "hi": "Fainted",
+      "hinglish": "Fainted"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": 1,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Sweaty",
+      "simple": "Sweaty",
+      "hi": "Sweaty",
+      "hinglish": "Sweaty",
+      "translated": false
+     },
+     "label": {
+      "en": "Sweaty",
+      "simple": "Sweaty",
+      "hi": "Sweaty",
+      "hinglish": "Sweaty"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Feeling sick (nausea)",
+      "simple": "Feeling sick (nausea)",
+      "hi": "जी मिचलाना",
+      "hinglish": "Ji michlana",
+      "translated": true
+     },
+     "label": {
+      "en": "Feeling sick (nausea)",
+      "simple": "Feeling sick (nausea)",
+      "hi": "जी मिचलाना",
+      "hinglish": "Ji michlana"
+     },
+     "group": "stomach",
+     "key": "nausea",
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "stomach",
+     "title": {
+      "en": "Stomach and gut",
+      "simple": "Stomach and gut",
+      "hi": "पेट",
+      "hinglish": "Pet",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Fainted",
+      "simple": "Fainted",
+      "hi": "Fainted",
+      "hinglish": "Fainted",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "A reflex faint triggered by heat and prolonged standing",
+      "simple": "A reflex faint triggered by heat and prolonged standing",
+      "hi": "A reflex faint triggered by heat and prolonged standing",
+      "hinglish": "A reflex faint triggered by heat and prolonged standing",
+      "translated": false
+     },
+     "short": {
+      "en": "A reflex faint triggered by heat and prolonged standing",
+      "simple": "A reflex faint triggered by heat and prolonged standing",
+      "hi": "A reflex faint triggered by heat and prolonged standing",
+      "hinglish": "A reflex faint triggered by heat and prolonged standing",
+      "translated": false
+     },
+     "why": {
+      "en": "Because you felt sweaty and nauseous after standing in a hot queue.",
+      "simple": "Because you felt sweaty and nauseous after standing in a hot queue.",
+      "hi": "Because you felt sweaty and nauseous after standing in a hot queue.",
+      "hinglish": "Because you felt sweaty and nauseous after standing in a hot queue.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician's history and examination would assess whether the pattern fits.",
+      "simple": "A clinician's history and examination would assess whether the pattern fits.",
+      "hi": "A clinician's history and examination would assess whether the pattern fits.",
+      "hinglish": "A clinician's history and examination would assess whether the pattern fits.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": {
+    "date": "2026-04-17",
+    "vitals": [],
+    "doctor_wrote": null,
+    "advice": [],
+    "follow_up": null
+   },
+   "rx_lines": [
+    {
+     "text": {
+      "en": "Folic Acid (folic acid) 5 mg: a vitamin that helps make blood and protects the baby in pregnancy; once a day.",
+      "simple": "Folic Acid (folic acid) 5 mg: a vitamin that helps make blood and protects the baby in pregnancy; once a day.",
+      "hi": "Folic Acid (folic acid) 5 mg: A vitamin that helps make blood and protects the baby in pregnancy; दिन में 1 बार.",
+      "hinglish": "Folic Acid (folic acid) 5 mg: A vitamin that helps make blood and protects the baby in pregnancy; din mein 1 baar.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "name": "Folic Acid (folic acid)"
+    }
+   ],
+   "rx_status": null,
+   "prescription_cards": [
+    {
+     "text": {
+      "en": "Folic Acid (folic acid) 5 mg",
+      "simple": "Folic Acid (folic acid) 5 mg",
+      "hi": "Folic Acid (folic acid) 5 mg",
+      "hinglish": "Folic Acid (folic acid) 5 mg",
+      "translated": false
+     },
+     "badge": null,
+     "name": "Folic Acid (folic acid)",
+     "dose": "5 mg",
+     "how_short": {
+      "en": "once a day",
+      "simple": "once a day",
+      "hi": "दिन में 1 बार",
+      "hinglish": "din mein 1 baar",
+      "translated": true
+     },
+     "until": null,
+     "form": "Tablet",
+     "purpose": {
+      "en": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "simple": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "hi": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "hinglish": "A vitamin that helps make blood and protects the baby in pregnancy.",
+      "translated": true
+     },
+     "how": {
+      "en": "Tablet 5 mg, once a day",
+      "simple": "Tablet 5 mg, once a day",
+      "hi": "गोली 5 mg, दिन में 1 बार",
+      "hinglish": "Goli 5 mg, din mein 1 baar",
+      "translated": true
+     },
+     "ends": null,
+     "end_date": null,
+     "finished": null,
+     "side_effects": {
+      "en": "Usually safe at the dose written.",
+      "simple": "Usually safe at the dose written.",
+      "hi": "लिखी मात्रा में आम तौर पर सुरक्षित।",
+      "hinglish": "Likhi matra mein aam taur par surakshit.",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "known_purpose": true
+    }
+   ],
+   "tests_short": {
+    "attention": [
+     {
+      "text": {
+       "en": "Haemoglobin: Low (8.2 g/dL). Carries oxygen around your body, like delivery vans.",
+       "simple": "Haemoglobin: Low (8.2 g/dL). Carries oxygen around your body, like delivery vans.",
+       "hi": "Haemoglobin: कम (8.2 g/dL). पूरे शरीर में ऑक्सीजन पहुँचाता है, डिलीवरी वैन की तरह।",
+       "hinglish": "Haemoglobin: Kam (8.2 g/dL). Poore sharir mein oxygen pahunchata hai, delivery van ki tarah.",
+       "translated": true
+      },
+      "evidence": [
+       "obs_01"
+      ],
+      "badge": null,
+      "colour": "red"
+     }
+    ],
+    "normal_line": null,
+    "other_reports": [
+     {
+      "text": {
+       "en": "ECG (17 Apr): Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+       "simple": "ECG (17 Apr): Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+       "hi": "ECG (17 Apr): Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+       "hinglish": "ECG (17 Apr): Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+       "translated": false
+      },
+      "evidence": [
+       "img_01"
+      ],
+      "badge": null
+     }
+    ]
+   },
+   "test_cards": [
+    {
+     "group": "blood_count",
+     "title": {
+      "en": "Blood count",
+      "simple": "Blood count",
+      "hi": "ख़ून की गिनती",
+      "hinglish": "Khoon ki ginti",
+      "translated": true
+     },
+     "summary": {
+      "en": "1 of 1 result needs attention: Haemoglobin.",
+      "simple": "1 of 1 result needs attention: Haemoglobin.",
+      "hi": "1 में से 1 नतीजों पर ध्यान चाहिए: Haemoglobin।",
+      "hinglish": "1 mein se 1 nateejon par dhyan chahiye: Haemoglobin.",
+      "translated": true
+     },
+     "tests": [
+      {
+       "name": "Haemoglobin",
+       "value": "8.2 g/dL",
+       "range": "13.0-17.0",
+       "date": "2026-04-17",
+       "status": "low",
+       "status_word": {
+        "en": "Low",
+        "simple": "Low",
+        "hi": "कम",
+        "hinglish": "Kam",
+        "translated": true
+       },
+       "colour": "red",
+       "measures": {
+        "en": "Carries oxygen around your body, like delivery vans.",
+        "simple": "Carries oxygen around your body, like delivery vans.",
+        "hi": "पूरे शरीर में ऑक्सीजन पहुँचाता है, डिलीवरी वैन की तरह।",
+        "hinglish": "Poore sharir mein oxygen pahunchata hai, delivery van ki tarah.",
+        "translated": true
+       },
+       "meaning": {
+        "en": "Your result (8.2 g/dL) is below the lab's range (13.0-17.0). A low level can make you tired or pale.",
+        "simple": "Your result (8.2 g/dL) is below the lab's range (13.0-17.0). A low level can make you tired or pale.",
+        "hi": "आपका नतीजा (8.2 g/dL) लैब की सीमा (13.0-17.0) से नीचे है। कम होने पर थकान या पीलापन हो सकता है।",
+        "hinglish": "Aapka nateeja (8.2 g/dL) lab ki seema (13.0-17.0) se neeche hai. Kam hone par thakan ya peelapan ho sakta hai.",
+        "translated": true
+       },
+       "trend": null,
+       "evidence": [
+        "obs_01"
+       ]
+      }
+     ],
+     "together": null,
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null
+    }
+   ],
+   "tests_glance": {
+    "normal": [],
+    "attention": [
+     "Haemoglobin"
+    ]
+   },
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "simple": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hi": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hinglish": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "Normal ECG",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Looks consistent",
+      "simple": "Looks consistent",
+      "hi": "सब मेल खाता है",
+      "hinglish": "Sab mel khaata hai",
+      "translated": true
+     },
+     "hint": null,
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "1",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02"
+     ],
+     "items": [
+      "Follow-up"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "The prescription lists 1 medicine: Folic Acid (folic acid).",
+      "simple": "The prescription lists 1 medicine: Folic Acid (folic acid).",
+      "hi": "The prescription lists 1 medicine: Folic Acid (folic acid).",
+      "hinglish": "The prescription lists 1 medicine: Folic Acid (folic acid).",
+      "translated": true
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "items": [
+      "Folic Acid (folic acid)"
+     ]
+    },
+    {
+     "text": {
+      "en": "Haemoglobin is low: 8.2 g/dL.",
+      "simple": "Haemoglobin is low: 8.2 g/dL.",
+      "hi": "Haemoglobin is low: 8.2 g/dL.",
+      "hinglish": "Haemoglobin is low: 8.2 g/dL.",
+      "translated": true
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "items": [
+      "Haemoglobin"
+     ]
+    },
+    {
+     "text": {
+      "en": "You told us about: nauseous, fainted, sweaty.",
+      "simple": "You told us about: nauseous, fainted, sweaty.",
+      "hi": "आपने बताया: nauseous, fainted, sweaty।",
+      "hinglish": "Aapne bataya: nauseous, fainted, sweaty.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "nauseous",
+      "fainted",
+      "sweaty"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": true,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_01"
+    ]
+   },
+   "authenticity": [
+    {
+     "text": {
+      "en": "Some documents are labelled as synthetic or fictional test material.",
+      "simple": "Some documents say they are made-up test papers, not real records.",
+      "hi": "कुछ दस्तावेज़ों पर लिखा है कि वे कृत्रिम/काल्पनिक परीक्षण सामग्री हैं।",
+      "hinglish": "Kuch documents par likha hai ki ve nakli/kaalpanik test material hain.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_01",
+      "auth_01",
+      "auth_03",
+      "auth_04"
+     ],
+     "badge": null,
+     "severity": "info",
+     "rule": "R11"
+    },
+    {
+     "text": {
+      "en": "Some documents show no signature, stamp or registration number.",
+      "simple": "Some documents have no signature, stamp or registration number.",
+      "hi": "कुछ दस्तावेज़ों पर हस्ताक्षर, मुहर या पंजीकरण संख्या नहीं है।",
+      "hinglish": "Kuch documents par signature, stamp ya registration number nahin hai.",
+      "translated": true
+     },
+     "evidence": [
+      "R11_02",
+      "auth_02"
+     ],
+     "badge": null,
+     "severity": "low",
+     "rule": "R11"
+    }
+   ],
+   "understanding": [
+    {
+     "text": {
+      "en": "Haemoglobin is low: 8.2 g/dL (the lab's range is 13.0-17.0).",
+      "simple": "Haemoglobin is low: 8.2 g/dL (the lab's range is 13.0-17.0).",
+      "hi": "Haemoglobin is low: 8.2 g/dL (the lab's range is 13.0-17.0).",
+      "hinglish": "Haemoglobin is low: 8.2 g/dL (the lab's range is 13.0-17.0).",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "title": "What your tests show (17 Apr 2026)",
+     "items": [
+      "Haemoglobin"
+     ],
+     "block": "u_tests"
+    },
+    {
+     "text": {
+      "en": "The prescription dated 17 Apr 2026 lists 1 medicine: Folic Acid (folic acid) 5 mg (OD).",
+      "simple": "The prescription dated 17 Apr 2026 lists 1 medicine: Folic Acid (folic acid) 5 mg (OD).",
+      "hi": "The prescription dated 17 Apr 2026 lists 1 medicine: Folic Acid (folic acid) 5 mg (OD).",
+      "hinglish": "The prescription dated 17 Apr 2026 lists 1 medicine: Folic Acid (folic acid) 5 mg (OD).",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "title": "What your prescription contains",
+     "items": [
+      "Folic Acid (folic acid)"
+     ],
+     "block": "u_prescription"
+    },
+    {
+     "text": {
+      "en": "Your ECG report (17 Apr 2026): FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+      "simple": "Your ECG report (17 Apr 2026): FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+      "hi": "Your ECG report (17 Apr 2026): FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+      "hinglish": "Your ECG report (17 Apr 2026): FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "title": "What your scans show",
+     "items": [
+      "ECG report"
+     ],
+     "block": "u_imaging"
+    },
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "simple": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hi": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No heart tracing (ECG) result was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your General physician.",
+      "simple": "Start with your General physician.",
+      "hi": "Start with your General physician.",
+      "hinglish": "Start with your General physician.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "simple": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hi": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hinglish": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "specialist"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: Normal ECG.",
+      "simple": "Records mention: Normal ECG.",
+      "hi": "Records mention: Normal ECG.",
+      "hinglish": "Records mention: Normal ECG.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null
+    },
+    {
+     "text": {
+      "en": "Records mention: Sickle cell disease (HbSS).",
+      "simple": "Records mention: Sickle cell disease (HbSS).",
+      "hi": "Records mention: Sickle cell disease (HbSS).",
+      "hinglish": "Records mention: Sickle cell disease (HbSS).",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: fainted.",
+      "simple": "Reported symptom: fainted.",
+      "hi": "Reported symptom: fainted.",
+      "hinglish": "Reported symptom: fainted.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: sweaty.",
+      "simple": "Reported symptom: sweaty.",
+      "hi": "Reported symptom: sweaty.",
+      "hinglish": "Reported symptom: sweaty.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: nauseous.",
+      "simple": "Reported symptom: nauseous.",
+      "hi": "Reported symptom: nauseous.",
+      "hinglish": "Reported symptom: nauseous.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 2 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [
+    {
+     "text": {
+      "en": "Sample date",
+      "simple": "Sample date",
+      "hi": "Sample date",
+      "hinglish": "Sample date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_01"
+     ],
+     "badge": null,
+     "date": "2026-04-17",
+     "date_label": "17 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date",
+      "simple": "Date",
+      "hi": "Date",
+      "hinglish": "Date",
+      "translated": false
+     },
+     "evidence": [
+      "evt_02"
+     ],
+     "badge": null,
+     "date": "2026-04-17",
+     "date_label": "17 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    },
+    {
+     "text": {
+      "en": "Date: 2026-04-17",
+      "simple": "Date: 2026-04-17",
+      "hi": "Date: 2026-04-17",
+      "hinglish": "Date: 2026-04-17",
+      "translated": false
+     },
+     "evidence": [
+      "evt_03"
+     ],
+     "badge": null,
+     "date": "2026-04-17",
+     "date_label": "17 Apr 2026",
+     "precision": "day",
+     "event_type": "encounter"
+    }
+   ],
+   "findings": [
+    {
+     "text": {
+      "en": "Normal ECG",
+      "simple": "Normal ECG",
+      "hi": "Normal ECG",
+      "hinglish": "Normal ECG",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "certainty": "documented",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "Sickle cell disease (HbSS)",
+      "simple": "Sickle cell disease (HbSS)",
+      "hi": "Sickle cell disease (HbSS)",
+      "hinglish": "Sickle cell disease (HbSS)",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "fainted",
+      "simple": "fainted",
+      "hi": "fainted",
+      "hinglish": "fainted",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "sweaty",
+      "simple": "sweaty",
+      "hi": "sweaty",
+      "hinglish": "sweaty",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "nauseous",
+      "simple": "nauseous",
+      "hi": "nauseous",
+      "hinglish": "nauseous",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "Normal ECG",
+        "simple": "Normal ECG",
+        "hi": "Normal ECG",
+        "hinglish": "Normal ECG",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": null,
+       "certainty": "documented",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "Sickle cell disease (HbSS)",
+        "simple": "Sickle cell disease (HbSS)",
+        "hi": "Sickle cell disease (HbSS)",
+        "hinglish": "Sickle cell disease (HbSS)",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "fainted",
+        "simple": "fainted",
+        "hi": "fainted",
+        "hinglish": "fainted",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "sweaty",
+        "simple": "sweaty",
+        "hi": "sweaty",
+        "hinglish": "sweaty",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "nauseous",
+        "simple": "nauseous",
+        "hi": "nauseous",
+        "hinglish": "nauseous",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [
+    {
+     "text": {
+      "en": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms",
+      "simple": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms",
+      "hi": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms",
+      "hinglish": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "modality": "ECG",
+     "date": "2026-04-17"
+    }
+   ],
+   "labs": [
+    {
+     "text": {
+      "en": "Haemoglobin: 8.2 g/dL",
+      "simple": "Haemoglobin: 8.2 g/dL",
+      "hi": "Haemoglobin: 8.2 g/dL",
+      "hinglish": "Haemoglobin: 8.2 g/dL",
+      "translated": false
+     },
+     "evidence": [
+      "obs_01"
+     ],
+     "badge": null,
+     "status": "low",
+     "reference_range": "13.0-17.0",
+     "date": "2026-04-17",
+     "category": "lab"
+    },
+    {
+     "text": {
+      "en": "QTc: 410 ms",
+      "simple": "QTc: 410 ms",
+      "hi": "QTc: 410 ms",
+      "hinglish": "QTc: 410 ms",
+      "translated": false
+     },
+     "evidence": [
+      "obs_02"
+     ],
+     "badge": null,
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    },
+    {
+     "text": {
+      "en": "33 years old: 33 years",
+      "simple": "33 years old: 33 years",
+      "hi": "33 years old: 33 years",
+      "hinglish": "33 years old: 33 years",
+      "translated": false
+     },
+     "evidence": [
+      "obs_03"
+     ],
+     "badge": "user_reported",
+     "status": "no_range",
+     "reference_range": null,
+     "date": null,
+     "category": "measurement"
+    }
+   ],
+   "medicines": [
+    {
+     "text": {
+      "en": "Folic Acid (folic acid) 5 mg",
+      "simple": "Folic Acid (folic acid) 5 mg",
+      "hi": "Folic Acid (folic acid) 5 mg",
+      "hinglish": "Folic Acid (folic acid) 5 mg",
+      "translated": false
+     },
+     "evidence": [
+      "med_01"
+     ],
+     "badge": null,
+     "dose": "5 mg",
+     "frequency": "OD",
+     "has_prescription": true,
+     "effect": null
+    }
+   ],
+   "tests": [
+    {
+     "text": {
+      "en": "ECG report present",
+      "simple": "ECG report present",
+      "hi": "ECG report present",
+      "hinglish": "ECG report present",
+      "translated": false
+     },
+     "evidence": [
+      "img_01"
+     ],
+     "badge": null,
+     "status": "done"
+    }
+   ],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "simple": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hi": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hinglish": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "topic": "First tests",
+     "usual": "A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+     "records_show": "The records do not say.",
+     "question": "Which heart tests were done, and which, if any, are still planned?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "General physician",
+      "why": "",
+      "reviewed": false
+     },
+     {
+      "who": "Cardiologist",
+      "why": "They interpret the heart tracing and decide which heart tests are needed.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "The ECG tracing itself, not only the report",
+     "Blood test reports and any scan reports",
+     "A list of medicines, especially blood thinners",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no heart tracing (ECG) result was found",
+     "Any other record that covers this point: no written treatment or follow-up plan was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [
+    {
+     "text": {
+      "en": "The images of the ECG (film, CD or digital copy)",
+      "simple": "The pictures of the ECG (film, CD or a digital copy)",
+      "hi": "ECG की तस्वीरें (फ़िल्म, सीडी या डिजिटल कॉपी)",
+      "hinglish": "ECG ki tasveerein (film, CD ya digital copy)",
+      "translated": true
+     },
+     "kind": "images",
+     "evidence": [
+      "img_01"
+     ]
+    }
+   ],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Should I continue Folic Acid (folic acid), change it, or stop it?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 19.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "My Haemoglobin was 8.2 g/dL (low). Does this need treatment or a repeat test?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "Should I have a heart tracing (ECG) test or review now, and how often after that?",
+      "evidence": [
+       "R10_01"
+      ],
+      "trigger": "gap",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What recovery plan do you advise for my sickle cell disease (hbss), and what should I avoid?",
+      "evidence": [
+       "cond_02"
+      ],
+      "trigger": "condition",
+      "score": 13.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "How long should I take Folic Acid (folic acid), and which side effects should I watch for?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 12.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long until my normal ecg settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 17.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Could my low Haemoglobin (8.2) point to something that needs treatment?",
+      "evidence": [
+       "obs_01"
+      ],
+      "trigger": "result",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Would you change Folic Acid (folic acid), or keep it as it is?",
+      "evidence": [
+       "med_01"
+      ],
+      "trigger": "medicine",
+      "score": 16.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Which specialist should review my sickle cell disease (hbss), and what would they check first?",
+      "evidence": [
+       "cond_02"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "Which risks should I watch for with my normal ecg over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: blood sugar very high with vomiting or confusion; blood sugar very low with sweating or shaking; blood pressure very high with a bad headache or chest pain; chest pain or trouble breathing; weakness of the face, arm or leg. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "2 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "img_01",
+        "R10_01",
+        "R10_02"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "ECG report (2026-04-17): in records; No heart tracing (ECG) result was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "img_01",
+        "item": "ECG report (2026-04-17)",
+        "status": "in records",
+        "why": ""
+       },
+       {
+        "id": "R10_01",
+        "item": "No heart tracing (ECG) result was found.",
+        "status": "not found",
+        "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+       },
+       {
+        "id": "R10_02",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    },
+    {
+     "viz_id": "v2",
+     "type": "med_gantt",
+     "title": "Medicine courses",
+     "takeaway": "1 medicine(s) with a stated start date.",
+     "series": [
+      {
+       "entity_ids": [
+        "med_01"
+       ],
+       "label": "Medicines"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "Folic Acid (folic acid): from 2026-04-17 (no end stated)",
+     "data": {
+      "rows": [
+       {
+        "id": "med_01",
+        "name": "Folic Acid (folic acid)",
+        "start": "2026-04-17",
+        "end": null,
+        "dose": "5 mg"
+       }
+      ]
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "Normal ECG"
+     },
+     {
+      "id": "cond_02",
+      "text": "Sickle cell disease (HbSS)"
+     }
+    ],
+    "timeline": [
+     {
+      "id": "evt_01",
+      "text": "2026-04-17: Sample date"
+     },
+     {
+      "id": "evt_02",
+      "text": "2026-04-17: Date"
+     },
+     {
+      "id": "evt_03",
+      "text": "2026-04-17: Date: 2026-04-17"
+     }
+    ],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "fainted"
+     },
+     {
+      "id": "sym_02",
+      "text": "sweaty"
+     },
+     {
+      "id": "sym_03",
+      "text": "nauseous"
+     }
+    ],
+    "key_results": [
+     {
+      "id": "obs_01",
+      "text": "Haemoglobin 8.2 g/dL (low)"
+     }
+    ],
+    "imaging": [
+     {
+      "id": "img_01",
+      "text": "ECG report 2026-04-17: FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms"
+     }
+    ],
+    "medicines": [
+     {
+      "id": "med_01",
+      "text": "Folic Acid (folic acid) 5 mg"
+     }
+    ],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No heart tracing (ECG) result was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Cardiologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "A reflex faint triggered by heat and prolonged standing (10 Dec)",
+   "default_words": 218,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R11_01": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "R11_02": {
+     "kind": "Discrepancy",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R11"
+    },
+    "auth_01": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_02": {
+     "kind": "AuthenticityFlag",
+     "source": "derived",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.6,
+     "extractor": "authenticity_v1"
+    },
+    "auth_03": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "auth_04": {
+     "kind": "AuthenticityFlag",
+     "source": "explicit",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "SYNTHETIC",
+     "confidence": 0.95,
+     "extractor": "authenticity_v1"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "explicit",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "IMPRESSION: Normal ECG.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My history: Sickle cell disease (HbSS).",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_01": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Mohan Mishra (SYNTHETIC)    Age/Sex: 33 years/M    Sample date: 2026-04-17",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_02": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "Date: 2026-04-17",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "evt_03": {
+     "kind": "Event",
+     "source": "explicit",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Patient: Mohan Mishra (SYNTHETIC)   Age/Sex: 33 years/M   Date: 2026-04-17",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "img_01": {
+     "kind": "ImagingStudy",
+     "source": "explicit",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+     "confidence": 0.9,
+     "extractor": "imaging_v1"
+    },
+    "med_01": {
+     "kind": "MedicationStatement",
+     "source": "explicit",
+     "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+     "doc_label": "your prescription",
+     "page": 1,
+     "bbox": null,
+     "quote": "1. Folic Acid (folic acid) 5 mg - tablet - oral - OD",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_01": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "doc_label": "your blood test report",
+     "page": 1,
+     "bbox": null,
+     "quote": "Haemoglobin  8.2 L  g/dL  13.0-17.0",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_02": {
+     "kind": "Observation",
+     "source": "explicit",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "doc_label": "your ECG report",
+     "page": 1,
+     "bbox": null,
+     "quote": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "obs_03": {
+     "kind": "Observation",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I am 33 years old.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I have had fainted for 1 day.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I felt sweaty and nauseous first and recovered within a minute.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "I felt sweaty and nauseous first and recovered within a minute.",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    }
+   },
+   "team_findings": {
+    "default": [
+     {
+      "text": {
+       "en": "You report having sickle cell disease (HbSS).",
+       "simple": "You report having sickle cell disease (HbSS).",
+       "hi": "You report having sickle cell disease (HbSS).",
+       "hinglish": "You report having sickle cell disease (HbSS).",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "cond_02"
+      ],
+      "badge": null
+     }
+    ],
+    "details": [
+     {
+      "text": {
+       "en": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first and recovered within a minute.",
+       "simple": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first and recovered within a minute.",
+       "hi": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first and recovered within a minute.",
+       "hinglish": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first and recovered within a minute.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report a history of sickle cell disease (HbSS).",
+       "simple": "You report a history of sickle cell disease (HbSS).",
+       "hi": "You report a history of sickle cell disease (HbSS).",
+       "hinglish": "You report a history of sickle cell disease (HbSS).",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "medium",
+      "evidence": [
+       "cond_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first, then recovered within a minute.",
+       "simple": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first, then recovered within a minute.",
+       "hi": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first, then recovered within a minute.",
+       "hinglish": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first, then recovered within a minute.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_02",
+       "sym_03"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "You report a history of sickle cell disease (HbSS).",
+       "simple": "You report a history of sickle cell disease (HbSS).",
+       "hi": "You report a history of sickle cell disease (HbSS).",
+       "hinglish": "You report a history of sickle cell disease (HbSS).",
+       "translated": false
+      },
+      "specialist": "Hematology",
+      "importance": "high",
+      "evidence": [
+       "cond_02"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record lists folic acid 5 mg by mouth once daily.",
+       "simple": "The record lists folic acid 5 mg by mouth once daily.",
+       "hi": "The record lists folic acid 5 mg by mouth once daily.",
+       "hinglish": "The record lists folic acid 5 mg by mouth once daily.",
+       "translated": false
+      },
+      "specialist": "Hematology",
+      "importance": "medium",
+      "evidence": [
+       "med_01"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record does not state why folic acid was listed or how long it is intended. This review cannot determine the reason from the record alone.",
+       "simple": "The record does not state why folic acid was listed or how long it is intended. This review cannot determine the reason from the record alone.",
+       "hi": "The record does not state why folic acid was listed or how long it is intended. This review cannot determine the reason from the record alone.",
+       "hinglish": "The record does not state why folic acid was listed or how long it is intended. This review cannot determine the reason from the record alone.",
+       "translated": false
+      },
+      "specialist": "Medication Safety",
+      "importance": "medium",
+      "evidence": [
+       "med_01"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_4b3cfc2d-4b03-443c-9598-735f11164dec",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "4b3cfc2d-4b03-443c-9598-735f11164dec",
+   "generated_at": "2026-12-10T12:37:13Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_1",
+       "text": "You describe: fainted (for 1 day).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "fainted"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: sweaty.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "sweaty"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: nauseous.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "nauseous"
+       }
+      },
+      {
+       "id": "fact_f_c4b3b10f_4",
+       "text": "Your records document normal ECG.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c4b3b10f_4"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "records",
+        "label": "normal ECG"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: sickle cell disease (HbSS).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5",
+        "syn_2"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "sickle cell disease (HbSS)"
+       }
+      },
+      {
+       "id": "sum_treatment",
+       "text": "The medicines in your records are Folic Acid (folic acid) 5 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "role": "treatment"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_33333333_2",
+       "text": "A visit in your records: Sample date (2026-04-17).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_520d3bc9_1",
+       "text": "A visit in your records: Date (2026-04-17).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_520d3bc9_1"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "fact_f_c4b3b10f_2",
+       "text": "Your imaging report states: normal intervals.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c4b3b10f_2"
+       ],
+       "meta": {
+        "role": "imaging_report"
+       }
+      },
+      {
+       "id": "fact_f_c4b3b10f_5",
+       "text": "A visit in your records: Date: 2026-04-17 (2026-04-17).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c4b3b10f_5"
+       ],
+       "meta": {
+        "role": "record_statement"
+       }
+      },
+      {
+       "id": "sum_measurements",
+       "text": "Measurements in your records: QTc 410 ms.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c4b3b10f_3"
+       ]
+      },
+      {
+       "id": "syn_1",
+       "text": "You report fainting after standing for a long time in a hot queue. You felt sweaty and sick to your stomach first, then recovered within a minute. This account is partly supported by the record.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_finding_fainting",
+        "cl_cardiology_cardio_f1",
+        "mx_rec_9",
+        "mx_rec_10",
+        "mx_rec_11"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "id": "med_f_520d3bc9_2",
+       "text": "Folic Acid (folic acid) 5 mg od.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "medicine": "Folic Acid (folic acid)",
+        "dose": "5 mg",
+        "frequency": "OD",
+        "duration": "Not written in your records",
+        "reason": "Not written in your records",
+        "reason_documented": "no",
+        "from": "records",
+        "quote": "1. Folic Acid (folic acid) 5 mg - tablet - oral - OD",
+        "missing": "the reason it is used; how long it has been taken",
+        "related_results": "No usual follow-up test is on Rohini AI's background list for this medicine.",
+        "points_raised": "Ask the prescriber what folic acid is intended to treat or support, as the record does not say. Ask the prescriber how long folic acid is intended to be taken, as no duration is recorded.",
+        "response": "Cannot assess with available information",
+        "response_code": "cannot_assess",
+        "response_limit": "No start date for this medicine is documented.",
+        "response_note": "This summarises what your records say. It is not a judgement that the medicine is right or wrong. Please do not start, stop or change any medicine on your own: your prescriber decides."
+       }
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "id": "tests_not_shown",
+       "text": "One other test result in your records is not marked by the document as outside the usual range. It is not linked to your current problem, so it is not explained here. The documents are still part of your records.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_33333333_1"
+       ],
+       "meta": {
+        "role": "tests_not_shown"
+       }
+      },
+      {
+       "id": "test_measurements",
+       "text": "Measurements: QTc 410 ms.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c4b3b10f_3"
+       ],
+       "meta": {
+        "test": "Height, weight and BMI",
+        "result": "QTc 410 ms",
+        "date": "No date in the records",
+        "why": "They describe body size, which doctors consider with blood sugar, blood pressure and cholesterol.",
+        "relation": "Doctors read them together with other results; they do not settle a treatment on their own.",
+        "quote": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+        "kind": "measurement"
+       }
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "id": "j_miss_cardiology_cardio_m1",
+       "text": "Blood pressure: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_cardio_m1",
+        "syn_6"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "These details could help the doctor assess what was happening to your circulation when you fainted.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_cardio_m2",
+       "text": "Your records do not say whether you had chest discomfort, a fast or uneven heartbeat, trouble breathing, or fainting during exercise.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_cardio_m2"
+       ],
+       "meta": {
+        "item": "Whether you had chest discomfort, a racing or irregular heartbeat, breathlessness, or fainting during exercise",
+        "short": "whether you had chest discomfort, a racing or irregular heartbeat, breathlessness, or fainting during exercise",
+        "why": "These symptoms would add important heart-related context to the fainting episode.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that whether you had chest discomfort, a racing or irregular heartbeat, breathlessness, or fainting during exercise. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_missing_episode_details",
+       "text": "Your records do not say whether you fainted more than once, whether you were hurt, or what your vital signs were around the time it happened.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_missing_episode_details"
+       ],
+       "meta": {
+        "item": "The record does not say whether fainting happened more than once, whether there was an injury, or what the person's vital signs were around the event",
+        "short": "the record does not say whether fainting happened more than once, whether there was an injury, or what the person's vital signs were around the event",
+        "why": "These details may help the doctor understand the event and decide what further assessment is needed.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not say whether fainting happened more than once, whether there was an injury, or what the person's vital signs were around the event. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_missing_followup",
+       "text": "Your records do not show any treatment history or follow-up plan after the fainting episode.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_missing_followup"
+       ],
+       "meta": {
+        "item": "No treatment history or follow-up plan after the fainting episode is documented",
+        "short": "no treatment history or follow-up plan after the fainting episode is documented",
+        "why": "The next steps and timing of follow-up are not clear from the available record.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that no treatment history or follow-up plan after the fainting episode is documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_general_medicine_missing_medicine_reason",
+       "text": "Your records do not say why you take folic acid.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_general_medicine_missing_medicine_reason",
+        "syn_8"
+       ],
+       "meta": {
+        "item": "The reason for taking folic acid is not documented",
+        "short": "the reason for taking folic acid is not documented",
+        "why": "Knowing the reason would put the medicine list in context.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the reason for taking folic acid is not documented. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "General Medicine",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_7",
+       "text": "Your records do not include a follow-up plan after the fainting. They also do not include earlier blood counts or some blood test results, such as blood film, iron, vitamin B12, and folate results. Your records also do not include treatment history, such as transfusions, or a full list of other medicines or supplements.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_4",
+        "mx_gap_6",
+        "mx_gap_7",
+        "mx_gap_8",
+        "mx_gap_10"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "The record does not include a follow-up plan after the fainting. It also lacks earlier blood counts and some blood test results, such as blood film, iron, vitamin B12, and folate results. Treatment history, including transfusions, and a full list of other medicines or supplements are also not available here",
+        "short": "the record does not include a follow-up plan after the fainting. It also lacks earlier blood counts and some blood test results, such as blood film, iron, vitamin B12, and folate results. Treatment history, including transfusions, and a full list of other medicines or supplements are also not available here",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that the record does not include a follow-up plan after the fainting. It also lacks earlier blood counts and some blood test results, such as blood film, iron, vitamin B12, and folate results. Treatment history, including transfusions, and a full list of other medicines or supplements are also not available here. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      },
+      {
+       "id": "syn_9",
+       "text": "Your records do not say why you take folic acid or how long you should take it.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_9"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "Not in your records: The reason for folic acid and how long it is intended to be taken are not recorded",
+        "short": "not in your records: The reason for folic acid and how long it is intended to be taken are not recorded",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "My records say that not in your records: The reason for folic acid and how long it is intended to be taken are not recorded. Could you tell me whether this information is available, and what it shows?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: fainted, sweaty and nauseous.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "rel_none",
+       "text": "You describe normal ECG and sickle cell disease (HbSS). Your records list Folic Acid (folic acid). They do not say what it is for. So they do not show which medicine is for which condition.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2",
+        "ev_f_c4b3b10f_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_cannot",
+       "text": "Your records alone cannot show whether your symptoms fit your treatment. They cannot show whether another cause should be considered. A doctor needs to look at this.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "rel_treatment",
+       "text": "Your records list one medicine: Folic Acid (folic acid). For each one, some details are missing. Ask your doctor what evidence supports each medicine and its dose.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "5 reviews were requested, and all 5 were completed. 2 raised a serious concern, 2 raised a point to discuss, 0 needed more information, 1 found nothing to raise, and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_4b3cfc2d",
+        "sr_general_medicine_4b3cfc2d",
+        "sr_hematology_4b3cfc2d",
+        "sr_medication_safety_4b3cfc2d",
+        "sr_radiology_4b3cfc2d"
+       ],
+       "meta": {
+        "discussion_point": "2",
+        "material_concern": "2",
+        "no_material_concern": "1",
+        "asked": "5",
+        "completed": "5"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_consideration_lab_context",
+       "text": "The hemoglobin result is below the range printed by the lab. But the record does not show whether this is usual for you or whether it changed around the time you fainted. A general medicine review can consider the whole event. A hematology view may help explain the result in relation to HbSS.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_consideration_lab_context"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_hematology_hem_c1",
+       "text": "This one low hemoglobin result does not show your usual level or explain the fainting by itself.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_hematology_hem_c1"
+       ],
+       "meta": {
+        "by": "Hematology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_cardio_f5",
+       "text": "The ECG is dated 2026-04-17, but the date of the fainting is not clear. So the record does not show how soon the ECG was done after the fainting.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_cardio_f5"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_consideration_ecg_context",
+       "text": "The ECG report is normal, but it is not clear when it was done compared with the fainting. The record does not say what other checks were done for the episode.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_consideration_ecg_context"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_persp_medication_safety_cns1",
+       "text": "The record does not say why folic acid was listed or how long you are meant to take it. This review cannot tell the reason from the record alone.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_medication_safety_cns1"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_mc1",
+       "text": "Ask the prescriber what folic acid is meant to treat or help with, because the record does not say.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "medconcern_medication_safety_mc2",
+       "text": "Ask the prescriber how long you are meant to take folic acid, because the record does not give a length of time.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "by": "Medication Safety",
+        "outcome": "discussion_point",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 review found nothing to raise based on the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_radiology_4b3cfc2d"
+       ],
+       "meta": {
+        "names": "Radiology",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_symptoms",
+       "text": "You report that you fainted after standing for a long time in a hot queue. You felt sweaty and sick beforehand, and recovered within a minute.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_hbss",
+       "text": "You report having sickle cell disease (HbSS).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_hemoglobin",
+       "text": "A report dated 2026-04-17 shows a hemoglobin level of 8.2 g/dL. This is below that lab's printed range of 13.0–17.0 g/dL.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_33333333_1",
+        "f_33333333_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_ecg",
+       "text": "An ECG report dated 2026-04-17 describes a heart rhythm of 72/min, normal intervals, and a QTc of 410 ms. Its result says, 'Normal ECG.'",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_c4b3b10f_2",
+        "f_c4b3b10f_3",
+        "f_c4b3b10f_4",
+        "f_c4b3b10f_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_medicine",
+       "text": "The record lists folic acid 5 mg taken by mouth once daily.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_520d3bc9_1",
+        "f_520d3bc9_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_pattern",
+       "text": "The trigger and warning feelings described fit a reflex faint, but the record does not prove what caused it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_2",
+        "f_own_desc_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "A new faint in someone with HbSS and a recorded low hemoglobin needs timely assessment by a clinician.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_1",
+        "f_own_desc_5",
+        "f_33333333_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "soon",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "5 of 51 specialist reviews were finished. The other 46 were not finished, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Orthopedics; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Diabetology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 9 specialist findings with its own assessment: 8 agreed, 1 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "8",
+        "partially_agrees": "1",
+        "total": "9"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that the record does not say why folic acid was prescribed or how long it is meant to be taken. Ask the prescriber, without suggesting a change. Reason: The medication review says these details are not in the record.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "State that blood pressure and pulse readings around the faint, including readings while lying down and standing, are not recorded. Also state that several details about events around the faint are still unknown. Reason: The assessment suggested checking blood pressure and asked some related questions, but did not clearly point out all of these missing details.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that the record does not give a follow-up plan after the faint, earlier blood counts, or several listed blood test results. It also does not give treatment and transfusion history, or a full list of other medicines and supplements. Reason: The specialist findings noted these gaps. They could help assess the fainting and HbSS along with the low hemoglobin result.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_4",
+       "text": "Add that the record does not say why folic acid is being taken or how long it is meant to be taken. Reason: The medicine is listed, but the specialist findings say its reason and planned length of use are not recorded.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "issue_1",
+       "text": "Your hemoglobin result is below the range printed by the lab. Your records do not show whether this is usual for you or whether it changed around the fainting episode. A general medicine review can look at the whole event. A blood specialist may help explain the result in the context of HbSS.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_consideration_lab_context"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "This one low hemoglobin result does not show your usual level or explain the fainting by itself.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_hematology_hem_c1"
+       ],
+       "meta": {
+        "why": "Raised by Hematology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "Your records do not say why you take Folic Acid (folic acid).",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "why": "Without a written reason, it is hard to judge whether each medicine is still the right one.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your records do not show whether your symptoms match your current treatment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "rel_cannot"
+       ],
+       "meta": {
+        "why": "Only a doctor who examines you can judge this.",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "issue_5",
+       "text": "Your records do not include your blood pressure.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m1"
+       ],
+       "meta": {
+        "why": "These details could help the doctor assess what was happening to your circulation when you fainted.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_6",
+       "text": "Your records do not say whether you had chest discomfort, a racing or uneven heartbeat, trouble breathing, or fainting during exercise.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m2"
+       ],
+       "meta": {
+        "why": "These symptoms would add important heart-related context to the fainting episode.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_7",
+       "text": "Your records do not say whether you fainted more than once, were hurt, or what your vital signs were around the event.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_general_medicine_missing_episode_details"
+       ],
+       "meta": {
+        "why": "These details may help the doctor understand the event and decide what further assessment is needed.",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "issue_8",
+       "text": "Your records do not show treatment or a follow-up plan after the fainting episode.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_general_medicine_missing_followup"
+       ],
+       "meta": {
+        "why": "The next steps and timing of follow-up are not clear from the available record.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_4b3cfc2d_1",
+       "text": "For 1 day, I have had fainted, sweaty and nauseous. Could you tell me what could explain this and what should be checked first?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "symptoms and treatment"
+       }
+      },
+      {
+       "id": "q_4b3cfc2d_2",
+       "text": "I am taking Folic Acid (folic acid) 5 mg od. My conditions include normal ECG and sickle cell disease (HbSS). Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my normal ECG and not only easing my symptoms?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_520d3bc9_2"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "medicine"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [
+      {
+       "id": "second_opinion_brief",
+       "text": "Presenting problem: fainted and sweaty. Background conditions in the records: normal ECG and sickle cell disease (HbSS). Recorded symptoms: fainted, sweaty and nauseous. Medicines identified in the records: Folic Acid (folic acid) 5 mg od.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3",
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "role": "second_opinion_brief"
+       }
+      },
+      {
+       "id": "q_4b3cfc2d_3",
+       "text": "My conditions include normal ECG and sickle cell disease (HbSS). I take Folic Acid (folic acid) 5 mg od. I also have fainted, sweaty and nauseous. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "med_f_520d3bc9_2",
+        "fact_f_own_desc_1",
+        "fact_f_own_desc_2",
+        "fact_f_own_desc_3"
+       ],
+       "meta": {
+        "priority": "1",
+        "category": "general"
+       }
+      }
+     ],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "6"
+       }
+      },
+      {
+       "id": "src_33333333-3333-4333-8333-333333333333",
+       "text": "Your uploaded document 1 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_33333333_1",
+        "ev_f_33333333_2"
+       ],
+       "meta": {
+        "doc_id": "33333333-3333-4333-8333-333333333333",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_520d3bc9-4480-82b3-ff55-fcf37c60e639",
+       "text": "Your uploaded document 2 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_520d3bc9_1",
+        "ev_f_520d3bc9_2"
+       ],
+       "meta": {
+        "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+        "pages": "1",
+        "facts": "2"
+       }
+      },
+      {
+       "id": "src_c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+       "text": "Your uploaded document 3 (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_c4b3b10f_2",
+        "ev_f_c4b3b10f_3",
+        "ev_f_c4b3b10f_4",
+        "ev_f_c4b3b10f_5"
+       ],
+       "meta": {
+        "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+        "pages": "1",
+        "facts": "4"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "syn_3",
+       "text": "A blood test dated 2026-04-17 shows hemoglobin of 8.2 g/dL, below the lab's printed range of 13.0–17.0 g/dL. The record does not show whether this is usual for you or whether it changed around the fainting. This result alone does not explain the fainting.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_finding_hemoglobin",
+        "cl_general_medicine_consideration_lab_context",
+        "cl_cardiology_cardio_f3",
+        "cl_hematology_hem_f1",
+        "cl_hematology_hem_c1",
+        "mx_rec_1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "syn_4",
+       "text": "The ECG dated 2026-04-17 is reported as normal, with a heart rhythm of 72 beats per minute and normal intervals. The record does not show how soon it was done after the fainting or what other checks were done.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_finding_ecg",
+        "cl_general_medicine_consideration_ecg_context",
+        "cl_cardiology_cardio_f2",
+        "cl_cardiology_cardio_f5",
+        "mx_rec_5",
+        "mx_rec_7"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "uncertainty"
+       }
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The faint's cause remains uncertain, and it is unclear whether the April 17, 2026 hemoglobin result reflects your level around the episode or differs from your usual level. What could settle it: A clinician can review the episode details, assess you, and compare a current blood count with your usual hemoglobin and the date of the faint.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The cause of the faint and whether the April test results reflect the time of the episode remain uncertain. What could settle it: Clarify when the faint happened and have a clinician assess the episode, including relevant examination and current measurements.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_3",
+       "text": "It is not known whether there were symptoms or events such as chest discomfort, an uneven or racing heartbeat, shortness of breath, fainting during exercise, another faint, or an injury. What could settle it: A focused history from the person or a witness, along with any available blood pressure and pulse readings around the event.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_4",
+       "text": "The record does not establish why folic acid was prescribed or its intended duration. What could settle it: Ask the prescriber about the intended reason and duration.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_4"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_5",
+       "text": "The exact cause of the faint remains uncertain, and it is unclear whether the hemoglobin result reflects your level at the time or differs from your usual level. What could settle it: A clinician can assess the episode and its timing, review current blood counts against earlier results, and check blood pressure lying down and standing.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_5"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_6",
+       "text": "The reason and intended duration for folic acid remain unknown from these records. What could settle it: The prescribing clinician or treatment records could clarify why it was prescribed and how long it is intended to continue.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_6"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_cannot",
+       "text": "From your records alone, Rohini AI cannot tell why each medicine is used, whether each dose is right for you and whether your symptoms fit your treatment.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_520d3bc9_2",
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3"
+       ]
+      },
+      {
+       "id": "unc_missing",
+       "text": "7 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_cardio_m1",
+        "j_miss_cardiology_cardio_m2",
+        "j_miss_general_medicine_missing_episode_details",
+        "j_miss_general_medicine_missing_followup",
+        "j_miss_general_medicine_missing_medicine_reason",
+        "syn_7",
+        "syn_9"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_cardio_u1",
+       "text": "The Cardiology perspective was unsure: The exact date of the fainting is unclear, so its timing compared with the ECG and blood test is not known.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_cardio_u1"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_uncertainty_timing",
+       "text": "The General Medicine perspective was unsure: The fainting date is not clear, so it is unknown whether the ECG and hemoglobin test were done on or near the day it happened.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_uncertainty_timing"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_uncertainty_cause",
+       "text": "The General Medicine perspective was unsure: The records do not establish whether the fainting, HbSS, and the low hemoglobin result are related.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_uncertainty_cause"
+       ]
+      },
+      {
+       "id": "j_unc_hematology_hem_u1",
+       "text": "The Hematology perspective was unsure: The record does not show whether 8.2 g/dL is near your usual hemoglobin level or a change from your usual level. It also does not show whether it is linked to the fainting.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_hematology_hem_u1"
+       ]
+      },
+      {
+       "text": "1 detail read from your documents could not be matched word for word to the page, so it was left out of this report. A test, medicine or date shown as not found may still be in your documents. Please check the originals.",
+       "kind": "template",
+       "flag": "missing",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "ready"
+  },
+  "synthesis": {
+   "id": "synthesis_4b3cfc2d-4b03-443c-9598-735f11164dec",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "You report fainting after standing for a long time in a hot queue. You felt sweaty and sick to your stomach first, then recovered within a minute. This account is partly supported by the record.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_fainting",
+      "cl_cardiology_cardio_f1",
+      "mx_rec_9",
+      "mx_rec_10",
+      "mx_rec_11"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "You report having sickle cell disease (HbSS).",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "high",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_history",
+      "cl_medication_safety_f2",
+      "cl_cardiology_cardio_f4",
+      "cl_hematology_hem_f2",
+      "mx_rec_12"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "A blood test dated 2026-04-17 shows hemoglobin of 8.2 g/dL, below the lab's printed range of 13.0–17.0 g/dL. The record does not show whether this is usual for you or whether it changed around the fainting. This result alone does not explain the fainting.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_hemoglobin",
+      "cl_general_medicine_consideration_lab_context",
+      "cl_cardiology_cardio_f3",
+      "cl_hematology_hem_f1",
+      "cl_hematology_hem_c1",
+      "mx_rec_1"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "The ECG dated 2026-04-17 is reported as normal, with a heart rhythm of 72 beats per minute and normal intervals. The record does not show how soon it was done after the fainting or what other checks were done.",
+     "kind": "patient_fact",
+     "group": "uncertainty",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_finding_ecg",
+      "cl_general_medicine_consideration_ecg_context",
+      "cl_cardiology_cardio_f2",
+      "cl_cardiology_cardio_f5",
+      "mx_rec_5",
+      "mx_rec_7"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_5",
+     "text": "The record lists folic acid 5 mg by mouth once daily. It does not say why it was prescribed or how long it is intended to be taken. These are points to ask the prescriber about; this review does not suggest changing the medicine.",
+     "kind": "interpretation",
+     "group": "medication",
+     "confidence": "moderate",
+     "flag": "missing",
+     "derived_from": [
+      "cl_general_medicine_finding_medicine",
+      "cl_medication_safety_f1",
+      "cl_medication_safety_cns1",
+      "cl_medication_safety_mc1",
+      "cl_medication_safety_mc2",
+      "cl_hematology_hem_f3",
+      "mx_rec_4",
+      "mx_gap_5",
+      "mx_gap_9"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_6",
+     "text": "The record does not include blood pressure or pulse readings around the fainting, including readings while lying down and standing. It also does not say whether there was chest discomfort, a racing or uneven heartbeat, shortness of breath, fainting during exercise, another faint, or an injury.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_2",
+      "mx_gap_3"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_7",
+     "text": "The record does not include a follow-up plan after the fainting. It also lacks earlier blood counts and some blood test results, such as blood film, iron, vitamin B12, and folate results. Treatment history, including transfusions, and a full list of other medicines or supplements are also not available here.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_4",
+      "mx_gap_6",
+      "mx_gap_7",
+      "mx_gap_8",
+      "mx_gap_10"
+     ],
+     "impact": "medium"
+    },
+    {
+     "id": "syn_8",
+     "text": "Not in your records: The reason for taking folic acid is not documented.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_5"
+     ]
+    },
+    {
+     "id": "syn_9",
+     "text": "Not in your records: The reason for folic acid and how long it is intended to be taken are not recorded.",
+     "kind": "interpretation",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_9"
+     ]
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_4b3cfc2d_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "For 1 day, I have had fainted, sweaty and nauseous. Could you tell me what could explain this and what should be checked first?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_4b3cfc2d_2",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "medicine",
+    "text": "I am taking Folic Acid (folic acid) 5 mg od. My conditions include normal ECG and sickle cell disease (HbSS). Could you check them for interactions or cautions that apply to me, tell me which side effects to watch for, and explain how we will know they are working for my normal ECG and not only easing my symptoms?",
+    "trigger": "This involves one of your medicines",
+    "linked_item_ids": [
+     "med_f_520d3bc9_2"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_4b3cfc2d_3",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My conditions include normal ECG and sickle cell disease (HbSS). I take Folic Acid (folic acid) 5 mg od. I also have fainted, sweaty and nauseous. Could you independently assess whether my current treatment fits my condition and my symptoms, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "med_f_520d3bc9_2",
+     "fact_f_own_desc_1",
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "general_medicine",
+   "hematology",
+   "medication_safety",
+   "radiology"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_4b3cfc2d",
+    "run_id": "4b3cfc2d-4b03-443c-9598-735f11164dec",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record includes an ECG and a blood test, but the date of the fainting and its timing compared with the ECG are unclear."
+    },
+    "findings": [
+     {
+      "id": "cardio_f1",
+      "statement": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first and recovered within a minute.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f2",
+      "statement": "The ECG report dated 2026-04-17 says the heart rhythm was sinus at 72 beats per minute, the intervals were normal, and the ECG was normal.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_c4b3b10f_2",
+       "f_c4b3b10f_4",
+       "f_c4b3b10f_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f3",
+      "statement": "The blood test dated 2026-04-17 shows hemoglobin of 8.2 g/dL, below the lab's printed range of 13.0–17.0 g/dL. The record does not show whether this was related to the fainting.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f4",
+      "statement": "You report a history of sickle cell disease (HbSS).",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "cardio_f5",
+      "statement": "The ECG is dated 2026-04-17, but the fainting date is not clear. The record therefore does not show how closely the ECG followed the fainting.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_c4b3b10f_5",
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "cardio_u1",
+      "text": "The exact date of the fainting is unclear, so its timing compared with the ECG and blood test is not known.",
+      "impact": "medium",
+      "resolvable_by": "Clarifying the date of the fainting and when the tests were done."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "cardio_m1",
+      "item": "Blood pressure and pulse readings around the fainting, including any readings taken lying down and standing.",
+      "why_it_matters": "These details could help the doctor assess what was happening to your circulation when you fainted."
+     },
+     {
+      "id": "cardio_m2",
+      "item": "Whether you had chest discomfort, a racing or irregular heartbeat, breathlessness, or fainting during exercise.",
+      "why_it_matters": "These symptoms would add important heart-related context to the fainting episode."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "cardio_q1",
+      "text": "Could my hemoglobin result of 8.2 have contributed to the fainting, and what follow-up is needed?",
+      "priority": 1,
+      "linked_to": [
+       "cardio_f3"
+      ]
+     },
+     {
+      "id": "cardio_q2",
+      "text": "Were my blood pressure and pulse checked around the fainting, including while lying down and standing?",
+      "priority": 2,
+      "linked_to": [
+       "cardio_m1"
+      ]
+     },
+     {
+      "id": "cardio_q3",
+      "text": "Given the fainting and normal ECG report, are any further heart checks needed?",
+      "priority": 2,
+      "linked_to": [
+       "cardio_f2",
+       "cardio_f5"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record does not give the exact date of the fainting or blood pressure and pulse readings around it.",
+     "This review only covers the heart and circulation information in the available record."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_4b3cfc2d",
+    "run_id": "4b3cfc2d-4b03-443c-9598-735f11164dec",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The fainting description, hemoglobin result, and ECG result are available. The date of the fainting episode and its relation to the test dates are unclear."
+    },
+    "findings": [
+     {
+      "id": "finding_fainting",
+      "statement": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first, then recovered within a minute.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_1",
+       "f_own_desc_2",
+       "f_own_desc_3"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_history",
+      "statement": "You report having sickle cell disease (HbSS).",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_hemoglobin",
+      "statement": "A blood test dated 2026-04-17 shows hemoglobin 8.2 g/dL. The lab marked it low; its printed range is 13.0–17.0 g/dL.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_ecg",
+      "statement": "An ECG dated 2026-04-17 is reported as normal, with sinus rhythm at 72/min, normal intervals, and QTc 410 ms.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_c4b3b10f_2",
+       "f_c4b3b10f_3",
+       "f_c4b3b10f_4",
+       "f_c4b3b10f_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "finding_medicine",
+      "statement": "The medicine list dated 2026-04-17 includes folic acid 5 mg by mouth once daily. The record does not state why it was prescribed.",
+      "kind": "patient_fact",
+      "importance": "low",
+      "fact_refs": [
+       "f_520d3bc9_1",
+       "f_520d3bc9_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "uncertainty_timing",
+      "text": "The fainting date is not clear, so it is unknown whether the ECG and hemoglobin test were done on or near the day it happened.",
+      "impact": "high",
+      "resolvable_by": "Confirm the date of the fainting episode and compare it with the test dates."
+     },
+     {
+      "id": "uncertainty_cause",
+      "text": "The records do not establish whether the fainting, HbSS, and the low hemoglobin result are related.",
+      "impact": "high",
+      "resolvable_by": "The treating doctor can review the episode and the person's usual hemoglobin results."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "missing_episode_details",
+      "item": "The record does not say whether fainting happened more than once, whether there was an injury, or what the person's vital signs were around the event.",
+      "why_it_matters": "These details may help the doctor understand the event and decide what further assessment is needed."
+     },
+     {
+      "id": "missing_followup",
+      "item": "No treatment history or follow-up plan after the fainting episode is documented.",
+      "why_it_matters": "The next steps and timing of follow-up are not clear from the available record."
+     },
+     {
+      "id": "missing_medicine_reason",
+      "item": "The reason for taking folic acid is not documented.",
+      "why_it_matters": "Knowing the reason would put the medicine list in context."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "consideration_lab_context",
+      "statement": "The hemoglobin result is below the lab's printed range, but the record does not show whether it is usual for you or changed around the fainting episode. A general medicine review can consider the whole event; a hematology perspective may help put the result in the context of HbSS.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "consideration_ecg_context",
+      "statement": "The ECG report is normal, but its timing compared with the fainting episode is unclear. The available record does not say what other assessment was done for the episode.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_c4b3b10f_2",
+       "f_c4b3b10f_4",
+       "f_c4b3b10f_5",
+       "f_own_desc_1"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "question_1",
+      "text": "Could the hemoglobin result be relevant to this fainting episode in the setting of HbSS, and what follow-up is appropriate?",
+      "priority": 1,
+      "linked_to": [
+       "consideration_lab_context"
+      ]
+     },
+     {
+      "id": "question_2",
+      "text": "Were the ECG and blood test done on the day of the faint, and what further assessment is needed if fainting happens again?",
+      "priority": 1,
+      "linked_to": [
+       "uncertainty_timing",
+       "consideration_ecg_context"
+      ]
+     },
+     {
+      "id": "question_3",
+      "text": "What is the reason for the folic acid listed in my medicine record?",
+      "priority": 3,
+      "linked_to": [
+       "missing_medicine_reason"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The fainting date and key details about the event are not clear in the record.",
+     "Only one hemoglobin result and one ECG report are available here; the record does not show usual values or a follow-up assessment."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_hematology_4b3cfc2d",
+    "run_id": "4b3cfc2d-4b03-443c-9598-735f11164dec",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "hematology",
+    "name": "Hematology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "A blood-related finding is documented. (2 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record includes a hemoglobin result and a reported HbSS history, but it has no earlier blood counts or details of blood-related care."
+    },
+    "findings": [
+     {
+      "id": "hem_f1",
+      "statement": "Your hemoglobin was 8.2 g/dL, and the lab marked it low compared with its range of 13.0–17.0 g/dL. The sample date was 2026-04-17.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_33333333_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "hem_f2",
+      "statement": "You report a history of sickle cell disease (HbSS).",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "hem_f3",
+      "statement": "The record lists folic acid 5 mg by mouth once daily.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_520d3bc9_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "hem_u1",
+      "text": "The record does not show whether 8.2 g/dL is near your usual hemoglobin level or a change from your usual level. It also does not show whether it is linked to the fainting.",
+      "impact": "high",
+      "resolvable_by": "Compare this result with past blood counts and the clinician’s assessment of the fainting."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "hem_m1",
+      "item": "Earlier blood counts, including red-cell indices such as MCV, and any blood-count trend.",
+      "why_it_matters": "These would help show whether this hemoglobin result is usual for you or a change."
+     },
+     {
+      "id": "hem_m2",
+      "item": "Blood film or other pathology results, and iron, vitamin B12, and folate test results.",
+      "why_it_matters": "These results may help the care team assess the blood findings."
+     },
+     {
+      "id": "hem_m3",
+      "item": "Blood-related treatment history, including any transfusions, and the recorded reason for folic acid.",
+      "why_it_matters": "This context may help the clinician interpret the result and review the care plan."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "hem_c1",
+      "statement": "The single low hemoglobin result does not show your usual level or explain the fainting on its own.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_33333333_1",
+       "f_own_desc_1",
+       "f_own_desc_5"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "hem_q1",
+      "text": "How does the 8.2 g/dL result compare with my usual hemoglobin, and what follow-up blood-count checks are appropriate?",
+      "priority": 1,
+      "linked_to": [
+       "hem_u1",
+       "hem_m1"
+      ]
+     },
+     {
+      "id": "hem_q2",
+      "text": "Have iron, vitamin B12, folate, or blood film results been checked, and would they help assess this blood result?",
+      "priority": 2,
+      "linked_to": [
+       "hem_m2"
+      ]
+     },
+     {
+      "id": "hem_q3",
+      "text": "How does my blood-treatment history, including any transfusions, and the reason for folic acid fit into my care?",
+      "priority": 3,
+      "linked_to": [
+       "hem_m3"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is limited to the available record. It does not include earlier blood counts, blood film results, or blood-treatment history."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_medication_safety_4b3cfc2d",
+    "run_id": "4b3cfc2d-4b03-443c-9598-735f11164dec",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "medication_safety",
+    "name": "Medication Safety",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A medicine list is present, so it is always reviewed. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The record gives the medicine name, dose, and frequency, but does not say its purpose or intended duration."
+    },
+    "findings": [
+     {
+      "id": "f1",
+      "statement": "The record lists Folic Acid (folic acid) 5 mg by mouth once daily, dated 2026-04-17.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_520d3bc9_1",
+       "f_520d3bc9_2"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "f2",
+      "statement": "The person reports HbSS sickle cell disease and no known allergies.",
+      "kind": "patient_fact",
+      "importance": "medium",
+      "fact_refs": [
+       "f_own_desc_5",
+       "f_own_desc_6"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "u1",
+      "text": "The record does not show whether folic acid is still being taken.",
+      "impact": "medium",
+      "resolvable_by": "Confirm the current medicine list with the prescriber or pharmacist."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "mi1",
+      "item": "The reason for folic acid and how long it is intended to be taken are not recorded.",
+      "why_it_matters": "This information helps the prescriber review the medicine plan."
+     },
+     {
+      "id": "mi2",
+      "item": "Other medicines, over-the-counter products, and supplements are not listed in the available record.",
+      "why_it_matters": "A full list is needed to check for overlaps and interactions."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [
+     {
+      "id": "cns1",
+      "statement": "The record does not state why folic acid was listed or how long it is intended. This review cannot determine the reason from the record alone.",
+      "kind": "interpretation",
+      "importance": "medium",
+      "fact_refs": [
+       "f_520d3bc9_2"
+      ],
+      "source_ids": []
+     }
+    ],
+    "questions": [
+     {
+      "id": "q1",
+      "text": "What is the intended reason and duration for my folic acid?",
+      "priority": 2,
+      "linked_to": [
+       "mi1"
+      ]
+     },
+     {
+      "id": "q2",
+      "text": "Can we check whether my current list includes all medicines, over-the-counter products, and supplements?",
+      "priority": 3,
+      "linked_to": [
+       "mi2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review is based only on the available record. It cannot confirm whether folic acid is still being taken or assess products not listed."
+    ],
+    "extensions": {
+     "medication_review": {
+      "schema_version": "medication_review.v1",
+      "medicines": [
+       {
+        "id": "m1",
+        "medication": "Folic Acid (folic acid)",
+        "fact_refs": [
+         "f_520d3bc9_2"
+        ],
+        "purpose": {
+         "status": "not_documented"
+        },
+        "dose": {
+         "status": "documented",
+         "value": "5 mg"
+        },
+        "frequency": {
+         "status": "documented",
+         "value": "OD"
+        },
+        "duration": {
+         "status": "not_documented"
+        }
+       }
+      ],
+      "concerns": [
+       {
+        "id": "mc1",
+        "kind": "purpose_not_documented",
+        "statement": "Ask the prescriber what folic acid is intended to treat or support, as the record does not say.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1"
+        ],
+        "fact_refs": [
+         "f_520d3bc9_2"
+        ],
+        "source_ids": []
+       },
+       {
+        "id": "mc2",
+        "kind": "duration_not_documented",
+        "statement": "Ask the prescriber how long folic acid is intended to be taken, as no duration is recorded.",
+        "basis": "patient_record",
+        "medication_ids": [
+         "m1"
+        ],
+        "fact_refs": [
+         "f_520d3bc9_2"
+        ],
+        "source_ids": []
+       }
+      ],
+      "discussion_points": [
+       {
+        "id": "md1",
+        "text": "What is the intended purpose of my folic acid?",
+        "linked_to": [
+         "mc1"
+        ]
+       },
+       {
+        "id": "md2",
+        "text": "How long is my folic acid intended to be taken?",
+        "linked_to": [
+         "mc2"
+        ]
+       }
+      ],
+      "missing_information": [
+       "The record does not state the purpose or intended duration of folic acid.",
+       "The record does not confirm whether folic acid is still being taken.",
+       "Other medicines, over-the-counter products, and supplements are not listed."
+      ],
+      "limitations": [
+       "Only the medicine documented in the available record could be reviewed. The record does not provide a complete current medicine list or enough information to assess all possible overlaps or interactions."
+      ]
+     }
+    }
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_radiology_4b3cfc2d",
+    "run_id": "4b3cfc2d-4b03-443c-9598-735f11164dec",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "radiology",
+    "name": "Radiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "optional",
+    "routing_reason": "Imaging results are documented. (1 matching mention)",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The available records include an ECG and blood test, but no imaging report to review."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information: no imaging report is provided."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (1 matching mention)"
+    },
+    {
+     "specialist": "hematology",
+     "priority": "optional",
+     "reason": "A blood-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "radiology",
+     "priority": "optional",
+     "reason": "Imaging results are documented. (1 matching mention)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (1 matching mention)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_cardio_f1",
+    "text": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first and recovered within a minute.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f2",
+    "text": "The ECG report dated 2026-04-17 says the heart rhythm was sinus at 72 beats per minute, the intervals were normal, and the ECG was normal.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_c4b3b10f_2",
+     "f_c4b3b10f_4",
+     "f_c4b3b10f_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f3",
+    "text": "The blood test dated 2026-04-17 shows hemoglobin of 8.2 g/dL, below the lab's printed range of 13.0–17.0 g/dL. The record does not show whether this was related to the fainting.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f4",
+    "text": "You report a history of sickle cell disease (HbSS).",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_cardio_f5",
+    "text": "The ECG is dated 2026-04-17, but the fainting date is not clear. The record therefore does not show how closely the ECG followed the fainting.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_c4b3b10f_5",
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_finding_fainting",
+    "text": "You report fainting after standing for a long time in a hot queue. You felt sweaty and nauseous first, then recovered within a minute.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_1",
+     "f_own_desc_2",
+     "f_own_desc_3"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_finding_history",
+    "text": "You report having sickle cell disease (HbSS).",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_finding_hemoglobin",
+    "text": "A blood test dated 2026-04-17 shows hemoglobin 8.2 g/dL. The lab marked it low; its printed range is 13.0–17.0 g/dL.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_finding_ecg",
+    "text": "An ECG dated 2026-04-17 is reported as normal, with sinus rhythm at 72/min, normal intervals, and QTc 410 ms.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_c4b3b10f_2",
+     "f_c4b3b10f_3",
+     "f_c4b3b10f_4",
+     "f_c4b3b10f_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_finding_medicine",
+    "text": "The medicine list dated 2026-04-17 includes folic acid 5 mg by mouth once daily. The record does not state why it was prescribed.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_520d3bc9_1",
+     "f_520d3bc9_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_consideration_lab_context",
+    "text": "The hemoglobin result is below the lab's printed range, but the record does not show whether it is usual for you or changed around the fainting episode. A general medicine review can consider the whole event; a hematology perspective may help put the result in the context of HbSS.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_consideration_ecg_context",
+    "text": "The ECG report is normal, but its timing compared with the fainting episode is unclear. The available record does not say what other assessment was done for the episode.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_c4b3b10f_2",
+     "f_c4b3b10f_4",
+     "f_c4b3b10f_5",
+     "f_own_desc_1"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_hematology_hem_f1",
+    "text": "Your hemoglobin was 8.2 g/dL, and the lab marked it low compared with its range of 13.0–17.0 g/dL. The sample date was 2026-04-17.",
+    "kind": "patient_fact",
+    "agent": "hematology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_33333333_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_hematology_hem_f2",
+    "text": "You report a history of sickle cell disease (HbSS).",
+    "kind": "patient_fact",
+    "agent": "hematology",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_hematology_hem_f3",
+    "text": "The record lists folic acid 5 mg by mouth once daily.",
+    "kind": "patient_fact",
+    "agent": "hematology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_520d3bc9_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_hematology_hem_c1",
+    "text": "The single low hemoglobin result does not show your usual level or explain the fainting on its own.",
+    "kind": "interpretation",
+    "agent": "hematology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_33333333_1",
+     "f_own_desc_1",
+     "f_own_desc_5"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f1",
+    "text": "The record lists Folic Acid (folic acid) 5 mg by mouth once daily, dated 2026-04-17.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_520d3bc9_1",
+     "f_520d3bc9_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_f2",
+    "text": "The person reports HbSS sickle cell disease and no known allergies.",
+    "kind": "patient_fact",
+    "agent": "medication_safety",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_5",
+     "f_own_desc_6"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_cns1",
+    "text": "The record does not state why folic acid was listed or how long it is intended. This review cannot determine the reason from the record alone.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_520d3bc9_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_mc1",
+    "text": "Ask the prescriber what folic acid is intended to treat or support, as the record does not say.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_520d3bc9_2"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_medication_safety_mc2",
+    "text": "Ask the prescriber how long folic acid is intended to be taken, as no duration is recorded.",
+    "kind": "interpretation",
+    "agent": "medication_safety",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_520d3bc9_2"
+    ],
+    "external_source_ids": []
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 33,
+     "sex": "M"
+    },
+    "chief_concern": "I have had fainted for 1 day. I fainted after standing for a long time in a hot queue; I felt sweaty and nauseous first and recovered within a minute. I am 33 years old. I take 1 regular medicine. I have uploaded my reports. My history: Sickle cell disease (HbSS). No known allergies.",
+    "symptoms": [
+     {
+      "text": "fainted",
+      "onset": "for 1 day",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "sweaty",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "nauseous",
+      "onset": "",
+      "fact_ref": "f_own_desc_3"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Normal ECG",
+      "status": "documented",
+      "fact_ref": "f_c4b3b10f_4"
+     },
+     {
+      "name": "Sickle cell disease (HbSS)",
+      "status": "documented",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "history": [
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_2"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_520d3bc9_1"
+     },
+     {
+      "text": "QTc",
+      "fact_ref": "f_c4b3b10f_3"
+     },
+     {
+      "text": "Date: 2026-04-17",
+      "fact_ref": "f_c4b3b10f_5"
+     },
+     {
+      "text": "33 years old",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_6"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Folic Acid (folic acid)",
+      "dose": "5 mg",
+      "freq": "OD",
+      "fact_ref": "f_520d3bc9_2"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Haemoglobin",
+       "value": "8.2 L g/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "g/dL"
+      }
+     ],
+     "imaging": [
+      {
+       "name": "normal intervals",
+       "fact_ref": "f_c4b3b10f_2"
+      }
+     ],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 4 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Folic Acid (folic acid)",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_520d3bc9_1",
+     "ev_f_520d3bc9_2",
+     "ev_f_c4b3b10f_2",
+     "ev_f_c4b3b10f_3",
+     "ev_f_c4b3b10f_4",
+     "ev_f_c4b3b10f_5",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemoglobin                                  8.2 L  g/dL          13.0-17.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Mohan Mishra (SYNTHETIC)    Age/Sex: 33 years/M    Sample date: 2026-04-17"
+     }
+    },
+    {
+     "id": "ev_f_520d3bc9_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+      "page": 1,
+      "snippet": "Date: 2026-04-17"
+     }
+    },
+    {
+     "id": "ev_f_520d3bc9_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+      "page": 1,
+      "snippet": "1. Folic Acid (folic acid) 5 mg - tablet - oral - OD"
+     }
+    },
+    {
+     "id": "ev_f_c4b3b10f_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+      "page": 1,
+      "snippet": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms."
+     }
+    },
+    {
+     "id": "ev_f_c4b3b10f_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+      "page": 1,
+      "snippet": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms."
+     }
+    },
+    {
+     "id": "ev_f_c4b3b10f_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+      "page": 1,
+      "snippet": "IMPRESSION: Normal ECG."
+     }
+    },
+    {
+     "id": "ev_f_c4b3b10f_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+      "page": 1,
+      "snippet": "Patient: Mohan Mishra (SYNTHETIC)   Age/Sex: 33 years/M   Date: 2026-04-17"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I have had fainted for 1 day."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I felt sweaty and nauseous first and recovered within a minute."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I felt sweaty and nauseous first and recovered within a minute."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 33 years old."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Sickle cell disease (HbSS)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_33333333_2",
+     "date": "2026-04-17",
+     "title": "Sample date",
+     "fact_id": "f_33333333_2"
+    },
+    {
+     "id": "tl_f_520d3bc9_1",
+     "date": "2026-04-17",
+     "title": "Date",
+     "fact_id": "f_520d3bc9_1"
+    },
+    {
+     "id": "tl_f_c4b3b10f_5",
+     "date": "2026-04-17",
+     "title": "Date: 2026-04-17",
+     "fact_id": "f_c4b3b10f_5"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemoglobin                                  8.2 L  g/dL          13.0-17.0",
+     "category": "lab_result",
+     "label": "Haemoglobin",
+     "value": "8.2 L",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemoglobin",
+      "value": "8.2 L",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Mohan Mishra (SYNTHETIC)    Age/Sex: 33 years/M    Sample date: 2026-04-17",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2026-04-17",
+     "unit": "",
+     "date": {
+      "text": "2026-04-17",
+      "start": "2026-04-17",
+      "end": "2026-04-17",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_520d3bc9_1",
+     "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+     "page": 1,
+     "snippet": "Date: 2026-04-17",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2026-04-17",
+     "unit": "",
+     "date": {
+      "text": "2026-04-17",
+      "start": "2026-04-17",
+      "end": "2026-04-17",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_520d3bc9_2",
+     "doc_id": "520d3bc9-4480-82b3-ff55-fcf37c60e639",
+     "page": 1,
+     "snippet": "1. Folic Acid (folic acid) 5 mg - tablet - oral - OD",
+     "category": "medication",
+     "label": "Folic Acid (folic acid)",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Folic Acid (folic acid)",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "OD",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c4b3b10f_2",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "page": 1,
+     "snippet": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+     "category": "imaging_finding",
+     "label": "normal intervals",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "imaging",
+      "study_date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "finding": "normal intervals"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "modality"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c4b3b10f_3",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "page": 1,
+     "snippet": "FINDINGS: Sinus rhythm 72/min, normal intervals, QTc 410 ms.",
+     "category": "measurement",
+     "label": "QTc",
+     "value": "410",
+     "unit": "ms",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c4b3b10f_4",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "page": 1,
+     "snippet": "IMPRESSION: Normal ECG.",
+     "category": "diagnosis",
+     "label": "Normal ECG",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_c4b3b10f_5",
+     "doc_id": "c4b3b10f-dfaf-1f34-7ae2-1df3d5040ae3",
+     "page": 1,
+     "snippet": "Patient: Mohan Mishra (SYNTHETIC)   Age/Sex: 33 years/M   Date: 2026-04-17",
+     "category": "encounter",
+     "label": "Date: 2026-04-17",
+     "value": "2026-04-17",
+     "unit": "",
+     "date": {
+      "text": "2026-04-17",
+      "start": "2026-04-17",
+      "end": "2026-04-17",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I have had fainted for 1 day.",
+     "category": "symptom",
+     "label": "fainted",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "for 1 day",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: for 1 day"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I felt sweaty and nauseous first and recovered within a minute.",
+     "category": "symptom",
+     "label": "sweaty",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I felt sweaty and nauseous first and recovered within a minute.",
+     "category": "symptom",
+     "label": "nauseous",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 33 years old.",
+     "category": "measurement",
+     "label": "33 years old",
+     "value": "33",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Sickle cell disease (HbSS).",
+     "category": "diagnosis",
+     "label": "Sickle cell disease (HbSS)",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-17",
+       "start": "2026-04-17",
+       "end": "2026-04-17",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-04-17",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_520d3bc9_1",
+      "fact_ids": [
+       "f_520d3bc9_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-17",
+       "start": "2026-04-17",
+       "end": "2026-04-17",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-04-17",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c4b3b10f_5",
+      "fact_ids": [
+       "f_c4b3b10f_5"
+      ],
+      "title": "Date: 2026-04-17",
+      "category": "encounter",
+      "date": {
+       "text": "2026-04-17",
+       "start": "2026-04-17",
+       "end": "2026-04-17",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2026-04-17",
+      "conflicts": [],
+      "uncertain": false
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "Haemoglobin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_520d3bc9_2",
+      "fact_ids": [
+       "f_520d3bc9_2"
+      ],
+      "title": "Folic Acid (folic acid)",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c4b3b10f_2",
+      "fact_ids": [
+       "f_c4b3b10f_2"
+      ],
+      "title": "normal intervals",
+      "category": "imaging_finding",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c4b3b10f_3",
+      "fact_ids": [
+       "f_c4b3b10f_3"
+      ],
+      "title": "QTc",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_c4b3b10f_4",
+      "fact_ids": [
+       "f_c4b3b10f_4"
+      ],
+      "title": "Normal ECG",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "fainted",
+      "category": "symptom",
+      "date": {
+       "text": "for 1 day",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "sweaty",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "nauseous",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "33 years old",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Sickle cell disease (HbSS)",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: for 1 day"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000099-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 5,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9488,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 3,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 21873,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 106,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 13,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 2,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9743,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 19463,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 23,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 7192,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2756,
+   "attempts": 1,
+   "tokens_in": 933,
+   "tokens_out": 360,
+   "cost_usd": 0.000273,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2977,
+   "attempts": 1,
+   "tokens_in": 978,
+   "tokens_out": 354,
+   "cost_usd": 0.000275,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6768,
+   "attempts": 1,
+   "tokens_in": 945,
+   "tokens_out": 921,
+   "cost_usd": 0.000555,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6723,
+   "attempts": 1,
+   "tokens_in": 923,
+   "tokens_out": 897,
+   "cost_usd": 0.000541,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M004",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21870,
+   "attempts": 1,
+   "tokens_in": 6009,
+   "tokens_out": 3299,
+   "cost_usd": 0.00208,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M005",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 18848,
+   "attempts": 1,
+   "tokens_in": 5658,
+   "tokens_out": 2995,
+   "cost_usd": 0.001942,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M006",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16096,
+   "attempts": 1,
+   "tokens_in": 5675,
+   "tokens_out": 2390,
+   "cost_usd": 0.001642,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M007",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14302,
+   "attempts": 1,
+   "tokens_in": 6769,
+   "tokens_out": 2264,
+   "cost_usd": 0.001648,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M008",
+   "node_id": "specialist.hematology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14747,
+   "attempts": 1,
+   "tokens_in": 5513,
+   "tokens_out": 2168,
+   "cost_usd": 0.00151,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M009",
+   "node_id": "specialist.radiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2682,
+   "attempts": 1,
+   "tokens_in": 5489,
+   "tokens_out": 289,
+   "cost_usd": 0.000568,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M010",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9734,
+   "attempts": 1,
+   "tokens_in": 3053,
+   "tokens_out": 1309,
+   "cost_usd": 0.001036,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M011",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 12044,
+   "attempts": 1,
+   "tokens_in": 5491,
+   "tokens_out": 1410,
+   "cost_usd": 0.001208,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M012",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17674,
+   "attempts": 1,
+   "tokens_in": 5370,
+   "tokens_out": 2612,
+   "cost_usd": 0.001794,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M013",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19449,
+   "attempts": 1,
+   "tokens_in": 5532,
+   "tokens_out": 2781,
+   "cost_usd": 0.001899,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M014",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2385,
+   "attempts": 1,
+   "tokens_in": 221,
+   "tokens_out": 163,
+   "cost_usd": 0.000104,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M015",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 2812,
+   "attempts": 1,
+   "tokens_in": 430,
+   "tokens_out": 363,
+   "cost_usd": 0.000225,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M016",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4823,
+   "attempts": 1,
+   "tokens_in": 405,
+   "tokens_out": 673,
+   "cost_usd": 0.000377,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000099-M017",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7125,
+   "attempts": 1,
+   "tokens_in": 1113,
+   "tokens_out": 1253,
+   "cost_usd": 0.000766,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

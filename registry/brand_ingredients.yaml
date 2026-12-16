@@ -1,0 +1,68 @@
+# Brand / combination name -> active ingredients with the strength per tablet (mg), for the deterministic medicine-safety
+# rules (backend/app/casemodel/medrules.py). Adds to registry/medicines.yaml (`brands`, `brand_contains`): a name found
+# here wins, because it carries per-ingredient strengths. Names are matched as whole words, case-insensitive.
+# reviewed: false - DRAFT for doctor/pharmacist review. Indian market brands; strengths are the common pack strength.
+version: 1
+reviewed: false
+brands:
+  combiflam: {ibuprofen: 400, paracetamol: 325}
+  ibugesic plus: {ibuprofen: 400, paracetamol: 325}
+  zerodol-p: {aceclofenac: 100, paracetamol: 325}
+  zerodol p: {aceclofenac: 100, paracetamol: 325}
+  hifenac-p: {aceclofenac: 100, paracetamol: 325}
+  meftal-p: {mefenamic_acid: 250, paracetamol: 325}
+  sinarest: {paracetamol: 500, chlorpheniramine: 2, phenylephrine: 10}
+  wikoryl: {paracetamol: 500, chlorpheniramine: 2, phenylephrine: 5}
+  vicks action 500: {paracetamol: 500}
+  dolo 650: {paracetamol: 650}
+  dolo: {paracetamol: 650}
+  crocin advance: {paracetamol: 500}
+  crocin: {paracetamol: 500}
+  calpol: {paracetamol: 500}
+  p-650: {paracetamol: 650}
+  ultracet: {tramadol: 37.5, paracetamol: 325}
+  daonil: {glibenclamide: 5}
+  euglucon: {glibenclamide: 5}
+  glibenclamide: {glibenclamide: 5}
+  glyburide: {glibenclamide: 5}
+  glycomet: {metformin: 500}
+  glycomet-gp: {metformin: 500, glimepiride: 1}
+  janumet: {sitagliptin: 50, metformin: 500}
+  alprax: {alprazolam: 0.25}
+  restyl: {alprazolam: 0.25}
+  ativan: {lorazepam: 1}
+  calmpose: {diazepam: 5}
+  valium: {diazepam: 5}
+  rivotril: {clonazepam: 0.5}
+  clonotril: {clonazepam: 0.5}
+  zolfresh: {zolpidem: 10}
+  avil: {pheniramine: 25}
+  atarax: {hydroxyzine: 25}
+  tryptomer: {amitriptyline: 10}
+  telma-h: {telmisartan: 40, hydrochlorothiazide: 12.5}
+  telma-am: {telmisartan: 40, amlodipine: 5}
+  ecosprin-av: {aspirin: 75, atorvastatin: 10}
+  ecosprin: {aspirin: 75}
+  cardace: {ramipril: 5}
+  aldactone: {spironolactone: 25}
+  lasix: {furosemide: 40}
+  omez: {omeprazole: 20}
+  plavix: {clopidogrel: 75}
+  clopilet: {clopidogrel: 75}
+  pan-d: {pantoprazole: 40, domperidone: 30}
+# Registry keys (registry/medicines.yaml) that are combinations -> their ingredients.
+combos:
+  paracetamol_phenylephrine_chlorpheniramine: [paracetamol, phenylephrine, chlorpheniramine]
+  chlorpheniramine_phenylephrine: [chlorpheniramine, phenylephrine]
+  montelukast_levocetirizine: [montelukast, levocetirizine]
+  pantoprazole_domperidone: [pantoprazole, domperidone]
+  formoterol_budesonide: [formoterol, budesonide]
+  salmeterol_fluticasone: [salmeterol, fluticasone]
+  levosalbutamol_ambroxol: [levosalbutamol, ambroxol]
+  iron_folic_acid: [iron, folic_acid]
+  sacubitril_valsartan: [sacubitril, valsartan]
+  levodopa_carbidopa: [levodopa, carbidopa]
+  doxylamine_pyridoxine: [doxylamine, pyridoxine]
+  amoxicillin_clavulanic_acid: [amoxicillin, clavulanic_acid]
+# Generic names not in registry/medicines.yaml that the rules need to recognise.
+extra_generics: [glibenclamide, pheniramine, phenylephrine, diphenhydramine, ketorolac]

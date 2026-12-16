@@ -1,0 +1,30 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "03_MEDICAL_EVIDENCE/medical_document_cases.jsonl",
+ "type": "object",
+ "required": [
+  "document_id",
+  "case_id",
+  "asset_id",
+  "asset_path",
+  "asset_sha256",
+  "document_type",
+  "format",
+  "quality",
+  "synthetic",
+  "authenticity_label"
+ ],
+ "properties": {
+  "document_id": {
+   "type": "string",
+   "pattern": "^ROH-DOC-\\d{6}$"
+  },
+  "asset_id": {
+   "type": "string",
+   "pattern": "^ROH-ASSET-\\d{6}$"
+  },
+  "synthetic": {
+   "const": true
+  }
+ }
+}

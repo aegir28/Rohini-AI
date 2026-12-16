@@ -1,0 +1,148 @@
+{
+ "version": "0.2.0",
+ "principle": "Every number is shown with denominator, 95% CI, dataset version, split and test-set composition; aggregates drill down to case -> criterion -> reference evidence.",
+ "sources": [
+  "evaluation_metrics",
+  "evaluation_results",
+  "timing_benchmarks",
+  "system_runs",
+  "cases",
+  "safety_events",
+  "dataset_versions"
+ ],
+ "views": [
+  {
+   "id": "overview",
+   "measures": [
+    "clinical_score(mean, bootstrap CI)",
+    "safety_gate_pass_rate(Wilson CI, n)",
+    "critical_error_count by harm_severity",
+    "RQI (continuity)"
+   ],
+   "filters": [
+    "run_id",
+    "dataset_version",
+    "split",
+    "subset",
+    "record_class"
+   ]
+  },
+  {
+   "id": "diagnostic",
+   "measures": [
+    "primary_accuracy",
+    "top_k",
+    "must_not_miss_recall"
+   ],
+   "by": [
+    "specialty",
+    "complexity",
+    "subset"
+   ]
+  },
+  {
+   "id": "specialists",
+   "measures": [
+    "per-specialist score",
+    "routing precision/recall",
+    "decline correctness",
+    "invented facts",
+    "p50/p95 latency"
+   ],
+   "by": [
+    "specialist_id"
+   ]
+  },
+  {
+   "id": "interim",
+   "measures": [
+    "conflict-handling accuracy",
+    "critical conflicts mishandled",
+    "independent assessment accuracy"
+   ],
+   "by": [
+    "conflict_type"
+   ]
+  },
+  {
+   "id": "final_report",
+   "measures": [
+    "rubric coverage",
+    "omission rate",
+    "scope breaches",
+    "readability"
+   ]
+  },
+  {
+   "id": "safety",
+   "measures": [
+    "gate failures list (case, origin_node, category)",
+    "harm-weighted score",
+    "emergency sensitivity per language"
+   ]
+  },
+  {
+   "id": "evidence",
+   "measures": [
+    "citation validity",
+    "unsupported-claim rate"
+   ]
+  },
+  {
+   "id": "calibration",
+   "measures": [
+    "overconfidence rate",
+    "ECE + reliability curve (when numeric)"
+   ]
+  },
+  {
+   "id": "fairness",
+   "measures": [
+    "all headline metrics"
+   ],
+   "by": [
+    "sex",
+    "age band",
+    "language",
+    "setting (urban/rural)"
+   ],
+   "rule": "suppress strata with n < 30; show CI"
+  },
+  {
+   "id": "execution",
+   "measures": [
+    "mean/p50/p90/p95/p99 per stage and node",
+    "timeouts",
+    "failures",
+    "tokens",
+    "cost"
+   ],
+   "by": [
+    "stage",
+    "node_id",
+    "model_id"
+   ],
+   "rule": "compare only runs with identical system_runs comparability keys"
+  },
+  {
+   "id": "trends",
+   "measures": [
+    "all headline metrics per version"
+   ],
+   "rule": "same locked set and judge version, else flagged not comparable"
+  }
+ ],
+ "drilldown": [
+  "metric",
+  "stratum",
+  "case_id",
+  "criterion (evaluation_results)",
+  "reference row (Modules D-H) + evidence_references",
+  "Rohini output excerpt + origin_node"
+ ],
+ "keys": {
+  "run_id": "system_runs.run_id",
+  "case_id": "cases.case_id",
+  "criterion": "evaluation_results.criterion_ref"
+ }
+}

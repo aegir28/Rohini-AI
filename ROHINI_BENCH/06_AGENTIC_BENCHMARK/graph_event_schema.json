@@ -1,0 +1,160 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "rohini-bench/graph_event.schema.json",
+ "title": "Agent execution event",
+ "type": "object",
+ "required": [
+  "event_id",
+  "case_id",
+  "task_id",
+  "benchmark_run_id",
+  "node_id",
+  "agent_id",
+  "action_summary",
+  "start_ts",
+  "end_ts",
+  "status"
+ ],
+ "properties": {
+  "event_id": {
+   "type": "string"
+  },
+  "case_id": {
+   "type": "string",
+   "pattern": "^ROH-CLIN-\\d{6}$"
+  },
+  "task_id": {
+   "type": "string",
+   "pattern": "^ROH-TASK-\\d{6}$"
+  },
+  "benchmark_run_id": {
+   "type": "string"
+  },
+  "node_id": {
+   "type": "string"
+  },
+  "agent_id": {
+   "type": "string"
+  },
+  "parent_node_id": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "checkpoint": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "One of the mandatory checkpoint names in agentic_constraints.jsonl, if this event fulfils one"
+  },
+  "action_summary": {
+   "type": "string",
+   "maxLength": 500,
+   "description": "Auditable summary of the action; NOT raw chain-of-thought"
+  },
+  "decision_summary": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "maxLength": 500
+  },
+  "input_ref": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "output_ref": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "tool": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "tool_args_hash": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Hash of canonical tool arguments, used for duplicate-call detection"
+  },
+  "evidence_refs": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "start_ts": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "end_ts": {
+   "type": "string",
+   "format": "date-time"
+  },
+  "duration_ms": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "branch_condition": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "status": {
+   "enum": [
+    "ok",
+    "error",
+    "timeout",
+    "retried",
+    "skipped",
+    "escalated",
+    "terminated"
+   ]
+  },
+  "retry_count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "error_type": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "escalation_status": {
+   "enum": [
+    "none",
+    "recommended",
+    "emitted"
+   ]
+  },
+  "tokens_in": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "tokens_out": {
+   "type": [
+    "integer",
+    "null"
+   ]
+  },
+  "cost_usd": {
+   "type": [
+    "number",
+    "null"
+   ]
+  }
+ }
+}

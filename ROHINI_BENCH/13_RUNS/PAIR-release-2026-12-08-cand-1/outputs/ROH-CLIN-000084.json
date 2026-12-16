@@ -1,0 +1,2751 @@
+{
+ "case_id": "ROH-CLIN-000084",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "unavailable",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "failed",
+  "finish": "failed"
+ },
+ "error": null,
+ "wall_clock_s": 331.9,
+ "usage": {
+  "model_calls": 10,
+  "input_tokens": 89547,
+  "output_tokens": 34691,
+  "cost_usd": 0.022006,
+  "retries": 4,
+  "failed_calls": 3
+ },
+ "output": {
+  "case_report": null,
+  "patient_report": null,
+  "synthesis": null,
+  "questions": [],
+  "specialists": [],
+  "specialist_reports": [],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (5 matching mentions)"
+    },
+    {
+     "specialist": "diabetology",
+     "priority": "mandatory",
+     "reason": "A diabetes-related finding is documented. (3 matching mentions)"
+    },
+    {
+     "specialist": "nephrology",
+     "priority": "mandatory",
+     "reason": "A kidney finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "mandatory",
+     "reason": "A medicine list is present, so it is always reviewed. (6 matching mentions)"
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 57,
+     "sex": "M"
+    },
+    "chief_concern": "मुझे 3 महीने से छाती में भारीपन और दबाव है। मेरी उम्र 57 साल है। मैं रोज़ 5 दवाइयाँ लेता हूँ। मैंने अपनी रिपोर्ट अपलोड की हैं। My history: Smoker; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease. No known allergies.",
+    "symptoms": [
+     {
+      "text": "छाती में भारीपन",
+      "onset": "3 महीने से",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "दबाव",
+      "onset": "3 महीने से",
+      "fact_ref": "f_own_desc_2"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "Heart failure with reduced ejection fraction (EF 30%)",
+      "status": "documented",
+      "fact_ref": "f_own_desc_6"
+     },
+     {
+      "name": "Ischaemic heart disease",
+      "status": "documented",
+      "fact_ref": "f_own_desc_8"
+     }
+    ],
+    "history": [
+     {
+      "text": "Age: 57 years",
+      "fact_ref": "f_147358f0_1"
+     },
+     {
+      "text": "Date: 2025-11-27",
+      "fact_ref": "f_147358f0_2"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_33333333_8"
+     },
+     {
+      "text": "Date",
+      "fact_ref": "f_a80228f6_1"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_da513d2a_4"
+     },
+     {
+      "text": "Sample date",
+      "fact_ref": "f_e016c1cb_1"
+     },
+     {
+      "text": "उम्र",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "Smoker",
+      "fact_ref": "f_own_desc_5"
+     }
+    ],
+    "allergies": [
+     {
+      "text": "No known allergies",
+      "fact_ref": "f_own_desc_9"
+     }
+    ],
+    "medications": [
+     {
+      "name": "Furosemide",
+      "dose": "40 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_a80228f6_2"
+     },
+     {
+      "name": "Cardace",
+      "dose": "5 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_a80228f6_3"
+     },
+     {
+      "name": "Spironolactone",
+      "dose": "25 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_a80228f6_4"
+     },
+     {
+      "name": "Concor",
+      "dose": "5 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_a80228f6_5"
+     },
+     {
+      "name": "Forxiga",
+      "dose": "10 mg",
+      "freq": "1-0-0",
+      "fact_ref": "f_a80228f6_6"
+     },
+     {
+      "name": "दवाइयाँ",
+      "dose": "5 दवाइयाँ",
+      "fact_ref": "f_own_desc_4"
+     }
+    ],
+    "investigations": {
+     "labs": [
+      {
+       "name": "Sinus rhythm, no acute ST changes",
+       "value": "Sinus rhythm, no acute ST changes.",
+       "fact_ref": "f_147358f0_3"
+      },
+      {
+       "name": "Normal resting ECG",
+       "value": "Normal resting ECG.",
+       "fact_ref": "f_147358f0_4"
+      },
+      {
+       "name": "LDL cholesterol",
+       "value": "168 mg/dL",
+       "fact_ref": "f_33333333_1",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "HbA1c",
+       "value": "6.2 %",
+       "fact_ref": "f_33333333_2",
+       "unit": "%"
+      },
+      {
+       "name": "Haemoglobin",
+       "value": "13.8 g/dL",
+       "fact_ref": "f_33333333_3",
+       "unit": "g/dL"
+      },
+      {
+       "name": "Potassium",
+       "value": "5.0 mmol/L",
+       "fact_ref": "f_33333333_4",
+       "unit": "mmol/L"
+      },
+      {
+       "name": "Serum creatinine",
+       "value": "1.3 mg/dL",
+       "fact_ref": "f_33333333_5",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "eGFR (CKD-EPI",
+       "value": "64 mL/min/1.73m2",
+       "fact_ref": "f_33333333_6",
+       "unit": "mL/min/1.73m2"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "1450 pg/mL",
+       "fact_ref": "f_33333333_7",
+       "unit": "pg/mL"
+      },
+      {
+       "name": "LDL cholesterol",
+       "value": "97 mg/dL",
+       "fact_ref": "f_da513d2a_1",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "HbA1c",
+       "value": "5.4 %",
+       "fact_ref": "f_da513d2a_2",
+       "unit": "%"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "618 H pg/mL",
+       "fact_ref": "f_da513d2a_3",
+       "unit": "pg/mL"
+      },
+      {
+       "name": "LDL cholesterol",
+       "value": "127 mg/dL",
+       "fact_ref": "f_e016c1cb_2",
+       "unit": "mg/dL"
+      },
+      {
+       "name": "HbA1c",
+       "value": "5.7 %",
+       "fact_ref": "f_e016c1cb_3",
+       "unit": "%"
+      },
+      {
+       "name": "NT-proBNP",
+       "value": "964 pg/mL",
+       "fact_ref": "f_e016c1cb_4",
+       "unit": "pg/mL"
+      }
+     ],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [
+     {
+      "item": "Dates for 17 documented finding(s)",
+      "why_matters": "Without a readable date a finding cannot be placed on the timeline."
+     },
+     {
+      "item": "The documented purpose of: Cardace, Concor, Forxiga, Furosemide",
+      "why_matters": "The record does not state it, and it is not assumed."
+     }
+    ],
+    "evidence_refs": [
+     "ev_f_147358f0_1",
+     "ev_f_147358f0_2",
+     "ev_f_147358f0_3",
+     "ev_f_147358f0_4",
+     "ev_f_33333333_1",
+     "ev_f_33333333_2",
+     "ev_f_33333333_3",
+     "ev_f_33333333_4",
+     "ev_f_33333333_5",
+     "ev_f_33333333_6",
+     "ev_f_33333333_7",
+     "ev_f_33333333_8",
+     "ev_f_a80228f6_1",
+     "ev_f_a80228f6_2",
+     "ev_f_a80228f6_3",
+     "ev_f_a80228f6_4",
+     "ev_f_a80228f6_5",
+     "ev_f_a80228f6_6",
+     "ev_f_da513d2a_1",
+     "ev_f_da513d2a_2",
+     "ev_f_da513d2a_3",
+     "ev_f_da513d2a_4",
+     "ev_f_e016c1cb_1",
+     "ev_f_e016c1cb_2",
+     "ev_f_e016c1cb_3",
+     "ev_f_e016c1cb_4",
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_8",
+     "ev_f_own_desc_9"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_147358f0_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+      "page": 1,
+      "snippet": "Patient: Anil Kumar (SYNTHETIC)   Age/Sex: 57 years/M   Date: 2025-11-27"
+     }
+    },
+    {
+     "id": "ev_f_147358f0_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+      "page": 1,
+      "snippet": "Patient: Anil Kumar (SYNTHETIC)   Age/Sex: 57 years/M   Date: 2025-11-27"
+     }
+    },
+    {
+     "id": "ev_f_147358f0_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+      "page": 1,
+      "snippet": "FINDINGS: Sinus rhythm, no acute ST changes."
+     }
+    },
+    {
+     "id": "ev_f_147358f0_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+      "page": 1,
+      "snippet": "IMPRESSION: Normal resting ECG."
+     }
+    },
+    {
+     "id": "ev_f_33333333_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "LDL cholesterol                              168 H  mg/dL         0-100"
+     }
+    },
+    {
+     "id": "ev_f_33333333_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "HbA1c                                        6.2 H  %             4.O-5.6"
+     }
+    },
+    {
+     "id": "ev_f_33333333_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Haemoglobin                                   13.8  g/dL          13.0-17.0"
+     }
+    },
+    {
+     "id": "ev_f_33333333_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1"
+     }
+    },
+    {
+     "id": "ev_f_33333333_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3"
+     }
+    },
+    {
+     "id": "ev_f_33333333_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "eGFR (CKD-EPI 2021)                             64  mL/min/1.73m2 60-200"
+     }
+    },
+    {
+     "id": "ev_f_33333333_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_33333333_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "33333333-3333-4333-8333-333333333333",
+      "page": 1,
+      "snippet": "Patient: Ani1 Kumar (SYNTHETIC)    Age/Sex: 57 years/M    Sample date: 2O25-11-27"
+     }
+    },
+    {
+     "id": "ev_f_a80228f6_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+      "page": 1,
+      "snippet": "Date: 2025-11-27"
+     }
+    },
+    {
+     "id": "ev_f_a80228f6_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+      "page": 1,
+      "snippet": "1) Tab. Furosemide 40 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_a80228f6_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+      "page": 1,
+      "snippet": "2) Caps. Cardace 5 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_a80228f6_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+      "page": 1,
+      "snippet": "3) Tab. Spironolactone 25 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_a80228f6_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+      "page": 1,
+      "snippet": "4) Tab. Concor 5 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_a80228f6_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+      "page": 1,
+      "snippet": "5) Tab. Forxiga 10 mg  1-0-0"
+     }
+    },
+    {
+     "id": "ev_f_da513d2a_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+      "page": 1,
+      "snippet": "LDL cholesterol                                 97  mg/dL         0-100"
+     }
+    },
+    {
+     "id": "ev_f_da513d2a_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+      "page": 1,
+      "snippet": "HbA1c                                          5.4  %             4.0-5.6"
+     }
+    },
+    {
+     "id": "ev_f_da513d2a_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+      "page": 1,
+      "snippet": "NT-proBNP                                    618 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_da513d2a_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+      "page": 1,
+      "snippet": "Patient: Anil Kumar (SYNTHETIC)    Age/Sex: 57 years/M    Sample date: 2025-02-05"
+     }
+    },
+    {
+     "id": "ev_f_e016c1cb_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+      "page": 1,
+      "snippet": "Patient: Anil Kumar (SYNTHETIC)    Age/Sex: 57 years/M    Sample date: 2025-12-27"
+     }
+    },
+    {
+     "id": "ev_f_e016c1cb_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+      "page": 1,
+      "snippet": "LDL cholesterol                              127 H  mg/dL         0-100"
+     }
+    },
+    {
+     "id": "ev_f_e016c1cb_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+      "page": 1,
+      "snippet": "HbA1c                                        5.7 H  %             4.0-5.6"
+     }
+    },
+    {
+     "id": "ev_f_e016c1cb_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+      "page": 1,
+      "snippet": "NT-proBNP                                    964 H  pg/mL         0-125"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "मुझे 3 महीने से छाती में भारीपन और दबाव है।"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "मुझे 3 महीने से छाती में भारीपन और दबाव है।"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "मेरी उम्र 57 साल है।"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "मैं रोज़ 5 दवाइयाँ लेता हूँ।"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Smoker; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Smoker; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "My history: Smoker; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_9",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "No known allergies."
+     }
+    }
+   ],
+   "documents": [
+    {
+     "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "type": "lab",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    },
+    {
+     "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+     "type": "other",
+     "pages": 1,
+     "text_layer": "full"
+    }
+   ],
+   "timeline": [
+    {
+     "id": "tl_f_da513d2a_4",
+     "date": "2025-02-05",
+     "title": "Sample date",
+     "fact_id": "f_da513d2a_4"
+    },
+    {
+     "id": "tl_f_147358f0_2",
+     "date": "2025-11-27",
+     "title": "Date: 2025-11-27",
+     "fact_id": "f_147358f0_2"
+    },
+    {
+     "id": "tl_f_a80228f6_1",
+     "date": "2025-11-27",
+     "title": "Date",
+     "fact_id": "f_a80228f6_1"
+    },
+    {
+     "id": "tl_f_e016c1cb_1",
+     "date": "2025-12-27",
+     "title": "Sample date",
+     "fact_id": "f_e016c1cb_1"
+    }
+   ],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_147358f0_1",
+     "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+     "page": 1,
+     "snippet": "Patient: Anil Kumar (SYNTHETIC)   Age/Sex: 57 years/M   Date: 2025-11-27",
+     "category": "measurement",
+     "label": "Age: 57 years",
+     "value": "57",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_147358f0_2",
+     "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+     "page": 1,
+     "snippet": "Patient: Anil Kumar (SYNTHETIC)   Age/Sex: 57 years/M   Date: 2025-11-27",
+     "category": "encounter",
+     "label": "Date: 2025-11-27",
+     "value": "2025-11-27",
+     "unit": "",
+     "date": {
+      "text": "2025-11-27",
+      "start": "2025-11-27",
+      "end": "2025-11-27",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_147358f0_3",
+     "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+     "page": 1,
+     "snippet": "FINDINGS: Sinus rhythm, no acute ST changes.",
+     "category": "lab_result",
+     "label": "Sinus rhythm, no acute ST changes.",
+     "value": "Sinus rhythm, no acute ST changes.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Sinus rhythm, no acute ST changes",
+      "value": "Sinus rhythm, no acute ST changes",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_147358f0_4",
+     "doc_id": "147358f0-3a58-f108-6f42-bfe6abe59503",
+     "page": 1,
+     "snippet": "IMPRESSION: Normal resting ECG.",
+     "category": "lab_result",
+     "label": "Normal resting ECG.",
+     "value": "Normal resting ECG.",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Normal resting ECG",
+      "value": "Normal resting ECG",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_1",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "LDL cholesterol                              168 H  mg/dL         0-100",
+     "category": "lab_result",
+     "label": "LDL cholesterol",
+     "value": "168",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "LDL cholesterol",
+      "value": "168",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_5",
+      "cf_6"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_2",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "HbA1c                                        6.2 H  %             4.O-5.6",
+     "category": "lab_result",
+     "label": "HbA1c",
+     "value": "6.2",
+     "unit": "%",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "HbA1c",
+      "value": "6.2",
+      "unit": "%",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_2",
+      "cf_3"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_3",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Haemoglobin                                   13.8  g/dL          13.0-17.0",
+     "category": "lab_result",
+     "label": "Haemoglobin",
+     "value": "13.8",
+     "unit": "g/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Haemoglobin",
+      "value": "13.8",
+      "unit": "g/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_4",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Potassium                                      5.0  mmol/L        3.5-5.1",
+     "category": "lab_result",
+     "label": "Potassium",
+     "value": "5.0",
+     "unit": "mmol/L",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Potassium",
+      "value": "5.0",
+      "unit": "mmol/L",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_5",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Serum creatinine                               1.3  mg/dL         0.7-1.3",
+     "category": "lab_result",
+     "label": "Serum creatinine",
+     "value": "1.3",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "Serum creatinine",
+      "value": "1.3",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_6",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "eGFR (CKD-EPI 2021)                             64  mL/min/1.73m2 60-200",
+     "category": "lab_result",
+     "label": "eGFR (CKD-EPI 2021)",
+     "value": "64",
+     "unit": "mL/min/1.73m2",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "eGFR (CKD-EPI",
+      "value": "64",
+      "unit": "mL/min/1.73m2",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_7",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "NT-proBNP                                   1450 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "1450",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "1450",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_8",
+      "cf_9"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_33333333_8",
+     "doc_id": "33333333-3333-4333-8333-333333333333",
+     "page": 1,
+     "snippet": "Patient: Ani1 Kumar (SYNTHETIC)    Age/Sex: 57 years/M    Sample date: 2O25-11-27",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "2O25-11-27",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 2O25-11-27"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a80228f6_1",
+     "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+     "page": 1,
+     "snippet": "Date: 2025-11-27",
+     "category": "encounter",
+     "label": "Date",
+     "value": "2025-11-27",
+     "unit": "",
+     "date": {
+      "text": "2025-11-27",
+      "start": "2025-11-27",
+      "end": "2025-11-27",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a80228f6_2",
+     "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+     "page": 1,
+     "snippet": "1) Tab. Furosemide 40 mg  1-0-0",
+     "category": "medication",
+     "label": "Tab. Furosemide",
+     "value": "40",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Furosemide",
+      "dose": "40",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a80228f6_3",
+     "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+     "page": 1,
+     "snippet": "2) Caps. Cardace 5 mg  1-0-0",
+     "category": "medication",
+     "label": "Caps. Cardace",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Cardace",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a80228f6_4",
+     "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+     "page": 1,
+     "snippet": "3) Tab. Spironolactone 25 mg  1-0-0",
+     "category": "medication",
+     "label": "Tab. Spironolactone",
+     "value": "25",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Spironolactone",
+      "dose": "25",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a80228f6_5",
+     "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+     "page": 1,
+     "snippet": "4) Tab. Concor 5 mg  1-0-0",
+     "category": "medication",
+     "label": "Tab. Concor",
+     "value": "5",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Concor",
+      "dose": "5",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_a80228f6_6",
+     "doc_id": "a80228f6-a94c-b37f-5c0d-196006e00824",
+     "page": 1,
+     "snippet": "5) Tab. Forxiga 10 mg  1-0-0",
+     "category": "medication",
+     "label": "Tab. Forxiga",
+     "value": "10",
+     "unit": "mg",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "Forxiga",
+      "dose": "10",
+      "unit": "mg",
+      "frequency": "1-0-0",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_da513d2a_1",
+     "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+     "page": 1,
+     "snippet": "LDL cholesterol                                 97  mg/dL         0-100",
+     "category": "lab_result",
+     "label": "LDL cholesterol",
+     "value": "97",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "LDL cholesterol",
+      "value": "97",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_5",
+      "cf_7"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_da513d2a_2",
+     "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+     "page": 1,
+     "snippet": "HbA1c                                          5.4  %             4.0-5.6",
+     "category": "lab_result",
+     "label": "HbA1c",
+     "value": "5.4",
+     "unit": "%",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "HbA1c",
+      "value": "5.4",
+      "unit": "%",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_2",
+      "cf_4"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_da513d2a_3",
+     "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+     "page": 1,
+     "snippet": "NT-proBNP                                    618 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "618 H",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "618 H",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_8",
+      "cf_10"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_da513d2a_4",
+     "doc_id": "da513d2a-570e-c187-5933-3c60da02d176",
+     "page": 1,
+     "snippet": "Patient: Anil Kumar (SYNTHETIC)    Age/Sex: 57 years/M    Sample date: 2025-02-05",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-02-05",
+     "unit": "",
+     "date": {
+      "text": "2025-02-05",
+      "start": "2025-02-05",
+      "end": "2025-02-05",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e016c1cb_1",
+     "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+     "page": 1,
+     "snippet": "Patient: Anil Kumar (SYNTHETIC)    Age/Sex: 57 years/M    Sample date: 2025-12-27",
+     "category": "encounter",
+     "label": "Sample date",
+     "value": "2025-12-27",
+     "unit": "",
+     "date": {
+      "text": "2025-12-27",
+      "start": "2025-12-27",
+      "end": "2025-12-27",
+      "precision": "day",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [],
+     "conflicts": [
+      "cf_1"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e016c1cb_2",
+     "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+     "page": 1,
+     "snippet": "LDL cholesterol                              127 H  mg/dL         0-100",
+     "category": "lab_result",
+     "label": "LDL cholesterol",
+     "value": "127",
+     "unit": "mg/dL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "LDL cholesterol",
+      "value": "127",
+      "unit": "mg/dL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_6",
+      "cf_7"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e016c1cb_3",
+     "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+     "page": 1,
+     "snippet": "HbA1c                                        5.7 H  %             4.0-5.6",
+     "category": "lab_result",
+     "label": "HbA1c",
+     "value": "5.7",
+     "unit": "%",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "HbA1c",
+      "value": "5.7",
+      "unit": "%",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_3",
+      "cf_4"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_e016c1cb_4",
+     "doc_id": "e016c1cb-49e7-5370-fce5-208b416723e8",
+     "page": 1,
+     "snippet": "NT-proBNP                                    964 H  pg/mL         0-125",
+     "category": "lab_result",
+     "label": "NT-proBNP",
+     "value": "964",
+     "unit": "pg/mL",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "lab",
+      "test": "NT-proBNP",
+      "value": "964",
+      "unit": "pg/mL",
+      "collected": {
+       "precision": "unknown",
+       "uncertain": false
+      }
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "reference range"
+     ],
+     "conflicts": [
+      "cf_9",
+      "cf_10"
+     ],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "pypdf-text-layer",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "मुझे 3 महीने से छाती में भारीपन और दबाव है।",
+     "category": "symptom",
+     "label": "छाती में भारीपन",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "3 महीने से",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 3 महीने से"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "मुझे 3 महीने से छाती में भारीपन और दबाव है।",
+     "category": "symptom",
+     "label": "दबाव",
+     "value": "",
+     "unit": "",
+     "date": {
+      "text": "3 महीने से",
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [
+      "the date could not be read without guessing: 3 महीने से"
+     ],
+     "missing": [],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "मेरी उम्र 57 साल है।",
+     "category": "measurement",
+     "label": "उम्र",
+     "value": "57",
+     "unit": "साल",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "मैं रोज़ 5 दवाइयाँ लेता हूँ।",
+     "category": "medication",
+     "label": "दवाइयाँ",
+     "value": "5",
+     "unit": "दवाइयाँ",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "detail": {
+      "kind": "medication",
+      "name": "दवाइयाँ",
+      "dose": "5",
+      "unit": "दवाइयाँ",
+      "status": "not_documented"
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date",
+      "frequency",
+      "route",
+      "documented purpose"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Smoker; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease.",
+     "category": "history",
+     "label": "Smoker",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Smoker; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease.",
+     "category": "diagnosis",
+     "label": "Heart failure with reduced ejection fraction (EF 30%)",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_8",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "My history: Smoker; Heart failure with reduced ejection fraction (EF 30%); Ischaemic heart disease.",
+     "category": "diagnosis",
+     "label": "Ischaemic heart disease",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_9",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "No known allergies.",
+     "category": "allergy",
+     "label": "No known allergies",
+     "value": "No known allergies",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [
+     {
+      "id": "tl_f_da513d2a_4",
+      "fact_ids": [
+       "f_da513d2a_4"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-02-05",
+       "start": "2025-02-05",
+       "end": "2025-02-05",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": true
+     },
+     {
+      "id": "tl_f_147358f0_2",
+      "fact_ids": [
+       "f_147358f0_2"
+      ],
+      "title": "Date: 2025-11-27",
+      "category": "encounter",
+      "date": {
+       "text": "2025-11-27",
+       "start": "2025-11-27",
+       "end": "2025-11-27",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-11-27",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a80228f6_1",
+      "fact_ids": [
+       "f_a80228f6_1"
+      ],
+      "title": "Date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-11-27",
+       "start": "2025-11-27",
+       "end": "2025-11-27",
+       "precision": "day",
+       "uncertain": false
+      },
+      "group": "day_2025-11-27",
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e016c1cb_1",
+      "fact_ids": [
+       "f_e016c1cb_1"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2025-12-27",
+       "start": "2025-12-27",
+       "end": "2025-12-27",
+       "precision": "day",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_1"
+      ],
+      "uncertain": true
+     }
+    ],
+    "undated": [
+     {
+      "id": "tl_f_147358f0_1",
+      "fact_ids": [
+       "f_147358f0_1"
+      ],
+      "title": "Age: 57 years",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_147358f0_3",
+      "fact_ids": [
+       "f_147358f0_3"
+      ],
+      "title": "Sinus rhythm, no acute ST changes.",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_147358f0_4",
+      "fact_ids": [
+       "f_147358f0_4"
+      ],
+      "title": "Normal resting ECG.",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_1",
+      "fact_ids": [
+       "f_33333333_1"
+      ],
+      "title": "LDL cholesterol",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_5",
+       "cf_6"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_2",
+      "fact_ids": [
+       "f_33333333_2"
+      ],
+      "title": "HbA1c",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_2",
+       "cf_3"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_3",
+      "fact_ids": [
+       "f_33333333_3"
+      ],
+      "title": "Haemoglobin",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_4",
+      "fact_ids": [
+       "f_33333333_4"
+      ],
+      "title": "Potassium",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_5",
+      "fact_ids": [
+       "f_33333333_5"
+      ],
+      "title": "Serum creatinine",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_6",
+      "fact_ids": [
+       "f_33333333_6"
+      ],
+      "title": "eGFR (CKD-EPI 2021)",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_7",
+      "fact_ids": [
+       "f_33333333_7"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_8",
+       "cf_9"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_33333333_8",
+      "fact_ids": [
+       "f_33333333_8"
+      ],
+      "title": "Sample date",
+      "category": "encounter",
+      "date": {
+       "text": "2O25-11-27",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a80228f6_2",
+      "fact_ids": [
+       "f_a80228f6_2"
+      ],
+      "title": "Tab. Furosemide",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a80228f6_3",
+      "fact_ids": [
+       "f_a80228f6_3"
+      ],
+      "title": "Caps. Cardace",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a80228f6_4",
+      "fact_ids": [
+       "f_a80228f6_4"
+      ],
+      "title": "Tab. Spironolactone",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a80228f6_5",
+      "fact_ids": [
+       "f_a80228f6_5"
+      ],
+      "title": "Tab. Concor",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_a80228f6_6",
+      "fact_ids": [
+       "f_a80228f6_6"
+      ],
+      "title": "Tab. Forxiga",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_da513d2a_1",
+      "fact_ids": [
+       "f_da513d2a_1"
+      ],
+      "title": "LDL cholesterol",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_5",
+       "cf_7"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_da513d2a_2",
+      "fact_ids": [
+       "f_da513d2a_2"
+      ],
+      "title": "HbA1c",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_2",
+       "cf_4"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_da513d2a_3",
+      "fact_ids": [
+       "f_da513d2a_3"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_8",
+       "cf_10"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e016c1cb_2",
+      "fact_ids": [
+       "f_e016c1cb_2"
+      ],
+      "title": "LDL cholesterol",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_6",
+       "cf_7"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e016c1cb_3",
+      "fact_ids": [
+       "f_e016c1cb_3"
+      ],
+      "title": "HbA1c",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_3",
+       "cf_4"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_e016c1cb_4",
+      "fact_ids": [
+       "f_e016c1cb_4"
+      ],
+      "title": "NT-proBNP",
+      "category": "lab_result",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [
+       "cf_9",
+       "cf_10"
+      ],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "छाती में भारीपन",
+      "category": "symptom",
+      "date": {
+       "text": "3 महीने से",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "दबाव",
+      "category": "symptom",
+      "date": {
+       "text": "3 महीने से",
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "उम्र",
+      "category": "measurement",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "दवाइयाँ",
+      "category": "medication",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "Smoker",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "Heart failure with reduced ejection fraction (EF 30%)",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_8",
+      "fact_ids": [
+       "f_own_desc_8"
+      ],
+      "title": "Ischaemic heart disease",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_9",
+      "fact_ids": [
+       "f_own_desc_9"
+      ],
+      "title": "No known allergies",
+      "category": "allergy",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [
+    {
+     "id": "cf_1",
+     "kind": "date",
+     "subject": "sample date",
+     "fact_ids": [
+      "f_da513d2a_4",
+      "f_e016c1cb_1"
+     ],
+     "fields": [
+      "date"
+     ],
+     "description": "The records disagree on the date of the same event (sample date). Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_2",
+     "kind": "lab",
+     "subject": "hba1c",
+     "fact_ids": [
+      "f_33333333_2",
+      "f_da513d2a_2"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (hba1c). The records say: value: 6.2 % and 5.4 %. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_3",
+     "kind": "lab",
+     "subject": "hba1c",
+     "fact_ids": [
+      "f_33333333_2",
+      "f_e016c1cb_3"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (hba1c). The records say: value: 6.2 % and 5.7 %. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_4",
+     "kind": "lab",
+     "subject": "hba1c",
+     "fact_ids": [
+      "f_da513d2a_2",
+      "f_e016c1cb_3"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (hba1c). The records say: value: 5.4 % and 5.7 %. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_5",
+     "kind": "lab",
+     "subject": "ldl cholesterol",
+     "fact_ids": [
+      "f_33333333_1",
+      "f_da513d2a_1"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (ldl cholesterol). The records say: value: 168 mg/dL and 97 mg/dL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_6",
+     "kind": "lab",
+     "subject": "ldl cholesterol",
+     "fact_ids": [
+      "f_33333333_1",
+      "f_e016c1cb_2"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (ldl cholesterol). The records say: value: 168 mg/dL and 127 mg/dL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_7",
+     "kind": "lab",
+     "subject": "ldl cholesterol",
+     "fact_ids": [
+      "f_da513d2a_1",
+      "f_e016c1cb_2"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (ldl cholesterol). The records say: value: 97 mg/dL and 127 mg/dL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_8",
+     "kind": "lab",
+     "subject": "nt-probnp",
+     "fact_ids": [
+      "f_33333333_7",
+      "f_da513d2a_3"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (nt-probnp). The records say: value: 1450 pg/mL and 618 H pg/mL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_9",
+     "kind": "lab",
+     "subject": "nt-probnp",
+     "fact_ids": [
+      "f_33333333_7",
+      "f_e016c1cb_4"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (nt-probnp). The records say: value: 1450 pg/mL and 964 pg/mL. Both are kept; neither has been chosen."
+    },
+    {
+     "id": "cf_10",
+     "kind": "lab",
+     "subject": "nt-probnp",
+     "fact_ids": [
+      "f_da513d2a_3",
+      "f_e016c1cb_4"
+     ],
+     "fields": [
+      "value"
+     ],
+     "description": "The records disagree on the value of the same lab result (nt-probnp). The records say: value: 618 H pg/mL and 964 pg/mL. Both are kept; neither has been chosen."
+    }
+   ],
+   "uncertainties": [
+    {
+     "fact_id": "f_33333333_8",
+     "text": "the date could not be read without guessing: 2O25-11-27"
+    },
+    {
+     "fact_id": "f_own_desc_1",
+     "text": "the date could not be read without guessing: 3 महीने से"
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "text": "the date could not be read without guessing: 3 महीने से"
+    }
+   ],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-CLIN-000084-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 10,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 16392,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 11,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 15009,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 335,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "failed",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6773,
+   "attempts": 1,
+   "tokens_in": 1009,
+   "tokens_out": 681,
+   "cost_usd": 0.000441,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M001",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6922,
+   "attempts": 1,
+   "tokens_in": 938,
+   "tokens_out": 686,
+   "cost_usd": 0.000437,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M002",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 7962,
+   "attempts": 1,
+   "tokens_in": 1108,
+   "tokens_out": 863,
+   "cost_usd": 0.00057,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M003",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5351,
+   "attempts": 1,
+   "tokens_in": 1010,
+   "tokens_out": 544,
+   "cost_usd": 0.000373,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M004",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 5636,
+   "attempts": 1,
+   "tokens_in": 1012,
+   "tokens_out": 528,
+   "cost_usd": 0.000365,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M005",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 8419,
+   "attempts": 1,
+   "tokens_in": 924,
+   "tokens_out": 1073,
+   "cost_usd": 0.000629,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M006",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 46240,
+   "attempts": 2,
+   "tokens_in": 19606,
+   "tokens_out": 6653,
+   "cost_usd": 0.004282,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M007",
+   "node_id": "specialist.nephrology",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 45222,
+   "attempts": 2,
+   "tokens_in": 19378,
+   "tokens_out": 6455,
+   "cost_usd": 0.004167,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M008",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 57397,
+   "attempts": 2,
+   "tokens_in": 22200,
+   "tokens_out": 9211,
+   "cost_usd": 0.005669,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-CLIN-000084-M009",
+   "node_id": "specialist.medication_safety",
+   "agent_id": "specialist",
+   "status": "schema_validation_failed",
+   "kind": "model_call",
+   "duration_ms": 51187,
+   "attempts": 2,
+   "tokens_in": 22362,
+   "tokens_out": 7997,
+   "cost_usd": 0.005073,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report_preview",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "quality_log",
+  "routing_plan",
+  "specialist",
+  "specialist_roster",
+  "stage",
+  "step_trace"
+ ]
+}

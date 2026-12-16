@@ -1,0 +1,5505 @@
+{
+ "case_id": "ROH-EXT-DDX-0005",
+ "stage_status": {
+  "intake_safety": "ok",
+  "document_text": "ok",
+  "prescription_evidence": "skipped",
+  "fact_extraction": "ok",
+  "case_structuring": "ok",
+  "evidence_retrieval": "skipped",
+  "interim_assessment": "ok",
+  "routing": "ok",
+  "specialist_fanout": "ok",
+  "specialist_collect": "ok",
+  "evidence_verification": "ok",
+  "challenger": "skipped",
+  "cross_review": "ok",
+  "interim_review": "ok",
+  "interim_comparison": "ok",
+  "personalized_questions": "ok",
+  "final_report": "unavailable",
+  "case_report": "ok",
+  "finish": "partial"
+ },
+ "error": null,
+ "wall_clock_s": 129.4,
+ "usage": {
+  "model_calls": 12,
+  "input_tokens": 48768,
+  "output_tokens": 18257,
+  "cost_usd": 0.013448,
+  "retries": 0,
+  "failed_calls": 0
+ },
+ "output": {
+  "case_report": {
+   "case_types": [
+    {
+     "type": "heart",
+     "label": {
+      "en": "A heart problem",
+      "simple": "A heart problem",
+      "hi": "हृदय की समस्या",
+      "hinglish": "Dil ki samasya"
+     }
+    },
+    {
+     "type": "long_term",
+     "label": {
+      "en": "A long-term condition",
+      "simple": "A long-term condition",
+      "hi": "लंबे समय की बीमारी",
+      "hinglish": "Lambe samay ki bimari"
+     }
+    }
+   ],
+   "profile": {
+    "types": [
+     "heart",
+     "long_term"
+    ],
+    "matters_most": [
+     "symptoms_with_exertion",
+     "ecg",
+     "risk_factors",
+     "medicines",
+     "trend_over_time",
+     "complication_screening",
+     "targets",
+     "follow_up"
+    ],
+    "question_focus": [
+     "ecg_followup",
+     "risk_factors",
+     "medicine_review",
+     "warning_signs",
+     "trend",
+     "complication_screening",
+     "targets"
+    ],
+    "charts": [
+     "trend_lines"
+    ]
+   },
+   "default_sections": [
+    "in_short",
+    "symptoms",
+    "possible_conditions",
+    "next_steps",
+    "questions",
+    "urgent"
+   ],
+   "in_short": [
+    {
+     "text": {
+      "en": "Your main problems are chest pain, trouble breathing, pain somewhere, related to your.",
+      "simple": "Your main problems are chest pain, trouble breathing, pain somewhere, related to your.",
+      "hi": "आपकी मुख्य परेशानियाँ: सीने में दर्द, साँस लेने में तकलीफ़, Pain somewhere, related to your।",
+      "hinglish": "Aapki mukhya pareshaniyan: seene mein dard, saans lene mein takleef, pain somewhere, related to your.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_09",
+      "sym_14",
+      "sym_12"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "सबसे पहले अपने Emergency medicine से मिलें।",
+      "hinglish": "Sabse pehle apne Emergency medicine se milein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_09",
+      "sym_14",
+      "sym_12"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "symptoms": [
+    {
+     "text": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef",
+      "translated": true
+     },
+     "label": {
+      "en": "Trouble breathing",
+      "simple": "Trouble breathing",
+      "hi": "साँस लेने में तकलीफ़",
+      "hinglish": "Saans lene mein takleef"
+     },
+     "group": "chest",
+     "key": "breathless",
+     "days": null,
+     "evidence": [
+      "sym_09"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "सीने में दर्द",
+      "hinglish": "Seene mein dard",
+      "translated": true
+     },
+     "label": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "सीने में दर्द",
+      "hinglish": "Seene mein dard"
+     },
+     "group": "chest",
+     "key": "chest_pain",
+     "days": null,
+     "evidence": [
+      "sym_14"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Low appetite",
+      "simple": "Low appetite",
+      "hi": "भूख कम लगना",
+      "hinglish": "Bhookh kam lagna",
+      "translated": true
+     },
+     "label": {
+      "en": "Low appetite",
+      "simple": "Low appetite",
+      "hi": "भूख कम लगना",
+      "hinglish": "Bhookh kam lagna"
+     },
+     "group": "whole_body",
+     "key": "low_appetite",
+     "days": null,
+     "evidence": [
+      "sym_12"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Significantly increased sweating",
+      "simple": "Significantly increased sweating",
+      "hi": "Significantly increased sweating",
+      "hinglish": "Significantly increased sweating",
+      "translated": false
+     },
+     "label": {
+      "en": "Significantly increased sweating",
+      "simple": "Significantly increased sweating",
+      "hi": "Significantly increased sweating",
+      "hinglish": "Significantly increased sweating"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Tedious, heavy, sickening, scary",
+      "simple": "Tedious, heavy, sickening, scary",
+      "hi": "Tedious, heavy, sickening, scary",
+      "hinglish": "Tedious, heavy, sickening, scary",
+      "translated": false
+     },
+     "label": {
+      "en": "Tedious, heavy, sickening, scary",
+      "simple": "Tedious, heavy, sickening, scary",
+      "hi": "Tedious, heavy, sickening, scary",
+      "hinglish": "Tedious, heavy, sickening, scary"
+     },
+     "group": "whole_body",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Feeling sick (nausea)",
+      "simple": "Feeling sick (nausea)",
+      "hi": "जी मिचलाना",
+      "hinglish": "Ji michlana",
+      "translated": true
+     },
+     "label": {
+      "en": "Feeling sick (nausea)",
+      "simple": "Feeling sick (nausea)",
+      "hi": "जी मिचलाना",
+      "hinglish": "Ji michlana"
+     },
+     "group": "stomach",
+     "key": "nausea",
+     "days": null,
+     "evidence": [
+      "sym_11"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Vomiting",
+      "simple": "Vomiting",
+      "hi": "उल्टी",
+      "hinglish": "Ulti",
+      "translated": true
+     },
+     "label": {
+      "en": "Vomiting",
+      "simple": "Vomiting",
+      "hi": "उल्टी",
+      "hinglish": "Ulti"
+     },
+     "group": "stomach",
+     "key": "vomiting",
+     "days": null,
+     "evidence": [
+      "sym_13"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    },
+    {
+     "text": {
+      "en": "Pain somewhere, related to your",
+      "simple": "Pain somewhere, related to your",
+      "hi": "Pain somewhere, related to your",
+      "hinglish": "Pain somewhere, related to your",
+      "translated": false
+     },
+     "label": {
+      "en": "Pain somewhere, related to your",
+      "simple": "Pain somewhere, related to your",
+      "hi": "Pain somewhere, related to your",
+      "hinglish": "Pain somewhere, related to your"
+     },
+     "group": "bones_joints",
+     "key": null,
+     "days": null,
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "from": "you"
+    }
+   ],
+   "symptom_groups": [
+    {
+     "id": "chest",
+     "title": {
+      "en": "Chest",
+      "simple": "Chest",
+      "hi": "छाती",
+      "hinglish": "Seena",
+      "translated": true
+     }
+    },
+    {
+     "id": "whole_body",
+     "title": {
+      "en": "Whole body",
+      "simple": "Whole body",
+      "hi": "पूरा शरीर",
+      "hinglish": "Poora sharir",
+      "translated": true
+     }
+    },
+    {
+     "id": "stomach",
+     "title": {
+      "en": "Stomach and gut",
+      "simple": "Stomach and gut",
+      "hi": "पेट",
+      "hinglish": "Pet",
+      "translated": true
+     }
+    },
+    {
+     "id": "bones_joints",
+     "title": {
+      "en": "Bones and joints",
+      "simple": "Bones and joints",
+      "hi": "हड्डियाँ और जोड़",
+      "hinglish": "Haddiyan aur jod",
+      "translated": true
+     }
+    }
+   ],
+   "red_flags": [
+    {
+     "text": {
+      "en": "Shortness of breath or difficulty",
+      "simple": "Shortness of breath or difficulty",
+      "hi": "Shortness of breath or difficulty",
+      "hinglish": "Shortness of breath or difficulty",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_09"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "Chest pain",
+      "hinglish": "Chest pain",
+      "translated": false
+     },
+     "action": {
+      "en": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "simple": "See a doctor urgently. If this is an emergency, call 112 now.",
+      "hi": "तुरंत डॉक्टर को दिखाएँ। यदि यह आपातकाल है, तो अभी 112 पर कॉल करें।",
+      "hinglish": "Turant doctor ko dikhayein. Agar yeh emergency hai, to abhi 112 par call karein.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_14"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions": [
+    {
+     "text": {
+      "en": "A possible heart attack or other sudden heart blood-flow problem",
+      "simple": "A possible heart attack or other sudden heart blood-flow problem",
+      "hi": "A possible heart attack or other sudden heart blood-flow problem",
+      "hinglish": "A possible heart attack or other sudden heart blood-flow problem",
+      "translated": false
+     },
+     "short": {
+      "en": "A possible heart attack or other sudden heart blood-flow problem",
+      "simple": "A possible heart attack or other sudden heart blood-flow problem",
+      "hi": "A possible heart attack or other sudden heart blood-flow problem",
+      "hinglish": "A possible heart attack or other sudden heart blood-flow problem",
+      "translated": false
+     },
+     "why": {
+      "en": "Because chest pain spreads to the jaw and arms, with sweating, nausea and breathing difficulty.",
+      "simple": "Because chest pain spreads to the jaw and arms, with sweating, nausea and breathing difficulty.",
+      "hi": "Because chest pain spreads to the jaw and arms, with sweating, nausea and breathing difficulty.",
+      "hinglish": "Because chest pain spreads to the jaw and arms, with sweating, nausea and breathing difficulty.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An ECG and heart blood tests help check for this.",
+      "simple": "An ECG and heart blood tests help check for this.",
+      "hi": "An ECG and heart blood tests help check for this.",
+      "hinglish": "An ECG and heart blood tests help check for this.",
+      "translated": false
+     },
+     "rank": 1,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Angina",
+      "simple": "Angina",
+      "hi": "Angina",
+      "hinglish": "Angina",
+      "translated": false
+     },
+     "short": {
+      "en": "Angina",
+      "simple": "Angina",
+      "hi": "Angina",
+      "hinglish": "Angina",
+      "translated": false
+     },
+     "why": {
+      "en": "Because you report chest pain and a past heart attack or angina.",
+      "simple": "Because you report chest pain and a past heart attack or angina.",
+      "hi": "Because you report chest pain and a past heart attack or angina.",
+      "hinglish": "Because you report chest pain and a past heart attack or angina.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "A clinician's assessment and heart tests help check this.",
+      "simple": "A clinician's assessment and heart tests help check this.",
+      "hi": "A clinician's assessment and heart tests help check this.",
+      "hinglish": "A clinician's assessment and heart tests help check this.",
+      "translated": false
+     },
+     "rank": 2,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "A non-heart cause of chest pain",
+      "simple": "A non-heart cause of chest pain",
+      "hi": "A non-heart cause of chest pain",
+      "hinglish": "A non-heart cause of chest pain",
+      "translated": false
+     },
+     "short": {
+      "en": "A non-heart cause of chest pain",
+      "simple": "A non-heart cause of chest pain",
+      "hi": "A non-heart cause of chest pain",
+      "hinglish": "A non-heart cause of chest pain",
+      "translated": false
+     },
+     "why": {
+      "en": "Because upper-abdominal pain and breathing difficulty can also have other causes.",
+      "simple": "Because upper-abdominal pain and breathing difficulty can also have other causes.",
+      "hi": "Because upper-abdominal pain and breathing difficulty can also have other causes.",
+      "hinglish": "Because upper-abdominal pain and breathing difficulty can also have other causes.",
+      "translated": false
+     },
+     "confirm": {
+      "en": "An examination and test results help assess other causes.",
+      "simple": "An examination and test results help assess other causes.",
+      "hi": "An examination and test results help assess other causes.",
+      "hinglish": "An examination and test results help assess other causes.",
+      "translated": false
+     },
+     "rank": 3,
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    }
+   ],
+   "conditions_note": {
+    "en": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "simple": "These are possibilities to discuss with your doctor, not a diagnosis.",
+    "hi": "ये ऐसी संभावनाएँ हैं जिन पर अपने डॉक्टर से बात करें, निदान नहीं।",
+    "hinglish": "Yeh aisi sambhavnaayein hain jin par apne doctor se baat karein, diagnosis nahin.",
+    "translated": true
+   },
+   "prescription": null,
+   "rx_lines": [],
+   "rx_status": null,
+   "prescription_cards": [],
+   "tests_short": {
+    "attention": [],
+    "normal_line": null,
+    "other_reports": []
+   },
+   "test_cards": [],
+   "tests_glance": null,
+   "next_steps_short": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "Start with your Emergency medicine.",
+      "hinglish": "Start with your Emergency medicine.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": null,
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": null,
+     "kind": "warning",
+     "step": "warning_signs"
+    }
+   ],
+   "schema_version": "case_report.v3",
+   "lang": "en",
+   "cards": [
+    {
+     "id": "problem",
+     "label": {
+      "en": "Main problem",
+      "simple": "Main problem",
+      "hi": "मुख्य समस्या",
+      "hinglish": "Mukhya samasya",
+      "translated": true
+     },
+     "value": "diabetes",
+     "hint": null,
+     "tone": "neutral",
+     "entity_ids": [
+      "cond_01"
+     ],
+     "items": []
+    },
+    {
+     "id": "status",
+     "label": {
+      "en": "Status",
+      "simple": "Status",
+      "hi": "स्थिति",
+      "hinglish": "Sthiti",
+      "translated": true
+     },
+     "value": {
+      "en": "Needs a closer look",
+      "simple": "Needs a closer look",
+      "hi": "ध्यान से देखने की ज़रूरत",
+      "hinglish": "Dhyan se dekhne ki zaroorat",
+      "translated": true
+     },
+     "hint": {
+      "en": "1 points to check",
+      "simple": "1 points to check",
+      "hi": "1 बातें जाँचने की हैं",
+      "hinglish": "1 baatein jaanchne ki hain",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "sym_01",
+      "sym_02"
+     ],
+     "items": []
+    },
+    {
+     "id": "discuss",
+     "label": {
+      "en": "Items to discuss",
+      "simple": "Items to discuss",
+      "hi": "बात करने के मुद्दे",
+      "hinglish": "Baat karne ke mudde",
+      "translated": true
+     },
+     "value": "3",
+     "hint": {
+      "en": "Tap to see them",
+      "simple": "Tap to see them",
+      "hi": "देखने के लिए दबाएँ",
+      "hinglish": "Dekhne ke liye dabayein",
+      "translated": true
+     },
+     "tone": "attention",
+     "entity_ids": [
+      "R10_01",
+      "R10_02",
+      "R10_03",
+      "R10_04",
+      "sym_01",
+      "sym_02"
+     ],
+     "items": [
+      "Follow-up",
+      "Warning signs",
+      "ECG"
+     ]
+    },
+    {
+     "id": "tests",
+     "label": {
+      "en": "Tests pending",
+      "simple": "Tests pending",
+      "hi": "बाकी जाँचें",
+      "hinglish": "Baaki jaanchein",
+      "translated": true
+     },
+     "value": "0",
+     "hint": {
+      "en": "Not found in the records",
+      "simple": "Not found in the records",
+      "hi": "रिकॉर्ड में नहीं मिलीं",
+      "hinglish": "Record mein nahin mili",
+      "translated": true
+     },
+     "tone": "good",
+     "entity_ids": [],
+     "items": []
+    }
+   ],
+   "bullets": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "items": []
+    },
+    {
+     "text": {
+      "en": "You told us about: biceps(R), side of the chest(L), breast(R), breast(L), biceps(R), biceps(L), thoracic spine, under the jaw, shortness of breath or difficulty breathing in, pain somewhere, related to your reason, constantly feel fatigued or do you have, nauseous or do you feel like vomiting.",
+      "simple": "You told us about: biceps(R), side of the chest(L), breast(R), breast(L), biceps(R), biceps(L), thoracic spine, under the jaw, shortness of breath or difficulty breathing in, pain somewhere, related to your reason, constantly feel fatigued or do you have, nauseous or do you feel like vomiting.",
+      "hi": "आपने बताया: biceps(R), side of the chest(L), breast(R), breast(L), biceps(R), biceps(L), thoracic spine, under the jaw, shortness of breath or difficulty breathing in, pain somewhere, related to your reason, constantly feel fatigued or do you have, nauseous or do you feel like vomiting।",
+      "hinglish": "Aapne bataya: biceps(R), side of the chest(L), breast(R), breast(L), biceps(R), biceps(L), thoracic spine, under the jaw, shortness of breath or difficulty breathing in, pain somewhere, related to your reason, constantly feel fatigued or do you have, nauseous or do you feel like vomiting.",
+      "translated": true
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02",
+      "sym_03",
+      "sym_04",
+      "sym_05",
+      "sym_06"
+     ],
+     "badge": "user_reported",
+     "items": [
+      "biceps(R), side of the chest(L), breast(R), breast(L)",
+      "biceps(R), biceps(L), thoracic spine, under the jaw",
+      "shortness of breath or difficulty breathing in",
+      "pain somewhere, related to your reason",
+      "constantly feel fatigued or do you have",
+      "nauseous or do you feel like vomiting"
+     ]
+    }
+   ],
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "synthetic": false,
+   "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
+   "urgent": {
+    "show": true,
+    "text": {
+     "en": "If this is an emergency, call 112 now or go to the nearest emergency department.",
+     "simple": "If this is an emergency, call 112 now or go to the nearest hospital emergency room.",
+     "hi": "यदि यह आपातकाल है, तो अभी 112 पर कॉल करें या नज़दीकी आपातकालीन विभाग में जाएँ।",
+     "hinglish": "Agar yeh emergency hai, to abhi 112 par call karein ya nazdeeki emergency department mein jaayein."
+    },
+    "evidence": [
+     "sym_09",
+     "sym_14"
+    ]
+   },
+   "authenticity": [],
+   "understanding": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found. No recent HbA1c result was found. No recent kidney function result was found. No written treatment or follow-up plan was found.",
+      "simple": "No heart tracing (ECG) result was found. No recent HbA1c result was found. No recent kidney function result was found. No written treatment or follow-up plan was found.",
+      "hi": "No heart tracing (ECG) result was found. No recent HbA1c result was found. No recent kidney function result was found. No written treatment or follow-up plan was found.",
+      "hinglish": "No heart tracing (ECG) result was found. No recent HbA1c result was found. No recent kidney function result was found. No written treatment or follow-up plan was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02",
+      "R10_03",
+      "R10_04"
+     ],
+     "badge": null,
+     "title": "What is still unknown",
+     "items": [],
+     "block": "u_unknown"
+    }
+   ],
+   "next_steps": [
+    {
+     "text": {
+      "en": "Start with your Emergency medicine.",
+      "simple": "Start with your Emergency medicine.",
+      "hi": "Start with your Emergency medicine.",
+      "hinglish": "Start with your Emergency medicine.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "see_first"
+    },
+    {
+     "text": {
+      "en": "Ask which warning signs mean you should go back at once.",
+      "simple": "Ask which warning signs mean you should go back at once.",
+      "hi": "Ask which warning signs mean you should go back at once.",
+      "hinglish": "Ask which warning signs mean you should go back at once.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "warning",
+     "step": "warning_signs"
+    },
+    {
+     "text": {
+      "en": "Ask about eCG.",
+      "simple": "Ask about eCG.",
+      "hi": "Ask about eCG.",
+      "hinglish": "Ask about eCG.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01",
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "test",
+     "step": "interim_ecg"
+    },
+    {
+     "text": {
+      "en": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "simple": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hi": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "hinglish": "A cardiologist can help: They interpret the heart tracing and decide which heart tests are needed.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "specialist"
+    },
+    {
+     "text": {
+      "en": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "simple": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "hi": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "hinglish": "An endocrinologist or diabetologist can help: They review long-term sugar control, medicines and complication checks together.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "kind": "specialist"
+    }
+   ],
+   "notes": [],
+   "day_of_illness": null,
+   "summary": [
+    {
+     "text": {
+      "en": "Records mention: diabetes.",
+      "simple": "Records mention: diabetes.",
+      "hi": "Records mention: diabetes.",
+      "hinglish": "Records mention: diabetes.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Records mention: significantly overweight compared to people of the same height as you.",
+      "simple": "Records mention: significantly overweight compared to people of the same height as you.",
+      "hi": "Records mention: significantly overweight compared to people of the same height as you.",
+      "hinglish": "Records mention: significantly overweight compared to people of the same height as you.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Records mention: high cholesterol or do you take medications to treat high cholesterol.",
+      "simple": "Records mention: high cholesterol or do you take medications to treat high cholesterol.",
+      "hi": "Records mention: high cholesterol or do you take medications to treat high cholesterol.",
+      "hinglish": "Records mention: high cholesterol or do you take medications to treat high cholesterol.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: significantly increased sweating.",
+      "simple": "Reported symptom: significantly increased sweating.",
+      "hi": "Reported symptom: significantly increased sweating.",
+      "hinglish": "Reported symptom: significantly increased sweating.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: pain somewhere, related to your reason for.",
+      "simple": "Reported symptom: pain somewhere, related to your reason for.",
+      "hi": "Reported symptom: pain somewhere, related to your reason for.",
+      "hinglish": "Reported symptom: pain somewhere, related to your reason for.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: tedious, heavy, sickening, scary.",
+      "simple": "Reported symptom: tedious, heavy, sickening, scary.",
+      "hi": "Reported symptom: tedious, heavy, sickening, scary.",
+      "hinglish": "Reported symptom: tedious, heavy, sickening, scary.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: biceps(R), side of the chest(L), breast(R), breast(L).",
+      "simple": "Reported symptom: biceps(R), side of the chest(L), breast(R), breast(L).",
+      "hi": "Reported symptom: biceps(R), side of the chest(L), breast(R), breast(L).",
+      "hinglish": "Reported symptom: biceps(R), side of the chest(L), breast(R), breast(L).",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: How intense is the pain?.",
+      "simple": "Reported symptom: How intense is the pain?.",
+      "hi": "Reported symptom: How intense is the pain?.",
+      "hinglish": "Reported symptom: How intense is the pain?.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "Reported symptom: biceps(R), biceps(L), thoracic spine, under the jaw.",
+      "simple": "Reported symptom: biceps(R), biceps(L), thoracic spine, under the jaw.",
+      "hi": "Reported symptom: biceps(R), biceps(L), thoracic spine, under the jaw.",
+      "hinglish": "Reported symptom: biceps(R), biceps(L), thoracic spine, under the jaw.",
+      "translated": false
+     },
+     "evidence": [
+      "sym_06"
+     ],
+     "badge": "user_reported"
+    },
+    {
+     "text": {
+      "en": "The records contain 0 point(s) where two things differ and 4 thing(s) that are not in them. They are listed below as things to ask about.",
+      "simple": "The records contain 0 point(s) where two things differ and 4 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hi": "The records contain 0 point(s) where two things differ and 4 thing(s) that are not in them. They are listed below as things to ask about.",
+      "hinglish": "The records contain 0 point(s) where two things differ and 4 thing(s) that are not in them. They are listed below as things to ask about.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01",
+      "R10_02",
+      "R10_03"
+     ],
+     "badge": null
+    }
+   ],
+   "alerts": [],
+   "timeline": [],
+   "findings": [
+    {
+     "text": {
+      "en": "diabetes",
+      "simple": "diabetes",
+      "hi": "diabetes",
+      "hinglish": "diabetes",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "significantly overweight compared to people of the same height as you",
+      "simple": "significantly overweight compared to people of the same height as you",
+      "hi": "significantly overweight compared to people of the same height as you",
+      "hinglish": "significantly overweight compared to people of the same height as you",
+      "translated": false
+     },
+     "evidence": [
+      "cond_02"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "high cholesterol or do you take medications to treat high cholesterol",
+      "simple": "high cholesterol or do you take medications to treat high cholesterol",
+      "hi": "high cholesterol or do you take medications to treat high cholesterol",
+      "hinglish": "high cholesterol or do you take medications to treat high cholesterol",
+      "translated": false
+     },
+     "evidence": [
+      "cond_03"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "problem with poor circulation",
+      "simple": "problem with poor circulation",
+      "hi": "problem with poor circulation",
+      "hinglish": "problem with poor circulation",
+      "translated": false
+     },
+     "evidence": [
+      "cond_04"
+     ],
+     "badge": "user_reported",
+     "certainty": "reported",
+     "kind": "condition"
+    },
+    {
+     "text": {
+      "en": "significantly increased sweating",
+      "simple": "significantly increased sweating",
+      "hi": "significantly increased sweating",
+      "hinglish": "significantly increased sweating",
+      "translated": false
+     },
+     "evidence": [
+      "sym_01"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "pain somewhere, related to your reason for",
+      "simple": "pain somewhere, related to your reason for",
+      "hi": "pain somewhere, related to your reason for",
+      "hinglish": "pain somewhere, related to your reason for",
+      "translated": false
+     },
+     "evidence": [
+      "sym_02"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "tedious, heavy, sickening, scary",
+      "simple": "tedious, heavy, sickening, scary",
+      "hi": "tedious, heavy, sickening, scary",
+      "hinglish": "tedious, heavy, sickening, scary",
+      "translated": false
+     },
+     "evidence": [
+      "sym_03"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "biceps(R), side of the chest(L), breast(R), breast(L)",
+      "simple": "biceps(R), side of the chest(L), breast(R), breast(L)",
+      "hi": "biceps(R), side of the chest(L), breast(R), breast(L)",
+      "hinglish": "biceps(R), side of the chest(L), breast(R), breast(L)",
+      "translated": false
+     },
+     "evidence": [
+      "sym_04"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "How intense is the pain?",
+      "simple": "How intense is the pain?",
+      "hi": "How intense is the pain?",
+      "hinglish": "How intense is the pain?",
+      "translated": false
+     },
+     "evidence": [
+      "sym_05"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "biceps(R), biceps(L), thoracic spine, under the jaw",
+      "simple": "biceps(R), biceps(L), thoracic spine, under the jaw",
+      "hi": "biceps(R), biceps(L), thoracic spine, under the jaw",
+      "hinglish": "biceps(R), biceps(L), thoracic spine, under the jaw",
+      "translated": false
+     },
+     "evidence": [
+      "sym_06"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "How precisely is the pain located?",
+      "simple": "How precisely is the pain located?",
+      "hi": "How precisely is the pain located?",
+      "hinglish": "How precisely is the pain located?",
+      "translated": false
+     },
+     "evidence": [
+      "sym_07"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "How fast did the pain appear?",
+      "simple": "How fast did the pain appear?",
+      "hi": "How fast did the pain appear?",
+      "hinglish": "How fast did the pain appear?",
+      "translated": false
+     },
+     "evidence": [
+      "sym_08"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "shortness of breath or difficulty breathing in",
+      "simple": "shortness of breath or difficulty breathing in",
+      "hi": "shortness of breath or difficulty breathing in",
+      "hinglish": "shortness of breath or difficulty breathing in",
+      "translated": false
+     },
+     "evidence": [
+      "sym_09"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "constantly feel fatigued or do you have",
+      "simple": "constantly feel fatigued or do you have",
+      "hi": "constantly feel fatigued or do you have",
+      "hinglish": "constantly feel fatigued or do you have",
+      "translated": false
+     },
+     "evidence": [
+      "sym_10"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "nauseous or do you feel like vomiting",
+      "simple": "nauseous or do you feel like vomiting",
+      "hi": "nauseous or do you feel like vomiting",
+      "hinglish": "nauseous or do you feel like vomiting",
+      "translated": false
+     },
+     "evidence": [
+      "sym_11"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "low appetite",
+      "simple": "low appetite",
+      "hi": "low appetite",
+      "hinglish": "low appetite",
+      "translated": false
+     },
+     "evidence": [
+      "sym_12"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "vomiting",
+      "simple": "vomiting",
+      "hi": "vomiting",
+      "hinglish": "vomiting",
+      "translated": false
+     },
+     "evidence": [
+      "sym_13"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    },
+    {
+     "text": {
+      "en": "Chest pain",
+      "simple": "Chest pain",
+      "hi": "Chest pain",
+      "hinglish": "Chest pain",
+      "translated": false
+     },
+     "evidence": [
+      "sym_14"
+     ],
+     "badge": "user_reported",
+     "kind": "symptom"
+    }
+   ],
+   "findings_by_area": [
+    {
+     "area": "general",
+     "items": [
+      {
+       "text": {
+        "en": "diabetes",
+        "simple": "diabetes",
+        "hi": "diabetes",
+        "hinglish": "diabetes",
+        "translated": false
+       },
+       "evidence": [
+        "cond_01"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "significantly overweight compared to people of the same height as you",
+        "simple": "significantly overweight compared to people of the same height as you",
+        "hi": "significantly overweight compared to people of the same height as you",
+        "hinglish": "significantly overweight compared to people of the same height as you",
+        "translated": false
+       },
+       "evidence": [
+        "cond_02"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "high cholesterol or do you take medications to treat high cholesterol",
+        "simple": "high cholesterol or do you take medications to treat high cholesterol",
+        "hi": "high cholesterol or do you take medications to treat high cholesterol",
+        "hinglish": "high cholesterol or do you take medications to treat high cholesterol",
+        "translated": false
+       },
+       "evidence": [
+        "cond_03"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "problem with poor circulation",
+        "simple": "problem with poor circulation",
+        "hi": "problem with poor circulation",
+        "hinglish": "problem with poor circulation",
+        "translated": false
+       },
+       "evidence": [
+        "cond_04"
+       ],
+       "badge": "user_reported",
+       "certainty": "reported",
+       "kind": "condition"
+      },
+      {
+       "text": {
+        "en": "significantly increased sweating",
+        "simple": "significantly increased sweating",
+        "hi": "significantly increased sweating",
+        "hinglish": "significantly increased sweating",
+        "translated": false
+       },
+       "evidence": [
+        "sym_01"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "pain somewhere, related to your reason for",
+        "simple": "pain somewhere, related to your reason for",
+        "hi": "pain somewhere, related to your reason for",
+        "hinglish": "pain somewhere, related to your reason for",
+        "translated": false
+       },
+       "evidence": [
+        "sym_02"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "tedious, heavy, sickening, scary",
+        "simple": "tedious, heavy, sickening, scary",
+        "hi": "tedious, heavy, sickening, scary",
+        "hinglish": "tedious, heavy, sickening, scary",
+        "translated": false
+       },
+       "evidence": [
+        "sym_03"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "biceps(R), side of the chest(L), breast(R), breast(L)",
+        "simple": "biceps(R), side of the chest(L), breast(R), breast(L)",
+        "hi": "biceps(R), side of the chest(L), breast(R), breast(L)",
+        "hinglish": "biceps(R), side of the chest(L), breast(R), breast(L)",
+        "translated": false
+       },
+       "evidence": [
+        "sym_04"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "How intense is the pain?",
+        "simple": "How intense is the pain?",
+        "hi": "How intense is the pain?",
+        "hinglish": "How intense is the pain?",
+        "translated": false
+       },
+       "evidence": [
+        "sym_05"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "biceps(R), biceps(L), thoracic spine, under the jaw",
+        "simple": "biceps(R), biceps(L), thoracic spine, under the jaw",
+        "hi": "biceps(R), biceps(L), thoracic spine, under the jaw",
+        "hinglish": "biceps(R), biceps(L), thoracic spine, under the jaw",
+        "translated": false
+       },
+       "evidence": [
+        "sym_06"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "How precisely is the pain located?",
+        "simple": "How precisely is the pain located?",
+        "hi": "How precisely is the pain located?",
+        "hinglish": "How precisely is the pain located?",
+        "translated": false
+       },
+       "evidence": [
+        "sym_07"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "How fast did the pain appear?",
+        "simple": "How fast did the pain appear?",
+        "hi": "How fast did the pain appear?",
+        "hinglish": "How fast did the pain appear?",
+        "translated": false
+       },
+       "evidence": [
+        "sym_08"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "shortness of breath or difficulty breathing in",
+        "simple": "shortness of breath or difficulty breathing in",
+        "hi": "shortness of breath or difficulty breathing in",
+        "hinglish": "shortness of breath or difficulty breathing in",
+        "translated": false
+       },
+       "evidence": [
+        "sym_09"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "constantly feel fatigued or do you have",
+        "simple": "constantly feel fatigued or do you have",
+        "hi": "constantly feel fatigued or do you have",
+        "hinglish": "constantly feel fatigued or do you have",
+        "translated": false
+       },
+       "evidence": [
+        "sym_10"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "nauseous or do you feel like vomiting",
+        "simple": "nauseous or do you feel like vomiting",
+        "hi": "nauseous or do you feel like vomiting",
+        "hinglish": "nauseous or do you feel like vomiting",
+        "translated": false
+       },
+       "evidence": [
+        "sym_11"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "low appetite",
+        "simple": "low appetite",
+        "hi": "low appetite",
+        "hinglish": "low appetite",
+        "translated": false
+       },
+       "evidence": [
+        "sym_12"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "vomiting",
+        "simple": "vomiting",
+        "hi": "vomiting",
+        "hinglish": "vomiting",
+        "translated": false
+       },
+       "evidence": [
+        "sym_13"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      },
+      {
+       "text": {
+        "en": "Chest pain",
+        "simple": "Chest pain",
+        "hi": "Chest pain",
+        "hinglish": "Chest pain",
+        "translated": false
+       },
+       "evidence": [
+        "sym_14"
+       ],
+       "badge": "user_reported",
+       "kind": "symptom"
+      }
+     ]
+    }
+   ],
+   "images": [],
+   "image_reports": [],
+   "labs": [],
+   "medicines": [],
+   "tests": [],
+   "usual_practice": [
+    {
+     "text": {
+      "en": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "simple": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hi": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "hinglish": "First tests. Usual practice: A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "topic": "First tests",
+     "usual": "A heart tracing and blood tests are usually done early; further tests depend on the findings.",
+     "records_show": "The records do not say.",
+     "question": "Which heart tests were done, and which, if any, are still planned?",
+     "reviewed": false
+    },
+    {
+     "text": {
+      "en": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "simple": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "hi": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "hinglish": "Monitoring. Usual practice: HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+      "translated": false
+     },
+     "evidence": [
+      "cond_01"
+     ],
+     "badge": "user_reported",
+     "topic": "Monitoring",
+     "usual": "HbA1c, kidney function, cholesterol, blood pressure, eye and foot checks are usually reviewed on a regular schedule.",
+     "records_show": "The records do not say.",
+     "question": "When were my HbA1c, kidney function, eyes and feet last checked, and when are they due next?",
+     "reviewed": false
+    }
+   ],
+   "specialist": {
+    "who": [
+     {
+      "who": "Emergency medicine",
+      "why": "",
+      "reviewed": false
+     },
+     {
+      "who": "Cardiologist",
+      "why": "They interpret the heart tracing and decide which heart tests are needed.",
+      "reviewed": false
+     },
+     {
+      "who": "Endocrinologist or diabetologist",
+      "why": "They review long-term sugar control, medicines and complication checks together.",
+      "reviewed": false
+     }
+    ],
+    "bring": [
+     "The ECG tracing itself, not only the report",
+     "Blood test reports and any scan reports",
+     "A list of medicines, especially blood thinners",
+     "Recent HbA1c, kidney function and cholesterol reports",
+     "A list of all medicines with doses",
+     "Your home sugar readings if you keep them",
+     "All original reports, films and images, not copies of copies",
+     "The prescription or a list of all medicines with doses",
+     "Discharge papers and any previous second opinions",
+     "Any other record that covers this point: no heart tracing (ECG) result was found"
+    ]
+   },
+   "gaps": [
+    {
+     "text": {
+      "en": "No heart tracing (ECG) result was found.",
+      "simple": "No heart tracing (ECG) result was found.",
+      "hi": "No heart tracing (ECG) result was found.",
+      "hinglish": "No heart tracing (ECG) result was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_01"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+    },
+    {
+     "text": {
+      "en": "No recent HbA1c result was found.",
+      "simple": "No recent HbA1c result was found.",
+      "hi": "No recent HbA1c result was found.",
+      "hinglish": "No recent HbA1c result was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_02"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "HbA1c is the usual way to judge sugar control over the past three months."
+    },
+    {
+     "text": {
+      "en": "No recent kidney function result was found.",
+      "simple": "No recent kidney function result was found.",
+      "hi": "No recent kidney function result was found.",
+      "hinglish": "No recent kidney function result was found.",
+      "translated": false
+     },
+     "evidence": [
+      "R10_03"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "Kidney function matters for choosing and dosing diabetes medicines."
+    },
+    {
+     "text": {
+      "en": "No written treatment or follow-up plan was found.",
+      "simple": "No written treatment plan or follow-up plan was found.",
+      "hi": "इलाज या फ़ॉलो-अप की कोई लिखित योजना नहीं मिली।",
+      "hinglish": "Ilaaj ya follow-up ki koi likhi hui yojana nahin mili.",
+      "translated": true
+     },
+     "evidence": [
+      "R10_04"
+     ],
+     "badge": null,
+     "severity": "medium",
+     "why": "The records do not say what happens next or when the case will be reviewed."
+    }
+   ],
+   "record_requests": [],
+   "questions": {
+    "current": [
+     {
+      "id": "q_c1",
+      "text": "Which warning signs mean I should come back immediately?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c2",
+      "text": "Should I have an eCG?",
+      "evidence": [
+       "sym_01",
+       "sym_02"
+      ],
+      "trigger": "advice",
+      "score": 23.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c3",
+      "text": "What could be causing my pain somewhere, related to your reason, and which test should I have?",
+      "evidence": [
+       "sym_02"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c4",
+      "text": "What could be causing my significantly increased sweating, and which test should I have?",
+      "evidence": [
+       "sym_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_c5",
+      "text": "Should I have a HbA1c test or review now, and how often after that?",
+      "evidence": [
+       "R10_02"
+      ],
+      "trigger": "gap",
+      "score": 10.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second": [
+     {
+      "id": "q_s1",
+      "text": "How long should recovery take, and when should I worry?",
+      "evidence": [],
+      "trigger": "advice",
+      "score": 22.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s2",
+      "text": "Which tests would you do to find the cause of my tedious, heavy, sickening, scary?",
+      "evidence": [
+       "sym_03"
+      ],
+      "trigger": "condition",
+      "score": 18.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s3",
+      "text": "Which risks should I watch for with my diabetes over the next few weeks?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 15.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s4",
+      "text": "Do you agree with the treatment for my diabetes, or advise something different?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 14.0,
+      "badge": null,
+      "i18n": {}
+     },
+     {
+      "id": "q_s5",
+      "text": "How long until my diabetes settles, and which signs should worry me?",
+      "evidence": [
+       "cond_01"
+      ],
+      "trigger": "condition",
+      "score": 11.0,
+      "badge": null,
+      "i18n": {}
+     }
+    ],
+    "second_opener": "I have all my records from my current treatment.",
+    "second_opener_i18n": {}
+   },
+   "seek_help": {
+    "en": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "simple": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "hi": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "hinglish": "Get urgent help right away if you notice: chest pain or pressure lasting more than a few minutes; pain moving to the arm, jaw or back; sudden breathlessness; fainting or a very fast heartbeat; cold sweat with sickness; blood sugar very high with vomiting or confusion. Otherwise, tell your doctor if things get worse instead of better.",
+    "translated": false
+   },
+   "disclaimer": {
+    "en": "Rohini AI helps you prepare for a conversation with a doctor. It is not a diagnosis, not medical advice and not a doctor's opinion. Do not start, stop or change any medicine because of this report. This is a prototype for synthetic data only.",
+    "simple": "Rohini AI helps you get ready to talk to a doctor. It does not say what disease you have. Do not start, stop or change any medicine on your own because of it. This is a test version for made-up data only.",
+    "hi": "Rohini AI आपको डॉक्टर से बातचीत की तैयारी में मदद करता है। यह निदान, चिकित्सा सलाह या डॉक्टर की राय नहीं है। इस रिपोर्ट के आधार पर कोई दवा शुरू, बंद या बदलें नहीं। यह केवल कृत्रिम डेटा के लिए प्रोटोटाइप है।",
+    "hinglish": "Rohini AI aapko doctor se baat ki taiyaari mein madad karta hai. Yeh diagnosis, medical salah ya doctor ki raay nahin hai. Is report ke aadhar par koi dawa shuru, band ya badli na karein. Yeh sirf nakli data ke liye prototype hai.",
+    "translated": true
+   },
+   "visuals": [
+    {
+     "viz_id": "v1",
+     "type": "status_checklist",
+     "title": "Tests and follow-up: found and not found",
+     "takeaway": "4 expected item(s) were not found in the records.",
+     "series": [
+      {
+       "entity_ids": [
+        "R10_01",
+        "R10_02",
+        "R10_03",
+        "R10_04"
+       ],
+       "label": "Items"
+      }
+     ],
+     "reference_band": null,
+     "unit": null,
+     "priority": 3,
+     "alt_text": "No heart tracing (ECG) result was found.: not found; No recent HbA1c result was found.: not found; No recent kidney function result was found.: not found; No written treatment or follow-up plan was found.: not found",
+     "data": {
+      "rows": [
+       {
+        "id": "R10_01",
+        "item": "No heart tracing (ECG) result was found.",
+        "status": "not found",
+        "why": "An ECG is usually the first test when someone has chest pain or palpitations."
+       },
+       {
+        "id": "R10_02",
+        "item": "No recent HbA1c result was found.",
+        "status": "not found",
+        "why": "HbA1c is the usual way to judge sugar control over the past three months."
+       },
+       {
+        "id": "R10_03",
+        "item": "No recent kidney function result was found.",
+        "status": "not found",
+        "why": "Kidney function matters for choosing and dosing diabetes medicines."
+       },
+       {
+        "id": "R10_04",
+        "item": "No written treatment or follow-up plan was found.",
+        "status": "not found",
+        "why": "The records do not say what happens next or when the case will be reviewed."
+       }
+      ]
+     },
+     "i18n": {}
+    }
+   ],
+   "doctor_view": {
+    "presenting": [
+     {
+      "id": "cond_01",
+      "text": "diabetes"
+     },
+     {
+      "id": "cond_02",
+      "text": "significantly overweight compared to people of the same height as you"
+     },
+     {
+      "id": "cond_03",
+      "text": "high cholesterol or do you take medications to treat high cholesterol"
+     },
+     {
+      "id": "cond_04",
+      "text": "problem with poor circulation"
+     }
+    ],
+    "timeline": [],
+    "symptoms": [
+     {
+      "id": "sym_01",
+      "text": "significantly increased sweating"
+     },
+     {
+      "id": "sym_02",
+      "text": "pain somewhere, related to your reason for"
+     },
+     {
+      "id": "sym_03",
+      "text": "tedious, heavy, sickening, scary"
+     },
+     {
+      "id": "sym_04",
+      "text": "biceps(R), side of the chest(L), breast(R), breast(L)"
+     },
+     {
+      "id": "sym_05",
+      "text": "How intense is the pain?"
+     },
+     {
+      "id": "sym_06",
+      "text": "biceps(R), biceps(L), thoracic spine, under the jaw"
+     }
+    ],
+    "key_results": [],
+    "imaging": [],
+    "medicines": [],
+    "discrepancies": [],
+    "gaps": [
+     {
+      "id": "R10_01",
+      "text": "No heart tracing (ECG) result was found."
+     },
+     {
+      "id": "R10_02",
+      "text": "No recent HbA1c result was found."
+     },
+     {
+      "id": "R10_03",
+      "text": "No recent kidney function result was found."
+     },
+     {
+      "id": "R10_04",
+      "text": "No written treatment or follow-up plan was found."
+     }
+    ],
+    "specialist_to_consider": [
+     "Cardiologist",
+     "Endocrinologist or diabetologist",
+     "A specialist in the main condition named in your records"
+    ]
+   },
+   "pack_note": "These points of usual practice come from a checklist written by the Rohini AI team that has not yet been reviewed by a clinician. Treat them as things to ask, not as standards.",
+   "labels": {
+    "summary": {
+     "en": "Summary",
+     "hi": "सारांश",
+     "hinglish": "Saransh"
+    },
+    "alerts": {
+     "en": "Alerts",
+     "hi": "चेतावनियाँ",
+     "hinglish": "Chetavaniyan"
+    },
+    "timeline": {
+     "en": "Timeline",
+     "hi": "समयरेखा",
+     "hinglish": "Samayrekha"
+    },
+    "findings": {
+     "en": "Findings by area",
+     "hi": "क्षेत्र के अनुसार निष्कर्ष",
+     "hinglish": "Kshetra ke anusaar nishkarsh"
+    },
+    "images": {
+     "en": "Images",
+     "hi": "तस्वीरें",
+     "hinglish": "Tasveeren"
+    },
+    "labs": {
+     "en": "Labs and vitals",
+     "hi": "लैब और वाइटल्स",
+     "hinglish": "Lab aur vitals"
+    },
+    "medicines": {
+     "en": "Medicines",
+     "hi": "दवाइयाँ",
+     "hinglish": "Dawaiyan"
+    },
+    "tests": {
+     "en": "Tests",
+     "hi": "जाँचें",
+     "hinglish": "Jaanchein"
+    },
+    "usual_practice": {
+     "en": "Treatment compared with usual practice",
+     "hi": "इलाज और सामान्य तरीक़े की तुलना",
+     "hinglish": "Ilaaj aur saamanya tareeke ki tulna"
+    },
+    "specialist": {
+     "en": "Which specialist, and what to bring",
+     "hi": "कौन-सा विशेषज्ञ और क्या साथ ले जाएँ",
+     "hinglish": "Kaun sa visheshagya aur kya saath le jaayein"
+    },
+    "gaps": {
+     "en": "Gaps and uncertainties",
+     "hi": "कमियाँ और अनिश्चितताएँ",
+     "hinglish": "Kamiyan aur anishchitataen"
+    },
+    "questions": {
+     "en": "Questions to ask",
+     "hi": "पूछने के सवाल",
+     "hinglish": "Poochne ke sawaal"
+    },
+    "seek_help": {
+     "en": "When to seek help",
+     "hi": "मदद कब लें",
+     "hinglish": "Madad kab lein"
+    },
+    "disclaimer": {
+     "en": "Important",
+     "hi": "ज़रूरी बात",
+     "hinglish": "Zaroori baat"
+    },
+    "current_doctor": {
+     "en": "For your current doctor",
+     "hi": "आपके मौजूदा डॉक्टर के लिए",
+     "hinglish": "Aapke maujooda doctor ke liye"
+    },
+    "second_doctor": {
+     "en": "For the second-opinion doctor",
+     "hi": "दूसरी राय वाले डॉक्टर के लिए",
+     "hinglish": "Doosri raay wale doctor ke liye"
+    },
+    "ai_badge": {
+     "en": "AI observation - needs clinician confirmation",
+     "hi": "AI अवलोकन - डॉक्टर की पुष्टि ज़रूरी",
+     "hinglish": "AI observation - doctor ki pushti zaroori"
+    },
+    "user_badge": {
+     "en": "Reported by you",
+     "hi": "आपके द्वारा बताया गया",
+     "hinglish": "Aapke dwara bataya gaya"
+    },
+    "uncertain_badge": {
+     "en": "Uncertain",
+     "hi": "अनिश्चित",
+     "hinglish": "Anishchit"
+    },
+    "urgent": {
+     "en": "Seek urgent care now",
+     "hi": "तुरंत आपातकालीन मदद लें",
+     "hinglish": "Turant emergency madad lein"
+    }
+   },
+   "section_order": [
+    "understanding",
+    "next_steps",
+    "notes",
+    "summary",
+    "alerts",
+    "timeline",
+    "findings",
+    "images",
+    "labs",
+    "medicines",
+    "tests",
+    "usual_practice",
+    "specialist",
+    "gaps",
+    "questions",
+    "seek_help",
+    "disclaimer"
+   ],
+   "protection": {
+    "file_output": "none",
+    "watermark": true,
+    "cache_control": "no-store"
+   },
+   "guard": {
+    "status": "passed",
+    "removed": {},
+    "fixed": [
+     "badge"
+    ],
+    "remaining": [],
+    "uncited": 0
+   },
+   "title_suggestion": "A possible heart attack or other sudden heart blood-flow problem (2 Dec)",
+   "default_words": 201,
+   "evidence_map": {
+    "R10_01": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_02": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_03": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "R10_04": {
+     "kind": "Gap",
+     "source": "derived",
+     "doc_id": null,
+     "doc_label": null,
+     "page": null,
+     "bbox": null,
+     "quote": null,
+     "confidence": 0.9,
+     "extractor": "rule_R10"
+    },
+    "cond_01": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you have diabetes?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_02": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Are you significantly overweight compared to people of the same height as you?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_03": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you have high cholesterol or do you take medications to treat high cholesterol?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "cond_04": {
+     "kind": "Condition",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you have a problem with poor circulation?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_01": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Have you had significantly increased sweating?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_02": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you have pain somewhere, related to your reason for consulting?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_03": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Characterize your pain:: tedious, heavy, sickening, scary",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_04": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you feel pain somewhere?: biceps(R), side of the chest(L), breast(R), breast(L), epigastric",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_05": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- How intense is the pain?: 9",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_06": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Does the pain radiate to another location?: biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_07": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- How precisely is the pain located?: 3",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_08": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- How fast did the pain appear?: 8",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_09": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Are you experiencing shortness of breath or difficulty breathing in a significant way?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_10": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Do you constantly feel fatigued or do you have non-restful sleep?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_11": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Are you feeling nauseous or do you feel like vomiting?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_12": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Have you recently had a loss of appetite or do you get full more quickly then usually?: yes",
+     "confidence": 0.9,
+     "extractor": "facts_v1"
+    },
+    "sym_13": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "My main concern: Are you feeling nauseous or do you feel like vomiting?",
+     "confidence": 0.7,
+     "extractor": "symptoms_v1"
+    },
+    "sym_14": {
+     "kind": "Symptom",
+     "source": "user_reported",
+     "doc_id": "own_description",
+     "doc_label": null,
+     "page": 1,
+     "bbox": null,
+     "quote": "- Have you ever had a heart attack or do you have angina (chest pain)?: yes",
+     "confidence": 0.7,
+     "extractor": "symptoms_v1"
+    }
+   },
+   "team_findings": {
+    "default": [],
+    "details": [
+     {
+      "text": {
+       "en": "The record reports severe pain in the chest and upper stomach area, spreading to both arms, the jaw, back and left shoulder. The pain is described as heavy and frightening, with a score of 9 out of 10.",
+       "simple": "The record reports severe pain in the chest and upper stomach area, spreading to both arms, the jaw, back and left shoulder. The pain is described as heavy and frightening, with a score of 9 out of 10.",
+       "hi": "The record reports severe pain in the chest and upper stomach area, spreading to both arms, the jaw, back and left shoulder. The pain is described as heavy and frightening, with a score of 9 out of 10.",
+       "hinglish": "The record reports severe pain in the chest and upper stomach area, spreading to both arms, the jaw, back and left shoulder. The pain is described as heavy and frightening, with a score of 9 out of 10.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_02",
+       "sym_03",
+       "sym_04",
+       "sym_05",
+       "sym_06"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record also reports sweating, trouble breathing, nausea, and feeling tired.",
+       "simple": "The record also reports sweating, trouble breathing, nausea, and feeling tired.",
+       "hi": "The record also reports sweating, trouble breathing, nausea, and feeling tired.",
+       "hinglish": "The record also reports sweating, trouble breathing, nausea, and feeling tired.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_09",
+       "sym_10",
+       "sym_11"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+       "simple": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+       "hi": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+       "hinglish": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+       "translated": false
+      },
+      "specialist": "Cardiology",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_04",
+       "sym_05",
+       "sym_06",
+       "sym_09",
+       "sym_11"
+      ],
+      "badge": null
+     },
+     {
+      "text": {
+       "en": "The record reports very strong pain (rated 9), across the chest and upper belly, spreading to both upper arms, the back, jaw area and left shoulder. It also reports sweating, shortness of breath and nausea.",
+       "simple": "The record reports very strong pain (rated 9), across the chest and upper belly, spreading to both upper arms, the back, jaw area and left shoulder. It also reports sweating, shortness of breath and nausea.",
+       "hi": "The record reports very strong pain (rated 9), across the chest and upper belly, spreading to both upper arms, the back, jaw area and left shoulder. It also reports sweating, shortness of breath and nausea.",
+       "hinglish": "The record reports very strong pain (rated 9), across the chest and upper belly, spreading to both upper arms, the back, jaw area and left shoulder. It also reports sweating, shortness of breath and nausea.",
+       "translated": false
+      },
+      "specialist": "General Medicine",
+      "importance": "high",
+      "evidence": [
+       "sym_01",
+       "sym_04",
+       "sym_05",
+       "sym_06",
+       "sym_09",
+       "sym_11"
+      ],
+      "badge": null
+     }
+    ]
+   }
+  },
+  "patient_report": {
+   "schema_version": "report.v2",
+   "id": "rep_818d114e-184f-4e1e-ac66-d4915bbc2232",
+   "case_id": "22222222-2222-4222-8222-222222222222",
+   "run_id": "818d114e-184f-4e1e-ac66-d4915bbc2232",
+   "generated_at": "2026-12-02T15:05:57Z",
+   "sections": [
+    {
+     "number": 1,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "fact_f_own_desc_2",
+       "text": "You describe: significantly increased sweating.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "significantly increased sweating"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_3",
+       "text": "You describe: pain somewhere, related to your reason for consulting.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_9"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "pain somewhere, related to your reason for consulting"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_4",
+       "text": "You describe: tedious, heavy, sickening, scary.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_4"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "tedious, heavy, sickening, scary"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_5",
+       "text": "You describe: biceps(R), side of the chest(L), breast(R), breast(L), epigastric.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_5"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "biceps(R), side of the chest(L), breast(R), breast(L), epigastric"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_7",
+       "text": "You describe: biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_7"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_10",
+       "text": "You describe: shortness of breath or difficulty breathing in a significant way.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_10"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "shortness of breath or difficulty breathing in a significant way"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_15",
+       "text": "You describe: constantly feel fatigued or do you have non-restful sleep.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_15"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "constantly feel fatigued or do you have non-restful sleep"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_18",
+       "text": "You describe: nauseous or do you feel like vomiting.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_18"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "nauseous or do you feel like vomiting"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_19",
+       "text": "You describe: recently had a loss of appetite or do you get full more quickly then usually.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_19"
+       ],
+       "meta": {
+        "role": "symptom",
+        "from": "description",
+        "label": "recently had a loss of appetite or do you get full more quickly then usually"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_11",
+       "text": "You describe: diabetes.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_11"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "diabetes"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_12",
+       "text": "You describe: significantly overweight compared to people of the same height as you.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_12"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "significantly overweight compared to people of the same height as you"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_13",
+       "text": "You describe: high cholesterol or do you take medications to treat high cholesterol.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_13"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "high cholesterol or do you take medications to treat high cholesterol"
+       }
+      },
+      {
+       "id": "fact_f_own_desc_17",
+       "text": "You describe: problem with poor circulation.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_17"
+       ],
+       "meta": {
+        "role": "condition",
+        "from": "description",
+        "label": "problem with poor circulation"
+       }
+      }
+     ]
+    },
+    {
+     "number": 2,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "syn_1",
+       "text": "The record reports severe pain, rated 9 out of 10, in the chest and upper belly. It says the pain spreads to the arms, jaw, back, and left shoulder. Sweating, trouble breathing, and nausea are also reported; tiredness is noted in one review.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f1",
+        "cl_cardiology_card_f1",
+        "cl_cardiology_card_f2",
+        "cl_diabetology_d2",
+        "mx_rec_1",
+        "mx_rec_9",
+        "mx_rec_10",
+        "mx_rec_14",
+        "mx_rec_15",
+        "mx_rec_16"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      },
+      {
+       "id": "syn_2",
+       "text": "The record reports diabetes, smoking, high cholesterol, excess weight, poor circulation, and a past heart attack or angina. It also reports early heart disease in a close family member. These details are not all verified to the same level.",
+       "kind": "patient_fact",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f2",
+        "cl_cardiology_card_f3",
+        "cl_diabetology_d1",
+        "mx_rec_2",
+        "mx_rec_3",
+        "mx_rec_4",
+        "mx_rec_5",
+        "mx_rec_7",
+        "mx_rec_8",
+        "mx_rec_11"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "fact"
+       }
+      }
+     ]
+    },
+    {
+     "number": 3,
+     "type": "medicines",
+     "items": [
+      {
+       "text": "No medicine details were available in your records or your description, so whether a medicine is safe or helping cannot be assessed yet.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 4,
+     "type": "tests",
+     "items": [
+      {
+       "text": "No records were added, so there are no test results to show.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 5,
+     "type": "missing",
+     "items": [
+      {
+       "id": "j_miss_cardiology_card_m1",
+       "text": "ECG (heart tracing): not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "item": "ECG (heart tracing)",
+        "short": "ECG",
+        "why": "These results may help assess the heart alongside the symptoms.",
+        "decision": "How your doctor understands breathlessness.",
+        "question": "Has my ECG been checked recently, and what did it show?",
+        "raised_by": "Cardiology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "j_miss_cardiology_card_m2",
+       "text": "No medicines are listed: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_cardiology_card_m2",
+        "miss_general_medicine_gm_m1",
+        "miss_general_medicine_gm_m2"
+       ],
+       "meta": {
+        "item": "No medicines are listed",
+        "short": "no medicines are listed",
+        "why": "The record does not show what heart or other medicines are being used.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no medicines are listed?",
+        "raised_by": "Cardiology and General Medicine",
+        "priority": "medium"
+       }
+      },
+      {
+       "id": "j_miss_diabetology_d4",
+       "text": "Blood pressure: not found in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "miss_diabetology_d4"
+       ],
+       "meta": {
+        "item": "Blood pressure",
+        "short": "blood pressure",
+        "why": "These details help the diabetes team review sugar control, treatment, and possible complications.",
+        "decision": "How your doctor understands breathlessness.",
+        "question": "Has my blood pressure been checked recently, and what did it show?",
+        "raised_by": "Diabetology",
+        "priority": "low"
+       }
+      },
+      {
+       "id": "syn_5",
+       "text": "No medicines are listed. Diabetes treatment details, blood sugar or HbA1c results, and several diabetes health checks are also missing.",
+       "kind": "patient_fact",
+       "flag": "missing",
+       "evidence_ids": [
+        "mx_gap_2",
+        "mx_gap_3",
+        "cl_diabetology_d1"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "missing",
+        "item": "No medicines are listed. Diabetes treatment details, blood sugar or HbA1c results, and several diabetes health checks are also missing",
+        "short": "no medicines are listed. Diabetes treatment details, blood sugar or HbA1c results, and several diabetes health checks are also missing",
+        "why": "A review of your records raised this as something that is not there.",
+        "decision": "How completely your doctor can review your case.",
+        "question": "Is this available, and what does it show: no medicines are listed. Diabetes treatment details, blood sugar or HbA1c results, and several diabetes health checks are also missing?",
+        "raised_by": "A review of your records"
+       }
+      }
+     ]
+    },
+    {
+     "number": 6,
+     "type": "bullets",
+     "items": [
+      {
+       "id": "rel_symptoms",
+       "text": "Your symptoms, in your records or your own description: significantly increased sweating, pain somewhere, related to your reason for consulting, tedious, heavy, sickening, scary, biceps(R), side of the chest(L), breast(R), breast(L), epigastric, biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L), shortness of breath or difficulty breathing in a significant way, constantly feel fatigued or do you have non-restful sleep, nauseous or do you feel like vomiting and recently had a loss of appetite or do you get full more quickly then usually.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_9",
+        "ev_f_own_desc_10",
+        "ev_f_own_desc_15",
+        "ev_f_own_desc_18",
+        "ev_f_own_desc_19"
+       ]
+      },
+      {
+       "id": "rel_notreatment",
+       "text": "No medicine is listed in your records, so there is no treatment here to compare your symptoms with. A doctor needs to look at what could explain them.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_9",
+        "ev_f_own_desc_10",
+        "ev_f_own_desc_15",
+        "ev_f_own_desc_18",
+        "ev_f_own_desc_19"
+       ],
+       "meta": {
+        "prescribed_but_unlisted": "no",
+        "priority": "medium"
+       }
+      }
+     ]
+    },
+    {
+     "number": 7,
+     "type": "specialists",
+     "items": [
+      {
+       "id": "spec_counts",
+       "text": "4 reviews were asked and 4 completed. 2 raised a material concern, 1 raised a point to discuss, 0 needed more information, 1 found nothing to raise and 0 could not be completed.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_cardiology_818d114e",
+        "sr_diabetology_818d114e",
+        "sr_general_medicine_818d114e",
+        "sr_orthopedics_818d114e"
+       ],
+       "meta": {
+        "material_concern": "2",
+        "discussion_point": "1",
+        "no_material_concern": "1",
+        "asked": "4",
+        "completed": "4"
+       }
+      },
+      {
+       "id": "j_persp_cardiology_card_i1",
+       "text": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_cardiology_card_i1"
+       ],
+       "meta": {
+        "by": "Cardiology",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f3",
+       "text": "This mix of severe chest-area pain, breathlessness, sweating and nausea, with the reported heart history and risk factors, is concerning for a possible urgent heart problem. It does not establish the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "j_persp_general_medicine_gm_f4",
+       "text": "General medical guidance lists chest pain and severe trouble breathing as warning signs. This supports asking about urgent assessment; it does not say what is causing this person's symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "persp_general_medicine_gm_f4"
+       ],
+       "meta": {
+        "by": "General Medicine",
+        "outcome": "material_concern",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "spec_quiet",
+       "text": "1 reviews found nothing to raise from the information available.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "sr_orthopedics_818d114e"
+       ],
+       "meta": {
+        "names": "Orthopedics",
+        "outcome": "no_material_concern"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_pain",
+       "text": "You report heavy, sickening pain in the chest, breasts, upper abdomen and right biceps, rated 9; it spreads to both biceps, the jaw, back and left shoulder.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_3",
+        "f_own_desc_4",
+        "f_own_desc_5",
+        "f_own_desc_6",
+        "f_own_desc_7"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_other_symptoms",
+       "text": "You report increased sweating, nausea and significant difficulty breathing.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_2",
+        "f_own_desc_10",
+        "f_own_desc_18"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_risk",
+       "text": "You report diabetes, smoking, high cholesterol, being significantly overweight, poor circulation, and a past heart attack or angina. You also report early heart disease in close family members.",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "f_own_desc_11",
+        "f_own_desc_12",
+        "f_own_desc_13",
+        "f_own_desc_14",
+        "f_own_desc_16",
+        "f_own_desc_17",
+        "f_own_desc_21"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_pattern",
+       "text": "Taken together, these reported symptoms and history raise concern for a heart-related cause; they do not prove one.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_2",
+        "f_own_desc_5",
+        "f_own_desc_7",
+        "f_own_desc_10",
+        "f_own_desc_11",
+        "f_own_desc_16",
+        "f_own_desc_18"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_ind_finding_limits",
+       "text": "The record gives no symptom timing details or results from an ECG, blood tests or imaging.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_ind_finding_limits"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent"
+       }
+      },
+      {
+       "id": "idoc_warn_1",
+       "text": "Chest pain spreading to the jaw, arms, back or shoulder together with sweating, nausea and breathing difficulty needs urgent human assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "f_own_desc_2",
+        "f_own_desc_5",
+        "f_own_desc_7",
+        "f_own_desc_10",
+        "f_own_desc_18"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI, independent first pass)",
+        "stage": "independent",
+        "urgency": "urgent_review",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "idoc_exec_status",
+       "text": "4 of 51 specialist reviews finished. The other 47 did not finish, so they are not counted as reviews.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_exec_status"
+       ],
+       "meta": {
+        "by": "Review status",
+        "stage": "execution",
+        "names": "Family Medicine; Emergency Medicine; Medication Safety; Electrophysiology; Interventional Cardiology; Cardiothoracic Surgery; Neurology; Neurosurgery; Neuro-radiology; Spine Surgery; Sports Medicine; Rheumatology; Medical Oncology; Surgical Oncology; Radiation Oncology; Hematology; Gastroenterology; Hepatology; GI Surgery; Endocrinology; Nephrology; Urology; Pulmonology; Obstetrics; Gynecology; Reproductive Medicine; Pediatrics; Pediatric Surgery; Pediatric Cardiology; Radiology; Interventional Radiology; Pathology; Hematopathology; ENT; Ophthalmology; Dermatology; Psychiatry; Clinical Psychology; Infectious Disease; Immunology; Allergy; Geriatrics; Pain Medicine; Anesthesiology; Rehabilitation; Palliative Care; Dentistry / Oral Medicine"
+       }
+      },
+      {
+       "id": "idoc_stance_summary",
+       "text": "The AI summary reviewer compared 5 specialist findings with its own assessment: 4 agreed, 1 partly agreed, 0 disagreed, 0 went beyond the evidence and 0 lacked enough information.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_stance_summary"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "comparison",
+        "agrees": "4",
+        "partially_agrees": "1",
+        "total": "5"
+       }
+      },
+      {
+       "id": "idoc_rev_1",
+       "text": "Add that tiredness was noted in one specialist review. Reason: The verified synthesis includes tiredness, which was not included in my assessment.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_2",
+       "text": "Clarify that the reported risk-factor details are not all verified to the same level. Reason: The specialist synthesis explicitly notes differing levels of verification.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      },
+      {
+       "id": "idoc_rev_3",
+       "text": "Add that diabetes treatment details and diabetes health-check results are not listed in the record. Reason: The verified specialist finding identifies these gaps; my assessment mentioned diabetes and missing test results only generally.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "idoc_rev_3"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "revision"
+       }
+      }
+     ]
+    },
+    {
+     "number": 8,
+     "type": "priorities",
+     "items": [
+      {
+       "id": "syn_3",
+       "text": "The reported symptoms and heart history could point to a serious heart problem. The record does not show what is causing the symptoms.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "cl_general_medicine_gm_f3",
+        "cl_cardiology_card_i1",
+        "cl_diabetology_d2"
+       ],
+       "meta": {
+        "from": "review",
+        "group": "interpretation",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_1",
+       "text": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_cardiology_card_i1"
+       ],
+       "meta": {
+        "why": "Raised by Cardiology.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_2",
+       "text": "This mix of severe chest-area pain, breathlessness, sweating and nausea, with the reported heart history and risk factors, is concerning for a possible urgent heart problem. It does not establish the cause.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f3"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_3",
+       "text": "General medical guidance lists chest pain and severe trouble breathing as warning signs. This supports asking about urgent assessment; it does not say what is causing this person's symptoms.",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_persp_general_medicine_gm_f4"
+       ],
+       "meta": {
+        "why": "Raised by General Medicine.",
+        "priority": "high"
+       }
+      },
+      {
+       "id": "issue_4",
+       "text": "Your ECG is not in your records.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1"
+       ],
+       "meta": {
+        "why": "These results may help assess the heart alongside the symptoms.",
+        "priority": "low"
+       }
+      }
+     ]
+    },
+    {
+     "number": 9,
+     "type": "questions",
+     "items": [
+      {
+       "id": "q_818d114e_3",
+       "text": "Is this available, and what does it show: no medicines are listed?",
+       "kind": "interpretation",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m2"
+       ],
+       "meta": {
+        "priority": "2",
+        "category": "missing information"
+       }
+      }
+     ],
+     "question_audience": "current_doctor"
+    },
+    {
+     "number": 10,
+     "type": "questions",
+     "items": [],
+     "question_audience": "second_opinion_doctor"
+    },
+    {
+     "number": 11,
+     "type": "references",
+     "items": [
+      {
+       "id": "src_own_description",
+       "text": "Your own description of your case (page 1).",
+       "kind": "patient_fact",
+       "evidence_ids": [
+        "ev_f_own_desc_1",
+        "ev_f_own_desc_2",
+        "ev_f_own_desc_3",
+        "ev_f_own_desc_4",
+        "ev_f_own_desc_5",
+        "ev_f_own_desc_6",
+        "ev_f_own_desc_7",
+        "ev_f_own_desc_8",
+        "ev_f_own_desc_9",
+        "ev_f_own_desc_10",
+        "ev_f_own_desc_11",
+        "ev_f_own_desc_12",
+        "ev_f_own_desc_13",
+        "ev_f_own_desc_14",
+        "ev_f_own_desc_15",
+        "ev_f_own_desc_16",
+        "ev_f_own_desc_17",
+        "ev_f_own_desc_18",
+        "ev_f_own_desc_19",
+        "ev_f_own_desc_20",
+        "ev_f_own_desc_21"
+       ],
+       "meta": {
+        "doc_id": "own_description",
+        "pages": "1",
+        "facts": "21"
+       }
+      },
+      {
+       "text": "The short explanations of what a test is for come from Rohini AI's general background list. They are not findings about you.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    },
+    {
+     "number": 12,
+     "type": "disclaimer",
+     "items": [
+      {
+       "text": "Rohini AI can only work from the records and the description you gave. Where they are silent, this report says so and does not fill the gap. It cannot say whether a medicine or a dose is right for you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "id": "idoc_open_1",
+       "text": "The cause of the symptoms and whether they are happening now remain uncertain; the record has no heart test results and does not give clear timing. What could settle it: Urgent in-person assessment, including the heart tests chosen by the treating team, and confirmation of when the symptoms began and whether they continue.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_1"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "idoc_open_2",
+       "text": "The cause of the chest and upper-abdominal symptoms remains unknown, and the record does not establish whether they are happening now. What could settle it: Urgent human clinical assessment, including appropriate heart tests such as an ECG and heart blood tests.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "idoc_open_2"
+       ],
+       "meta": {
+        "by": "AI summary reviewer (AI)",
+        "stage": "unresolved"
+       }
+      },
+      {
+       "id": "unc_missing",
+       "text": "5 items are missing from your records. They are listed in the section on missing information, with the question to ask for each.",
+       "kind": "interpretation",
+       "flag": "missing",
+       "evidence_ids": [
+        "j_miss_cardiology_card_m1",
+        "j_miss_cardiology_card_m2",
+        "j_miss_diabetology_d4",
+        "syn_4",
+        "syn_5"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_u1",
+       "text": "The Cardiology perspective was unsure: It is not clear whether these symptoms are happening now, or when they began.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_u1"
+       ]
+      },
+      {
+       "id": "j_unc_cardiology_card_u2",
+       "text": "The Cardiology perspective was unsure: The record does not say whether pain or breathing trouble happens with activity or at rest.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_cardiology_card_u2"
+       ]
+      },
+      {
+       "id": "j_unc_diabetology_d3",
+       "text": "The Diabetology perspective was unsure: The record does not show how well your diabetes has been controlled over time.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_diabetology_d3"
+       ]
+      },
+      {
+       "id": "j_unc_general_medicine_gm_u1",
+       "text": "The General Medicine perspective was unsure: The record does not say when the pain began, how long it lasts, whether it is happening now, or whether activity changes it.",
+       "kind": "interpretation",
+       "flag": "uncertain",
+       "evidence_ids": [
+        "unc_general_medicine_gm_u1"
+       ]
+      },
+      {
+       "text": "This report helps you prepare for a conversation with a doctor. It was made by AI from the information you shared. It is not a diagnosis and not medical advice, and it is not a doctor's opinion. Do not start, stop or change any medicine because of this report. Talk to a doctor who knows you.",
+       "kind": "template",
+       "evidence_ids": []
+      },
+      {
+       "text": "This report has been marked for review: some of its wording is harder to read than we aim for. A person should check it with you before you rely on it.",
+       "kind": "template",
+       "evidence_ids": []
+      }
+     ]
+    }
+   ],
+   "review_status": "needs_review",
+   "review_reasons": [
+    "reading_level_above_target",
+    "section_6_above_limit"
+   ]
+  },
+  "synthesis": {
+   "id": "synthesis_818d114e-184f-4e1e-ac66-d4915bbc2232",
+   "reviewer": {
+    "label": "AI reviewer (not a doctor)",
+    "tier": 2,
+    "escalated": false
+   },
+   "items": [
+    {
+     "id": "syn_1",
+     "text": "The record reports severe pain, rated 9 out of 10, in the chest and upper belly. It says the pain spreads to the arms, jaw, back, and left shoulder. Sweating, trouble breathing, and nausea are also reported; tiredness is noted in one review.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f1",
+      "cl_cardiology_card_f1",
+      "cl_cardiology_card_f2",
+      "cl_diabetology_d2",
+      "mx_rec_1",
+      "mx_rec_9",
+      "mx_rec_10",
+      "mx_rec_14",
+      "mx_rec_15",
+      "mx_rec_16"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_2",
+     "text": "The record reports diabetes, smoking, high cholesterol, excess weight, poor circulation, and a past heart attack or angina. It also reports early heart disease in a close family member. These details are not all verified to the same level.",
+     "kind": "patient_fact",
+     "group": "fact",
+     "confidence": "moderate",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f2",
+      "cl_cardiology_card_f3",
+      "cl_diabetology_d1",
+      "mx_rec_2",
+      "mx_rec_3",
+      "mx_rec_4",
+      "mx_rec_5",
+      "mx_rec_7",
+      "mx_rec_8",
+      "mx_rec_11"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_3",
+     "text": "The reported symptoms and heart history could point to a serious heart problem. The record does not show what is causing the symptoms.",
+     "kind": "interpretation",
+     "group": "interpretation",
+     "confidence": "low",
+     "flag": "uncertain",
+     "derived_from": [
+      "cl_general_medicine_gm_f3",
+      "cl_cardiology_card_i1",
+      "cl_diabetology_d2"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_4",
+     "text": "No ECG, heart tracing, blood tests, or heart pictures are listed. The cause of the reported symptoms therefore remains unclear in this record.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_1",
+      "mx_gap_4"
+     ],
+     "impact": "high"
+    },
+    {
+     "id": "syn_5",
+     "text": "No medicines are listed. Diabetes treatment details, blood sugar or HbA1c results, and several diabetes health checks are also missing.",
+     "kind": "patient_fact",
+     "group": "missing",
+     "confidence": "high",
+     "flag": "missing",
+     "derived_from": [
+      "mx_gap_2",
+      "mx_gap_3",
+      "cl_diabetology_d1"
+     ],
+     "impact": "medium"
+    }
+   ],
+   "rubric": [
+    {
+     "factor": "Evidence from your own documents comes first",
+     "weight": "highest"
+    },
+    {
+     "factor": "How well each statement was checked against the record",
+     "weight": "high"
+    },
+    {
+     "factor": "Disagreements are kept visible, never voted away",
+     "weight": "fixed"
+    },
+    {
+     "factor": "Missing information and uncertainty are stated, not filled in",
+     "weight": "fixed"
+    }
+   ]
+  },
+  "questions": [
+   {
+    "id": "q_818d114e_1",
+    "audience": "current_doctor",
+    "priority": 1,
+    "category": "symptoms and treatment",
+    "text": "I had an ever had a heart attack or do you have angina (chest pain), but I still have painful; I also have significantly increased sweating, tedious, heavy, sickening, scary, biceps(R), side of the chest(L), breast(R), breast(L), epigastric, biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L), shortness of breath or difficulty breathing in a significant way, constantly feel fatigued or do you have non-restful sleep, nauseous or do you feel like vomiting and recently had a loss of appetite or do you get full more quickly then usually. Could you tell me what could explain this and what should be checked first and clarify whether my current treatment and follow-up plan are appropriate?",
+    "trigger": "Your symptoms and your treatment",
+    "linked_item_ids": [
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "fact_f_own_desc_5",
+     "fact_f_own_desc_7",
+     "fact_f_own_desc_10",
+     "fact_f_own_desc_15",
+     "fact_f_own_desc_18",
+     "fact_f_own_desc_19",
+     "syn_5"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_818d114e_2",
+    "audience": "second_opinion_doctor",
+    "priority": 1,
+    "category": "general",
+    "text": "My records describe significantly increased sweating, pain somewhere, related to your reason for consulting, tedious, heavy, sickening, scary, biceps(R), side of the chest(L), breast(R), breast(L), epigastric, biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L), shortness of breath or difficulty breathing in a significant way, constantly feel fatigued or do you have non-restful sleep, nauseous or do you feel like vomiting and recently had a loss of appetite or do you get full more quickly then usually. The records I have do not show what treatment was given or planned. Could you independently assess whether the findings support the current assessment, advise what assessment should come next, and explain whether the current management or any reasonable alternative should be discussed?",
+    "trigger": "A general point",
+    "linked_item_ids": [
+     "fact_f_own_desc_2",
+     "fact_f_own_desc_3",
+     "fact_f_own_desc_4",
+     "fact_f_own_desc_5",
+     "fact_f_own_desc_7",
+     "fact_f_own_desc_10",
+     "fact_f_own_desc_15",
+     "fact_f_own_desc_18",
+     "fact_f_own_desc_19"
+    ],
+    "status": "not_asked"
+   },
+   {
+    "id": "q_818d114e_3",
+    "audience": "current_doctor",
+    "priority": 2,
+    "category": "missing information",
+    "text": "Is this available, and what does it show: no medicines are listed?",
+    "trigger": "Something is missing from your records",
+    "linked_item_ids": [
+     "j_miss_cardiology_card_m2"
+    ],
+    "status": "not_asked"
+   }
+  ],
+  "specialists": [
+   "cardiology",
+   "diabetology",
+   "general_medicine",
+   "orthopedics"
+  ],
+  "specialist_reports": [
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_cardiology_818d114e",
+    "run_id": "818d114e-184f-4e1e-ac66-d4915bbc2232",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "cardiology",
+    "name": "Cardiology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Cardiac findings are documented. (6 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "moderate",
+     "reason": "The symptom details and heart history are clear, but there are no dates or heart test results."
+    },
+    "findings": [
+     {
+      "id": "card_f1",
+      "statement": "The record reports severe pain in the chest and upper stomach area, spreading to both arms, the jaw, back and left shoulder. The pain is described as heavy and frightening, with a score of 9 out of 10.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_3",
+       "f_own_desc_4",
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_7"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f2",
+      "statement": "The record also reports sweating, trouble breathing, nausea, and feeling tired.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_10",
+       "f_own_desc_15",
+       "f_own_desc_18"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_f3",
+      "statement": "The record says there is diabetes, smoking, high cholesterol, excess weight, poor circulation, and a past heart attack or angina. It also reports a close family member with early heart disease.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_11",
+       "f_own_desc_12",
+       "f_own_desc_13",
+       "f_own_desc_14",
+       "f_own_desc_16",
+       "f_own_desc_17",
+       "f_own_desc_21"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "card_i1",
+      "statement": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_10",
+       "f_own_desc_18"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "card_u1",
+      "text": "It is not clear whether these symptoms are happening now, or when they began.",
+      "impact": "high",
+      "resolvable_by": "A clinician can ask about the timing and whether the symptoms are still present."
+     },
+     {
+      "id": "card_u2",
+      "text": "The record does not say whether pain or breathing trouble happens with activity or at rest.",
+      "impact": "medium",
+      "resolvable_by": "A clinician can ask what brings the symptoms on and how long they last."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "card_m1",
+      "item": "No ECG, blood tests, or heart pictures are recorded.",
+      "why_it_matters": "These results may help assess the heart alongside the symptoms."
+     },
+     {
+      "id": "card_m2",
+      "item": "No medicines are listed.",
+      "why_it_matters": "The record does not show what heart or other medicines are being used."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "card_q1",
+      "text": "Given the severe chest-area pain, spreading pain, sweating, and trouble breathing, what urgent heart checks are needed?",
+      "priority": 1,
+      "linked_to": [
+       "card_i1"
+      ]
+     },
+     {
+      "id": "card_q2",
+      "text": "Are these symptoms happening now, and how long do they last or what brings them on?",
+      "priority": 1,
+      "linked_to": [
+       "card_u1",
+       "card_u2"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "The record has no dates, heart test results, or medicine list, so it cannot show the cause of the symptoms or the heart's current condition."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_diabetology_818d114e",
+    "run_id": "818d114e-184f-4e1e-ac66-d4915bbc2232",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "diabetology",
+    "name": "Diabetology",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "A diabetes-related finding is documented. (2 matching mentions)",
+    "status": "incomplete",
+    "status_note": "Diabetes is reported, but there are no sugar results or diabetes-care records to review.",
+    "confidence": {
+     "overall": "low",
+     "reason": "The record reports diabetes but has no lab results, medicine list, treatment history, or complication checks."
+    },
+    "findings": [
+     {
+      "id": "d1",
+      "statement": "You report having diabetes. No blood sugar or HbA1c results, diabetes medicines, or treatment history are included in the record.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_11"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "d2",
+      "statement": "You report severe pain rated 9, including chest and upper-belly pain that spreads to the arms, jaw, back, and shoulder, along with sweating, shortness of breath, and nausea. You also report a past heart attack or angina. This raises a separate serious heart-care concern beyond this diabetes review.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_10",
+       "f_own_desc_16",
+       "f_own_desc_18"
+      ],
+      "source_ids": []
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "d3",
+      "text": "The record does not show how well your diabetes has been controlled over time.",
+      "impact": "high",
+      "resolvable_by": "Blood sugar records, HbA1c results with dates, and home monitoring results."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "d4",
+      "item": "Diabetes medicines and treatment history; HbA1c and home sugar results; kidney, urine, eye, and foot checks; blood pressure and lipid results are not documented.",
+      "why_it_matters": "These details help the diabetes team review sugar control, treatment, and possible complications."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "d5",
+      "text": "Given my 9/10 chest pain, breathlessness, sweating, nausea, and pain spreading to my jaw and arms, what heart assessment is needed now?",
+      "priority": 1,
+      "linked_to": [
+       "d2"
+      ]
+     },
+     {
+      "id": "d6",
+      "text": "What HbA1c and home sugar records, and which kidney, eye, and foot checks, are needed for my diabetes follow-up?",
+      "priority": 2,
+      "linked_to": [
+       "d3",
+       "d4"
+      ]
+     }
+    ],
+    "evidence_refs": [],
+    "limitations": [
+     "This review can only describe what is in the provided record. It cannot assess diabetes control or diabetes treatment without results and treatment details."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_general_medicine_818d114e",
+    "run_id": "818d114e-184f-4e1e-ac66-d4915bbc2232",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "general_medicine",
+    "name": "General Medicine",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Always included to give a broad view.",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The reported symptoms and heart-risk history are clear, but their timing and any test results are not recorded."
+    },
+    "findings": [
+     {
+      "id": "gm_f1",
+      "statement": "The record reports very strong pain (rated 9), across the chest and upper belly, spreading to both upper arms, the back, jaw area and left shoulder. It also reports sweating, shortness of breath and nausea.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_7",
+       "f_own_desc_10",
+       "f_own_desc_18"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f2",
+      "statement": "The person reports diabetes, smoking, high cholesterol, being significantly overweight, poor circulation, and a past heart attack or angina. A close family member reportedly had early heart disease.",
+      "kind": "patient_fact",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_11",
+       "f_own_desc_12",
+       "f_own_desc_13",
+       "f_own_desc_14",
+       "f_own_desc_16",
+       "f_own_desc_17",
+       "f_own_desc_21"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f3",
+      "statement": "This mix of severe chest-area pain, breathlessness, sweating and nausea, with the reported heart history and risk factors, is concerning for a possible urgent heart problem. It does not establish the cause.",
+      "kind": "interpretation",
+      "importance": "high",
+      "fact_refs": [
+       "f_own_desc_2",
+       "f_own_desc_5",
+       "f_own_desc_6",
+       "f_own_desc_10",
+       "f_own_desc_11",
+       "f_own_desc_13",
+       "f_own_desc_14",
+       "f_own_desc_16",
+       "f_own_desc_18"
+      ],
+      "source_ids": []
+     },
+     {
+      "id": "gm_f4",
+      "statement": "General medical guidance lists chest pain and severe trouble breathing as warning signs. This supports asking about urgent assessment; it does not say what is causing this person's symptoms.",
+      "kind": "external_evidence",
+      "importance": "high",
+      "fact_refs": [],
+      "source_ids": [
+       "kp-general_medicine-red-flags#1"
+      ]
+     }
+    ],
+    "uncertainties": [
+     {
+      "id": "gm_u1",
+      "text": "The record does not say when the pain began, how long it lasts, whether it is happening now, or whether activity changes it.",
+      "impact": "high",
+      "resolvable_by": "A focused history with the treating clinician."
+     },
+     {
+      "id": "gm_u2",
+      "text": "The record does not show whether these symptoms have one cause or more than one cause.",
+      "impact": "high",
+      "resolvable_by": "Clinical assessment and any tests the treating clinician considers."
+     }
+    ],
+    "missing_info": [
+     {
+      "id": "gm_m1",
+      "item": "No heart tracing, blood tests or other investigation results are listed.",
+      "why_it_matters": "The available record cannot show what the initial heart assessment found."
+     },
+     {
+      "id": "gm_m2",
+      "item": "No medicines are listed.",
+      "why_it_matters": "The current treatment and the reasons for it cannot be reviewed from this record."
+     }
+    ],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [
+     {
+      "id": "gm_q1",
+      "text": "With this severe pain, breathlessness, sweating and nausea, do I need emergency assessment now?",
+      "priority": 1,
+      "linked_to": [
+       "gm_f1",
+       "gm_f3",
+       "gm_f4"
+      ]
+     },
+     {
+      "id": "gm_q2",
+      "text": "What heart checks are needed, and which result would most affect the next steps?",
+      "priority": 2,
+      "linked_to": [
+       "gm_m1",
+       "gm_f3"
+      ]
+     },
+     {
+      "id": "gm_q3",
+      "text": "Could you review my current medicines and their reasons as part of this assessment?",
+      "priority": 3,
+      "linked_to": [
+       "gm_m2"
+      ]
+     }
+    ],
+    "evidence_refs": [
+     {
+      "source_id": "kp-general_medicine-red-flags#1",
+      "title": "General medicine red flags",
+      "section": "Chest pain and severe breathlessness"
+     }
+    ],
+    "limitations": [
+     "There are no dated events, symptom durations, examination findings or test results in the available record.",
+     "This broad review cannot determine the cause of the symptoms or replace an in-person assessment."
+    ]
+   },
+   {
+    "schema_version": "specialist_report.v1",
+    "id": "sr_orthopedics_818d114e",
+    "run_id": "818d114e-184f-4e1e-ac66-d4915bbc2232",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "specialist": "orthopedics",
+    "name": "Orthopedics",
+    "version": "0.2.0",
+    "tier": 2,
+    "priority": "mandatory",
+    "routing_reason": "Bone or joint findings are documented. (4 matching mentions)",
+    "status": "complete",
+    "confidence": {
+     "overall": "high",
+     "reason": "The record describes no bone, joint, or muscle injury or examination finding."
+    },
+    "findings": [],
+    "uncertainties": [],
+    "missing_info": [],
+    "contradictions": [],
+    "considerations": [],
+    "questions": [],
+    "evidence_refs": [],
+    "limitations": [
+     "No material concern for this perspective based on the available information. The record does not describe a bone, joint, or muscle problem."
+    ]
+   }
+  ],
+  "routing": {
+   "selected": [
+    {
+     "specialist": "general_medicine",
+     "priority": "mandatory",
+     "reason": "Always included to give a broad view."
+    },
+    {
+     "specialist": "cardiology",
+     "priority": "mandatory",
+     "reason": "Cardiac findings are documented. (6 matching mentions)"
+    },
+    {
+     "specialist": "orthopedics",
+     "priority": "mandatory",
+     "reason": "Bone or joint findings are documented. (4 matching mentions)"
+    },
+    {
+     "specialist": "diabetology",
+     "priority": "mandatory",
+     "reason": "A diabetes-related finding is documented. (2 matching mentions)"
+    },
+    {
+     "specialist": "medication_safety",
+     "priority": "optional",
+     "reason": "Every perspective reviews every case; no signal specific to this one was found."
+    }
+   ],
+   "not_selected": [],
+   "missing_for_routing": []
+  },
+  "claims": [
+   {
+    "id": "cl_cardiology_card_f1",
+    "text": "The record reports severe pain in the chest and upper stomach area, spreading to both arms, the jaw, back and left shoulder. The pain is described as heavy and frightening, with a score of 9 out of 10.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_3",
+     "f_own_desc_4",
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_7"
+    ],
+    "external_source_ids": [],
+    "removed": true,
+    "removal_reason": "claim_check:number_not_in_record"
+   },
+   {
+    "id": "cl_cardiology_card_f2",
+    "text": "The record also reports sweating, trouble breathing, nausea, and feeling tired.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_10",
+     "f_own_desc_15",
+     "f_own_desc_18"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_f3",
+    "text": "The record says there is diabetes, smoking, high cholesterol, excess weight, poor circulation, and a past heart attack or angina. It also reports a close family member with early heart disease.",
+    "kind": "patient_fact",
+    "agent": "cardiology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_11",
+     "f_own_desc_12",
+     "f_own_desc_13",
+     "f_own_desc_14",
+     "f_own_desc_16",
+     "f_own_desc_17",
+     "f_own_desc_21"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_cardiology_card_i1",
+    "text": "This mix of severe chest-area pain, pain spreading to the jaw and arms, sweating, nausea, and trouble breathing could be a sign of a serious heart problem. The record cannot show what is causing it.",
+    "kind": "interpretation",
+    "agent": "cardiology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_10",
+     "f_own_desc_18"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_d1",
+    "text": "You report having diabetes. No blood sugar or HbA1c results, diabetes medicines, or treatment history are included in the record.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_11"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_diabetology_d2",
+    "text": "You report severe pain rated 9, including chest and upper-belly pain that spreads to the arms, jaw, back, and shoulder, along with sweating, shortness of breath, and nausea. You also report a past heart attack or angina. This raises a separate serious heart-care concern beyond this diabetes review.",
+    "kind": "patient_fact",
+    "agent": "diabetology",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_10",
+     "f_own_desc_16",
+     "f_own_desc_18"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f1",
+    "text": "The record reports very strong pain (rated 9), across the chest and upper belly, spreading to both upper arms, the back, jaw area and left shoulder. It also reports sweating, shortness of breath and nausea.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "partially_supported",
+    "rationale": "The cited record overlaps with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_7",
+     "f_own_desc_10",
+     "f_own_desc_18"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f2",
+    "text": "The person reports diabetes, smoking, high cholesterol, being significantly overweight, poor circulation, and a past heart attack or angina. A close family member reportedly had early heart disease.",
+    "kind": "patient_fact",
+    "agent": "general_medicine",
+    "status": "supported",
+    "rationale": "The cited record contains what the statement says.",
+    "patient_fact_ids": [
+     "f_own_desc_11",
+     "f_own_desc_12",
+     "f_own_desc_13",
+     "f_own_desc_14",
+     "f_own_desc_16",
+     "f_own_desc_17",
+     "f_own_desc_21"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f3",
+    "text": "This mix of severe chest-area pain, breathlessness, sweating and nausea, with the reported heart history and risk factors, is concerning for a possible urgent heart problem. It does not establish the cause.",
+    "kind": "interpretation",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited record shares little with the statement.",
+    "patient_fact_ids": [
+     "f_own_desc_2",
+     "f_own_desc_5",
+     "f_own_desc_6",
+     "f_own_desc_10",
+     "f_own_desc_11",
+     "f_own_desc_13",
+     "f_own_desc_14",
+     "f_own_desc_16",
+     "f_own_desc_18"
+    ],
+    "external_source_ids": []
+   },
+   {
+    "id": "cl_general_medicine_gm_f4",
+    "text": "General medical guidance lists chest pain and severe trouble breathing as warning signs. This supports asking about urgent assessment; it does not say what is causing this person's symptoms.",
+    "kind": "external_evidence",
+    "agent": "general_medicine",
+    "status": "unclear",
+    "rationale": "The cited reference passage shares little with the statement.",
+    "patient_fact_ids": [],
+    "external_source_ids": [
+     "kp-general_medicine-red-flags#1"
+    ]
+   }
+  ],
+  "context": {
+   "schema_version": "case_context.v1",
+   "case": {
+    "schema_version": "case.v1",
+    "case_id": "22222222-2222-4222-8222-222222222222",
+    "demographics": {
+     "age": 60,
+     "sex": "M"
+    },
+    "chief_concern": "I am 60 years old (male). My main concern: Are you feeling nauseous or do you feel like vomiting? - yes.\nMy answers to the symptom questionnaire:\n- Have you had significantly increased sweating?: yes\n- Do you have pain somewhere, related to your reason for consulting?: yes\n- Characterize your pain:: tedious, heavy, sickening, scary\n- Do you feel pain somewhere?: biceps(R), side of the chest(L), breast(R), breast(L), epigastric\n- How intense is the pain?: 9\n- Does the pain radiate to another location?: biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)\n- How precisely is the pain located?: 3\n- How fast did the pain appear?: 8\n- Are you experiencing shortness of breath or difficulty breathing in a significant way?: yes\n- Do you have diabetes?: yes\n- Are you significantly overweight compared to people of the same height as you?: yes\n- Do you have high cholesterol or do you take medications to treat high cholesterol?: yes\n- Do you smoke cigarettes?: yes\n- Do you constantly feel fatigued or do you have non-restful sleep?: yes\n- Have you ever had a heart attack or do you have angina (chest pain)?: yes\n- Do you have a problem with poor circulation?: yes\n- Are you feeling nauseous or do you feel like vomiting?: yes\n- Have you recently had a loss of appetite or do you get full more quickly then usually?: yes\n- Have you traveled out of the country in the last 4 weeks?: N\n- Do you have close family members who had a cardiovascular disease problem before the age of 50?: yes",
+    "symptoms": [
+     {
+      "text": "significantly increased sweating",
+      "onset": "",
+      "fact_ref": "f_own_desc_2"
+     },
+     {
+      "text": "pain somewhere, related to your reason for consulting",
+      "onset": "",
+      "fact_ref": "f_own_desc_3"
+     },
+     {
+      "text": "tedious, heavy, sickening, scary",
+      "onset": "",
+      "fact_ref": "f_own_desc_4"
+     },
+     {
+      "text": "biceps(R), side of the chest(L), breast(R), breast(L), epigastric",
+      "onset": "",
+      "fact_ref": "f_own_desc_5"
+     },
+     {
+      "text": "How intense is the pain?",
+      "onset": "",
+      "fact_ref": "f_own_desc_6"
+     },
+     {
+      "text": "biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)",
+      "onset": "",
+      "fact_ref": "f_own_desc_7"
+     },
+     {
+      "text": "How precisely is the pain located?",
+      "onset": "",
+      "fact_ref": "f_own_desc_8"
+     },
+     {
+      "text": "How fast did the pain appear?",
+      "onset": "",
+      "fact_ref": "f_own_desc_9"
+     },
+     {
+      "text": "shortness of breath or difficulty breathing in a significant way",
+      "onset": "",
+      "fact_ref": "f_own_desc_10"
+     },
+     {
+      "text": "constantly feel fatigued or do you have non-restful sleep",
+      "onset": "",
+      "fact_ref": "f_own_desc_15"
+     },
+     {
+      "text": "nauseous or do you feel like vomiting",
+      "onset": "",
+      "fact_ref": "f_own_desc_18"
+     },
+     {
+      "text": "recently had a loss of appetite or do you get full more quickly then usually",
+      "onset": "",
+      "fact_ref": "f_own_desc_19"
+     }
+    ],
+    "diagnoses": [
+     {
+      "name": "diabetes",
+      "status": "documented",
+      "fact_ref": "f_own_desc_11"
+     }
+    ],
+    "history": [
+     {
+      "text": "60 years old (male)",
+      "fact_ref": "f_own_desc_1"
+     },
+     {
+      "text": "significantly overweight compared to people of the same height as you",
+      "fact_ref": "f_own_desc_12"
+     },
+     {
+      "text": "high cholesterol or do you take medications to treat high cholesterol",
+      "fact_ref": "f_own_desc_13"
+     },
+     {
+      "text": "smoke cigarettes",
+      "fact_ref": "f_own_desc_14"
+     },
+     {
+      "text": "ever had a heart attack or do you have angina (chest pain)",
+      "fact_ref": "f_own_desc_16"
+     },
+     {
+      "text": "problem with poor circulation",
+      "fact_ref": "f_own_desc_17"
+     },
+     {
+      "text": "traveled out of the country in the last 4 weeks",
+      "fact_ref": "f_own_desc_20"
+     },
+     {
+      "text": "close family members who had a cardiovascular disease problem before the age of 50",
+      "fact_ref": "f_own_desc_21"
+     }
+    ],
+    "allergies": [],
+    "medications": [],
+    "investigations": {
+     "labs": [],
+     "imaging": [],
+     "ecg": [],
+     "pathology": []
+    },
+    "procedures": [],
+    "surgeries": [],
+    "treatment_history": [],
+    "recommendations": [],
+    "proposed": {
+     "treatment": [],
+     "procedure": []
+    },
+    "timeline_ref": "timeline_22222222-2222-4222-8222-222222222222",
+    "unresolved_questions": [],
+    "missing_information": [],
+    "evidence_refs": [
+     "ev_f_own_desc_1",
+     "ev_f_own_desc_2",
+     "ev_f_own_desc_3",
+     "ev_f_own_desc_4",
+     "ev_f_own_desc_5",
+     "ev_f_own_desc_6",
+     "ev_f_own_desc_7",
+     "ev_f_own_desc_8",
+     "ev_f_own_desc_9",
+     "ev_f_own_desc_10",
+     "ev_f_own_desc_11",
+     "ev_f_own_desc_12",
+     "ev_f_own_desc_13",
+     "ev_f_own_desc_14",
+     "ev_f_own_desc_15",
+     "ev_f_own_desc_16",
+     "ev_f_own_desc_17",
+     "ev_f_own_desc_18",
+     "ev_f_own_desc_19",
+     "ev_f_own_desc_20",
+     "ev_f_own_desc_21"
+    ],
+    "extensions": {}
+   },
+   "evidence_index": [
+    {
+     "id": "ev_f_own_desc_1",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "I am 60 years old (male)."
+     }
+    },
+    {
+     "id": "ev_f_own_desc_2",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you had significantly increased sweating?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_3",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you have pain somewhere, related to your reason for consulting?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_4",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Characterize your pain:: tedious, heavy, sickening, scary"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_5",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you feel pain somewhere?: biceps(R), side of the chest(L), breast(R), breast(L), epigastric"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_6",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- How intense is the pain?: 9"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_7",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Does the pain radiate to another location?: biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_8",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- How precisely is the pain located?: 3"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_9",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- How fast did the pain appear?: 8"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_10",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Are you experiencing shortness of breath or difficulty breathing in a significant way?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_11",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you have diabetes?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_12",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Are you significantly overweight compared to people of the same height as you?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_13",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you have high cholesterol or do you take medications to treat high cholesterol?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_14",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you smoke cigarettes?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_15",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you constantly feel fatigued or do you have non-restful sleep?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_16",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you ever had a heart attack or do you have angina (chest pain)?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_17",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you have a problem with poor circulation?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_18",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Are you feeling nauseous or do you feel like vomiting?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_19",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you recently had a loss of appetite or do you get full more quickly then usually?: yes"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_20",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Have you traveled out of the country in the last 4 weeks?: N"
+     }
+    },
+    {
+     "id": "ev_f_own_desc_21",
+     "origin": "patient_document",
+     "patient_source": {
+      "doc_id": "own_description",
+      "page": 1,
+      "snippet": "- Do you have close family members who had a cardiovascular disease problem before the age of 50?: yes"
+     }
+    }
+   ],
+   "documents": [],
+   "timeline": [],
+   "unreadable_documents": 0,
+   "unreadable_kinds": [],
+   "facts": [
+    {
+     "fact_id": "f_own_desc_1",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "I am 60 years old (male).",
+     "category": "history",
+     "label": "60 years old (male)",
+     "value": "60",
+     "unit": "years",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_2",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you had significantly increased sweating?: yes",
+     "category": "symptom",
+     "label": "significantly increased sweating",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_3",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you have pain somewhere, related to your reason for consulting?: yes",
+     "category": "symptom",
+     "label": "pain somewhere, related to your reason for consulting",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_4",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Characterize your pain:: tedious, heavy, sickening, scary",
+     "category": "symptom",
+     "label": "tedious, heavy, sickening, scary",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_5",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you feel pain somewhere?: biceps(R), side of the chest(L), breast(R), breast(L), epigastric",
+     "category": "symptom",
+     "label": "biceps(R), side of the chest(L), breast(R), breast(L), epigastric",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_6",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- How intense is the pain?: 9",
+     "category": "symptom",
+     "label": "How intense is the pain?",
+     "value": "9",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_7",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Does the pain radiate to another location?: biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)",
+     "category": "symptom",
+     "label": "biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)",
+     "value": "",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_8",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- How precisely is the pain located?: 3",
+     "category": "symptom",
+     "label": "How precisely is the pain located?",
+     "value": "3",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_9",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- How fast did the pain appear?: 8",
+     "category": "symptom",
+     "label": "How fast did the pain appear?",
+     "value": "8",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_10",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Are you experiencing shortness of breath or difficulty breathing in a significant way?: yes",
+     "category": "symptom",
+     "label": "shortness of breath or difficulty breathing in a significant way",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_11",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you have diabetes?: yes",
+     "category": "diagnosis",
+     "label": "diabetes",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_12",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Are you significantly overweight compared to people of the same height as you?: yes",
+     "category": "condition",
+     "label": "significantly overweight compared to people of the same height as you",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_13",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you have high cholesterol or do you take medications to treat high cholesterol?: yes",
+     "category": "condition",
+     "label": "high cholesterol or do you take medications to treat high cholesterol",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_14",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you smoke cigarettes?: yes",
+     "category": "history",
+     "label": "smoke cigarettes",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_15",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you constantly feel fatigued or do you have non-restful sleep?: yes",
+     "category": "symptom",
+     "label": "constantly feel fatigued or do you have non-restful sleep",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_16",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you ever had a heart attack or do you have angina (chest pain)?: yes",
+     "category": "history",
+     "label": "ever had a heart attack or do you have angina (chest pain)",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_17",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you have a problem with poor circulation?: yes",
+     "category": "condition",
+     "label": "problem with poor circulation",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_18",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Are you feeling nauseous or do you feel like vomiting?: yes",
+     "category": "symptom",
+     "label": "nauseous or do you feel like vomiting",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_19",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you recently had a loss of appetite or do you get full more quickly then usually?: yes",
+     "category": "symptom",
+     "label": "recently had a loss of appetite or do you get full more quickly then usually",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_20",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Have you traveled out of the country in the last 4 weeks?: N",
+     "category": "history",
+     "label": "traveled out of the country in the last 4 weeks",
+     "value": "N",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    },
+    {
+     "fact_id": "f_own_desc_21",
+     "doc_id": "own_description",
+     "page": 1,
+     "snippet": "- Do you have close family members who had a cardiovascular disease problem before the age of 50?: yes",
+     "category": "history",
+     "label": "close family members who had a cardiovascular disease problem before the age of 50",
+     "value": "yes",
+     "unit": "",
+     "date": {
+      "precision": "unknown",
+      "uncertain": false
+     },
+     "certainty": "documented",
+     "uncertainty": [],
+     "missing": [
+      "date"
+     ],
+     "conflicts": [],
+     "extraction": {
+      "method": "model_extraction",
+      "extractor": "patient-description",
+      "provenance": "verified",
+      "confidence": "high"
+     }
+    }
+   ],
+   "timeline_detail": {
+    "events": [],
+    "undated": [
+     {
+      "id": "tl_f_own_desc_1",
+      "fact_ids": [
+       "f_own_desc_1"
+      ],
+      "title": "60 years old (male)",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_10",
+      "fact_ids": [
+       "f_own_desc_10"
+      ],
+      "title": "shortness of breath or difficulty breathing in a significant way",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_11",
+      "fact_ids": [
+       "f_own_desc_11"
+      ],
+      "title": "diabetes",
+      "category": "diagnosis",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_12",
+      "fact_ids": [
+       "f_own_desc_12"
+      ],
+      "title": "significantly overweight compared to people of the same height as you",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_13",
+      "fact_ids": [
+       "f_own_desc_13"
+      ],
+      "title": "high cholesterol or do you take medications to treat high cholesterol",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_14",
+      "fact_ids": [
+       "f_own_desc_14"
+      ],
+      "title": "smoke cigarettes",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_15",
+      "fact_ids": [
+       "f_own_desc_15"
+      ],
+      "title": "constantly feel fatigued or do you have non-restful sleep",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_16",
+      "fact_ids": [
+       "f_own_desc_16"
+      ],
+      "title": "ever had a heart attack or do you have angina (chest pain)",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_17",
+      "fact_ids": [
+       "f_own_desc_17"
+      ],
+      "title": "problem with poor circulation",
+      "category": "condition",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_18",
+      "fact_ids": [
+       "f_own_desc_18"
+      ],
+      "title": "nauseous or do you feel like vomiting",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_19",
+      "fact_ids": [
+       "f_own_desc_19"
+      ],
+      "title": "recently had a loss of appetite or do you get full more quickly then usually",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_2",
+      "fact_ids": [
+       "f_own_desc_2"
+      ],
+      "title": "significantly increased sweating",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_20",
+      "fact_ids": [
+       "f_own_desc_20"
+      ],
+      "title": "traveled out of the country in the last 4 weeks",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_21",
+      "fact_ids": [
+       "f_own_desc_21"
+      ],
+      "title": "close family members who had a cardiovascular disease problem before the age of 50",
+      "category": "history",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_3",
+      "fact_ids": [
+       "f_own_desc_3"
+      ],
+      "title": "pain somewhere, related to your reason for consulting",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_4",
+      "fact_ids": [
+       "f_own_desc_4"
+      ],
+      "title": "tedious, heavy, sickening, scary",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_5",
+      "fact_ids": [
+       "f_own_desc_5"
+      ],
+      "title": "biceps(R), side of the chest(L), breast(R), breast(L), epigastric",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_6",
+      "fact_ids": [
+       "f_own_desc_6"
+      ],
+      "title": "How intense is the pain?",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_7",
+      "fact_ids": [
+       "f_own_desc_7"
+      ],
+      "title": "biceps(R), biceps(L), thoracic spine, under the jaw, shoulder(L)",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_8",
+      "fact_ids": [
+       "f_own_desc_8"
+      ],
+      "title": "How precisely is the pain located?",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     },
+     {
+      "id": "tl_f_own_desc_9",
+      "fact_ids": [
+       "f_own_desc_9"
+      ],
+      "title": "How fast did the pain appear?",
+      "category": "symptom",
+      "date": {
+       "precision": "unknown",
+       "uncertain": false
+      },
+      "conflicts": [],
+      "uncertain": false
+     }
+    ]
+   },
+   "conflicts": [],
+   "uncertainties": [],
+   "unverified_facts_dropped": 0
+  }
+ },
+ "events": [
+  {
+   "event_id": "ROH-EXT-DDX-0005-E000",
+   "node_id": "intake_safety",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E001",
+   "node_id": "document_text",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E002",
+   "node_id": "prescription_evidence",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E003",
+   "node_id": "fact_extraction",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 22455,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E004",
+   "node_id": "case_structuring",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E005",
+   "node_id": "evidence_retrieval",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E006",
+   "node_id": "interim_assessment",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 17640,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E007",
+   "node_id": "routing",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 257,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E008",
+   "node_id": "specialist_fanout",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E009",
+   "node_id": "specialist_collect",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E010",
+   "node_id": "evidence_verification",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 4,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E011",
+   "node_id": "challenger",
+   "agent_id": "orchestrator",
+   "status": "skipped",
+   "duration_ms": 0,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E012",
+   "node_id": "cross_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 1,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E013",
+   "node_id": "interim_review",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 9693,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E014",
+   "node_id": "interim_comparison",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 21174,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E015",
+   "node_id": "personalized_questions",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 23,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E016",
+   "node_id": "final_report",
+   "agent_id": "orchestrator",
+   "status": "unavailable",
+   "duration_ms": 6604,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-E017",
+   "node_id": "case_report",
+   "agent_id": "orchestrator",
+   "status": "ok",
+   "duration_ms": 6,
+   "kind": "stage"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M000",
+   "node_id": "docintel.facts",
+   "agent_id": "docintel",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 22448,
+   "attempts": 1,
+   "tokens_in": 1211,
+   "tokens_out": 2511,
+   "cost_usd": 0.001407,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M001",
+   "node_id": "review.interim_assessment",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 17634,
+   "attempts": 1,
+   "tokens_in": 6710,
+   "tokens_out": 2601,
+   "cost_usd": 0.001819,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M002",
+   "node_id": "specialist.general_medicine",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14924,
+   "attempts": 1,
+   "tokens_in": 6616,
+   "tokens_out": 1846,
+   "cost_usd": 0.001487,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M003",
+   "node_id": "specialist.cardiology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 14064,
+   "attempts": 1,
+   "tokens_in": 6616,
+   "tokens_out": 1734,
+   "cost_usd": 0.001431,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M004",
+   "node_id": "specialist.orthopedics",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 3126,
+   "attempts": 1,
+   "tokens_in": 6357,
+   "tokens_out": 309,
+   "cost_usd": 0.000686,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M005",
+   "node_id": "specialist.diabetology",
+   "agent_id": "specialist",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 19356,
+   "attempts": 1,
+   "tokens_in": 6548,
+   "tokens_out": 2198,
+   "cost_usd": 0.001655,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M006",
+   "node_id": "review.interim",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 9680,
+   "attempts": 1,
+   "tokens_in": 2234,
+   "tokens_out": 902,
+   "cost_usd": 0.00073,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M007",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 16167,
+   "attempts": 1,
+   "tokens_in": 5566,
+   "tokens_out": 2375,
+   "cost_usd": 0.0017,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M008",
+   "node_id": "review.interim_comparison",
+   "agent_id": "review",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 21152,
+   "attempts": 1,
+   "tokens_in": 5330,
+   "tokens_out": 1803,
+   "cost_usd": 0.001385,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M009",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4516,
+   "attempts": 1,
+   "tokens_in": 324,
+   "tokens_out": 569,
+   "cost_usd": 0.000317,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M010",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 4929,
+   "attempts": 1,
+   "tokens_in": 471,
+   "tokens_out": 517,
+   "cost_usd": 0.000306,
+   "model": "gpt-6-luna"
+  },
+  {
+   "event_id": "ROH-EXT-DDX-0005-M011",
+   "node_id": "report.simplify",
+   "agent_id": "report",
+   "status": "success",
+   "kind": "model_call",
+   "duration_ms": 6513,
+   "attempts": 1,
+   "tokens_in": 785,
+   "tokens_out": 892,
+   "cost_usd": 0.000525,
+   "model": "gpt-6-luna"
+  }
+ ],
+ "artifact_kinds": [
+  "case_context",
+  "case_report",
+  "case_report_preview",
+  "challenger",
+  "claim_check",
+  "cross_review",
+  "document_text",
+  "extraction_stats",
+  "fact_ledger",
+  "facts",
+  "fanout_plan",
+  "interim_assessment",
+  "interim_comparison",
+  "journey",
+  "quality_log",
+  "questions",
+  "report",
+  "routing_plan",
+  "run_summary",
+  "specialist",
+  "specialist_input",
+  "specialist_roster",
+  "stage",
+  "synthesis",
+  "verification"
+ ]
+}

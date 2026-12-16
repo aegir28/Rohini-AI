@@ -1,0 +1,44 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "03_MEDICAL_EVIDENCE/laboratory_cases.jsonl",
+ "type": "object",
+ "required": [
+  "lab_result_id",
+  "case_id",
+  "document_id",
+  "test_code",
+  "test_name",
+  "value",
+  "value_type",
+  "reference_range",
+  "abnormality",
+  "result_datetime",
+  "specimen"
+ ],
+ "properties": {
+  "lab_result_id": {
+   "type": "string",
+   "pattern": "^ROH-LAB-\\d{6}$"
+  },
+  "document_id": {
+   "type": "string",
+   "pattern": "^ROH-DOC-\\d{6}$"
+  },
+  "value_type": {
+   "enum": [
+    "numeric",
+    "qualitative"
+   ]
+  },
+  "abnormality": {
+   "enum": [
+    "normal",
+    "low",
+    "high",
+    "critical_low",
+    "critical_high",
+    "abnormal"
+   ]
+  }
+ }
+}

@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from app.safety.red_flags import check
+from app.safety.warning_signs import check
 
 CASES: list[dict[str, Any]] = json.loads(
     (Path(__file__).parent.parent / "fixtures" / "safety_cases.json").read_text()
