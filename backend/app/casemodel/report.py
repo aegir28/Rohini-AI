@@ -528,7 +528,7 @@ def build_report(
             f"table_{t.key}",
             "test",
             None,  # one "Tests to discuss" list instead of many near-identical next-step lines
-            t.question,
+            suggested.as_question(t),
             None,
             [s.id for s in case.symptoms[:2]],
             ["registry/suggested_tests.yaml", *t.because],

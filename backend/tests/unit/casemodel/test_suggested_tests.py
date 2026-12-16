@@ -1,6 +1,8 @@
 """registry/suggested_tests.yaml and the must-not-miss Hindi lines: schema-checked loading, each rule fires on its own
 example, and the report carries the tests deterministically. Clinical content is a DRAFT (reviewed: false)."""
 
+from typing import Any
+
 import pytest
 
 from app.casemodel import registries, suggested
@@ -41,7 +43,7 @@ def test_no_test_is_listed_twice() -> None:
 
 
 def test_schema_errors_are_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    good = {
+    good: dict[str, Any] = {
         "all": ["x"],
         "tests": [
             {

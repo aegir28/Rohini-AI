@@ -5,6 +5,7 @@ the same case always gives the same list, in the table's order, with no repeats.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -54,3 +55,16 @@ def for_case(case: CaseModel) -> list[SuggestedTest]:
 def text(t: SuggestedTest) -> dict[str, Any]:
     """The line in every register; Hindi from the table, the others English (Hinglish has no draft yet)."""
     return {"en": t.question, "simple": t.question, "hi": t.hi, "hinglish": t.question, "translated": False}
+
+
+_ASK = re.compile(r"^Ask your doctor whether (?P<what>.+?) (?P<verb>is|are) needed\.$")
+
+
+def as_question(t: SuggestedTest) -> str:
+    """The table's "Ask your doctor whether X is needed." as the person's own question for the doctor: "Is X needed?".
+    The question list holds real questions only (the table keeps its own wording)."""
+    m = _ASK.match(t.question)
+    if m is None:
+        return t.question
+    what = m.group("what")
+    return f"{m.group('verb').capitalize()} {what} needed?"

@@ -5,7 +5,8 @@
 # a question for a doctor, and only when the case also shows an emergency warning sign (or a critical lab value).
 #
 # Matching: a rule fires when EVERY pattern under `all` is found in the case's own words and documents (each pattern is
-# a regular expression, case-insensitive; `|` means "or"). `none` patterns stop the rule. `labs` fires the rule on a
+# a regular expression, case-insensitive; `|` means "or"). `none` patterns stop the rule. A condition may add
+# `requires` patterns of its own: it is shown only when those match too. `labs` fires the rule on a
 # critical result of that analyte (registry key in lab_ranges.yaml) and direction ("high" / "low").
 # Conditions are listed most dangerous first; at most two are shown per case (a third place stays for the likely explanation).
 #
@@ -19,8 +20,10 @@ rules:
     all: ["chest (pain|tightness|pressure|heaviness)|pain in (the |my )?chest|seene (mein|me) dard|सीने में दर्द"]
     conditions:
       - {name: "a heart attack", medical: "acute coronary syndrome", check: "an ECG and a troponin blood test now", hi: {name: "दिल का दौरा", check: "अभी ईसीजी और ट्रोपोनिन खून टेस्ट"}}
-      - {name: "a tear in the body's main artery", medical: "aortic dissection", check: "an urgent scan of the chest in hospital", hi: {name: "शरीर की मुख्य धमनी में दरार", check: "अस्पताल में तुरंत छाती का स्कैन"}}
-      - {name: "a blood clot in the lung", medical: "pulmonary embolism", check: "an urgent check of oxygen and a scan of the lungs", hi: {name: "फेफड़े में खून का थक्का", check: "तुरंत ऑक्सीजन की जाँच और फेफड़ों का स्कैन"}}
+      # `requires`: extra signs this condition needs besides the rule's own (every pattern must match). Chest pain on
+      # exertion is a heart-attack warning; it is not, by itself, a sign of a torn aorta or a lung clot.
+      - {name: "a tear in the body's main artery", medical: "aortic dissection", check: "an urgent scan of the chest in hospital", requires: ["sudden|tearing|ripping|severe|worst|(go(es|ing)?|spread(s|ing)?|radiat\\w*|moves?) (in)?to (the |my )?back|between (the |my )?shoulder"], hi: {name: "शरीर की मुख्य धमनी में दरार", check: "अस्पताल में तुरंत छाती का स्कैन"}}
+      - {name: "a blood clot in the lung", medical: "pulmonary embolism", check: "an urgent check of oxygen and a scan of the lungs", requires: ["sudden|at rest|cough(ing|ed)? (up )?blood|(swollen|swelling|painful) (calf|leg)|after (an? )?(operation|surgery|long (journey|flight)|delivery|childbirth)|faint"], hi: {name: "फेफड़े में खून का थक्का", check: "तुरंत ऑक्सीजन की जाँच और फेफड़ों का स्कैन"}}
     src: [acc_aha, esc, nice]
     status: draft
   sudden_breathlessness:

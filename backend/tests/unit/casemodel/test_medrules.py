@@ -3,6 +3,7 @@ cases, the report section, and "the specialist may add but never remove". Rules 
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -106,7 +107,7 @@ def test_serious_interactions(a: str, b: str, rule: str) -> None:
         assert len(hit) == 1 and set(hit[0].evidence) == {"m1", "m2"}
 
 
-def _bench_rx() -> list[dict]:
+def _bench_rx() -> list[dict[str, Any]]:
     rows = [
         json.loads(line)
         for line in (BENCH / "03_MEDICAL_EVIDENCE/prescription_cases.jsonl").open(encoding="utf-8")

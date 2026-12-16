@@ -104,7 +104,9 @@ def test_registered_prompt_folders_and_entries_are_one_to_one() -> None:
         if p.is_dir() and p.name != "__pycache__"
     }
     # The generalist pipeline mode keeps its three prompt folders here too (registry/generalists.yaml).
-    generalists = {a["id"] for a in yaml.safe_load((REPO / "registry/generalists.yaml").read_text())["agents"]}
+    generalists = {
+        a["id"] for a in yaml.safe_load((REPO / "registry/generalists.yaml").read_text())["agents"]
+    }
     assert folders == set(ids()) | generalists
 
 

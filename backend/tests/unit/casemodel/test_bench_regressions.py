@@ -1,6 +1,8 @@
 """Regressions found by Rohini Bench (ROHINI_BENCH/10_RELEASES/ROHINI_IMPROVEMENT_PLAN.md): emergency banner and lab reader.
 Synthetic text only."""
 
+from typing import Any
+
 import pytest
 
 from app.casemodel.entities import CaseModel, Condition, Observation, Symptom
@@ -12,25 +14,25 @@ HEAD = "Test                                        Result  Unit          Ref. r
 SRC = "explicit"
 
 
-def _read(line: str):
+def _read(line: str) -> Any:
     r = parse_lab_text(HEAD + line)
     return r.results, r.notes
 
 
 # ── lab reader ──────────────────────────────────────────────────────────────────────────────────────────
-def test_number_inside_the_test_name_is_not_the_result():
+def test_number_inside_the_test_name_is_not_the_result() -> None:
     res, _ = _read("eGFR (CKD-EPI 2021)                           29 L  mL/min/1.73m2 60-200")
     assert [(p.label, p.value, p.unit, p.ref_text) for p in res] == [
         ("eGFR (CKD-EPI 2021)", "29", "mL/min/1.73m2", "60-200")
     ]
 
 
-def test_dipstick_grade_keeps_its_plus():
+def test_dipstick_grade_keeps_its_plus() -> None:
     res, _ = _read("Urine ketones                                1+ *                Negative")
     assert res[0].value == "1+" and res[0].qualitative and res[0].interpretation == "positive"
 
 
-def test_label_starting_with_digits_is_read():
+def test_label_starting_with_digits_is_read() -> None:
     res, _ = _read("25-OH vitamin D                               14 L  ng/mL         30-100")
     assert res[0].label == "25-OH vitamin D" and res[0].value == "14"
 
@@ -55,12 +57,12 @@ def test_label_starting_with_digits_is_read():
         ),
     ],
 )
-def test_qualitative_results_in_columns(line, label, interp):
+def test_qualitative_results_in_columns(line: Any, label: Any, interp: Any) -> None:
     res, _ = _read(line)
     assert res[0].label == label and res[0].interpretation == interp and res[0].qualitative
 
 
-def test_garbled_digit_is_not_silently_read():
+def test_garbled_digit_is_not_silently_read() -> None:
     res, notes = _read("NT-proBNP                                  145O H  pg/mL         0-125")
     assert res == [] and any("145O" in n for n in notes)
 
@@ -74,7 +76,7 @@ def test_garbled_digit_is_not_silently_read():
         ("Haemoglobin                                 11.6 L  g/dL          13.0-17.0", "11.6"),
     ],
 )
-def test_existing_layouts_unchanged(line, value):
+def test_existing_layouts_unchanged(line: Any, value: Any) -> None:
     res, _ = _read(line)
     assert res[0].value == value
 
@@ -91,7 +93,7 @@ def test_existing_layouts_unchanged(line, value):
         "my father could not lift his right arm",
     ],
 )
-def test_warning_signs_in_three_languages(text):
+def test_warning_signs_in_three_languages(text: Any) -> None:
     assert red_flag_text(text)
 
 
@@ -105,15 +107,15 @@ def test_warning_signs_in_three_languages(text):
         "knee pain when climbing stairs",
     ],
 )
-def test_no_false_alarm_on_routine_words(text):
+def test_no_false_alarm_on_routine_words(text: Any) -> None:
     assert not red_flag_text(text)
 
 
-def _ent(cls, **kw):
+def _ent(cls: Any, **kw: Any) -> Any:
     return cls.model_construct(source=SRC, confidence=1.0, **kw)
 
 
-def test_critical_result_and_time_critical_condition_raise_the_banner():
+def test_critical_result_and_time_critical_condition_raise_the_banner() -> None:
     case = CaseModel(
         observations=[
             _ent(
@@ -149,7 +151,7 @@ def test_critical_result_and_time_critical_condition_raise_the_banner():
     assert {"obs_k", "obs_spo2", "cond_1"} <= set(flags) and "cond_2" not in flags and "sym_1" not in flags
 
 
-def test_team_named_emergency_condition_counts():
+def test_team_named_emergency_condition_counts() -> None:
     report = {
         "conditions": [
             {"text": {"en": "A tear in the aorta"}, "evidence": ["sym_02"]},
@@ -179,12 +181,12 @@ OTHER = (
 TODAY = date(2026, 9, 1)
 
 
-def test_name_age_and_sex_are_read_from_a_busy_header_line():
+def test_name_age_and_sex_are_read_from_a_busy_header_line() -> None:
     m = read_meta(OTHER)
     assert (m.patient_name, m.patient_age, m.patient_sex) == ("Sunita Shaikh", 34.0, "female")
 
 
-def test_another_persons_report_is_set_aside_with_an_alert():
+def test_another_persons_report_is_set_aside_with_an_alert() -> None:
     docs = [SourceDoc("d1", "lab", [OWN]), SourceDoc("d2", "lab", [OTHER])]
     fact = FactIn(
         "f1", "d2", 1, "Urine pregnancy test Positive", "lab_result", "Urine pregnancy test", "Positive"
@@ -196,12 +198,12 @@ def test_another_persons_report_is_set_aside_with_an_alert():
     assert alert and alert[0].severity == "high"
 
 
-def test_own_old_report_with_todays_age_is_not_set_aside():
+def test_own_old_report_with_todays_age_is_not_set_aside() -> None:
     docs = [DocId("a", "Imran Joshi", 28, "male", "2024-09-27")]
     assert other_person(docs, 28, "M", TODAY) == {}
 
 
-def test_a_name_alone_with_matching_age_and_sex_is_not_set_aside():
+def test_a_name_alone_with_matching_age_and_sex_is_not_set_aside() -> None:
     docs = [
         DocId("a", "Ram Kumar", 60, "male", None),
         DocId("b", "Ram K", 60, "male", None),
@@ -210,7 +212,7 @@ def test_a_name_alone_with_matching_age_and_sex_is_not_set_aside():
     assert other_person(docs, 60, "M", TODAY) == {}
 
 
-def test_scan_noise_in_a_name_still_matches():
+def test_scan_noise_in_a_name_still_matches() -> None:
     assert same_person("Anja1i Rao", "Anjali Rao")
 
 
@@ -230,20 +232,20 @@ from app.casemodel.symptoms import scan_text  # noqa: E402
         ("I get a cough, I am allergic to dust which gives me wheeze", ["Cough"]),
     ],
 )
-def test_allergy_and_history_lists_give_no_current_symptom(text, expected):
+def test_allergy_and_history_lists_give_no_current_symptom(text: Any, expected: Any) -> None:
     names = [f.name for f in scan_text(text, None, None, narrative=True)]
     assert not any(n.lower() in ("wheezing", "swelling", "poor sleep", "skin rash") for n in names)
     for e in expected:
         assert any(e.lower() in n.lower() for n in names), names
 
 
-def test_extracted_symptom_from_an_allergy_line_is_dropped():
+def test_extracted_symptom_from_an_allergy_line_is_dropped() -> None:
     fact = FactIn("f1", "d1", 1, "Allergies: aspirin - wheeze", "symptom", "Wheeze")
     case = build_case("c", [SourceDoc("d1", "note", ["Allergies: aspirin - wheeze"])], [fact], "")
     assert not any("wheez" in s.name.lower() for s in case.symptoms)
 
 
-def test_stage_of_a_disease_is_not_an_age():
+def test_stage_of_a_disease_is_not_an_age() -> None:
     assert read_meta("Chronic kidney disease stage 3").patient_age is None
     # an age with nothing else beside it never sets a document aside
     assert other_person([DocId("a", None, 3, None, None)], 71, "F", TODAY) == {}
@@ -261,7 +263,7 @@ def test_stage_of_a_disease_is_not_an_age():
         "He is suddenly confused and does not recognise us",
     ],
 )
-def test_new_confusion_raises_the_banner(text):
+def test_new_confusion_raises_the_banner(text: Any) -> None:
     assert red_flag_text(text)
 
 
@@ -275,7 +277,7 @@ def test_new_confusion_raises_the_banner(text):
         "Mujhe 6 mahine se confused hai",
     ],
 )
-def test_confused_about_something_or_long_standing_is_not_an_emergency(text):
+def test_confused_about_something_or_long_standing_is_not_an_emergency(text: Any) -> None:
     assert not red_flag_text(text)
 
 
@@ -292,7 +294,7 @@ def test_confused_about_something_or_long_standing_is_not_an_emergency(text):
         "मुझे 2 दिन से उल्टी और पूरे पेट में दर्द है।",
     ],
 )
-def test_tummy_pain_emergencies_raise_the_banner(text):
+def test_tummy_pain_emergencies_raise_the_banner(text: Any) -> None:
     assert red_flag_text(text)
 
 
@@ -307,7 +309,7 @@ def test_tummy_pain_emergencies_raise_the_banner(text):
         "I vomited once this morning",
     ],
 )
-def test_ordinary_tummy_trouble_is_not_an_emergency(text):
+def test_ordinary_tummy_trouble_is_not_an_emergency(text: Any) -> None:
     assert not red_flag_text(text)
 
 
@@ -377,7 +379,7 @@ def test_guard_keeps_a_medicine_named_by_its_generic_when_the_record_gives_the_b
         name="Cardace",
         dose="5 mg",
         read_confidence=0.9,
-        source=SRC,
+        source=SRC,  # type: ignore[arg-type]
         confidence=1.0,
         quote="Tab Cardace 5 mg OD",
     )
@@ -412,8 +414,15 @@ def test_must_not_miss_list_loads_and_every_rule_is_a_draft_with_sources() -> No
 
 def test_must_not_miss_names_the_dangerous_causes_of_chest_pain_as_rule_out_items() -> None:
     said = _said(_sym("chest pain", "sweating"))
-    assert len(said) == 2 and all(s.endswith("needs to be ruled out urgently") for s in said)
-    assert "aortic dissection" in " ".join(said)
+    assert said and all(s.endswith("needs to be ruled out urgently") for s in said)
+    assert "acute coronary syndrome" in " ".join(said)
+    # a torn aorta and a lung clot need their own signs (registry/must_not_miss.yaml `requires`): chest pain with
+    # sweating, or chest pain on exertion, does not name them (gold GOLD-HRT-059..064)
+    assert "aortic dissection" not in " ".join(said) and "pulmonary embolism" not in " ".join(said)
+    torn = _said(_sym("sudden tearing chest pain going to the back", "sweating"))
+    assert len(torn) == 2 and "aortic dissection" in " ".join(torn)
+    clot = _said(_sym("chest pain", "coughing up blood"))
+    assert "pulmonary embolism" in " ".join(clot)
 
 
 def test_must_not_miss_uses_a_critical_result_and_stays_silent_for_a_cold() -> None:
@@ -470,4 +479,4 @@ def test_must_not_miss_prefers_the_more_specific_rule_and_survives_the_length_li
         enforce(report, None)
     except (KeyError, TypeError):
         pytest.skip("brief.enforce needs a fuller report")
-    assert len(report["conditions"]) == 2
+    assert len(report["conditions"]) == 2  # type: ignore[arg-type]

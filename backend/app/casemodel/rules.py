@@ -517,6 +517,10 @@ def r09_impossible(case: CaseModel, emit: _Emit) -> None:
         why = _implausible(o)
         if why is None:
             continue
+        if why == "value":
+            # A value no person can have (potassium 98) is a likely typing or unit error, not a critical result: it
+            # never raises the emergency banner or a must-not-miss item; the R09 alert asks for it to be checked.
+            o.critical = False
         emit.discrepancy(
             "R09",
             say(

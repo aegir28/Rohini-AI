@@ -1,5 +1,7 @@
 """Temperature and seed reach the provider only where the provider and model accept them (the bench judge)."""
 
+from typing import Any
+
 from pydantic import SecretStr
 
 from app.ai.providers.gemini import GeminiProvider
@@ -9,7 +11,7 @@ from app.ai.types import ChatMessage, ModelRequest
 KEY = SecretStr("sk-test-" + "x" * 32)
 
 
-def _req(**kw):  # type: ignore[no-untyped-def]
+def _req(**kw: Any) -> ModelRequest:
     return ModelRequest(model="m", messages=(ChatMessage("user", "Hi"),), **kw)
 
 

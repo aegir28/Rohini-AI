@@ -18,7 +18,8 @@ from app.casemodel import registries
 from app.casemodel.entities import UNREADABLE, CaseModel
 from app.casemodel.i18n import EMERGENCY
 from app.safety.output_lint import lint_text, prose_strings
-from app.safety.warning_signs import _VITAL_DANGER, EMERGENCY_CONDITION, red_flag_text
+from app.safety.warning_signs import _VITAL_DANGER, EMERGENCY_CONDITION
+from app.safety.warning_signs import red_flag_text as red_flag_text  # re-exported: one rule for every caller
 
 log = logging.getLogger("advisorai.casemodel.guard")
 

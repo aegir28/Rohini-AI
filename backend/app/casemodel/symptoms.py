@@ -108,9 +108,11 @@ def days_in(text: str) -> float | None:
         keep(n * {"7": 1, "52": 7, "12": 30}[unit])
     for m in _LONG.finditer(text):
         raw = (m.group(1) or m.group(3)).lower()
-        n = (float(raw) if "." in raw else int(raw)) if raw.replace(".", "").isdigit() else _NUMW[raw]
+        amount: float = (
+            (float(raw) if "." in raw else int(raw)) if raw.replace(".", "").isdigit() else _NUMW[raw]
+        )
         unit = (m.group(2) or m.group(4)).lower()
-        keep(n * _UNIT_DAYS.get(unit, _UNIT_DAYS.get(unit.rstrip("s"), 1)))
+        keep(amount * _UNIT_DAYS.get(unit, _UNIT_DAYS.get(unit.rstrip("s"), 1)))
     if _YESTERDAY.search(text):
         keep(1)
     if _LAST_WEEK.search(text):

@@ -23,7 +23,9 @@ LED = Ledger.load(
 
 
 def _report() -> dict[str, Any]:
-    say = lambda t: {"en": t, "simple": t, "hi": t, "hinglish": t, "translated": False}  # noqa: E731
+    def say(t: str) -> dict[str, Any]:
+        return {"en": t, "simple": t, "hi": t, "hinglish": t, "translated": False}
+
     return {
         "conditions": [
             {

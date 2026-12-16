@@ -450,7 +450,11 @@ def must_not_miss(case: CaseModel) -> list[dict[str, Any]]:
     for rule in sorted(reg["rules"].values(), key=lambda r: -len(r["all"])):
         hits = [m.group(0) for rx in rule["all"] if (m := rx.search(text))]
         if len(hits) == len(rule["all"]) and not any(rx.search(text) for rx in rule["none"]):
-            found += [(c, hits) for c in rule["conditions"]]
+            found += [
+                (c, hits)
+                for c in rule["conditions"]
+                if all(rx.search(text) for rx in c.get("requires_rx") or [])
+            ]
     for o in case.observations:
         if not o.critical or o.status not in ("high", "low"):
             continue

@@ -251,7 +251,7 @@ def is_protected(line: Any) -> bool:
         return True
     if "medicine_safety" in (line.get("kind"), line.get("section"), line.get("group")):
         return True
-    from app.casemodel.guard import red_flag_text  # late: guard imports this module's package
+    from app.safety.warning_signs import red_flag_text  # late: keeps this module's imports as they were
 
     return red_flag_text(say(line.get("text", "")))
 

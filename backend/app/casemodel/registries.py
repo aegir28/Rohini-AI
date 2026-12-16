@@ -373,6 +373,8 @@ def must_not_miss() -> dict[str, Any]:
                 raise RegistryError(f"registry_invalid:must_not_miss.{key}")
             if any(s not in known for s in r.get("src") or []) or not r.get("src"):
                 raise RegistryError(f"registry_invalid:must_not_miss.{key}.src")
+            for c in conds:
+                c["requires_rx"] = [re.compile(p, re.I) for p in c.get("requires") or []]
             rules[str(key)] = {
                 "all": [re.compile(p, re.I) for p in r["all"]],
                 "none": [re.compile(p, re.I) for p in r.get("none") or []],
