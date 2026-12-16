@@ -243,6 +243,34 @@ describe("Ask Rohini with no questions left", () => {
   });
 });
 
+describe("the report's two urgency levels", () => {
+  for (const [level, title, call] of [
+    ["emergency", "This may be an emergency", /Call 112 or 108 now/],
+    ["today", "Please see a doctor today", /checked by a doctor today/],
+  ] as const) {
+    it(`shows the ${level} card above the summary, with tappable numbers`, async () => {
+      await setup({ path: "/report", search: "id=c-demo-1" });
+      const api = createMockPatientApi();
+      swapApi(withOverrides(api, { getReport: async (...a) => ({ ...(await api.getReport(...a)), urgency: level }) }));
+      renderInApp(<ReportScreen />);
+      const card = await screen.findByTestId(`urgency-${level}`);
+      expect(card.textContent).toContain(title);
+      expect(card.textContent).toMatch(call);
+      expect(card.querySelector('a[href="tel:112"]')).toBeTruthy();
+      expect(screen.queryByTestId(`urgency-${level === "emergency" ? "today" : "emergency"}`)).toBeNull();
+      expect(card.compareDocumentPosition(document.getElementById("sum")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+  }
+  it("shows no level card when the report has none, and the general help card stays", async () => {
+    await setup({ path: "/report", search: "id=c-demo-1" });
+    renderInApp(<ReportScreen />);
+    await screen.findByText("Questions for your current doctor");
+    expect(screen.queryByTestId("urgency-emergency")).toBeNull();
+    expect(screen.queryByTestId("urgency-today")).toBeNull();
+    expect(screen.getByTestId("urgent-help")).toBeTruthy();
+  });
+});
+
 describe("the report", () => {
   it("has a visible 'When to get help urgently' card, source tags, and no false reassurance", async () => {
     await setup({ path: "/report", search: "id=c-demo-1" });

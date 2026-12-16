@@ -148,7 +148,7 @@ describe("what comes back", () => {
     expect(r.questionsLeft).toBe(19);
     expect(r.questionLimit).toBe(20);
     expect(r.title).toBe("A report");
-    expect(Object.keys(r).sort()).toEqual(["caseId", "generatedAt", "partial", "partialNote", "profileId", "questionLimit", "questionsCurrentDoctor", "questionsLeft", "questionsSecondOpinion", "summary", "title"]);
+    expect(Object.keys(r).sort()).toEqual(["caseId", "generatedAt", "partial", "partialNote", "profileId", "questionLimit", "questionsCurrentDoctor", "questionsLeft", "questionsSecondOpinion", "summary", "title", "urgency"]);
   });
 
   it("drops any field the patient app does not know, so an internal one can never reach a screen", async () => {

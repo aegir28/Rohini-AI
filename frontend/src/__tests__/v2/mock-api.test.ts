@@ -145,7 +145,7 @@ describe("progress events", () => {
     expect(done.events.map((e) => e.seq)).toEqual([1, 2, 3, 4, 5, 6]);
     const report = await api.getReport(me.id, caseId);
     expect(report.summary.length).toBeGreaterThan(0);
-    expect(Object.keys(report).sort()).toEqual(["caseId", "generatedAt", "partial", "partialNote", "profileId", "questionLimit", "questionsCurrentDoctor", "questionsLeft", "questionsSecondOpinion", "summary", "title"]);
+    expect(Object.keys(report).sort()).toEqual(["caseId", "generatedAt", "partial", "partialNote", "profileId", "questionLimit", "questionsCurrentDoctor", "questionsLeft", "questionsSecondOpinion", "summary", "title", "urgency"]);
   });
 
   it("the feed is stored, so a second reader (a reload) sees exactly the same events", async () => {

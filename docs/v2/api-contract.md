@@ -260,6 +260,10 @@ Returns the report of the newest finished analysis, or of version `n` (`GET /cas
   clearly, so this report is based on the rest. Add a clearer copy or ask your doctor to look at the original."
 * No case-specific urgent-help text is exposed: the stored report has no patient-safe urgent section (its priorities
   section is operator only), so clients show a fixed "When to get help urgently" card (112 or 108, Tele-MANAS 14416).
+* `urgency` (added 2026-12-16): `emergency` (call 112 now) or `today` (see a doctor today), or absent. It is a level
+  only, set by code from the case report's warning-sign check (`app/safety/warning_signs.urgency_text`), never model
+  text. Clients show their own fixed words for each level above the summary, as well as the fixed card above. Reports
+  written before the field existed read their old banner as `emergency`.
 * Question lists contain real questions only (the fixed "no questions were generated" note is not a question: an empty
   list means none). A line of text that names the machinery (specialist panel, agents, routing, model or provider names)
   is dropped rather than shown.

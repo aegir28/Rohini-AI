@@ -245,6 +245,16 @@ EMERGENCY: Say = {
 }
 
 
+# The second banner level: signs to be seen by a doctor TODAY, not an emergency now. Draft, needs a doctor's review.
+SEE_TODAY: Say = {
+    "en": "Please see a doctor today about these signs, not at a routine visit. If they get worse, or you cannot breathe, "
+    "faint or have chest pain, call 112.",
+    "simple": "Please see a doctor today about this. Do not wait for a routine visit. If it gets worse, call 112.",
+    "hi": "इन लक्षणों के लिए आज ही डॉक्टर को दिखाएँ, अगली नियमित मुलाक़ात का इंतज़ार न करें। हालत बिगड़े, साँस न आए, बेहोशी या छाती में दर्द हो तो 112 पर कॉल करें।",
+    "hinglish": "In lakshanon ke liye aaj hi doctor ko dikhayein, routine visit ka intezaar na karein. Haalat bigde, saans na aaye, behoshi ya chest mein dard ho to 112 par call karein.",
+}
+
+
 def say(rule: str, variant: str, **params: str) -> Say:
     """The four wordings of one rule message with its parameters inserted. `Doc` is `doc` with a capital first
     letter, for a sentence that starts with it."""

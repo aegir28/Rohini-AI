@@ -166,11 +166,14 @@ RED_FLAG = re.compile(
     r"(?:pressure|heaviness|tightness|squeezing) in (?:the middle of )?(?:my |the )?chest|tearing (?:pain|chest)|"
     r"pain (?:going|spreading|moving) to (?:my |the )?(?:back|jaw|left arm)|"
     r"(?:can'?t|cannot|could not|couldn'?t) (?:lift|move) (?:my |his |her |the )?(?:(?:right|left) )?(?:arm|leg)|face (?:is )?drooping|"
+    r"one side of (?:my |the |his |her |their )?(?:body|face|arm|leg)s? (?:went |is |was |became |has gone |feels )?(?:weak|numb|dead|heavy)|"
+    r"(?:speech|words?) (?:is |are |was |were |became |went )?slurr|"
     r"(?:worst|thunderclap) headache|headache of my life|(?:had|having|getting) (?:a )?fits?\b|"
     r"(?:lips|face) (?:turned |kinda turned |look )?(?:blue|bluish)|bluish lips|"
     r"throat (?:is )?(?:swelling|closing)|(?:lips|tongue) (?:are |is )?swell|"
     r"rash that (?:does not|doesn'?t|won'?t) fade|confused and drowsy|hard to wake|unresponsive|not waking|"
-    r"end (?:my|her|his) life|kill (?:my|him|her)self|took (?:an )?overdose|swallowed (?:poison|pesticide|acid)|"
+    r"end(?:ing)? (?:my|her|his|their) life|kill(?:ing)? (?:my|him|her)self|took (?:an )?overdose|swallowed (?:poison|pesticide|acid)|"
+    r"want(?:s)? to die|wish (?:i|he|she) (?:was|were) dead|"
     r"snake ?bite|sudden (?:loss of vision|vision loss|blindness)|baby (?:is )?moving less|"
     r"(?:green|bilious) vomit|blood in (?:the )?vomit|passing (?:no|very little) urine|no urine(?! (?:infection|test|culture|report))|"
     # new confusion is a warning sign; being "confused about" a medicine or a report is not
@@ -183,7 +186,7 @@ RED_FLAG_IN = re.compile(
     r"छाती में (?:दर्द|भारीपन|दबाव)|साँस (?:फूल|लेने में (?:तकलीफ़|दिक्कत))|बेहोश|दौरा पड़ा|खून की उल्टी|खाँसी में खून|"
     r"काला (?:चिपचिपा )?मल|होंठ नीले|एक तरफ़ (?:कमज़ोरी|लकवा)|लकवा|बोलने में लड़खड़ा|जान देने|ज़हर|गर्दन अकड़|"
     r"ज़िंदगी का सबसे तेज़ सिर दर्द|बच्चे का हिलना कम|हरी उल्टी|"
-    r"chest (?:mein|me|main) (?:dard|bhaari|bhari|pressure|jalan aur dard)|saans (?:phool|lene mein (?:dikkat|takleef))|"
+    r"chest (?:mein|me|main) (?:dard|bhaari|bhari|pressure|jalan aur dard|chubhan)|saans (?:phool|lene mein (?:dikkat|takleef))|"
     r"behosh|daura (?:pada|padna|aaya)|khoon ki ulti|khansi mein khoon|kaala? potty|kali potty|honth neele|"
     r"lakwa|ek (?:side|taraf) kamzori|bolne mein ladkhad|jaan dene|marna chahta|marna chahti|zeher|zehreela|"
     r"gardan akad|sabse tez sar dard|baby kam hil|hari ulti|peshab (?:bilkul )?(?:band|nahi aa)|"
@@ -304,6 +307,195 @@ def red_flag_text(text: str) -> bool:
         return acute_abdomen_text(text)
     only_long_confusion = all(_CONFUSION.search(h) for h in hits) and bool(_LONG_STANDING.search(text))
     return not only_long_confusion
+
+
+# ── two banner levels: "call 112 now" and "see a doctor today" ─────────────────────────────────────────────────
+# Status: draft, needs review by an emergency-medicine doctor (like registry/red_flags.yaml). Under-calling an emergency
+# is worse than over-calling one, so every doubt stays at the 112 level: a sign is moved to "today" only by an explicit
+# rule below, and any acute marker ("sudden", "now", "at rest", hours, "getting worse") keeps it at 112.
+Level = Literal["emergency", "today"]
+
+# Signs that are an emergency however long they have been there.
+_ALWAYS_EMERGENCY = re.compile(
+    r"can'?t breathe|cannot breathe|breathless at rest|short of breath at rest|struggling to breathe|blue lips|bluish lips|"
+    r"(?:lips|face) (?:turned |look )?(?:blue|bluish)|unconscious|unresponsive|hard to wake|not waking|loss of consciousness|"
+    r"seizure|convuls|\bfits?\b|slurred speech|face (?:is )?droop|one[- ]sided weakness|sudden (?:weakness|numbness)|"
+    r"one side of (?:my |the |his |her |their )?(?:body|face|arm|leg)s? (?:went |is |was |became |has gone |feels )?(?:weak|numb|dead|heavy)|"
+    r"(?:speech|words?) (?:is |are |was |were |became |went )?slurr|slurring|"
+    r"(?:can'?t|cannot|could not|couldn'?t) (?:lift|move)|sudden (?:loss of vision|vision loss|blindness)|"
+    r"throat (?:is )?(?:swelling|closing)|(?:lips|tongue) (?:are |is )?swell|severe bleeding|bleeding (?:that )?(?:won'?t|will not) stop|"
+    r"vomiting blood|blood in (?:the )?vomit|tearing|pain (?:going|spreading|moving) to (?:my |the )?(?:back|jaw|left arm)|"
+    r"worst headache|thunderclap|headache of my life|overdose|swallowed|poison|snake ?bite|rash that (?:does not|doesn'?t|won'?t) fade|"
+    r"baby (?:is )?moving less|(?:green|bilious) vomit|passing (?:no|very little) urine|no urine|stiff neck|not (?:moving|feeding)|"
+    r"होंठ नीले|honth neele|दौरा|daura|लकवा|lakwa|एक तरफ़|ek (?:side|taraf)|बोलने में लड़खड़ा|bolne mein ladkhad|खून की उल्टी|"
+    r"khoon ki ulti|ज़हर|zeher|zehreela|बच्चे का हिलना कम|baby kam hil|हरी उल्टी|hari ulti|peshab (?:bilkul )?(?:band|nahi aa)|"
+    r"सबसे तेज़ सिर दर्द|sabse tez sar dard|गर्दन अकड़|gardan akad|hosh (?:nahi|nahin|kho)|होश (?:नहीं|खो)|"
+    r"phatne jaisa|फटने जैसा|peeth tak|पीठ तक|"
+    # airway: noisy high-pitched breathing (stridor), drooling, cannot swallow saliva or open the mouth
+    r"stridor|noisy (?:high[- ]pitched )?breathing|high[- ]pitched (?:breathing|sound)|drool|"
+    r"(?:can'?t|cannot) (?:swallow (?:saliva|spit|my spit)|open (?:my |the )?mouth)|"
+    r"muh nahi khul|muh nahin khul|मुँह नहीं खुल|saans lete waqt (?:tez )?awaaz|साँस लेते (?:समय|वक़्त) (?:तेज़ )?आवाज़",
+    re.I,
+)
+# Markers that the sign is happening now: they keep a long-standing sign at the 112 level.
+_ACUTE = re.compile(
+    r"\bsudden(?:ly)?\b|\bright now\b|\bat rest\b|getting worse|worse (?:now|today|since)|\btoday\b|this morning|tonight|"
+    r"\b\d+\s*(?:minutes?|mins?|hours?|hrs?)\b|\bachanak\b|\babhi\b|\d+\s*(?:ghante|ghanta|minute)|अचानक|अभी|घंटे|मिनट",
+    re.I,
+)
+# Two weeks or more, in the person's words.
+_LONG_WORDS = re.compile(
+    r"\b(?:for|since|over|past|last)\s+(?:about\s+|nearly\s+|almost\s+)?(?:\d+|a|one|two|three|four|several|many)\s+(?:months?|years?)\b|"
+    r"\b(?:for|since|over|past|last)\s+(?:about\s+)?(?:[2-9]|\d\d|two|three|four|five|six|several|many)\s+weeks?\b|"
+    r"\b\d+\s+(?:mahine|mahina|saal|varsh)\s+se\b|\d+\s+(?:महीने|साल|वर्ष)\s+से|\b(?:[2-9]|\d\d)\s+(?:hafte|hafta)\s+se\b|"
+    r"(?:[2-9]|\d\d)\s+हफ़?्ते\s+से",
+    re.I,
+)
+_CHEST = re.compile(
+    r"chest (?:pain|tightness|pressure|heaviness)|(?:pressure|heaviness|tightness|squeezing) in (?:the middle of )?(?:my |the )?chest|"
+    r"छाती में|chest (?:mein|me|main)",
+    re.I,
+)
+_BREATH = re.compile(
+    r"difficulty breathing|shortness of breath|short of breath|breathless|साँस (?:फूल|लेने में)|saans (?:phool|lene mein)",
+    re.I,
+)
+_WHEEZE = re.compile(r"wheez|whistling|seeti", re.I)
+_FAINT = re.compile(r"faint(?:ed|ing)|बेहोश|behosh", re.I)
+_PALPITATION = re.compile(
+    r"palpitation|heart (?:racing|pounding|fluttering)|racing heart|dhadkan tez|धड़कन तेज़", re.I
+)
+_PLEURITIC = re.compile(
+    r"(?:when|as) (?:i |he |she )?breathe? in|on breathing|deep breath|saans lene (?:par|pe|pr)|साँस लेने पर|pleuritic",
+    re.I,
+)
+_FEVER = re.compile(r"fever|bukhar|बुख़?ार|temperature", re.I)
+_SELF_HARM = re.compile(
+    r"suicid|self[- ]harm|end(?:ing)? (?:my|her|his|their) life|kill(?:ing)? (?:my|him|her)self|want(?:s)? to die|"
+    r"jaan de|जान दे|marna chaht|मरना चाहत",
+    re.I,
+)
+_SELF_HARM_NOW = re.compile(
+    r"\bplan|tonight|today|right now|pills|took|taken|overdose|swallow|poison|rope|hang|jump|cut (?:deep|my wrist)|"
+    r"aaj raat|abhi|ज़हर|zeher|goli kha",
+    re.I,
+)
+
+
+# Emergencies that no single word shows: each is (all of these patterns) in the person's words. Added after the Rohini
+# Bench triage audit (evals/triage/banner_eval.py, 2026-12-16); draft, needs an emergency-medicine doctor's review.
+_PREG = r"pregnan|weeks? pregnant|delivered|deliver(?:y|ed)|gave birth|after (?:home )?delivery|गर्भवती|हफ़?्ते की|hafte (?:ki )?pregnant|prasav|डिलीवरी|delivery hui"
+_COMBOS: Final[tuple[tuple[str, ...], ...]] = (
+    # spinal cord, cauda equina, Guillain-Barre: cannot pass or control urine, or weakness climbing up the legs
+    (
+        r"(?:unable to|can'?t|cannot|not able to) pass urine|trouble controlling (?:urine|stool|bowel)|numb (?:around|in) (?:the )?(?:private|groin|bottom|saddle)|पेशाब नहीं (?:हो|आ)|peshab nahi (?:ho|aa)",
+    ),
+    (
+        r"weakness (?:starting|moving|going|spreading|climbing) (?:in|up)|moving up|ascending weakness|ऊपर (?:बढ़|चढ़)ती कमज़ोरी|upar badhti kamzori",
+    ),
+    # child: jelly-like or bloody stool with crying or vomiting (intussusception)
+    (r"jelly|red[- ]currant|खूनी मल|jelly jaisa|khooni (?:mal|potty)",),
+    # blisters in the mouth or eyes with a rash or fever (Stevens-Johnson)
+    (
+        r"blisters? (?:in|inside) (?:the |my )?(?:mouth|eyes?)|mouth (?:sores|ulcers) and blisters|muh mein chhaale|मुँह में छाले|skin (?:is )?peeling",
+        r"rash|blister|fever|bukhar|बुख़?ार|chhaale|छाले",
+    ),
+    # a bite with bleeding or bruising (snake bite envenomation)
+    (r"bitten|bite\b|saanp|सांप|साँप|kaata|काटा", r"bleed|bruis|khoon|खून|swelling spreading"),
+    # cannot stand or walk after a fall or injury (hip and limb fractures), or numbness after an injury (compartment)
+    (
+        r"after (?:a |the )?fall|fell|injury|gir(?:ne|a)|गिर",
+        r"can'?t (?:stand|walk|bear weight|put weight)|cannot (?:stand|walk|bear weight)|unable to (?:stand|walk)|numb|tingling|jhunjhuni|झुनझुनी|सुन्न",
+    ),
+    # yellow eyes with fever, right-sided tummy pain, very little urine or pregnancy (cholangitis, leptospirosis, hepatitis E)
+    (
+        r"yellow (?:eyes|skin)|jaundice|aankhein peeli|आँखें पीली|peeli aankh",
+        r"fever|bukhar|बुख़?ार|right side|पसलियों|pasliyon|peshab bahut kam|very little urine|पेशाब बहुत कम|"
+        + _PREG,
+    ),
+    # bleeding from the vagina in pregnancy or after delivery, or with pelvic pain and a missed period
+    (
+        r"bleeding from the vagina|vaginal bleeding|योनि से खून|yoni se khoon",
+        _PREG + r"|missed (?:my )?period|माहवारी रुक|pelvic pain|pedu|पेड़ू",
+    ),
+    # pregnancy or a recent delivery with a headache and flashing lights or blurred vision (severe pre-eclampsia)
+    (
+        _PREG,
+        r"headache|sar dard|सिर दर्द",
+        r"flashing lights|seeing (?:spots|flashes)|blurred vision|dhundhla|धुंधला|upper (?:middle )?tummy|epigastric",
+    ),
+    # pregnancy with tummy or back pain and fluid or bleeding (preterm labour)
+    (
+        _PREG,
+        r"pedu|पेड़ू|tummy pain|belly pain|labour pain|kamar dard",
+        r"safed paani|water (?:broke|leaking)|fluid leaking|पानी",
+    ),
+    # eyes: a curtain over the vision, or eye pain with haloes (retinal detachment, acute glaucoma)
+    (
+        r"curtain (?:over|across|coming over)|shadow (?:over|across) (?:my )?vision|rings around lights|haloes? around lights",
+    ),
+    # a sudden painful testicle (torsion)
+    (r"testic|अंडकोष|andkosh|scrotum", r"pain|dard|दर्द"),
+    # a cold, pale, painful leg or arm (acute limb ischaemia)
+    (r"cold,? (?:and )?pale|ठंडा,? पीला|thanda,? peela",),
+    # a hot, red, painful joint with fever (septic arthritis)
+    (r"joint", r"hot", r"fever|bukhar"),
+    # rice-water stools, or a child with diarrhoea or vomiting who is very sleepy or passing little urine (dehydration)
+    (r"rice[- ]water",),
+    (
+        r"loose motion|diarrh|dast|दस्त|vomit|ulti|उल्टी",
+        r"bahut sust|very sleepy|lethargic|सुस्त|kam peshab|very little urine|कम पेशाब|पेशाब कम",
+    ),
+    # a baby or infant with a fever who is not feeding or very sleepy
+    (
+        r"fever|bukhar|बुख़?ार",
+        r"(?:not|isn'?t) (?:feeding|drinking milk)|doodh (?:theek se )?nahi pi|दूध (?:ठीक से )?नहीं पी|very sleepy|lethargic|सुस्त|sust",
+    ),
+    # a nosebleed with dizziness, a headache with neck pain (bleed)
+    (r"nosebleed|bleeding from the nose|naak se khoon|नाक से खून", r"dizz|chakkar|चक्कर|faint"),
+    (r"headache|sar dard|सिर दर्द", r"neck pain|stiff neck|gardan (?:mein )?dard|गर्दन में दर्द"),
+    # room spinning with vomiting in an older person, or upper tummy pain with feeling sick (stroke, heart attack)
+    (r"room spinning|vertigo", r"vomit|ulti"),
+)
+_COMBO_RX: Final = tuple(tuple(re.compile(p, re.I) for p in group) for group in _COMBOS)
+
+
+def combo_emergency(text: str) -> bool:
+    """True when the words hold one of the emergency combinations above (every pattern of one group)."""
+    return bool(text) and any(all(rx.search(text) for rx in group) for group in _COMBO_RX)
+
+
+def urgency_text(text: str, duration_days: int | None = None) -> Level | None:
+    """The banner level the person's words call for: "emergency" (112 now), "today" (see a doctor today) or None.
+    `duration_days`: how long the sign has lasted when the record works it out (14 or more counts as long-standing)."""
+    if not text:
+        return None
+    if _ALWAYS_EMERGENCY.search(text) or acute_abdomen_text(text) or combo_emergency(text):
+        return "emergency"
+    if not red_flag_text(text):
+        return None
+    if _SELF_HARM.search(text):
+        return (
+            "emergency" if _SELF_HARM_NOW.search(text) else "today"
+        )  # thoughts without a plan: same day, helpline
+    acute = bool(_ACUTE.search(text))
+    long = bool(_LONG_WORDS.search(text)) or (duration_days is not None and duration_days >= 14)
+    if long and not acute:
+        return "today"
+    if _BREATH.search(text) and _WHEEZE.search(text):
+        return "emergency"  # a new wheeze with breathlessness: an asthma or COPD attack
+    chest, breath, faint = bool(_CHEST.search(text)), bool(_BREATH.search(text)), bool(_FAINT.search(text))
+    if chest and _PLEURITIC.search(text) and _FEVER.search(text) and not (faint or acute):
+        return "today"  # sharp pain on breathing in with a fever: a chest infection to see today
+    if chest:
+        return "emergency"
+    if faint and (breath or _PALPITATION.search(text)):
+        return "emergency"
+    if breath and not acute:
+        return "today"  # breathless, not at rest and not with chest pain or fainting
+    if faint and not acute:
+        return "today"  # one faint on its own
+    return "emergency"
 
 
 # ── the chat's urgent categories (moved from chat/safety.py) ─────────────────────────────────────────────────

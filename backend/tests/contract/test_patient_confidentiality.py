@@ -157,7 +157,10 @@ def test_the_new_progress_and_report_schemas_are_exactly_the_contract(spec: dict
         "questions_current_doctor",
         "questions_second_opinion",
         "partial",
+        # a fixed level only (`emergency` | `today`): the client shows its own fixed words for each
+        "urgency",
     }
+    assert schemas["PatientReportView"]["properties"]["urgency"]["enum"] == ["emergency", "today"]
 
 
 def test_the_failure_message_is_fixed_generic_text_in_every_language() -> None:

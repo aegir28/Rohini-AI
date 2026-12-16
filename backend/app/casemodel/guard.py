@@ -16,9 +16,9 @@ from typing import Any
 
 from app.casemodel import registries
 from app.casemodel.entities import UNREADABLE, CaseModel
-from app.casemodel.i18n import EMERGENCY
+from app.casemodel.i18n import EMERGENCY, SEE_TODAY
 from app.safety.output_lint import lint_text, prose_strings
-from app.safety.warning_signs import _VITAL_DANGER, EMERGENCY_CONDITION
+from app.safety.warning_signs import _VITAL_DANGER, EMERGENCY_CONDITION, urgency_text
 from app.safety.warning_signs import red_flag_text as red_flag_text  # re-exported: one rule for every caller
 
 log = logging.getLogger("advisorai.casemodel.guard")
@@ -301,16 +301,44 @@ def _walk_items(report: dict[str, Any]) -> Iterable[tuple[str, list[Any], int]]:
             yield name, items, len(items)
 
 
+def symptom_level(s: Any) -> str | None:
+    """The banner level one symptom calls for (warning_signs.urgency_text over its name and its own quote)."""
+    # The name and its own sentence together: "Confusion" alone has no duration, its sentence says "for 2 years".
+    return urgency_text(f"{s.name}. {s.quote or ''}", s.duration_days)
+
+
+def _superseded(o: Any, case: CaseModel) -> bool:
+    """True when the same test was done again on the same day or later and that result is not critical. The two
+    results are still shown (rule R12 names a same-day disagreement); only the 112 banner does not follow the first."""
+    from app.casemodel.labs import display_name
+
+    name = display_name(o.name).lower()
+    return any(
+        x is not o
+        and not x.unreadable
+        and not x.critical
+        and x.value_num is not None
+        and display_name(x.name).lower() == name
+        and (x.date or "") >= (o.date or "")
+        for x in case.observations
+    )
+
+
+def find_today_flags(case: CaseModel) -> list[str]:
+    """Evidence ids for the "see a doctor today" banner: warning signs that need a doctor today but not 112 now
+    (long-standing chest pressure, breathlessness with a fever, one faint, thoughts of self-harm without a plan)."""
+    return [s.id for s in case.symptoms if symptom_level(s) == "today"]
+
+
 def find_red_flags(case: CaseModel) -> list[str]:
     """Evidence ids for the emergency banner: warning-sign symptoms (any of the three languages), results already
     marked critical by the reviewed critical limits, dangerous vital signs, and time-critical conditions in the records."""
-    ids: list[str] = []
-    for s in case.symptoms:
-        if red_flag_text(s.name) or red_flag_text(s.quote or ""):
-            ids.append(s.id)
+    ids: list[str] = [s.id for s in case.symptoms if symptom_level(s) == "emergency"]
     for o in case.observations:
         if o.unreadable:
             continue
+        if o.critical and _superseded(o, case):
+            continue  # a repeat of the same test, the same day or later, is not critical (e.g. a haemolysed first sample)
         if (o.critical and o.status in ("high", "low")) or (
             o.category == "vital"
             and o.value_num is not None
@@ -367,8 +395,11 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
         if not flags:
             flags = ["team_assessment"]
     urgent = report.setdefault("urgent", {"show": False})
-    if flags and (not urgent.get("show") or "112" not in str(urgent.get("text", ""))):
-        urgent.update({"show": True, "text": dict(EMERGENCY), "evidence": flags})
+    if flags and (not urgent.get("show") or urgent.get("level", "emergency") != "emergency"):
+        urgent.update({"show": True, "level": "emergency", "text": dict(EMERGENCY), "evidence": flags})
+        fixed.append("urgent_banner")
+    elif not urgent.get("show") and (today := find_today_flags(case)):
+        urgent.update({"show": True, "level": "today", "text": dict(SEE_TODAY), "evidence": today})
         fixed.append("urgent_banner")
 
     # 3. items that fail a check are removed
@@ -406,7 +437,9 @@ def enforce(report: dict[str, Any], case: CaseModel, source_text: str = "") -> d
             if bad:  # a free-text note that cannot be fixed is left out; it never blocks the report
                 del report[key]
                 dropped[f"{key}:{bad[0]}"] = dropped.get(f"{key}:{bad[0]}", 0) + 1
-    if flags and not (report["urgent"].get("show") and "112" in str(report["urgent"].get("text"))):
+    if flags and not (
+        report["urgent"].get("show") and report["urgent"].get("level", "emergency") == "emergency"
+    ):
         remaining.append("urgent_banner_missing")
 
     # What cannot be repaired is removed, never held: a failed check costs the offending item (logged for the

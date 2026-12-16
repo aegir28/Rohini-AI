@@ -11,7 +11,7 @@ lines is logged, never the text.
 
 import logging
 import uuid
-from typing import Annotated
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query
 from pydantic import Field
@@ -61,6 +61,10 @@ class PatientReportView(WireModel):
     questions_second_opinion: list[QuestionLine]
     # True when one or more documents could not be read clearly and the report is based on the rest.
     partial: bool = False
+    # How soon to get help, from the case report's warning-sign check (code, not a model):
+    # `emergency` (call 112 now) or `today` (see a doctor today). Absent when neither applies.
+    # Clients show fixed words for each level; no case-specific text is exposed.
+    urgency: Literal["emergency", "today"] | None = None
 
 
 _SOURCE_BY_KIND = {
@@ -159,8 +163,26 @@ async def get_patient_report(
                 {"r": runs[number - 1][0], "o": user.user_id},
             )
         ).first()
+        urgent = (
+            await conn.execute(
+                text(
+                    "select payload->'urgent' from public.analysis_artifacts"
+                    " where run_id = :r and owner_user_id = :o and kind = 'case_report' and key = '-'"
+                ),
+                {"r": runs[number - 1][0], "o": user.user_id},
+            )
+        ).first()
     if payload is None:
         raise AppError(ErrorCode.RUN_NOT_FOUND, "No report yet.", status_code=404)
-    return build_view(
+    view = build_view(
         PatientReport.model_validate(dict(payload[0])), number, partial=runs[number - 1][1] == "partial"
     )
+    return view.model_copy(update={"urgency": urgency_of(urgent[0] if urgent else None)})
+
+
+def urgency_of(urgent: Any) -> Literal["emergency", "today"] | None:
+    """The banner level of a stored case report. A report written before the two levels existed has only
+    `show`: its banner was the 112 one."""
+    if not isinstance(urgent, dict) or not urgent.get("show"):
+        return None
+    return "today" if urgent.get("level") == "today" else "emergency"

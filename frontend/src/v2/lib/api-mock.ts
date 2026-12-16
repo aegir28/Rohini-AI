@@ -329,7 +329,7 @@ export function createMockPatientApi(opts: { fast?: boolean } = {}): PatientApi 
       if (!c.report) throw new PatientApiError(409, "NOT_READY", "This report isn't ready yet.");
       const th = store().threads[c.id];
       const r = c.report;
-      return { caseId: c.id, profileId: c.profileId, title: r.title, generatedAt: r.generatedAt, summary: r.summary.map((l) => (typeof l === "string" ? { text: l, flag: null, source: null } : { text: l.text, flag: null, source: l.source })), questionsCurrentDoctor: r.questionsCurrentDoctor, questionsSecondOpinion: r.questionsSecondOpinion, partialNote: r.partialNote, partial: !!r.partialNote, questionsLeft: QUESTION_LIMIT - (th?.asked ?? 0), questionLimit: QUESTION_LIMIT };
+      return { caseId: c.id, profileId: c.profileId, title: r.title, generatedAt: r.generatedAt, summary: r.summary.map((l) => (typeof l === "string" ? { text: l, flag: null, source: null } : { text: l.text, flag: null, source: l.source })), questionsCurrentDoctor: r.questionsCurrentDoctor, questionsSecondOpinion: r.questionsSecondOpinion, partialNote: r.partialNote, partial: !!r.partialNote, urgency: null, questionsLeft: QUESTION_LIMIT - (th?.asked ?? 0), questionLimit: QUESTION_LIMIT };
     },
     async getFollowUp(profileId, caseId) {
       await wait(80);

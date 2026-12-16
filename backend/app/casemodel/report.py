@@ -29,8 +29,8 @@ from app.casemodel.advice import Advice, Suggestion, build_advice
 from app.casemodel.dates import day_month
 from app.casemodel.docmeta import demographics
 from app.casemodel.entities import UNREADABLE, CaseModel, Entity
-from app.casemodel.guard import enforce, find_red_flags
-from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SHORT, Say, short
+from app.casemodel.guard import enforce, find_red_flags, find_today_flags
+from app.casemodel.i18n import CARDS, DISCLAIMER, EMERGENCY, LABELS, LANGS, SEE_TODAY, SHORT, Say, short
 from app.casemodel.labs import display_name
 from app.casemodel.medcheck import _context as medcheck_context
 from app.casemodel.namematch import same_person
@@ -778,11 +778,14 @@ def build_report(
         "case_id": case.case_id,
         "synthetic": synthetic,
         "banner": "Prepared with Rohini AI. It helps you prepare for a doctor visit and is not medical advice.",
-        "urgent": {
-            "show": bool(flags),
-            "text": dict(EMERGENCY) if flags else None,
-            "evidence": flags,
-        },
+        # Two levels: "emergency" (call 112 now) and "today" (see a doctor today). See warning_signs.urgency_text.
+        "urgent": (
+            {"show": True, "level": "emergency", "text": dict(EMERGENCY), "evidence": flags}
+            if flags
+            else {"show": True, "level": "today", "text": dict(SEE_TODAY), "evidence": today_flags}
+            if (today_flags := find_today_flags(case))
+            else {"show": False, "level": None, "text": None, "evidence": []}
+        ),
         "authenticity": authenticity,
         "understanding": under,
         "next_steps": next_steps,
